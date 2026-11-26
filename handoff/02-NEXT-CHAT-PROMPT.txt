@@ -1,3 +1,1 @@
-请接手 YFFM1 第 67 阶段，分支 codex/yffm1，标签 yffm1-stage67-club-broadcast。
-先读 handoff/00-START-HERE.txt、67-CLUB-BROADCAST-20261120.txt 和 03-VERIFICATION.txt。ZIP 的恢复基准为 ef041486b123ff5f98bec527ce24fe574b682d29。后续功能以当前源码为基础，保留玩家手调卡画定位、两级联赛和当日进球短片的留存规则。
-用 scripts/run-tests.mjs 运行隔离回归。正式比赛直播卡画问题先查 broadcast-card-art.js 的展示身份、卡画 ID 和工作室定位；解说问题先查 match-commentary.js 和玩家战报的事件合并。
+请接手 YFFM1 第 70 阶段。先读 handoff/70-V4-CHINA-CARDS-20261126.txt、handoff/03-VERIFICATION.txt 和 handoff/04-FILE-MAP.txt。以 yffm1-stage70-v4.16-china-cards 和 .16 锁定清单为基准。赛季数字属于历史快照，跟进实赛前先读取当前世界。

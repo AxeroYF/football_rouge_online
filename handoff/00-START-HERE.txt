@@ -1,7 +1,5 @@
-YFFM1 项目交接 · 第 67 阶段 · 2026-11-20
-分支 codex/yffm1。版本标签 yffm1-stage67-club-broadcast。源码提交 752edbd33e2411b3956e82e18df71151231e82b9。
-先读 67-CLUB-BROADCAST-20261120.txt；验证范围和入口见 03-VERIFICATION.txt，文件地图见 04-FILE-MAP.txt。
-
-从 Git 接手时，检出上述标签，在仓库根目录按项目锁文件安装依赖。
-ZIP 为自第 65 阶段以来的累积增量。在提交 ef041486b123ff5f98bec527ce24fe574b682d29 的干净副本上，按仓库相对路径解压至根目录。可用 Get-FileHash -Algorithm SHA256 校验 ZIP，与同名 .sha256 比对；根目录 MANIFEST.json 列出文件路径、大小、用途及 SHA-256。
-当前工作区已有存档时直接使用源码；恢复演练请使用独立目录。包内含已发布卡画资源、版本入口和选定的测试报告。账号、私有配置与比赛运行存档由原环境管理。
+YFFM1 项目交接 · 第 70 阶段 · 2026-11-26
+先读 70-V4-CHINA-CARDS-20261126.txt，再读 03-VERIFICATION.txt 和 04-FILE-MAP.txt。
+Git 用户可检出标签 yffm1-stage70-v4.16-china-cards；源码提交 c77dbb2abe12a31aaa75f46d38b653c6c056d85c。
+ZIP 是以 ef041486b123ff5f98bec527ce24fe574b682d29 为基准的累积增量。先核对同名 .zip.sha256，再将 ZIP 按相对路径解压至该基准的独立干净工作区。MANIFEST.json 记录每个条目的大小和 SHA-256。可信包名和外部摘要以仓库 handoff/LATEST.json 为准。
+开发构建使用 npm ci 和 node devtool/build.js。原机玩家测试服使用 start-test.cmd、stop-test.cmd，续档迁机需另外备份 playtest-01 的数据和本机凭据。

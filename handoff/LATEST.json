@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-11-20T16:15:46+08:00",
+  "updatedAt": "2026-11-26T23:19:52+08:00",
   "timezone": "Asia/Shanghai",
   "workspace": "D:\\YFFM1",
   "branch": "codex/yffm1",
@@ -75,12 +75,23 @@
     "65-CLUB-HOME-UI-20261118.txt",
     "66-V4-AND-UI-20261119.txt",
     "67-CLUB-BROADCAST-20261120.txt",
+    "68-FOUR-TRAITS-AND-UI-20261123.txt",
+    "69-PLAYTEST-AND-AI-CLUBS-20261125.txt",
+    "70-V4-CHINA-CARDS-20261126.txt",
+    "CLUB-CREATION-V2.9-20261123.md",
     "CLUB-HISTORY-FRONTEND-BRIEF.zh-CN.md",
+    "FINANCE-V2.4-20261123.md",
+    "FRONTEND-V2.8-20261123.md",
+    "HEAD-COACH-20STAFF-20261123.md",
+    "HEAD-COACH-REVIEW-20261123.md",
     "HISTORICAL-LEAGUE-REGRESSIONS-20261119.md",
+    "LOAN-NAV-V2.6-20261123.md",
+    "MEDICAL-INJURY-V2.10-20261123.md",
+    "MODULAR-HOME-V2.11-20261123.md",
     "UI-REDESIGN-REVIEW-20261119.md"
   ],
-  "latestImplementation": "67-CLUB-BROADCAST-20261120.txt",
-  "latestProductionPathImplementation": "67-CLUB-BROADCAST-20261120.txt",
+  "latestImplementation": "70-V4-CHINA-CARDS-20261126.txt",
+  "latestProductionPathImplementation": "70-V4-CHINA-CARDS-20261126.txt",
   "formalSchedule": {
     "command": "npm start",
     "competitions": [
@@ -96,7 +107,7 @@
     "verification": "58-V4-DEFAULT-PRESSURE-20261118.txt"
   },
   "v4Prototype": {
-    "version": "4.0.0-prototype.8",
+    "version": "4.0.0-prototype.16",
     "standalone": true,
     "productionEngineReplaced": true,
     "syntheticOnly": false,
@@ -676,20 +687,24 @@
       }
     },
     "cloudVerified": false,
-    "scheduledKernelDigest": "88f7434f52cbb1b17f1660ac772509570f96d2c00d57c601dc61828232848e58"
+    "scheduledKernelDigest": "f158d93ffe17b62f6c3be690b3149d69e68e4f5c6461bd4b90ab04d6b83136d3"
   },
   "nextChatPrompt": "02-NEXT-CHAT-PROMPT.txt",
   "scope": "source-delta-and-evidence",
   "sourceIncluded": true,
   "runtimeDataIncluded": false,
-  "deployed": false,
+  "deployed": true,
   "productionRestarted": false,
   "liveJsonMigrated": false,
   "preserveDirtyWorktree": false,
   "evidence": [
-    "outputs/tests/2026-11-20T08-12-26-374Z/report.json",
-    "outputs/tests/2026-11-20T06-48-04-273Z/report.json",
-    "outputs/tests/2026-11-20T06-59-39-683Z/report.json"
+    "outputs/tests/2026-11-26T15-15-07-995Z/report.json",
+    "outputs/v4-shot-review/guard-summary.md",
+    "outputs/v4-shot-review/edge-report.json",
+    "outputs/v4-long-outlet/holdup-report.json",
+    "outputs/v4-positioning-20261126/comparison.json",
+    "outputs/v4-penalty-review/comparison.json",
+    "outputs/v4-colab-review-20261126/reports/a2e7ee0e15f8d1be25cb0b765535d2e278a4a2343d0502b7ed18ebeff6a2b6e4/report.md"
   ],
   "historicalArchives": [
     {
@@ -715,6 +730,24 @@
       "bytes": 2262746,
       "sha256": "0558576595e94c7f60d6438f57579508065fd84e8e1b3cbc0344cd6c84fac141",
       "scope": "source-delta-and-evidence"
+    },
+    {
+      "archive": "YFFM1-handoff-20261120-161546.zip",
+      "bytes": 4566209,
+      "sha256": "b20ac8c939addf97554bb3014bbe3a7b4d75cffd80b4cd31cb512dd0edd417da",
+      "scope": "source-delta-and-evidence"
+    },
+    {
+      "archive": "YFFM1-handoff-20261123-000819.zip",
+      "bytes": 5551035,
+      "sha256": "3c5393ea1d092edf2c71cf7607367bdbdf80fcfbc04506d3c7d2a8454ef118c9",
+      "scope": "source-delta-and-evidence"
+    },
+    {
+      "archive": "YFFM1-handoff-20261125-134622.zip",
+      "bytes": 6162478,
+      "sha256": "3f81cdee9a24f818a0430757bca5a4444fa6a656713db16035993ace921c1e89",
+      "scope": "source-delta-and-evidence"
     }
   ],
   "constraints": {
@@ -733,11 +766,13 @@
       "onlinePlayers": 10
     }
   },
-  "latestVerificationScope": "Stage 67 isolated release regression",
+  "latestVerificationScope": "Stage 70 targeted regression, browser motion and clean restore build",
   "latestVerification": {
-    "report": "outputs/tests/2026-11-20T08-12-26-374Z/report.json",
-    "testFiles": 17,
-    "passed": 287,
+    "reports": [
+      "outputs/tests/2026-11-26T15-15-07-995Z/report.json"
+    ],
+    "testFiles": 7,
+    "passed": 174,
     "failed": 0,
     "skipped": 0,
     "fullSuite": false
@@ -782,18 +817,19 @@
     "Hong Kong cloud validation and actual storage configuration unverified",
     "No production deployment or JSON-to-shards migration performed",
     "Synchronous saves still peak around 0.2 seconds",
-    "R04 four card-art candidates remain unapplied; positioning is manual"
+    "R04 four card-art candidates remain unapplied; positioning is manual",
+    "Monitor penalties and AI growth in new live seasons; compare actual match fitness and flank defense with Gemini paired replay."
   ],
   "archiveNote": "Apply to a clean checkout of baseCommit. Verify MANIFEST.json and sibling .sha256. The external LATEST.json additionally records the completed ZIP digest and size.",
-  "archive": "YFFM1-handoff-20261120-161546.zip",
+  "archive": "YFFM1-handoff-20261126-231952.zip",
   "v4ContinuousDevelopment": {
     "status": "paused",
     "instruction": "Continuous goal mode paused after the verified full season. Subsequent stages 57–63 were individually requested.",
     "roadmap": "30-V4-CONTINUOUS-ROADMAP-20261117.txt",
-    "workingStage": "Stage 66, V4 gameplay and integrated frontend polish",
+    "workingStage": "Stage 70, V4 .16 and China cards",
     "lastAcceptedVersion": "4.0.0-prototype.8",
     "productionChanged": true,
-    "workingNotes": "66-V4-AND-UI-20261119.txt",
+    "workingNotes": "70-V4-CHINA-CARDS-20261126.txt",
     "cloudScope": "User explicitly requested local verification first; do not connect to cloud host."
   },
   "v4SeasonRetentionAcceptance": {
@@ -871,10 +907,10 @@
     "productionEnabled": false
   },
   "classicBroadcast": {
-    "implementation": "67-CLUB-BROADCAST-20261120.txt",
+    "implementation": "69-PLAYTEST-AND-AI-CLUBS-20261125.txt",
     "statistics": [
       "possession",
-      "geometricEstimatedXg",
+      "calibratedEstimatedXg",
       "shots",
       "shotsOnTarget",
       "saves",
@@ -883,7 +919,7 @@
     ],
     "historyLongReviewRemoved": true,
     "keyEventReplay": "Released goal clips in the club history are retained only for the current day.",
-    "verification": "outputs/tests/2026-11-20T08-12-26-374Z/report.json"
+    "verification": "outputs/v4-playtest-20261125/keeper-fix/重跑报告.md"
   },
   "historicalVerificationThrough65": {
     "evidence": [
@@ -951,14 +987,31 @@
   },
   "handoffVerification": {
     "manifest": "MANIFEST.json",
-    "checksum": "YFFM1-handoff-20261120-161546.zip.sha256",
+    "checksum": "YFFM1-handoff-20261126-231952.zip.sha256",
     "restoreBase": "ef041486b123ff5f98bec527ce24fe574b682d29",
-    "sourceCommit": "752edbd33e2411b3956e82e18df71151231e82b9",
-    "pinnedEngineDigest": "88f7434f52cbb1b17f1660ac772509570f96d2c00d57c601dc61828232848e58"
+    "sourceCommit": "c77dbb2abe12a31aaa75f46d38b653c6c056d85c",
+    "pinnedEngineDigest": "f158d93ffe17b62f6c3be690b3149d69e68e4f5c6461bd4b90ab04d6b83136d3"
   },
-  "sourceCommit": "752edbd33e2411b3956e82e18df71151231e82b9",
-  "releaseTag": "yffm1-stage67-club-broadcast",
-  "sha256": "b20ac8c939addf97554bb3014bbe3a7b4d75cffd80b4cd31cb512dd0edd417da",
-  "bytes": 4566209,
-  "files": 252
+  "sourceCommit": "c77dbb2abe12a31aaa75f46d38b653c6c056d85c",
+  "releaseTag": "yffm1-stage70-v4.16-china-cards",
+  "workingTreeSnapshot": false,
+  "deploymentScope": "local-player-playtest-only",
+  "playtest": {
+    "world": "playtest-01",
+    "publicUrl": "https://yffm1-test.yellowdogsleague.online/versus/",
+    "localPort": 4338,
+    "snapshotRevision": 2610,
+    "snapshotRound": 14,
+    "stateAsOf": "2026-11-26T23:07:26.666000+08:00",
+    "managerClubs": [
+      "ChatGPT测试队",
+      "Gemini测试队"
+    ],
+    "start": "start-test.cmd",
+    "stop": "stop-test.cmd",
+    "seasonStatus": "completed"
+  },
+  "sha256": "811cb69e91db69e5f3476f4bc09fcaae6e1d37adc2bb9721d0a45bc90607be4a",
+  "bytes": 77445255,
+  "files": 1340
 }

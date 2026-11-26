@@ -1,3 +1,31 @@
+第 70 阶段 · 2026-11-26 · 本阶段入口
+引擎与参数调查　versus/v4-rollout/scheduled-kernel.json、scripts/v4-study.mjs、scripts/v4-study/、docs/V4-FULL-STUDY.md、V4-Colab.ipynb
+球员包和专属特性　data/china-player-catalog.json、versus/pack-odds.js、versus/v4/china-traits.js、versus/v4/china-trait-commentary.js、reference/china-player-pack/
+赛后伤停与教练　versus/league-service.js、versus/v4/injury.js、versus/public/coach-catalog.js、test/medical-injury.test.js
+强化仓库与合卡动画　versus/public/club-navigation.js、versus/public/app.js、versus/public/enhancement-interface.js、versus/public/enhancement-interface.css、versus/public/styles.css、scripts/verify-fusion-motion.mjs
+
+──────── 历史记录 ────────
+
+第 69 阶段 · 2026-11-25 · 按问题找入口
+测试服开关　start-test.cmd、stop-test.cmd、devtool/start-local-test.ps1、devtool/stop-local-test.ps1
+阵容与战术　versus/ai-match-tactics.js、versus/public/s4-card-priority.js、versus/public/coach-catalog.js、versus/v4-adapter/head-coach.js
+AI 卡库与选特性　versus/ai-development.js、versus/ai-trait-selection.js；历史修复工具在 scripts/
+主页、经营与医疗　versus/public/club-home-modular.js、versus/public/club-finance-rules.js、versus/public/loan-market-rules.js、versus/v4/injury.js
+V4 门前结算、xG 与赛事　versus/v4/engine.js、versus/v4-host/match-metrics.js、versus/v4-host/formal-schedule.js
+队徽　versus/cosmetic-items.js、versus/league-service.js、versus/public/assets/club-badges/openai.webp 和 google.webp
+Gemini 本季逐轮管理　.ai/gemini-season.ps1、.ai/gemini-live.ps1、.ai/gemini-rotation.mjs、.ai/gemini-base-schemes.json；.ai/gemini-roma.mjs 用于原次接管及回读。经理凭据由原测试机保管。
+
+──────── 历史记录 ────────
+
+第 68 阶段 · 按问题找入口
+属性评级与豁免规则　versus/public/s4-special-attributes.js
+卡片数据、战力和赛后结算　versus/s4-assets.js、versus/s4-balance.js、versus/league-service.js
+开场状态与比赛数据　versus/v4/kickoff-traits.js、versus/v4-adapter/compile-match.js
+卡面与悬浮窗　versus/public/player-card-shield.js、versus/public/app.js、versus/public/tactics-interface.css
+专项测试　test/player-card-shield.test.js、test/four-special-attributes.test.js、test/tactical-principles.test.js
+
+──────── 历史记录 ────────
+
 第 67 阶段 · 按问题找入口
 球员评分、转会和卡画　data/player-balance-bc-transfers-20261119.json、data/player-art-batches/published-profiles-20261120.json、versus/broadcast-card-art.js。
 俱乐部历史　versus/club-history.js、versus/public/club-history.js、versus/public/history-timeline.js。
