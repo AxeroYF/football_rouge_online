@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createEnhancementPresentation,createFusionWarehouseController} from '../versus/public/enhancement-interface.js';
+import {createEnhancementPresentation,createFusionWarehouseController,matchesEnhancementMaterial} from '../versus/public/enhancement-interface.js';
 import {createGameSettings,normalizeGameSettings,DEFAULT_GAME_SETTINGS} from '../versus/public/game-settings.js';
 
 function environment() {
@@ -8,6 +8,16 @@ function environment() {
   const timers = new Map(); let id = 0;
   return {document:doc, timers, setTimeout:fn => { timers.set(++id,fn); return id; }, clearTimeout:key => timers.delete(key)};
 }
+test('仓库按主卡的球员身份筛选，X 级主卡沿用同位置普通副卡规则', () => {
+  const player = {id:'p1',name:'同名',role:'ST'};
+  const other = {...player,id:'p2'};
+  const special = {...other,xPlayer:true};
+  assert.equal(matchesEnhancementMaterial(player,{...player}),true);
+  assert.equal(matchesEnhancementMaterial(player,other),false);
+  assert.equal(matchesEnhancementMaterial(special,other),true);
+  assert.equal(matchesEnhancementMaterial(special,{...other,role:'GK'}),false);
+  assert.equal(matchesEnhancementMaterial(special,special),false);
+});
 test('skipping an enhancement releases only the presentation wait and the next operation can animate', async () => {
   const env = environment(), effects = createEnhancementPresentation(env);
   effects.start(); const pending = effects.wait(1150);

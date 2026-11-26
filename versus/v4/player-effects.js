@@ -1,11 +1,11 @@
 import {evaluateTacticalBonds,applyTacticalBondBonuses} from '../public/tactical-bonds.js';
 import {clamp,clockSnapshot,distance} from './world.js';
 
-export const SUPPORTED_TRAIT_HOOKS=['attribute','allAttributes','fixedFitness','height','position','chemistry','affinityWildcard','injury','penaltyDraw','firstPenaltySave','redCardImmune','teamInjuryTransfer','teamLightningProtection','argentinaCount','spiritPossession','sponsorEntry','allInGamble','extraTimeRecovery','captainAmplify','nineDragonsCoffin'];
+export const SUPPORTED_TRAIT_HOOKS=['attribute','allAttributes','fixedFitness','height','position','chemistry','affinityWildcard','injury','penaltyDraw','firstPenaltySave','redCardImmune','teamInjuryTransfer','teamLightningProtection','argentinaCount','spiritPossession','sponsorEntry','allInGamble','extraTimeRecovery','captainAmplify','nineDragonsCoffin','chinaKungfu','wageDispute','redemption','warmupKing'];
 export const TRAIT_CONDITIONS=['weather','teamStyle','teamTactic','minuteGte','minuteLte','scoreState','activeRole','activeRoleNot','precipitationGte','roleIsWide','inExtraOrShootout'];
 const group=role=>role==='GK'?'GK':['CB','LB','RB','LWB','RWB'].includes(role)?'DEF':['ST','LW','RW'].includes(role)?'ATT':'MID';
 const includes=(values,value)=>(Array.isArray(values)?values:[values]).includes(value);
-function matches(when,context,p){
+export function matchesTraitCondition(when,context,p){
   if(!when)return true;
   if(when.inExtraOrShootout && !context.decidingPeriod)return false;
   if(when.weather&&!includes(when.weather,context.weather))return false;
@@ -26,11 +26,14 @@ export function refreshPlayerEffects(state,announce){
   for(const side of [0,1]){
     const team=state.input.teams[side],mode=state.activePlans[side],players=state.players.filter(p=>p.side===side),active=players.filter(p=>p.active);
     const context={minute,decidingPeriod:state.clock.period>2 || state.phase==='shootout' || Boolean(state.shootout),plan:team.sourcePlans[mode],scoreState:state.score[side]>state.score[1-side]?'leading':state.score[side]<state.score[1-side]?'trailing':'level',weather:state.input.environment?.weather??'sunny',precipitation:state.input.environment?.precipitation??0};
-    const rules=players.map(p=>(p.traitDefinitions??[]).flatMap(t=>(t.rules??[]).filter(r=>(r.hook!=='sponsorEntry'||p.sponsorEntry)&&matches(r.when,context,p)).map(r=>({traitId:t.id,...r}))));
+    const rules=players.map(p=>(p.traitDefinitions??[]).flatMap(t=>(t.rules??[]).filter(r=>(r.hook!=='sponsorEntry'||p.sponsorEntry)&&matchesTraitCondition(r.when,context,p)).map(r=>({traitId:t.id,...r}))));
     // Cache only stable effect inputs. Nearby chemistry depends on formation
     // anchors, not current positions, so refresh does not grant moving bonuses.
     const plan=context.plan;
-    const key=JSON.stringify([mode,context.scoreState,plan.style,plan.possessionStyle,plan.defensiveBlock,plan.transitionStyle,plan.duelIntensity,players.map((p,i)=>[p.key,p.active,p.sourceRole,p.anchor,rules[i]])]);
+    const coach = team.headCoach?.tacticEnabled ? team.headCoach.id : null;
+    const coachBonusActive = coach === 'ferguson' ? minute >= 75 && context.scoreState !== 'leading'
+      : coach === 'mourinho' ? context.scoreState === 'leading' : Boolean(coach);
+    const key=JSON.stringify([...(coach?[coachBonusActive]:[]),mode,context.scoreState,plan.style,plan.possessionStyle,plan.defensiveBlock,plan.transitionStyle,plan.duelIntensity,players.map((p,i)=>[p.key,p.active,p.sourceRole,p.anchor,rules[i]])]);
     state.effectKeys??=[null,null];if(state.effectKeys[side]===key)continue;state.effectKeys[side]=key;
     if (!players.some(p=>p.nineDragonsActive)) {
       const candidates=players.filter((p,i)=>p.active && rules[i].some(r=>r.hook==='nineDragonsCoffin'));
@@ -44,6 +47,12 @@ export function refreshPlayerEffects(state,announce){
     }
     players.forEach((p,i)=>{
       p.attributes={...p.baseAttributes};p.heightCm=p.baseHeightCm??p.heightCm;
+      if (coachBonusActive) {
+        for (const name of Object.keys(p.attributes)) {
+          const multiplier = (p.coachAttributeBonuses?.[name] ?? 1) * (p.coachAllAttributes ?? 1);
+          if (multiplier !== 1) p.attributes[name] = clamp(p.attributes[name] * multiplier,1,99);
+        }
+      }
       p.fixedFitness=null;p.injuryImmune=false;p.redCardImmune=false;p.injuryTransfer=false;p.lightningProtection=false;p.argentinaMinimum=0;p.penaltyDraw=null;p.firstPenaltySave=false;p.effectPositionRoles=[];p.utilityPlayer=false;
       for(const rule of rules[i]){
         if(rule.hook==='attribute')for(const [name,n] of Object.entries(rule.add??{}))p.attributes[name]=clamp((p.attributes[name]??50)+Number(n),1,99);

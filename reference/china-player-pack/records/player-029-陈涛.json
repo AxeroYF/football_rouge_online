@@ -1,0 +1,17 @@
+{
+  "name": "陈涛",
+  "page": "https://img1.xinmin.cn/dfsports/2020-06-01/A070601.pdf",
+  "url": "https://img1.xinmin.cn/dfsports/2020-06-01/A070601.pdf",
+  "sourceNote": "东方体育日报，2020-06-01，A7，陈涛身穿申花训练服的档案照。",
+  "source": "sources/029-陈涛-v2.jpg",
+  "file": "portraits/029-陈涛.webp",
+  "width": 1521,
+  "height": 1772,
+  "transparent": true,
+  "sha256": "491721d9e8dad778eee4d992a68d9d8721407bd974edf17fd9f95406cde90cb6",
+  "cardPosition": {
+    "xPercent": 49.5,
+    "yPercent": 42.3,
+    "widthPercent": 78.7
+  }
+}

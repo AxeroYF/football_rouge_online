@@ -191,6 +191,8 @@ const spiritPossession = {
   mode:"versus11", source:"ydl-custom", developerLabel:"YDL自定义正式卡",
 };
 
+export const KUNGFU_DRAFT_ID = "custom-912de687-9ab0-4da6-88f4-4d608a78681f";
+export const traitAllowsSeries = (trait, player) => !trait.exclusiveSeries || trait.exclusiveSeries === player?.cardSeries;
 const matchTraitCards = [
   {id:"all-in-gamble",name:"梭哈是一种智慧",rarity:"rare",
     summary:"开赛时各有50%概率使自身全属性提升或降低8%，结果维持至终场。",
@@ -212,6 +214,18 @@ const matchTraitCards = [
   {id:"nine-dragons-coffin",name:"九龙拉棺",rarity:"legendary",
     summary:"每队每场限一人，在场期间体能锁定100，全属性提升5%。正式联赛或冠军杯正常完赛后，本体卡基础总评永久降低1点，最低50。",
     rules:[{hook:"nineDragonsCoffin",multiply:1.05}]},
+  {id:"china-redemption",name:"脸都不要了",rarity:"epic",exclusiveSeries:"china",
+    summary:"中国球员全位置。该卡上一次出场的联赛或冠军杯净负至少3球，本场知耻后勇：全属性+10%，再加侵略性15、投入15、纪律-15。",
+    rules:[{hook:"redemption"}]},
+  {id:"china-warmup-king",name:"热身赛之王",rarity:"epic",exclusiveSeries:"china",
+    summary:"中国球员全位置。友谊赛、AI训练赛及玩家镜像赛全属性+20%，射门更精准。",
+    rules:[{hook:"warmupKing"}]},
+  {id:KUNGFU_DRAFT_ID,name:"中国功夫",rarity:"epic",exclusiveSeries:"china",
+    summary:"中国球员专属。每名持有者每场有25%机会在场上踢伤一名随机对手，自己伤退并固定伤停2场。双方合计最多触发2人。",
+    rules:[{hook:"chinaKungfu"}]},
+  {id:"china-wage-dispute",name:"讲奉献越讲越宽",rarity:"epic",exclusiveSeries:"china",
+    summary:"中国球员全位置。正式联赛或冠军杯每名首发持有者增加8%欠薪、2%罢工概率，两者互斥，总概率封顶100%并保持4:1。完赛欠薪返还全队实付工资，罢工返还三倍，随机三张本队首发卡基础总评永久-1，最低50。",
+    rules:[{hook:"wageDispute"}]},
 ].map(card=>({category:"custom",eligibleRoleGroups:["ANY"],tags:["match"],polarity:"mixed",...card,
   dropWeight:1,maxLevel:1,mode:"versus11",source:"ydl-custom",developerLabel:"YDL自定义正式卡"}));
 

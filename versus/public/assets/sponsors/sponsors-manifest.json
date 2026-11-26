@@ -1,17 +1,233 @@
 {
-  "status": "asset-only",
-  "integrated": false,
-  "updatedAt": "2026-08-22",
+  "status": "commercial-v2",
+  "integrated": true,
+  "updatedAt": "2026-11-21",
   "sponsors": [
-    { "id": "microsoft", "nameZh": "微软", "nameEn": "Microsoft", "icon": "microsoft.svg", "source": "https://commons.wikimedia.org/wiki/File:Microsoft_logo_(2012).svg" },
-    { "id": "apple", "nameZh": "苹果", "nameEn": "Apple", "icon": "apple.svg", "source": "https://cdn.simpleicons.org/apple" },
-    { "id": "emirates", "nameZh": "阿联酋航空", "nameEn": "Emirates", "icon": "emirates.svg", "source": "https://cdn.simpleicons.org/emirates" },
-    { "id": "nike", "nameZh": "耐克", "nameEn": "Nike", "icon": "nike.svg", "source": "https://cdn.simpleicons.org/nike" },
-    { "id": "adidas", "nameZh": "阿迪达斯", "nameEn": "Adidas", "icon": "adidas.svg", "source": "https://cdn.simpleicons.org/adidas" },
-    { "id": "jissbon", "nameZh": "杰士邦", "nameEn": "Jissbon", "icon": "jissbon.png", "source": "http://www.jissbon.com/theme/img/logo-black2.png" },
-    { "id": "samsung", "nameZh": "三星", "nameEn": "Samsung", "icon": "samsung.svg", "source": "https://cdn.simpleicons.org/samsung" },
-    { "id": "sony", "nameZh": "索尼", "nameEn": "Sony", "icon": "sony.svg", "source": "https://cdn.simpleicons.org/sony" },
-    { "id": "mizuno", "nameZh": "美津浓", "nameEn": "Mizuno", "icon": "mizuno.svg", "source": "https://commons.wikimedia.org/wiki/File:MIZUNO_logo.svg" },
-    { "id": "zhuren-kabushiki-kaisha", "nameZh": "主任株式会社", "nameEn": "Zhuren Kabushiki Kaisha", "icon": "zhuren-kabushiki-kaisha.png", "original": "zhuren-kabushiki-kaisha.ico", "source": "user-provided" }
+    {
+      "id": "microsoft",
+      "nameZh": "微软",
+      "nameEn": "Microsoft",
+      "icon": "microsoft.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:Microsoft_logo_(2012).svg",
+      "tier": "T4",
+      "placeholder": false
+    },
+    {
+      "id": "apple",
+      "nameZh": "苹果",
+      "nameEn": "Apple",
+      "icon": "apple.svg",
+      "source": "https://cdn.simpleicons.org/apple",
+      "tier": "T4",
+      "placeholder": false
+    },
+    {
+      "id": "emirates",
+      "nameZh": "阿联酋航空",
+      "nameEn": "Emirates",
+      "icon": "emirates.svg",
+      "source": "https://cdn.simpleicons.org/emirates",
+      "tier": "T4",
+      "placeholder": false
+    },
+    {
+      "id": "nike",
+      "nameZh": "耐克",
+      "nameEn": "Nike",
+      "icon": "nike.svg",
+      "source": "https://cdn.simpleicons.org/nike",
+      "tier": "T3",
+      "placeholder": false
+    },
+    {
+      "id": "adidas",
+      "nameZh": "阿迪达斯",
+      "nameEn": "Adidas",
+      "icon": "adidas.svg",
+      "source": "https://cdn.simpleicons.org/adidas",
+      "tier": "T3",
+      "placeholder": false
+    },
+    {
+      "id": "jissbon",
+      "nameZh": "杰士邦",
+      "nameEn": "Jissbon",
+      "icon": "jissbon.png",
+      "source": "http://www.jissbon.com/theme/img/logo-black2.png",
+      "tier": "T1",
+      "placeholder": false
+    },
+    {
+      "id": "samsung",
+      "nameZh": "三星",
+      "nameEn": "Samsung",
+      "icon": "samsung.svg",
+      "source": "https://cdn.simpleicons.org/samsung",
+      "tier": "T3",
+      "placeholder": false
+    },
+    {
+      "id": "sony",
+      "nameZh": "索尼",
+      "nameEn": "Sony",
+      "icon": "sony.svg",
+      "source": "https://cdn.simpleicons.org/sony",
+      "tier": "T3",
+      "placeholder": false
+    },
+    {
+      "id": "mizuno",
+      "nameZh": "美津浓",
+      "nameEn": "Mizuno",
+      "icon": "mizuno.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:MIZUNO_logo.svg",
+      "tier": "T2",
+      "placeholder": false
+    },
+    {
+      "id": "zhuren",
+      "nameZh": "主任株式会社",
+      "nameEn": "Zhuren Kabushiki Kaisha",
+      "icon": "zhuren-kabushiki-kaisha.png",
+      "original": "zhuren-kabushiki-kaisha.ico",
+      "source": "user-provided",
+      "tier": "T1",
+      "placeholder": false
+    },
+    {
+      "id": "umbro",
+      "nameZh": "茵宝",
+      "nameEn": "UMBRO",
+      "tier": "T1",
+      "icon": "umbro.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/umbro.svg"
+    },
+    {
+      "id": "kappa",
+      "nameZh": "卡帕",
+      "nameEn": "KAPPA",
+      "tier": "T1",
+      "icon": "kappa.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/kappa.svg"
+    },
+    {
+      "id": "castrol",
+      "nameZh": "嘉实多",
+      "nameEn": "CASTROL",
+      "tier": "T1",
+      "icon": "castrol.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/castrol-1.svg"
+    },
+    {
+      "id": "puma",
+      "nameZh": "彪马",
+      "nameEn": "PUMA",
+      "tier": "T2",
+      "icon": "puma.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/puma.svg"
+    },
+    {
+      "id": "newbalance",
+      "nameZh": "新百伦",
+      "nameEn": "NEW BALANCE",
+      "tier": "T2",
+      "icon": "newbalance.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/new-balance-2.svg"
+    },
+    {
+      "id": "heineken",
+      "nameZh": "喜力",
+      "nameEn": "HEINEKEN",
+      "tier": "T2",
+      "icon": "heineken.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/heineken-1.svg"
+    },
+    {
+      "id": "coca-cola",
+      "nameZh": "可口可乐",
+      "nameEn": "COCA-COLA",
+      "tier": "T2",
+      "icon": "coca-cola.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/coca-cola-2021.svg"
+    },
+    {
+      "id": "toyota",
+      "nameZh": "丰田",
+      "nameEn": "TOYOTA",
+      "tier": "T2",
+      "icon": "toyota.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/toyota-1.svg"
+    },
+    {
+      "id": "redbull",
+      "nameZh": "红牛",
+      "nameEn": "RED BULL",
+      "tier": "T3",
+      "icon": "redbull.svg",
+      "placeholder": false,
+      "source": "https://cdn.jsdelivr.net/npm/simple-icons@12/icons/redbull.svg"
+    },
+    {
+      "id": "etihad",
+      "nameZh": "阿提哈德航空",
+      "nameEn": "ETIHAD",
+      "tier": "T3",
+      "icon": "etihad.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/etihad-airways-1.svg"
+    },
+    {
+      "id": "spotify",
+      "nameZh": "声田",
+      "nameEn": "SPOTIFY",
+      "tier": "T3",
+      "icon": "spotify.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/spotify-2.svg"
+    },
+    {
+      "id": "visa",
+      "nameZh": "维萨",
+      "nameEn": "VISA",
+      "tier": "T3",
+      "icon": "visa.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/visa-10.svg"
+    },
+    {
+      "id": "qatar-airways",
+      "nameZh": "卡塔尔航空",
+      "nameEn": "QATAR",
+      "tier": "T4",
+      "icon": "qatar-airways.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/qatar-airways-1.svg"
+    },
+    {
+      "id": "porsche",
+      "nameZh": "保时捷",
+      "nameEn": "PORSCHE",
+      "tier": "T4",
+      "icon": "porsche.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/porsche-6.svg"
+    },
+    {
+      "id": "rolex",
+      "nameZh": "劳力士",
+      "nameEn": "ROLEX",
+      "tier": "T4",
+      "icon": "rolex.svg",
+      "placeholder": false,
+      "source": "https://cdn.worldvectorlogo.com/logos/rolex.svg"
+    }
   ]
 }

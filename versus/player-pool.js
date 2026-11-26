@@ -3,6 +3,7 @@ import { LEGEND_PROFILES } from "../shared/football/legends.js";
 import { legendAbilityForName } from "./legend-abilities.js";
 import { S4_PLAYER_DATABASE } from "./player-pool-s4-generated.js";
 import { S4_DLC_PLAYER_DATABASE } from "./player-pool-s4-dlc-generated.js";
+import chinaCatalog from '../data/china-player-catalog.json' with {type:'json'};
 import { isXPlayer, X_PLAYER_BY_ID, X_PLAYERS } from "./x-player-pool.js";
 import { FINAL_GAME_ATTRIBUTE_BASIS, REFERENCE_ATTRIBUTE_BASIS, TARGET_SCALED_ATTRIBUTE_BASIS } from '../shared/football/player-source-attributes.js';
 
@@ -179,11 +180,21 @@ for (const player of Object.values(grouped).flat()) {
 export const REAL_PLAYER_POOLS = Object.freeze(Object.fromEntries(
   expectedPools.map((pool) => [pool, grouped[pool]]),
 ));
-export const REAL_PLAYERS = [...Object.values(REAL_PLAYER_POOLS).flat(), ...X_PLAYERS];
+export const CHINA_PLAYERS = chinaCatalog.map(p => ({
+  ...buildPlayer({id:p.id,sourceId:p.id,displayNameZh:p.name,sourceName:'',role:p.role,secondaryRole:p.secondaryRole,
+    pool:roleGroup(p.role),nationality:'中国',club:p.club,suggestedGrade:p.grade,suggestedOverall:p.overall,
+    referenceOverall:p.overall,attributes:p.attributes,attributeBasis:FINAL_GAME_ATTRIBUTE_BASIS,sourceDataset:'china-series'},0),
+  cardSeries:'china',chinaPackGrade:p.grade,specialWeights:p.specialWeights,cardProfile:p.cardProfile,archetype:p.style,
+}));
+export const REAL_PLAYERS = [...Object.values(REAL_PLAYER_POOLS).flat(), ...X_PLAYERS, ...CHINA_PLAYERS];
 export const REAL_PLAYER_BY_ID = { ...Object.fromEntries(REAL_PLAYERS.map((player) => [player.id, player])), ...X_PLAYER_BY_ID };
 
 export function isS4Legend(player) {
   return player?.grade === "S";
+}
+
+export function hasSharedS4Rights(player) {
+  return isS4Legend(player) || player?.cardSeries === 'china';
 }
 
 export { isXPlayer, X_PLAYERS };
@@ -195,7 +206,7 @@ export function moveRealPlayerToPool(player, pool) {
     const index = players.findIndex((candidate) => candidate.id === player.id);
     if (index >= 0) players.splice(index, 1);
   }
-  REAL_PLAYER_POOLS[pool].push(player);
+  if (player.cardSeries !== "china") REAL_PLAYER_POOLS[pool].push(player);
   player.pool = pool;
   return player;
 }

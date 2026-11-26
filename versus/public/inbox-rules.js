@@ -9,6 +9,7 @@ export const INBOX_TYPE_META = Object.freeze({
   reward:{label:'阶段奖励',category:'rewards'}, prediction:{label:'比赛预测',category:'rewards'},
   'prediction-share':{label:'系统收益均分',category:'rewards'}, 'mirror-settlement':{label:'镜像收益',category:'rewards'},
   'mirror-batch-report':{label:'镜像模拟',category:'competition'}, 'trait-compensation':{label:'特性补偿',category:'rewards'},
+  'loan-offer':{label:'租借报价',category:'trades'},
   transfer:{label:'转会消息',category:'trades'}, 'trade-offer':{label:'交易报价',category:'trades'},
   'trade-result':{label:'交易结果',category:'trades'}, 'trade-public':{label:'重要转会',category:'trades'},
   notice:{label:'联赛通知',category:'announcements'}, announcement:{label:'全服公告',category:'announcements'},

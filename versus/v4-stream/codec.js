@@ -1,20 +1,29 @@
 export const STREAM_FORMAT='yffm-v4-stream-1';
 const copy=value=>structuredClone(value);
 const dangerous=new Set(['__proto__','prototype','constructor']);
-const sameShape=(a,b)=>a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)&&
-  JSON.stringify(Object.keys(a))===JSON.stringify(Object.keys(b));
 
 // Independent packets: one complete frame followed by path-indexed deltas.
 // This is a presentation codec, never a resumable simulation checkpoint.
 export function encodeFrames(frames){
   const paths=[],ids=new Map(),deltas=[];
-  const pathId=path=>{const key=JSON.stringify(path);if(!ids.has(key)){ids.set(key,paths.length);paths.push(path);}return ids.get(key);};
-  const diff=(a,b,path,out)=>{
+  const path=[];
+  const pathId=()=>{const key=JSON.stringify(path);if(!ids.has(key)){ids.set(key,paths.length);paths.push([...path]);}return ids.get(key);};
+  const diff=(a,b,out)=>{
     if(Object.is(a,b))return;
-    if(sameShape(a,b)){for(const key of Object.keys(b))diff(a[key],b[key],[...path,Array.isArray(b)?Number(key):key],out);}
-    else out.push(pathId(path),copy(b));
+    if(a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)){
+      const keys=Object.keys(b),prior=Object.keys(a);
+      if(keys.length===prior.length&&keys.every((key,i)=>key===prior[i])){
+        const array=Array.isArray(b);
+        for(const key of keys){
+          if(Object.is(a[key],b[key]))continue;
+          path.push(array?Number(key):key);diff(a[key],b[key],out);path.pop();
+        }
+        return;
+      }
+    }
+    out.push(pathId(),b!==null&&typeof b==='object'?copy(b):b);
   };
-  for(let i=1;i<frames.length;i++){const changes=[];diff(frames[i-1],frames[i],[],changes);deltas.push(changes);}
+  for(let i=1;i<frames.length;i++){const changes=[];diff(frames[i-1],frames[i],changes);deltas.push(changes);}
   return {first:frames.length?copy(frames[0]):null,paths,deltas};
 }
 
@@ -52,8 +61,17 @@ export function publicFrame(frame,ownerSide=null){
 }
 export function publicEvent(event,ownerSide=null){
   if((ownerSide===null||event.side!==ownerSide)&&['tacticalPlanChanged','pressCoordination','pressBeaten','overlapCoordination','coverReleased','transition','transitionEnd','playerEffectsChanged'].includes(event.type))return null;
-  const keys=['id','time','tick','type','actor','side','position','score','clock','text','scoringSide','traitOpening','sponsorGoal','ownGoal','special','restartType','yellowCards'];
+  const keys=['id','time','tick','type','actor','side','position','score','clock','text','scoringSide','traitOpening','traitNarration','sponsorGoal','ownGoal','special','restartType','yellowCards'];
   const out=Object.fromEntries(keys.filter(key=>Object.hasOwn(event,key)).map(key=>[key,copy(event[key])]));
+  if(event.type==='shot'&&event.target)out.aimInside=Math.abs(event.target.y-34)<=3.66&&(event.target.z??0)<=2.44;
+  if(['goal','save','parry'].includes(event.type)&&Number.isInteger(event.decisionId))out.sourceShotId=event.decisionId;
+  if(event.type==='shot'&&event.shotContext){
+    out.shotContext={keeperInReach:event.shotContext.keeperInReach,defenderInReach:event.shotContext.defenderInReach,
+      coverage:event.shotContext.coverage??event.opportunity?.keeperCoverage??.5,
+      pressure:event.shotContext.pressure??event.opportunity?.pressureDistance??event.execution?.pressureDistance??3,
+      blockers:event.shotContext.blockers??event.opportunity?.blockers?.length??0};
+    if(event.bodyPart)out.bodyPart=event.bodyPart;
+  }
   if(event.traitOpening)out.level=event.level;
   if(['substitution','emergencyKeeper'].includes(event.type)&&event.departed)out.departed=event.departed;
   if(event.type==='goal')for(const key of ['assistId','bodyPart','keeperKey'])

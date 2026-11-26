@@ -12,18 +12,22 @@ export function planMatchIncidents(state) {
   if(env.weather==='superStorm')due.push({type:'stormStop',at:minute(rules.stormStop.minimum,rules.stormStop.maximum)});
   if(env.weather!=='sunny'&&roll()<rules.weatherNotice)due.push({type:'weather',at:0});
   if(roll()<rules.ownGoal)due.push({type:'backpass',at:minute(8,80)});
-  if(roll()<rules.blackWhistle)due.push({type:'blackWhistle',at:minute(1,89)});
+  const whistleWeights=state.input.teams.map(t=>t.headCoach?.tacticEnabled ? t.headCoach.blackWhistleWeight ?? 1 : 1);
+  const boostedChance=Math.min(.65,rules.blackWhistle*Math.max(...whistleWeights));
+  if(roll()<Math.max(rules.blackWhistle,boostedChance))due.push({type:'blackWhistle',at:minute(1,89)});
   due.push({type:'brawl',at:minute(rules.brawl.minimumMinute,rules.brawl.maximumMinute)});
   // Legacy rates are per 30 football seconds. Lightning is limited to one strike.
   let lightning=false;
+  const injuryScale=Math.max(1,...state.players.map(p=>p.injuryRateMultiplier ?? 1));
+  const storm=['storm','superStorm'].includes(env.weather);
   for(let slot=1;slot<=180;slot++){
-    if(!lightning&&roll()<env.weatherEvent){
-      lightning=['storm','superStorm'].includes(env.weather);
+    if(!lightning&&roll()<env.weatherEvent*(storm?1:injuryScale)){
+      lightning=storm;
       due.push({type:lightning?'lightning':'weatherInjury',at:slot/2});
     }
-    if(roll()<rules.injury*rules.highPress.maximumMultiplier)due.push({type:'matchInjury',at:slot/2});
+    if(roll()<rules.injury*rules.highPress.maximumMultiplier*injuryScale)due.push({type:'matchInjury',at:slot/2});
   }
-  return {due:due.sort((a,b)=>a.at-b.at),cursor:0,backpass:false};
+  return {due:due.sort((a,b)=>a.at-b.at),cursor:0,backpass:false,injuryScale};
 }
 
 export function runMatchIncidents(match,actions) {
@@ -42,9 +46,15 @@ export function runMatchIncidents(match,actions) {
     if(type==='weather'){emit(match,'weather',null,{text:env.name+'影响传球、接球和跑动体能。'});continue;}
     if(type==='backpass'){plan.backpass=true;continue;}
     if(type==='blackWhistle'){
-      const counts=teams.map(team=>Math.max(team.filter(p=>['阿根廷','Argentina'].includes(p.nationality)).length,...team.map(p=>p.argentinaMinimum??0)));
-      if(counts[0]===counts[1])continue;
-      const side=counts[0]>counts[1]?0:1,eligible=teams[1-side].filter(p=>!p.redCardImmune);
+      const bw=s.input.teams.map(t=>t.headCoach?.tacticEnabled ? t.headCoach.blackWhistleWeight ?? 1 : 1);
+      let side=-1;
+      if(bw[0]!==bw[1])side=bw[0]>bw[1]?0:1;
+      else{
+        const counts=teams.map(team=>Math.max(team.filter(p=>['阿根廷','Argentina'].includes(p.nationality)).length,...team.map(p=>p.argentinaMinimum??0)));
+        if(counts[0]===counts[1])continue;
+        side=counts[0]>counts[1]?0:1;
+      }
+      const eligible=teams[1-side].filter(p=>!p.redCardImmune);
       const offender=pick(eligible.filter(p=>p.role!=='GK'))??pick(eligible);
       emit(match,'blackWhistle',null,{side,text:s.input.teams[side].name+'获得争议点球判罚。'});
       if(offender&&teams[1-side].length>7)dismiss(match,offender,'争议判罚直接红牌');
@@ -86,10 +96,14 @@ export function runMatchIncidents(match,actions) {
     }
     const victim=pick(candidates.filter(p=>!p.injuryImmune));
     if(!victim){if(type==='lightning')emit(match,'lightning',null,{text:'球场遭遇雷击，场上球员无人受伤。'});continue;}
+    if(type!=='lightning'){
+      const chance=(victim.injuryRateMultiplier ?? 1)/(plan.injuryScale ?? 1);
+      if(chance<1 && roll()>=chance)continue;
+    }
     const message=type==='lightning'?'被雷电击中':type==='weatherInjury'?'受'+env.name+'影响受伤':'在无对抗跑动中受伤';
     emit(match,type==='matchInjury'?'matchInjury':type,victim,{text:victim.name+message+'，比赛暂停。'});
     if(s.phase==='playing')awardRestart(match,'indirectFreeKick',s.lastOwner,s.ball,'比赛因伤暂停');
-    injurePlayer(match,victim,{cause:type,injuryRounds:type==='lightning'?2:1});
+    injurePlayer(match,victim,{cause:type});
     if(s.phase==='finished')return;
   }
 }

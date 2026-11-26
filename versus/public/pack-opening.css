@@ -1,28 +1,26 @@
 /* Rougelite 0bdeaa8 inventory.css: original meteor/reveal/selection timings.
    Only the opening scene is restyled; pack artwork and game rules stay in YFFM1. */
-.league-dialog-overlay#league-dialog-overlay.rougelite-pack-overlay{padding:16px;place-items:center;background:#020605;backdrop-filter:none;overflow:hidden}
-#league-dialog-overlay.rougelite-pack-overlay>.league-dialog{position:relative;isolation:isolate;display:flex;flex-direction:column;width:min(1160px,100%);height:min(900px,calc(100dvh - 32px));max-width:100%;max-height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;color:#eef5ed;background:radial-gradient(ellipse at 50% 48%,rgba(21,67,52,.32),transparent 46%),linear-gradient(145deg,#020706,#07120e 58%,#010302);box-shadow:none;overflow:hidden}
+.league-dialog-overlay#league-dialog-overlay.rougelite-pack-overlay{padding:16px;place-items:center;background:#0B0F17;backdrop-filter:none;overflow:hidden}
+#league-dialog-overlay.rougelite-pack-overlay>.league-dialog{position:relative;isolation:isolate;display:flex;flex-direction:column;width:min(1160px,100%);height:min(900px,calc(100dvh - 32px));max-width:100%;max-height:100%;min-height:0;margin:0;padding:0;border:0;border-radius:0;color:#eef5ed;background:radial-gradient(ellipse at 50% 48%,rgba(30,41,59,.32),transparent 46%),linear-gradient(145deg,#0B0F17,#0B0F17 58%,#010302);box-shadow:none;overflow:hidden}
 #league-dialog-overlay.rougelite-pack-overlay>.league-dialog:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.18) 62%,rgba(0,0,0,.82) 100%)}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header]{position:relative;z-index:5;flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 24px;border:0;background:transparent;color:#eef5ed}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] h2{margin:6px 0;color:#f5ebce;font-size:24px}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] small{color:#d6b765;letter-spacing:.12em}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] p{margin:0;color:#a9bdb2;font-size:12px;line-height:1.6}
-#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] .icon-button{flex:none;border-color:#87947877;color:#f5ebce;background:#14231d}
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] .icon-button{flex:none;border-color:#87947877;color:#f5ebce;background:#182234}
 #league-dialog-overlay.rougelite-pack-overlay .pack-opening-header-controls{display:flex;align-items:flex-start;justify-content:flex-end;gap:12px}
-#league-dialog-overlay.rougelite-pack-overlay .pack-opening-motion{display:grid;grid-template-columns:auto auto;align-items:center;gap:4px 8px;font-size:12px;color:#e2d7b6}
-#league-dialog-overlay.rougelite-pack-overlay .pack-opening-motion select{min-height:36px;max-width:130px;border:1px solid #87947877;border-radius:6px;padding:4px 8px;color:#f5ebce;background:#14231d;font:inherit}
-#league-dialog-overlay.rougelite-pack-overlay .pack-opening-motion [data-pack-opening-motion-status]{grid-column:1/-1;font-size:11px;letter-spacing:0;color:#a9bdb2}
-@media(max-width:520px){#league-dialog-overlay.rougelite-pack-overlay .pack-opening-header-controls{gap:8px}#league-dialog-overlay.rougelite-pack-overlay .pack-opening-motion{grid-template-columns:1fr}#league-dialog-overlay.rougelite-pack-overlay .pack-opening-motion>span{display:none}#league-dialog-overlay.rougelite-pack-overlay .pack-opening-motion select{max-width:110px;min-height:44px}#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] .icon-button{min-width:44px;min-height:44px}}
+@media(max-width:520px){#league-dialog-overlay.rougelite-pack-overlay .pack-opening-header-controls{gap:8px}#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] .icon-button{min-width:44px;min-height:44px}}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-content]{position:relative;z-index:4;display:flex;align-items:center;justify-content:center;flex:1;min-height:0;width:100%;overflow:hidden}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions]{position:relative;z-index:5;flex:none;min-height:82px;padding:12px 24px 18px;text-align:center;color:#e2d7b6}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions] p{margin:0 0 10px;font-size:12px;line-height:1.6}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions]>div{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
-#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions] button{min-height:42px;padding:8px 18px;border:1px solid #bba363;border-radius:8px;background:#263c2e;color:#f0e6c8;font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation}
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions] button{min-height:42px;padding:8px 18px;border:1px solid #bba363;border-radius:8px;background:#1E293B;color:#f0e6c8;font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation}
 #league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions] button:disabled{opacity:.5;cursor:default}
 #league-dialog-overlay.rougelite-pack-overlay .inventory-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,290px));justify-content:center;align-content:center;align-items:start;gap:clamp(18px,3vw,38px);width:min(1040px,calc(100% - 48px));height:100%;padding:18px 0;overflow:auto;overscroll-behavior:contain;perspective:1200px}
 #league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card{min-width:0;opacity:1;transform-style:preserve-3d;filter:drop-shadow(0 24px 28px rgba(0,0,0,.7))}
 #league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card .s4-player-card{display:block;min-height:0;width:100%;height:auto;aspect-ratio:4/5;animation:none}
-#league-dialog-overlay.rougelite-pack-overlay .s4-player-card:hover{transform:none}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card .s4-player-card:hover{transform:none}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.is-awaiting-reveal,
 #league-dialog-overlay.rougelite-pack-overlay.is-preparing .inventory-choice-card{opacity:0;animation:none}
 #league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.is-revealing{opacity:0;animation:inventory-card-reveal .9s cubic-bezier(.18,.75,.2,1) both;animation-delay:calc(100ms + var(--reveal-index)*180ms)}
 #league-dialog-overlay.rougelite-pack-overlay .inventory-owned-status{min-height:20px;margin:8px 0 0;text-align:center;color:#b3c7ba;font-size:12px;line-height:1.5}
@@ -53,3 +51,221 @@
 #league-dialog-overlay.rougelite-pack-overlay[data-pack-motion-active="false"] :is(.inventory-choice-card,.inventory-acquired-card){animation:none!important;transform:none}
 #league-dialog-overlay.rougelite-pack-overlay[data-pack-motion-active="false"] .inventory-choice-card.is-revealing{opacity:1}
 #league-dialog-overlay.rougelite-pack-overlay[data-pack-motion-active="false"] .inventory-choice-card.is-pack-muted{opacity:.28}
+
+/* Pack Opening V2: Tactical Slate Palette, Grade-Aware Meteors & Burst, 3D Flip-In, Hover Lift & Designated Filter */
+#league-dialog-overlay.rougelite-pack-overlay > .league-dialog {
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #f8fafc;
+  background:
+    radial-gradient(ellipse at 50% 42%, var(--stage-tier-glow, rgba(16, 185, 129, 0.2)), transparent 56%),
+    linear-gradient(155deg, #0b0f17, #0e1626 60%, #070b12);
+}
+#league-dialog-overlay.rougelite-pack-overlay[data-pack-tier="s"] > .league-dialog {
+  --stage-tier-glow: rgba(245, 158, 11, 0.28);
+  border-color: rgba(245, 158, 11, 0.42);
+}
+#league-dialog-overlay.rougelite-pack-overlay[data-pack-tier="a"] > .league-dialog {
+  --stage-tier-glow: rgba(16, 185, 129, 0.24);
+  border-color: rgba(16, 185, 129, 0.36);
+}
+#league-dialog-overlay.rougelite-pack-overlay[data-pack-tier="b"] > .league-dialog {
+  --stage-tier-glow: rgba(203, 213, 225, 0.2);
+}
+
+#league-dialog-overlay.rougelite-pack-overlay .pack-burst-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(16, 185, 129, 0.52), transparent 62%);
+}
+#league-dialog-overlay.rougelite-pack-overlay[data-pack-tier="s"] .pack-burst-flash {
+  background: radial-gradient(circle at 50% 48%, rgba(251, 191, 36, 0.72), transparent 64%);
+}
+#league-dialog-overlay.rougelite-pack-overlay[data-pack-tier="b"] .pack-burst-flash {
+  background: radial-gradient(circle at 50% 48%, rgba(203, 213, 225, 0.58), transparent 62%);
+}
+#league-dialog-overlay.rougelite-pack-overlay[data-pack-tier="b"] .inventory-opening-meteors i {
+  background: linear-gradient(to top, transparent, #94a3b833 20%, #e2e8f0 78%, #f8fafc);
+  box-shadow: 0 0 7px #e2e8f0b3, 0 0 19px #94a3b84d;
+}
+#league-dialog-overlay.rougelite-pack-overlay.is-bursting .pack-burst-flash {
+  animation: yffm-pack-burst 0.55s ease-out forwards;
+}
+#league-dialog-overlay.rougelite-pack-overlay[data-pack-motion-active="false"] .pack-burst-flash {
+  display: none;
+}
+@keyframes yffm-pack-burst {
+  0% { opacity: 0; transform: scale(0.45); }
+  30% { opacity: 0.92; transform: scale(1.04); }
+  100% { opacity: 0; transform: scale(1.36); }
+}
+
+#league-dialog-overlay.rougelite-pack-overlay[data-pack-tier="s"] .inventory-opening-meteors i {
+  background: linear-gradient(to top, transparent 0%, rgba(245, 158, 11, 0.24) 24%, rgba(253, 230, 138, 0.95) 82%, #fffbeb 100%);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.8), 0 0 18px rgba(245, 158, 11, 0.35);
+}
+
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] {
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] h2 {
+  color: #f8fafc;
+  font-size: 21px;
+  font-weight: 800;
+}
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] small {
+  color: #fbbf24;
+  font-weight: 800;
+}
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] p {
+  color: #94a3b8;
+}
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-header] .icon-button {
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f8fafc;
+  background: #182234;
+}
+
+#league-dialog-overlay.rougelite-pack-overlay .pack-choice-stage {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+}
+#league-dialog-overlay.rougelite-pack-overlay .pack-designated-tools {
+  width: 100%;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  background: rgba(17, 24, 39, 0.72);
+  flex: none;
+}
+#league-dialog-overlay.rougelite-pack-overlay .pack-designated-tools input {
+  height: 34px;
+  min-width: 200px;
+  flex: 1 1 220px;
+  max-width: 320px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: #0b0f17;
+  color: #f8fafc;
+  font-size: 12px;
+}
+#league-dialog-overlay.rougelite-pack-overlay .pack-designated-pos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#league-dialog-overlay.rougelite-pack-overlay .pack-designated-pos button {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: #182234;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#league-dialog-overlay.rougelite-pack-overlay .pack-designated-pos button.is-active {
+  background: rgba(16, 185, 129, 0.2);
+  border-color: #10b981;
+  color: #34d399;
+}
+
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card {
+  transition: transform 0.24s cubic-bezier(0.2, 0.85, 0.3, 1), filter 0.24s ease, opacity 0.22s ease;
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card[hidden] {
+  display: none;
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-grid:has(+ [data-pack-filter-empty]:not([hidden])) {
+  display: none;
+}
+@media (max-width: 520px) {
+  #league-dialog-overlay.rougelite-pack-overlay .inventory-choice-grid,
+  #league-dialog-overlay.rougelite-pack-overlay .inventory-choice-grid.is-designated {
+    padding-top: 26px;
+  }
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card:hover:not(.is-pack-muted):not(.is-pack-preview-muted) {
+  transform: translateY(-10px) scale(1.035);
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.grade-s:hover,
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.grade-s.is-pack-preview {
+  filter: drop-shadow(0 0 22px rgba(245, 158, 11, 0.65)) drop-shadow(0 22px 26px rgba(0, 0, 0, 0.65));
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.grade-a:hover,
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.grade-a.is-pack-preview {
+  filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.55)) drop-shadow(0 22px 26px rgba(0, 0, 0, 0.65));
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.grade-b:hover,
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.grade-b.is-pack-preview {
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.48)) drop-shadow(0 22px 26px rgba(0, 0, 0, 0.65));
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.is-pack-preview {
+  transform: translateY(-12px) scale(1.05);
+  z-index: 3;
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-choice-card.is-pack-preview-muted {
+  opacity: 0.42;
+  filter: saturate(0.45);
+  transform: scale(0.96) translateY(6px);
+}
+
+#league-dialog-overlay.rougelite-pack-overlay .inventory-owned-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(24, 34, 52, 0.9);
+  color: #cbd5e1;
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-owned-pill.is-new {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.48);
+  color: #34d399;
+}
+#league-dialog-overlay.rougelite-pack-overlay .inventory-owned-pill.is-owned {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions] {
+  min-height: 68px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions] button {
+  border-color: rgba(148, 163, 184, 0.34);
+  background: #182234;
+  color: #f8fafc;
+  font-weight: 700;
+}
+#league-dialog-overlay.rougelite-pack-overlay [data-pack-opening-actions] .pack-confirm-pick-btn:not(:disabled) {
+  background: #10b981;
+  border-color: #10b981;
+  color: #0b0f17;
+}
+
+@keyframes inventory-card-reveal {
+  0% { opacity: 0; transform: translate3d(calc((1 - var(--reveal-index)) * 55%), 56px, 0) rotateY(-115deg) rotateZ(-3deg) scale(0.74); }
+  45% { opacity: 1; }
+  78% { transform: translate3d(0, -8px, 0) rotateY(4deg) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}

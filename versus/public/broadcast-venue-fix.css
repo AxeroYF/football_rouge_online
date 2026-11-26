@@ -20,30 +20,15 @@ html[data-league-theme="light"] .broadcast-v2-stadium.stand-meteor{background:ra
 @media(prefers-reduced-motion:reduce){.broadcast-v2-stand-meteors i{animation-duration:.01ms;animation-iteration-count:1}}
 
 /* Full-column stands and automatic ordinary sponsor slots. */
-.broadcast-v2-field-column.stand-none{background:linear-gradient(145deg,rgba(17,42,34,.98),rgba(9,27,22,.98))}
+.broadcast-v2-field-column.stand-none{background:linear-gradient(145deg,rgba(17,24,39,.98),rgba(11,15,23,.98))}
 .broadcast-v2-field-column.stand-classic{background:repeating-linear-gradient(90deg,#18352c 0 11px,#102820 11px 22px)}
 .broadcast-v2-field-column.stand-steep{background:repeating-linear-gradient(135deg,#102820 0 9px,#1d4437 9px 18px,#0b211a 18px 24px);box-shadow:inset 0 0 0 10px rgba(0,0,0,.14),inset 0 0 54px rgba(0,0,0,.62),0 14px 32px rgba(0,0,0,.28)}
 .broadcast-v2-field-column.stand-continuous{background:repeating-radial-gradient(ellipse at center,#193a30 0 18px,#102820 19px 31px,#1e4639 32px 39px);box-shadow:inset 0 0 0 9px rgba(113,217,208,.08),inset 0 0 46px rgba(0,0,0,.55),0 14px 32px rgba(0,0,0,.28)}
 .broadcast-v2-field-column>.broadcast-v2-stadium{background:transparent;box-shadow:none}
-.broadcast-v2-ad-layout.sponsor-stack{position:absolute;inset:0;z-index:3;pointer-events:none}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board{left:14px;width:clamp(72px,14%,118px);height:50px}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board.sponsor-slot-1{top:10%}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board.sponsor-slot-2{top:26%}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board.sponsor-slot-3{top:42%}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board span{width:100%;min-width:0;height:42px;padding:4px 7px}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board img{width:min(54px,58%);height:24px}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board b{font-size:7px}
 html[data-league-theme="light"] .broadcast-v2-field-column.stand-none{background:#fff}
 html[data-league-theme="light"] .broadcast-v2-field-column.stand-classic{background:repeating-linear-gradient(90deg,#d9e3dd 0 11px,#edf2ef 11px 22px)}
 html[data-league-theme="light"] .broadcast-v2-field-column.stand-steep{background:repeating-linear-gradient(135deg,#d7e1dc 0 9px,#eef3f0 9px 18px,#cbd8d1 18px 24px)}
 html[data-league-theme="light"] .broadcast-v2-field-column.stand-continuous{background:repeating-radial-gradient(ellipse at center,#dbe5e0 0 18px,#edf2ef 19px 31px,#d1ded7 32px 39px)}
-@media(max-width:1180px){.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board{left:7px;width:64px}.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board span{height:36px;padding:3px}.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board img{width:38px;height:19px}.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board b{font-size:6px}}
-@media(max-width:560px){.broadcast-v2-ad-layout.sponsor-stack{display:none}}
-/* Logo-only automatic sponsor boards. */
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board{height:64px;overflow:visible}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board span{width:100%;height:58px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board img{width:100%;height:50px;object-fit:contain}
-@media(max-width:1180px){.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board{height:52px}.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board span{height:46px}.broadcast-v2-ad-layout.sponsor-stack .broadcast-v2-sponsor-board img{width:100%;height:40px}}
 /* Light broadcast venue palette: unified stands and softer grass. */
 html[data-league-theme="light"] .broadcast-v2-field-column.stand-none{background:linear-gradient(145deg,#f5f8fa 0%,#e7edf2 100%)}
 html[data-league-theme="light"] .broadcast-v2-field-column.stand-continuous{
@@ -54,7 +39,64 @@ html[data-league-theme="light"] .broadcast-v2-field-column>.broadcast-v2-stadium
   background:transparent;
   box-shadow:none
 }
-html[data-league-theme="light"] .broadcast-v2-stadium .broadcast-v2-pitch{border-color:#5f6873;box-shadow:inset 0 0 55px rgba(25,32,40,.10),0 12px 26px rgba(29,41,57,.12)}
-html[data-league-theme="light"] .broadcast-v2-stadium.pitch-striped .broadcast-v2-pitch{background-color:#e7eaee;background-image:repeating-linear-gradient(90deg,#e7eaee 0 12.5%,#d9dee4 12.5% 25%)}
-html[data-league-theme="light"] .broadcast-v2-stadium.pitch-checker .broadcast-v2-pitch{background-color:#e7eaee;background-image:linear-gradient(45deg,#d9dee4 25%,transparent 25%,transparent 75%,#d9dee4 75%),linear-gradient(45deg,#d9dee4 25%,transparent 25%,transparent 75%,#d9dee4 75%);background-position:0 0,42px 42px;background-size:84px 84px}
-html[data-league-theme="light"] .broadcast-v2-stadium.pitch-plain .broadcast-v2-pitch{background:#e7eaee}
+html[data-league-theme="light"] .broadcast-v2-stadium .broadcast-v2-pitch{border-color:#526071;box-shadow:inset 0 0 55px rgba(25,32,40,.12),0 12px 26px rgba(29,41,57,.14)}
+html[data-league-theme="light"] .broadcast-v2-stadium.pitch-striped .broadcast-v2-pitch{background-color:#eef2f6;background-image:repeating-linear-gradient(90deg,#eef2f6 0 12.5%,#cbd4df 12.5% 25%)}
+html[data-league-theme="light"] .broadcast-v2-stadium.pitch-checker .broadcast-v2-pitch{background-color:#eef2f6;background-image:linear-gradient(45deg,#c6d0dc 25%,transparent 25%,transparent 75%,#c6d0dc 75%),linear-gradient(45deg,#c6d0dc 25%,transparent 25%,transparent 75%,#c6d0dc 75%);background-position:0 0,42px 42px;background-size:84px 84px}
+html[data-league-theme="light"] .broadcast-v2-stadium.pitch-plain .broadcast-v2-pitch{background:#dfe6ee}
+
+/* Home sponsor vertical rail in the upper-left margin beside the pitch (and goal replay). */
+.broadcast-v2-field-column.has-sideline {
+  grid-template-columns: clamp(54px, 7.5vw, 112px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: clamp(6px, 1vw, 12px);
+}
+.has-sideline > .broadcast-v2-venue-head { grid-column: 1 / -1; }
+.has-sideline > .broadcast-v2-stadium,
+.has-sideline > [data-key-play-host] { grid-area: 2 / 2; min-width: 0; }
+.has-sideline > .broadcast-v2-stadium { padding-left: clamp(8px, 1.4vw, 18px); }
+.has-sideline:not(.is-key-play-view) > [data-key-play-host] { display: none; }
+.broadcast-sideline {
+  grid-area: 2 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  gap: clamp(12px, 2.2vh, 22px);
+  padding-top: clamp(24px, 4vh, 42px);
+  pointer-events: none;
+}
+.broadcast-sideline img {
+  display: block;
+  width: 100%;
+  max-width: 108px;
+  height: clamp(28px, 4.4vw, 50px);
+  object-fit: contain;
+  background: transparent;
+  border: 0;
+  filter: drop-shadow(0 0 1px rgba(255,255,255,.78)) drop-shadow(0 2px 5px rgba(0,0,0,.55));
+}
+html[data-league-theme="light"] .broadcast-sideline img {
+  filter: drop-shadow(0 1px 2px rgba(15,23,42,.22));
+}
+@media (max-width: 560px) {
+  .broadcast-v2-field-column.has-sideline { grid-template-columns: clamp(44px, 13vw, 62px) minmax(0, 1fr); column-gap: 4px; }
+  .broadcast-sideline { padding-top: 16px; gap: 10px; }
+  .broadcast-sideline img { height: 26px; }
+  .has-sideline > .broadcast-v2-stadium { padding-inline: 3px; }
+}
+
+/* Let the meteor shower show through when backgroundEffect === "meteor". */
+.broadcast-overlay.has-meteor-bg .broadcast-v2-field-column.stand-none {
+  background: linear-gradient(145deg, rgba(17,24,39,.72), rgba(11,15,23,.74));
+  backdrop-filter: blur(2px);
+}
+html[data-league-theme="light"] .broadcast-overlay.has-meteor-bg .broadcast-v2-field-column.stand-none {
+  background: linear-gradient(145deg, rgba(245,248,250,.76), rgba(231,237,242,.74));
+  backdrop-filter: blur(2px);
+}
+.broadcast-overlay.has-meteor-bg :is(.broadcast-toolbar, .scoreboard, .broadcast-v2-commentary, .broadcast-data) {
+  background: rgba(17,24,39,.84);
+}
+html[data-league-theme="light"] .broadcast-overlay.has-meteor-bg :is(.broadcast-toolbar, .scoreboard, .broadcast-v2-commentary, .broadcast-data) {
+  background: rgba(255,255,255,.86);
+}

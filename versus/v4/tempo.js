@@ -13,7 +13,7 @@ export function controlPlan(state,player,time){
 export function readyToDecide(state,player){
   if(player.nextDecision<=state.time)return true;
   // Pressure permits a quick outlet after a real first touch, not instantaneous repeated passing.
-  if(!player.control||state.time<player.control.at+.8)return false;
+  if(!player.control||player.control.keeperHands||state.time<player.control.at+.8)return false;
   return activePlayers(state).some(p=>p.side!==player.side&&distance(p,player)<2);
 }
 export function updateProgress(state){

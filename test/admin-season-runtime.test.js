@@ -23,12 +23,13 @@ test("admin HTTP season controls and old replay aliases share the preserve-coins
     const operation = value.operations.find(entry => entry.id === action);
     return call("/api/admin/league/season-controls", { action, confirm:operation.confirmation, seasonId:value.seasonId, revision:value.revision }, admin.token);
   };
-  for (const action of ["replay", "next"]) {
-    const result = await command(action);
-    assert.equal(result.ok, true, result.error);
-    assert.equal(result.league.season.status, "registration");
-    assert.equal(result.league.economy.find(entry => entry.accountId === identity.playerId).balance, initial);
-  }
+  const replay = await command("replay");
+  assert.equal(replay.ok, true, replay.error);
+  assert.equal(replay.league.season.status, "registration");
+  assert.equal(replay.league.economy.find(entry => entry.accountId === identity.playerId).balance, initial);
+  const prematureNext = await command("next");
+  assert.equal(prematureNext.ok, false);
+  assert.match(prematureNext.error, /尚未完赛/);
   for (const [route, confirm] of [["restart", "RESTART"], ["daily-reset", "DAILY_RESET_YDL"]]) {
     const result = await call(`/api/admin/league/${route}`, { confirm }, admin.token);
     assert.equal(result.ok, true, result.error);

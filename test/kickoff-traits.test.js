@@ -148,8 +148,11 @@ test('正式赛11名带资首发独立生效并结算；重试不重复发钱，
   const starters=match.state.players.filter(p=>p.side===side && p.active);
   assert.equal(starters.filter(p=>p.sponsorEntry).length,11);
   assert.ok(match.state.players.filter(p=>!p.active).every(p=>!p.sponsorEntry));
-  for(const [i,p] of starters.entries()) assert.equal(p.baseAttributes.pace,input.teams[side].players[i].baseAttributes.pace*.9);
-  assert.equal(match.events.filter(e=>e.traitOpening && e.side===side).length,11);
+  for(const [i,p] of starters.entries()){
+    const multiplier=.9*(p.loyaltyTrigger?.multiplier??1);
+    assert.equal(p.baseAttributes.pace,Math.min(99,input.teams[side].players[i].baseAttributes.pace*multiplier));
+  }
+  assert.equal(match.events.filter(e=>e.traitOpening && e.side===side && /带资进组|金主驾到/.test(e.text)).length,11);
   const ledger=createPlayerReportLedger(input,VERSION);
   advanceMatch(match,10000);ledger.consume(match.events);
   const report=ledger.finish(match.state);
@@ -200,12 +203,12 @@ test('友谊赛和AI训练入口禁用带资，梭哈结果和专属解说在断
     const match=createMatch({...input,competitionMode:'friendly',seed:'dice-'+i});
     const p=match.state.players.find(p=>p.id===source.id&&p.side===side);
     outcomes.add(p.allInMultiplier);
-    assert.equal(p.baseAttributes.pace,Math.min(99,source.baseAttributes.pace*p.allInMultiplier));
+    assert.equal(p.baseAttributes.pace,Math.min(99,source.baseAttributes.pace*(p.allInMultiplier*(p.loyaltyTrigger?.multiplier??1))));
     const restored=restoreCheckpoint(exportCheckpoint(match));
     assert.deepEqual(restored.state.players,match.state.players);
     const commentary=createMatchCommentary();
     commentary.consume(restored.events.map(e=>publicEvent(e)).filter(Boolean),input.teams);
-    const lines=commentary.feed([]).filter(e=>e.type==='traitActivated');
+    const lines=commentary.feed([]).filter(e=>e.type==='traitActivated' && /梭哈|赌赢|十赌九输/.test(e.text));
     assert.equal(lines.length,1);
     assert.ok(lines[0].text.includes(p.allInMultiplier>1?'+8%':'-8%'));
     assert.equal(lines[0].level,'critical');
@@ -229,4 +232,38 @@ test('带资首发真实破门触发补丁的进球解说，友谊赛同一球�
     const [row]=commentary.feed([]);
     assert.equal(row.text.includes('赞助商在看台上笑开了花'),competitionMode==='cup');
   }
+});
+test('正式V4从开球锁定工资事件，战报与赛后邮件沿用同一结果',()=>{
+  const {service,user,team,fixture,side,input}=setup(()=>[]);
+  const cn=REAL_PLAYERS.find(p=>p.cardSeries==='china' && p.role==='ST');
+  const card=service.grantS4Card(team,cn.id,{grantOwnership:false});
+  const wage=YDL_TRAIT_CARDS.find(t=>t.id==='china-wage-dispute');
+  const starter=input.teams[side].players.find(p=>p.role==='ST') ?? input.teams[side].players.at(-1);
+  Object.assign(starter,{id:cn.id,name:cn.name,matchCardId:card.id,traitDefinitions:[wage]});
+  let match;
+  for(let i=0;i<512;i++){
+    input.seed='china-payroll-'+i;
+    match=createMatch(input,{recording:false});
+    if(match.state.wageEvents?.[side]?.kind==='strike')break;
+  }
+  const opening=match.state.wageEvents[side];
+  assert.equal(opening.kind,'strike');
+  assert.equal(new Set(opening.targets.map(p=>p.cardId)).size,3);
+  const narration=match.events.find(e=>e.traitOpening && e.side===side && e.text.includes('罢工'));
+  assert.ok(narration?.text.includes(input.teams[side].name));
+  for(const target of opening.targets) assert.ok(narration.text.includes(input.teams[side].players.find(p=>p.id===target.playerId).name));
+  const ledger=createPlayerReportLedger(input,VERSION);
+  match=restoreCheckpoint(exportCheckpoint(match));
+  advanceMatch(match,10000);ledger.consume(match.events);
+  const report=ledger.finish(match.state);
+  assert.deepEqual(report.teams[side].wageEvent,opening);
+  assert.ok(report.importantEvents.some(e=>e.text===narration.text));
+  const record=service.finalizeFixture(fixture,1,{report});
+  const summary=record.starterWages[side];
+  assert.equal(summary.wageEvent.refund,3*summary.paidWage);
+  assert.equal(summary.wageEvent.losses.length,3);
+  assert.deepEqual(service.sendMatchSettlement(team,record).payload.starterWage.wageEvent,summary.wageEvent);
+  assert.equal(service.state.s4Assets.cards[card.id].lastOfficialAppearance.matchId,record.id);
+  service.finalizeFixture(fixture,1,{report});
+  assert.equal(service.state.ledger.filter(e=>e.type==='wage-dispute' && e.accountId===user.id).length,1);
 });

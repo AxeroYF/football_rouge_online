@@ -1,6 +1,6 @@
 import {distance,coordinates,playerByKey,clamp,round} from './world.js';
 import {activePlayers} from './rules.js';
-import {effectiveTactics} from './tactical-plan.js';
+import {effectiveTactics,usesLongBallPlan} from './tactical-plan.js';
 import {dutyFor} from './execution.js';
 
 export const activeTransition = state => state.transition && state.time < state.transition.until ? state.transition : null;
@@ -52,26 +52,75 @@ export function planCoordination(state) {
     const supportUntil=JSON.stringify(support)===JSON.stringify(old.support)?old.supportUntil:state.time+1.4;
 
     const lost=transition?.from===side,won=transition?.to===side;
-    const counterPress=lost&&transition.lossMode==='counterPress'&&state.time<transition.at+3;
+    const counterPress=lost&&transition.lossMode==='counterPress'&&state.time<transition.at+(transition.counterPressSeconds??3);
     const regroup=lost&&!counterPress;
     const recentPass=state.lastPass?.side===owner&&state.time-state.lastPass.at<4?state.lastPass:null;
     const instructionTrigger=tactics.pressTrigger==='balanced'||tactics.pressTrigger==='wide'&&(ball.y<15||ball.y>53)||tactics.pressTrigger==='ownHalf'&&ball.x<52.5||tactics.pressTrigger==='backPass'&&recentPass?.backward;
-    const trigger=!attacking&&state.ball.mode!=='loose'&&!regroup&&((instructionTrigger&&ball.x<40+tactics.press*58)||counterPress);
+    // Protect the shooting lane even when the team's midfield pressing trigger is inactive.
+    const advancing=holder&&holder.vx*coordinates(state).direction(side)<-2;
+    let goalThreat=false;
+    if(!state.legacyShotSelection&&holder?.side===1-side){
+      // A direct opponent can reach the striker from farther out. Against a
+      // slower buildup keep the block until the carrier threatens goal.
+      const previousRange=ball.x<(advancing?44:32)&&Math.abs(ball.y-34)<21;
+      if(previousRange){
+        const immediate=Math.hypot(ball.x,ball.y-34)<(advancing?31:23)&&Math.abs(ball.y-34)<17;
+        const protectedLane=()=>outfield.some(q=>{
+          const at=localPoint(q,side),depth=ball.x-at.x;
+          const laneY=ball.y+(34-ball.y)*depth/Math.max(.1,ball.x);
+          return depth>0&&depth<9&&Math.abs(at.y-laneY)<3.5;
+        });
+        goalThreat=state.legacyReceivingLanes||immediate||usesLongBallPlan(state,holder.side)||!protectedLane();
+      }
+    }
+    const trigger=!attacking&&state.ball.mode!=='loose'&&(goalThreat||!regroup&&((instructionTrigger&&ball.x<40+tactics.press*58)||counterPress));
     const beaten=old.press?.presser&&holder?.side!==side&&holder&&localPoint(playerByKey(state,old.press.presser),side).x>ball.x+3?old.press.presser:null;
-    const recoverers=[...new Set([...(old.recoverers??[]),beaten].filter(Boolean))].filter(key=>{const p=own.find(p=>p.key===key);return !attacking&&p&&localPoint(p,side).x>ball.x+1;});
-    const reserved=new Set([...(overlap?[overlap.cover,overlap.runner]:[]),...recoverers]);
+    let recoverers=[...new Set([...(old.recoverers??[]),beaten].filter(Boolean))].filter(key=>{const p=own.find(p=>p.key===key);return !attacking&&p&&localPoint(p,side).x>ball.x+1;});
+    const reserved=new Set(overlap?[overlap.cover,overlap.runner]:[]);
+    let farPost=null;
+    if(!state.legacyTacticalDecisions&&!attacking&&ball.x<38&&Math.abs(ball.y-34)>(old.farPost?7:10)&&
+      (holder||state.ball.flight?.kind==='pass')){
+      // Protect the receiving lane before assigning the press helpers.
+      const threats=opponents.filter(p=>{
+        const q=localPoint(p,side);
+        return p.role!=='GK'&&p!==holder&&q.x<25&&Math.abs(q.y-34)<22&&(q.y-34)*(ball.y-34)<0;
+      });
+      const post=worldPoint({x:5,y:34-Math.sign(ball.y-34)*7},side);
+      const threat=retain(old.farPost?.runner,threats,post,Infinity,state.time);
+      if(threat){
+        const backs=outfield.filter(p=>['CB','LB','RB'].includes(p.role)&&!reserved.has(p.key)&&
+          (localPoint(p,side).y-34)*Math.sign(ball.y-34)<6&&distance(p,state.ball)>8);
+        const marker=retain(old.farPost?.runner===threat.key?old.farPost.marker:null,backs,threat,Infinity,state.time);
+        if(marker){
+          farPost={marker:marker.key,runner:threat.key};reserved.add(marker.key);
+          recoverers=recoverers.filter(key=>key!==marker.key);
+        }
+      }
+    }
+    if(goalThreat)recoverers=recoverers.filter(key=>distance(playerByKey(state,key),holder)>7);
+    for(const key of recoverers)reserved.add(key);
     let press=null;
     if(trigger) {
       const pool=outfield.filter(p=>!reserved.has(p.key));
       const near=pool.filter(p=>distance(p,state.ball)<(counterPress?16:28)*(1+(p.attributes.workRate-75)*.003));
       const preferred=near.filter(p=>p.role!=='CB'||dutyFor(state,p)==='stopper');
       const eager=preferred.filter(p=>['stopper','ballWinningMidfielder'].includes(dutyFor(state,p))&&distance(p,state.ball)<12);
-      const presser=retain(old.press?.presser,eager.length?eager:preferred.length?preferred:near,state.ball,old.press?.until,state.time);
+      const presser=goalThreat?ranked(near,state.ball)[0]:retain(old.press?.presser,eager.length?eager:preferred.length?preferred:near,state.ball,old.press?.until,state.time);
       if(presser) {
         const outlets=opponents.filter(p=>p.key!==holder?.key&&p.role!=='GK'&&distance(p,state.ball)>4&&distance(p,state.ball)<40);
         const outlet=outlets.sort((a,b)=>{
           const focus=p=>tactics.defensiveFocus==='striker'&&p.role==='ST'||tactics.defensiveFocus==='wide'&&['LW','RW','LB','RB'].includes(p.role)||tactics.defensiveFocus==='creator'&&['DM','CM'].includes(p.role);
-          const score=p=> (['DM','CM'].includes(p.role)?12:0)+(focus(p)?20:0)-distance(p,state.ball)*.15;
+          const score=p=>{
+            let danger=0;
+            if(!state.legacyReceivingLanes){
+              const at=localPoint(p,side);
+              if(at.x<32&&Math.abs(at.y-34)<19&&at.x<ball.x-2){
+                const space=Math.min(...outfield.map(q=>distance(q,p)));
+                danger=clamp((34-at.x)/16,0,1)*clamp(space/5,0,1)*28;
+              }
+            }
+            return danger+(['DM','CM'].includes(p.role)?12:0)+(focus(p)?20:0)-distance(p,state.ball)*.15;
+          };
           return score(b)-score(a)||a.key.localeCompare(b.key);
         })[0];
         const lane=outlet?{x:state.ball.x+(outlet.x-state.ball.x)*.48,y:state.ball.y+(outlet.y-state.ball.y)*.48}
@@ -87,7 +136,7 @@ export function planCoordination(state) {
     const landing={x:clamp(state.ball.x+state.ball.vx*.45,1,104),y:clamp(state.ball.y+state.ball.vy*.45,1,67)};
     // A loose ball must not pull the temporary fullback cover out of its responsibility.
     const chasers=ranked(own.filter(p=>!reserved.has(p.key)&&(p.role!=='GK'||localPoint(state.ball,side).x<17)),landing);
-    return {side,owner,support,supportUntil,overlap,press,restDefense,recoverers,transition:lost?(counterPress?'counterPress':'regroup'):won?(tactics.counterAttack<.4?'retain':'counterAttack'):null,
+    return {side,owner,support,supportUntil,overlap,press,restDefense,recoverers,...(farPost?{farPost}:{}),transition:lost?(counterPress?'counterPress':'regroup'):won?(tactics.counterAttack<.4?'retain':'counterAttack'):null,
       secondBall:state.ball.mode==='loose'?{primary:chasers[0]?.key,backup:chasers[1]?.key,landing}:null};
   });
 }
@@ -98,7 +147,9 @@ export function changePossession(state,side,time,cause) {
   const nearby=activePlayers(state).filter(p=>p.side===from&&p.role!=='GK'&&distance(p,state.ball)<16);
   const tactics=effectiveTactics(state,from);
   const lossMode=tactics.lossReaction!=='regroup'&&(tactics.lossReaction==='counterPress'||tactics.press>=.7)&&nearby.length>=2?'counterPress':'regroup';
-  const transition={id:++state.transitionSerial,from,to:side,at:round(time),until:round(time+5),lossMode,
+  const coach=state.input.teams[from].headCoach;
+  const coachPress=coach?.tacticEnabled && coach.id==='klopp' && lossMode==='counterPress';
+  const transition={id:++state.transitionSerial,from,to:side,at:round(time),until:round(time+(coachPress?6:5)),lossMode,...(coachPress?{counterPressSeconds:6}:{}),
     point:{x:state.ball.x,y:state.ball.y},cause};
   state.transition=transition;state.lastOwner=side;return transition;
 }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {YellowDogsLeagueService} from '../versus/league-service.js';
 import {createLiveV4Match,advanceLiveV4Match,publicLiveV4Match,adjustLiveV4Tactics} from '../versus/v4-adapter/live-match.js';
 import {requestTacticalPause,resumeVersusMatch} from '../versus/match-engine.js';
+import {createPlayerReportLedger} from '../versus/v4-host/player-report.js';
 import {runMirrorBatchWorkerMatch} from '../versus/mirror-batch-worker-protocol.js';
 import {VersusRoomService} from '../versus/room-service.js';
 
@@ -13,6 +14,27 @@ function setup(){
   const prepared=service.prepareFixtureMatch(fixture,1,1000,{competitionMode:'friendly'});
   return {service,fixture,...prepared};
 }
+
+for(const revision of [8,9,10,11,12,13,14,15])test('an existing prototype.'+revision+' live match retains its contact rules and report identity',()=>{
+  const {seats,matchOptions}=setup();
+  const match=createLiveV4Match(seats,{...matchOptions,duration:60});
+  const state=match.spatial.state, previous='4.0.0-prototype.'+revision;
+  match.engineVersion=state.version=previous;
+  match.ledger.fingerprint=createPlayerReportLedger(state.input,previous).checkpoint().fingerprint;
+  const loaded=JSON.parse(JSON.stringify(match));
+  advanceLiveV4Match(loaded,1020);
+  assert.equal(loaded.spatial.state.legacyReceivingLanes,true);
+  assert.equal(Boolean(loaded.spatial.state.legacyShotSelection),revision<15);
+  assert.equal(Boolean(loaded.spatial.state.legacyTargetBalls),revision<14);
+  assert.equal(Boolean(loaded.spatial.state.legacyPenaltyChallenges),revision<13);
+  assert.equal(Boolean(loaded.spatial.state.legacyTacticalDecisions),revision<12);
+  assert.equal(Boolean(loaded.spatial.state.legacyShotContacts),revision<11);
+  assert.equal(Boolean(loaded.spatial.state.legacyKeeperHandling),revision<10);
+  advanceLiveV4Match(loaded,200000);
+  assert.equal(loaded.finished,true);
+  assert.equal(loaded.report.engineVersion,previous);
+  assert.equal(publicLiveV4Match(loaded,200000,0,true).engineVersion,previous);
+});
 
 test('friendly and final fixture selection uses V4, betting sample still uses V1',async()=>{
   const {service,fixture}=setup();
@@ -65,7 +87,8 @@ test('AI training produces a V4 report from the account lineup',()=>{
 test('interactive V4 match keeps score, next tick and report across JSON reload and tactical pause',()=>{
   const {seats,matchOptions}=setup();
   const bond='club:巴塞罗那';
-  for(const plan of Object.values(seats[0].tacticalPlans)){plan.possessionStyle='possession';plan.bondIds=[bond];}
+  seats[0].style='possession';
+  for(const plan of Object.values(seats[0].tacticalPlans)){plan.style='possession';plan.possessionStyle='possession';plan.bondIds=[bond];}
   seats[0].tacticalPlans.leading.possessionStyle='vertical';
   for(const p of seats[0].players)p.club='巴塞罗那';
   const match=createLiveV4Match(seats,{...matchOptions,duration:120});

@@ -1,10 +1,11 @@
+import { submitAdminGrant } from "../versus/infrastructure/admin-grant.js";
 import {addLegacyXPlayer} from "./helpers/legacy-x-player.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { s4EnhancementChance, YellowDogsLeagueService } from "../versus/league-service.js";
-import { isXPlayer, REAL_PLAYERS } from "../versus/player-pool.js";
+import { CHINA_PLAYERS, isXPlayer, REAL_PLAYERS } from "../versus/player-pool.js";
 import { S4_ECONOMY, S4_PACK_PRICES, S4_PRICING, s4BaseCardReferenceValue, s4EffectiveOverall, s4EnhancementProtectionCost, s4OwnershipReferenceValue } from "../versus/s4-balance.js";
 import { advanceVersusMatch } from "../versus/match-engine.js";
 import { assignInitialDivisions } from "../versus/league-format.js";
@@ -1179,7 +1180,7 @@ test("比赛预测公开压缩让球和最终赔率并隐藏后台模拟，同�
   assert.equal(settledAdminPlayer.pendingCount, 0);
   assert.equal(settledAdminPlayer.settledCount, 1);
   assert.equal(settledAdminPlayer.realizedNet, settledBet.payout - settledBet.amount);
-  const matchReward = service.state.ledger.filter((entry) => entry.accountId === user.id && ["league-match-reward", "home-ticket-income"].includes(entry.type)).reduce((sum, entry) => sum + entry.amount, 0);
+  const matchReward = service.state.ledger.filter((entry) => entry.accountId === user.id && ["league-match-reward", "home-ticket-income", "starter-wage"].includes(entry.type)).reduce((sum, entry) => sum + entry.amount, 0);
   const distribution = service.state.matchPredictions.distributions.find((entry) => entry.competition === "league" && entry.roundKey === "R1");
   assert.ok(distribution);
   assert.equal(distribution.stakes, 10000);
@@ -1608,10 +1609,10 @@ test("cup schedule follows the manually started league timeline", () => {
   service.startLeagueSimulation();
   service.startCup();
   assert.equal(service.state.season.firstRoundAt, Date.parse("2026-07-23T12:00:00+08:00"));
-  assert.equal(service.state.cup.nextRoundAt, Date.parse("2026-07-23T12:10:00+08:00"));
-  currentTime = Date.parse("2026-07-23T12:11:00+08:00");
+  assert.equal(service.state.cup.nextRoundAt, Date.parse("2026-07-23T12:15:00+08:00"));
+  currentTime = Date.parse("2026-07-23T12:16:00+08:00");
   service.simulatePendingCupEvent();
-  assert.equal(service.state.cup.nextRoundAt, Date.parse("2026-07-23T12:30:00+08:00"));
+  assert.equal(service.state.cup.nextRoundAt, Date.parse("2026-07-23T12:45:00+08:00"));
 });
 
 test("杯赛赛程展示已排定的回合并在首回合结束后接入次回合", () => {
@@ -1630,9 +1631,51 @@ test("杯赛赛程展示已排定的回合并在首回合结束后接入次回�
   service.completeCupEvent(event);
   const second = schedule().find(fixture => fixture.leg === 2);
   assert.equal(second.startsAt, cup.nextRoundAt);
-  assert.ok(second.startsAt > first.startsAt);
+  assert.equal(second.startsAt - first.startsAt, 30 * 60_000);
   assert.equal(second.opponentId, first.opponentId);
   assert.notEqual(second.venue, first.venue);
+});
+
+test("half-hour schedule interleaves all seven cup events between league rounds", () => {
+  const first = Date.parse("2026-11-21T10:00:00+08:00");
+  let now = first - 60_000;
+  const service = new YellowDogsLeagueService({statePath:null, now:() => now});
+  service.startCup();
+  const fixtures = service.teamSchedule(service.state.teams[0].id).filter(f => f.competition === "league");
+  assert.deepEqual(fixtures.map(f => f.startsAt), Array.from({length:14}, (_, i) => first + i * 30 * 60_000));
+  for (let i = 0; i < 7; i++) {
+    now = first + (15 + 30 * i) * 60_000;
+    assert.equal(service.state.cup.nextRoundAt, now);
+    const event = service.state.cup.events.find(e => e.status === "pending");
+    for (const fixture of service.cupEventFixtures(event)) Object.assign(fixture, {score:[1,0], status:"complete"});
+    service.completeCupEvent(event);
+  }
+  assert.equal(service.state.cup.status, "completed");
+});
+
+test("pending kickoffs and prediction deadlines align when a 20-minute save is loaded", t => {
+  const directory = mkdtempSync(path.join(process.cwd(), ".tmp-ydl-cadence-"));
+  t.after(() => rmSync(directory, {recursive:true, force:true}));
+  const at = minute => Date.parse("2026-11-21T10:00:00+08:00") + minute * 60_000;
+  const options = {statePath:path.join(directory, "league.json"), backupDir:null, now:() => at(3)};
+  const previous = new YellowDogsLeagueService(options);
+  previous.startCup();
+  previous.state.season.firstRoundAt = previous.state.season.nextRoundAt = at(20);
+  previous.state.cup.nextRoundAt = at(30);
+  previous.ensurePredictionMarkets(0);
+  previous.save();
+  const restored = new YellowDogsLeagueService(options);
+  assert.equal(restored.state.season.id, previous.state.season.id);
+  assert.equal(restored.state.season.firstRoundAt, at(30));
+  assert.equal(restored.state.season.nextRoundAt, at(30));
+  assert.equal(restored.state.cup.nextRoundAt, at(45));
+  restored.ensurePredictionMarkets(0);
+  const markets = Object.values(restored.state.matchPredictions.markets);
+  assert.ok(markets.length > 0);
+  for (const market of markets) {
+    assert.equal(market.startsAt, market.competition === "league" ? at(30) : at(45));
+    assert.equal(market.closesAt, market.startsAt - 2 * 60_000);
+  }
 });
 
 test("admin can grant distinct S2 and S3 cup champion badges", () => {
@@ -2093,7 +2136,7 @@ test("player schedule exposes confirmed league fixtures with stable kickoff time
   let fixtures = service.view(user).schedule.fixtures;
   assert.equal(fixtures.length, 14);
   assert.equal(fixtures[0].startsAt, service.state.season.nextRoundAt);
-  assert.equal(fixtures[1].startsAt - fixtures[0].startsAt, 20 * 60 * 1000);
+  assert.equal(fixtures[1].startsAt - fixtures[0].startsAt, 30 * 60_000);
   assert.ok(fixtures.every((fixture) => fixture.competition === "league" && fixture.opponentId && fixture.status === "scheduled"));
 
   service.simulateNextRound();
@@ -2109,7 +2152,7 @@ test("联赛每轮按胜平负结算金币且不会重复发奖", () => {
   const user = account("reward-owner", "Reward Owner");
   join(service, user, "Reward FC");
   const startingBalance = service.wallet(user.id).balance;
-  const ticketIncome = () => service.state.ledger.filter(entry => entry.type === "home-ticket-income" && entry.accountId === user.id).reduce((total, entry) => total + entry.amount, 0);
+  const ticketsAndWages = () => service.state.ledger.filter(entry => ["home-ticket-income","starter-wage"].includes(entry.type) && entry.accountId === user.id).reduce((total, entry) => total + entry.amount, 0);
   service.simulateNextRound();
   let view = service.view(user);
   assert.equal(view.rewardOffers.length, 0);
@@ -2117,7 +2160,7 @@ test("联赛每轮按胜平负结算金币且不会重复发奖", () => {
   let rewardLedgers = service.state.ledger.filter((entry) => entry.type === "league-match-reward" && entry.accountId === user.id);
   assert.equal(rewardLedgers.length, 1);
   assert.equal(rewardLedgers[0].amount, { win:1600, draw:1400, loss:1200 }[rewardLedgers[0].result]);
-  assert.equal(service.wallet(user.id).balance, startingBalance + ticketIncome() + rewardLedgers[0].amount);
+  assert.equal(service.wallet(user.id).balance, startingBalance + ticketsAndWages() + rewardLedgers[0].amount);
   const balanceAfterFirstReward = service.wallet(user.id).balance;
   service.payRewards(1);
   assert.equal(service.wallet(user.id).balance, balanceAfterFirstReward);
@@ -2128,7 +2171,7 @@ test("联赛每轮按胜平负结算金币且不会重复发奖", () => {
   assert.equal(view.s4Packs.inventory.length, 0);
   rewardLedgers = service.state.ledger.filter((entry) => entry.type === "league-match-reward" && entry.accountId === user.id);
   assert.equal(rewardLedgers.length, 3);
-  assert.equal(service.wallet(user.id).balance, startingBalance + ticketIncome() + rewardLedgers.reduce((sum, entry) => sum + entry.amount, 0));
+  assert.equal(service.wallet(user.id).balance, startingBalance + ticketsAndWages() + rewardLedgers.reduce((sum, entry) => sum + entry.amount, 0));
   assert.ok(view.inbox.some((message) => message.round === 3 && message.type === "matchweek" && message.payload.rewards.some(entry => entry.amount > 0)));
 });
 
@@ -2307,6 +2350,52 @@ test("admin immediately grants S4 packs to all player teams and sends inbox noti
   }
 });
 
+test("China packs share a catalog and draws across shop and admin gifts", () => {
+  const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
+  const buyer = account("china-shop", "Shop Manager");
+  const recipient = account("china-gift", "Gift Manager");
+  join(service, buyer, "China Shop FC");
+  join(service, recipient, "China Gift FC");
+  const packType = "china-random";
+  assert.equal(CHINA_PLAYERS.length, 93);
+  assert.equal(CHINA_PLAYERS.filter(p => p.chinaPackGrade === "B").length, 10);
+  assert.ok(service.publicPackCandidates().every(p => p.cardSeries !== "china"));
+  const adminPack = service.adminView().s4PackCatalog.find(p => p.id === packType);
+  assert.equal(adminPack.price, 1500);
+  assert.equal(service.view(buyer).shop.catalog.find(p => p.id === packType).price, adminPack.price);
+  const balance = service.wallet(buyer.id).balance;
+  const giftBalance = service.wallet(recipient.id).balance;
+  const purchase = service.buyS4Packs(buyer, packType, 1);
+  const body = { requestId:"china-test-gift", packType, quantity:2, recipientMode:"specified", accountIds:[recipient.id] };
+  const {grant} = submitAdminGrant(service, "pack", body);
+  assert.equal(submitAdminGrant(service, "pack", body).grant.id, grant.id);
+  const gifted = service.view(recipient);
+  assert.equal(gifted.s4Packs.inventory.filter(i => i.grantId === grant.id).length, 2);
+  assert.ok(gifted.inbox.some(m => m.payload?.grantId === grant.id));
+  assert.ok(service.view(buyer).s4Packs.inventory.every(i => i.grantId !== grant.id));
+  assert.equal(service.wallet(buyer.id).balance, balance - 1500);
+  assert.equal(service.wallet(recipient.id).balance, giftBalance);
+  const picks = [];
+  for (const [user, item] of [[buyer, purchase.s4Packs.inventory[0]], [recipient, gifted.s4Packs.inventory[0]]]) {
+    const slots = service.rosterSlotsUsed(user.id);
+    const offer = service.openS4Pack(user, item.id).s4Packs.offer;
+    assert.equal(new Set(offer.players.map(p => p.id)).size, 3);
+    assert.ok(offer.players.every(p => p.cardSeries === "china" && p.nationality === "中国"));
+    const playerId = offer.players[0].id;
+    service.chooseS4Pack(user, offer.id, playerId);
+    const [card] = service.playerCards(user.id, playerId);
+    assert.equal(card.acquisitionSource, "china-pack");
+    assert.ok(card.specialAttributes);
+    assert.equal(card.upgradeLevel, 0);
+    assert.equal(service.state.s4Assets.ownerships[playerId], undefined);
+    assert.equal(service.rosterSlotsUsed(user.id), slots);
+    picks.push(playerId);
+  }
+  assert.equal(picks[0], picks[1]);
+  const all = submitAdminGrant(service, "pack", {requestId:"china-test-all", packType, quantity:1, recipientMode:"all"});
+  assert.deepEqual(new Set(all.grant.recipientIds), new Set([buyer.id, recipient.id]));
+});
+
 test("admin specified-player grants only reach the selected completed teams", () => {
   const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
   const first = account("team-created-first", "First Builder");
@@ -2375,11 +2464,15 @@ test("后台纪律处罚可扣除金币、全服通告并阻止联赛和杯赛�
   join(service, observer, "Observer FC");
   const startingBalance = service.wallet(punished.id).balance;
 
-  service.removeCoinsFromAdmin({ accountId:punished.id, amount:1200, reason:"利用异常交易获利", announce:true });
-  assert.equal(service.wallet(punished.id).balance, startingBalance - 1200);
-  assert.ok(service.state.ledger.some((entry) => entry.accountId === punished.id && entry.type === "admin-coin-penalty" && entry.amount === -1200));
+  const penalty = { accountId:punished.id, amount:startingBalance, reason:"利用异常交易获利", announce:true, requestId:"discipline-coin-retry" };
+  service.removeCoinsFromAdmin(penalty);
+  service.removeCoinsFromAdmin(penalty);
+  assert.throws(() => service.removeCoinsFromAdmin({...penalty, amount:1000}), /操作编号/);
+  assert.equal(service.state.adminCoinPenalties.length, 1);
+  assert.equal(service.wallet(punished.id).balance, 0);
+  assert.equal(service.state.ledger.filter(entry => entry.accountId === punished.id && entry.type === "admin-coin-penalty" && entry.amount === -startingBalance).length, 1);
   assert.ok(service.view(observer).inbox.some((message) => message.title === "全服纪律处罚通告" && message.summary.includes("Discipline Player")));
-  assert.throws(() => service.removeCoinsFromAdmin({ accountId:punished.id, amount:startingBalance, reason:"超额扣款" }), /不能扣除更多金币/);
+  assert.throws(() => service.removeCoinsFromAdmin({ accountId:punished.id, amount:startingBalance, reason:"超额扣款" }), error => error.statusCode === 422 && /不能扣除更多金币/.test(error.message));
 
   service.setRewardSuspensionFromAdmin({ accountId:punished.id, suspended:true, reason:"多次违规", announce:true });
   const balanceBeforeRound = service.wallet(punished.id).balance;
@@ -2499,7 +2592,7 @@ test("admin can grant every S4 pack type through the replacement grant system", 
   const user = account("admin-mixed-owner", "Mixed Manager");
   join(service, user, "Mixed Reward FC");
   const types = service.adminView().s4PackCatalog.map((entry) => entry.id);
-  assert.deepEqual(types, ["legend-random", "private-mixed", "private-att", "private-mid", "private-def", "private-gk", "public-random", "cup-private-position", "admin-legend-choice-plus2", "admin-legend-choice-plus1", "admin-private-choice-plus3"]);
+  assert.deepEqual(types, ["legend-random", "china-random", "private-mixed", "private-att", "private-mid", "private-def", "private-gk", "public-random", "cup-private-position", "admin-legend-choice-plus2", "admin-legend-choice-plus1", "admin-private-choice-plus3"]);
   types.forEach((packType) => service.grantS4PacksFromAdmin({ packType, quantity:1, recipientMode:"specified", accountIds:[user.id] }));
   const view = service.view(user);
   assert.equal(view.s4Packs.inventory.length, types.length);
@@ -3198,7 +3291,7 @@ test("联赛进行期间同一玩家友谊赛仍至少间隔十分钟", () => {
   const secondTeamId = service.state.teams[1].id;
   const thirdTeamId = service.state.teams[2].id;
   const firstStartsAt = service.nextAvailableFriendlySlot([firstTeamId, secondTeamId]);
-  assert.equal(firstStartsAt, Date.parse("2026-07-23T10:15:00+08:00"));
+  assert.equal(firstStartsAt, Date.parse("2026-07-23T10:10:00+08:00"));
   service.state.friendlyFixtures.push({ id:"in-season-friendly-1", homeId:firstTeamId, awayId:secondTeamId, startsAt:firstStartsAt, status:"scheduled" });
   assert.equal(service.nextAvailableFriendlySlot([firstTeamId, thirdTeamId]), Date.parse("2026-07-23T10:25:00+08:00"));
 });
@@ -3541,7 +3634,7 @@ test("daily season settlement is idempotent and daily reset preserves player ass
   currentTime = Date.parse("2026-07-30T10:01:00+08:00");
   service.tick();
   assert.equal(service.state.cup.status, "active");
-  assert.equal(service.state.cup.nextRoundAt, Date.parse("2026-07-30T10:10:00+08:00"));
+  assert.equal(service.state.cup.nextRoundAt, Date.parse("2026-07-30T10:15:00+08:00"));
 });
 
 test("completed league ranking grants issue the configured private plus-three quantities", () => {
@@ -3593,18 +3686,18 @@ test("delayed startup reschedules league and cup without immediately starting ma
   assert.equal(service.tick(), true);
   assert.equal(service.state.dailyAutomation.lastRewardedSeasonId, settlement.seasonId);
   assert.equal(service.state.dailyAutomation.lastResetDate, "2026-08-13");
-  assert.equal(service.state.season.firstRoundAt, Date.parse("2026-08-13T10:40:00+08:00"));
-  assert.equal(service.state.season.nextRoundAt, Date.parse("2026-08-13T10:40:00+08:00"));
+  assert.equal(service.state.season.firstRoundAt, Date.parse("2026-08-13T10:30:00+08:00"));
+  assert.equal(service.state.season.nextRoundAt, Date.parse("2026-08-13T10:30:00+08:00"));
   assert.equal(service.state.cup.status, "active");
-  assert.equal(service.state.cup.nextRoundAt, Date.parse("2026-08-13T10:50:00+08:00"));
+  assert.equal(service.state.cup.nextRoundAt, Date.parse("2026-08-13T10:45:00+08:00"));
   assert.equal(service.state.liveRound, null);
   assert.equal(service.state.liveCupRound, null);
 
-  currentTime = Date.parse("2026-08-13T10:39:59+08:00");
+  currentTime = Date.parse("2026-08-13T10:29:59+08:00");
   assert.equal(service.tick(), false);
   assert.equal(service.state.liveRound, null);
   assert.equal(service.state.liveCupRound, null);
-  currentTime = Date.parse("2026-08-13T10:40:00+08:00");
+  currentTime = Date.parse("2026-08-13T10:30:00+08:00");
   assert.equal(service.tick(), true);
   assert.equal(service.state.liveRound.startedAt, currentTime);
   assert.equal(service.state.liveCupRound, null);

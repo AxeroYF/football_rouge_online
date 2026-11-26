@@ -11,6 +11,8 @@ function chance(period=1,side=0){
   const m=createMatch(demoInput({duration:30})),s=m.state;s.clock.period=period;
   const {worldPoint}=coordinates(s);for(const p of s.players)Object.assign(p,worldPoint({x:35,y:4+p.number},side),{vx:0,vy:0});
   const carrier=playerByKey(s,`${side}:p10`);Object.assign(carrier,worldPoint({x:87,y:34},side));
+  const goal=worldPoint({x:105,y:34},side);
+  carrier.facing=Math.atan2(goal.y-carrier.y,goal.x-carrier.x);
   Object.assign(playerByKey(s,`${1-side}:p1`),worldPoint({x:100,y:34},side));
   s.ball={mode:'held',holder:carrier.key,...worldPoint({x:87,y:34},side),z:0,vx:0,vy:0,flight:null};s.rules={offside:null,restartTouch:null};
   return {m,s,carrier,worldPoint};
@@ -22,6 +24,32 @@ test('shot evidence mirrors with teams and ends without changing geometric value
     assert.ok(Math.abs(shot.utility-expected.utility)<1e-9);assert.equal(shot.evidence.angleDegrees,expected.evidence.angleDegrees);
     assert.deepEqual(coordinates(s).localPoint(shot.target,side),coordinates(first.s).localPoint(expected.target,0));
   }
+});
+
+test('a marked receiver facing away from goal needs time to turn before shooting',()=>{
+  const {s,carrier}=chance();
+  Object.assign(playerByKey(s,'1:p2'),{x:carrier.x+1.5,y:carrier.y+1});
+  const square=shotOpportunity(s,carrier);
+  carrier.facing+=Math.PI;
+  assert.ok(shotOpportunity(s,carrier).utility<square.utility);
+});
+test('a quick finish requires a close forward-facing window',()=>{
+  const {s,carrier}=chance();carrier.x=95;
+  assert.ok(shotOpportunity(s,carrier).evidence.factors.quickFinish>0);
+  carrier.facing+=Math.PI;
+  assert.equal(shotOpportunity(s,carrier).evidence.factors.quickFinish,0);
+  s.legacyReceivingLanes=true;
+  assert.equal(shotOpportunity(s,carrier).evidence.factors.quickFinish,undefined);
+});
+test('long shooting skill matters in an open lane at the edge of the area',()=>{
+  const {s,carrier}=chance();
+  carrier.attributes.longShots=35;
+  const ordinary=shotOpportunity(s,carrier);
+  carrier.attributes.longShots=90;
+  const specialist=shotOpportunity(s,carrier);
+  assert.ok(specialist.evidence.factors.edgeShot>ordinary.evidence.factors.edgeShot);
+  Object.assign(playerByKey(s,'1:p2'),{x:carrier.x+.5,y:carrier.y+.2});
+  assert.equal(shotOpportunity(s,carrier).evidence.factors.edgeShot,0);
 });
 test('narrow angle, longer range, pressure and blocked lanes each reduce shot value',()=>{
   const {s,carrier,worldPoint}=chance(),open=shotOpportunity(s,carrier);

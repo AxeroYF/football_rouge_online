@@ -320,8 +320,8 @@ test("S4十一人对战拥有含DLC的分位置真实球员池和稳定评级梯
   const standardPlayers = Object.values(REAL_PLAYER_POOLS).flat();
   assert.equal(standardPlayers.length, 723);
   assert.equal(X_PLAYERS.length, 10);
-  assert.equal(REAL_PLAYERS.length, 733);
-  assert.equal(new Set(REAL_PLAYERS.map((player) => player.id)).size, 733);
+  assert.equal(REAL_PLAYERS.length, 826);
+  assert.equal(new Set(REAL_PLAYERS.map((player) => player.id)).size, 826);
   assert.deepEqual(Object.fromEntries(["S", "A", "B", "C"].map((grade) => [grade, standardPlayers.filter((player) => player.grade === grade).length])), { S:33, A:239, B:264, C:187 });
   assert.deepEqual(Object.fromEntries(Object.entries(REAL_PLAYER_POOLS).map(([pool, players]) => [pool, Object.fromEntries(["S", "A", "B", "C"].map((grade) => [grade, players.filter((player) => player.grade === grade).length]))])), {
     GK:{ S:4, A:20, B:26, C:19 },

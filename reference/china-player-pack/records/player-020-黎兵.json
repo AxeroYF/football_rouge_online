@@ -1,0 +1,17 @@
+{
+  "name": "黎兵",
+  "page": "https://finance.sina.com.cn/jjxw/2025-09-19/doc-infqyxsr8090093.shtml",
+  "url": "https://n.sinaimg.cn/spider20250919/89/w1700h2389/20250919/4b4e-4791f04dcf7467f2438582ed85ab1e7b.jpg",
+  "author": "尹钢／C视觉",
+  "source": "sources/020-黎兵-v2.jpg",
+  "file": "portraits/020-黎兵.webp",
+  "width": 1700,
+  "height": 2389,
+  "transparent": true,
+  "sha256": "4a92e63c9c71dab659ef1ca6e728275503872591d871bfd03fb5c0a211974abd",
+  "cardPosition": {
+    "xPercent": 42.8,
+    "yPercent": 64.8,
+    "widthPercent": 95.9
+  }
+}

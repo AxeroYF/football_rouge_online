@@ -36,7 +36,8 @@ export function createStreamService({authorize,now=Date.now,maxMatches=16,maxCli
         if(lifecycle)release=await lifecycle.acquire(route[1]);
         await archive.refresh({snapshot:false});
         if(route[2]==='broadcast'||route[2]==='scoreboard'){
-          if(typeof archive.broadcast!=='function')send(res,404,{error:'本场暂无直播摘要'});
+          if(route[2]==='scoreboard'&&typeof archive.scoreboard==='function')send(res,200,await archive.scoreboard());
+          else if(typeof archive.broadcast!=='function')send(res,404,{error:'本场暂无直播摘要'});
           else if(route[2]==='scoreboard'){
             const {match}=await archive.broadcast();
             send(res,200,{score:match.score,minute:match.minute});

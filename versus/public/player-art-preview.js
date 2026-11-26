@@ -16,7 +16,7 @@ export function normalizedArtPosition(value = {}) {
 export function playerArtPreviewContent(player, imageUrl, position, {imageId='',level=0}={}) {
   const p=normalizedArtPosition(position);
   return shieldCardContent({playerId:player.id??'art-preview',name:player.name??'球员',sourceName:player.sourceName??'',
-    grade:player.grade??'A',overall:player.overall??player.requestedOverall??86,role:player.role??'ST',
+    grade:player.grade??'A',cardSeries:player.cardSeries,overall:player.overall??player.requestedOverall??86,role:player.role??'ST',
     club:player.club??'',nationality:player.nationality??'',upgradeLevel:level,traits:[],
     art:imageUrl?{url:imageUrl,x:p.xPercent,y:p.yPercent,width:p.widthPercent}:null},
     {imageId,showArtPlaceholder:true,animated:false,eager:true},escapeArtHtml,value=>String(value).replace(/[^a-z0-9_-]/gi,''));

@@ -7,46 +7,1121 @@
 .mail-retention summary{cursor:pointer;color:var(--ink)}
 .mail-retention ul{padding-left:18px}
 @media(min-width:1051px){.league-mail-list:has(.mail-page-nav){grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto auto}}
+
+/* Reader Header */
 .league-mail-reader>header{gap:16px;align-items:flex-start}
 .league-mail-reader>header>div:first-child{min-width:0}
-.league-mail-reader>header h2{font-size:20px;line-height:1.5;overflow-wrap:anywhere}
-.league-mail-reader>header p{line-height:1.7;overflow-wrap:anywhere}
-.mail-context{display:block;margin-top:6px;color:var(--muted);line-height:1.6}
-.league-mail-reader .mail-content{display:grid;gap:18px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+.league-mail-reader>header h2{font-size:20px;line-height:1.45;overflow-wrap:anywhere}
+.league-mail-reader>header p{line-height:1.68;overflow-wrap:anywhere}
+.mail-context{display:inline-flex;align-items:center;margin-left:8px;padding:1px 8px;border-radius:999px;background:rgba(148,163,184,.14);color:var(--muted);font-size:11px;line-height:1.6}
+
+/* Content Shell */
+.league-mail-reader .mail-content{
+  --mc-surface: var(--panel, #111827);
+  --mc-surface-2: var(--panel-2, #182234);
+  --mc-border: var(--line, rgba(148,163,184,.22));
+  --mc-ink: var(--ink, #f8fafc);
+  --mc-muted: var(--muted, #94a3b8);
+  --mc-gold: #f59e0b;
+  --mc-emerald: #10b981;
+  --mc-danger: #ef4444;
+  --mc-info: #38bdf8;
+  display:grid;
+  gap:16px;
+  line-height:1.72;
+  color:var(--mc-ink);
+  overflow-wrap:anywhere;
+}
 .mail-content p{margin:0;white-space:pre-wrap}
-.mail-content h3{margin:0 0 10px;font-size:14px;color:var(--ink)}
-.mail-content-section,.mail-content-details{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.mail-content h3{margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--mc-ink)}
+.mail-empty-note{color:var(--mc-muted);font-size:13px}
+.mail-footnote{display:block;margin-top:8px;color:var(--mc-muted);font-size:11px}
+
+/* Semantic Pills */
+.mail-pill{
+  display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+  font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;
+  border:1px solid transparent;
+}
+.mail-pill.is-gold,.mail-pill.is-warn{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.42);color:#fbbf24}
+.mail-pill.is-emerald,.mail-pill.is-win{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.45);color:#34d399}
+.mail-pill.is-danger,.mail-pill.is-loss{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.42);color:#f87171}
+.mail-pill.is-info,.mail-pill.is-draw{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.38);color:#7dd3fc}
+
+.mail-val-gold{color:#fbbf24;font-variant-numeric:tabular-nums}
+.mail-val-emerald{color:#34d399;font-variant-numeric:tabular-nums}
+.mail-val-danger{color:#f87171;font-variant-numeric:tabular-nums}
+
+/* Top Semantic Banners (Rewards, Medical, Lineup, Transfer, Friendly, Digest) */
+.league-mail-reader .mail-content .mail-banner{
+  display:grid;gap:12px;padding:16px 18px;border-radius:12px;
+  border:1px solid var(--mc-border);background:var(--mc-surface-2);
+}
+.league-mail-reader .mail-content .mail-banner.is-gold{
+  border-color:rgba(245,158,11,.42);
+  background:linear-gradient(125deg,rgba(245,158,11,.15),rgba(17,24,39,.94) 68%);
+}
+.league-mail-reader .mail-content .mail-banner.is-emerald{
+  border-color:rgba(16,185,129,.42);
+  background:linear-gradient(125deg,rgba(16,185,129,.14),rgba(17,24,39,.94) 68%);
+}
+.league-mail-reader .mail-content .mail-banner.is-danger{
+  border-color:rgba(239,68,68,.42);
+  background:linear-gradient(125deg,rgba(239,68,68,.14),rgba(17,24,39,.94) 68%);
+}
+.league-mail-reader .mail-content .mail-banner.is-warn{
+  border-color:rgba(245,158,11,.4);
+  background:linear-gradient(125deg,rgba(245,158,11,.12),rgba(17,24,39,.94) 68%);
+}
+.league-mail-reader .mail-content .mail-banner.is-info{
+  border-color:rgba(56,189,248,.36);
+  background:linear-gradient(125deg,rgba(56,189,248,.12),rgba(17,24,39,.94) 68%);
+}
+.mail-banner-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px}
+.mail-banner-head strong{font-size:15px;font-weight:800;color:var(--mc-ink)}
+.mail-banner-head small{color:var(--mc-muted);font-size:12px}
+.mail-banner-metrics{display:flex;flex-wrap:wrap;gap:10px}
+.mail-metric-chip{
+  display:grid;gap:2px;min-width:118px;padding:8px 12px;border-radius:8px;
+  border:1px solid var(--mc-border);background:rgba(11,15,23,.52);
+}
+.mail-metric-chip small{font-size:11px;color:var(--mc-muted)}
+.mail-metric-chip b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--mc-ink)}
+.mail-metric-chip.is-gold b{color:#fbbf24}
+.mail-metric-chip.is-emerald b{color:#34d399}
+.mail-metric-chip.is-danger b{color:#f87171}
+.mail-metric-chip.is-info b{color:#7dd3fc}
+
+/* Matchweek Scoreboard Hero */
+.league-mail-reader .mail-content .mail-score-hero{
+  display:grid;gap:12px;padding:18px 20px;border-radius:12px;
+  border:1px solid var(--mc-border);background:var(--mc-surface-2);
+}
+.league-mail-reader .mail-content .mail-score-hero.is-win{
+  border-color:rgba(16,185,129,.48);
+  background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(17,24,39,.95) 62%);
+}
+.league-mail-reader .mail-content .mail-score-hero.is-loss{
+  border-color:rgba(239,68,68,.42);
+  background:linear-gradient(135deg,rgba(239,68,68,.13),rgba(17,24,39,.95) 62%);
+}
+.league-mail-reader .mail-content .mail-score-hero.is-draw{
+  border-color:rgba(56,189,248,.36);
+  background:linear-gradient(135deg,rgba(56,189,248,.11),rgba(17,24,39,.95) 62%);
+}
+.mail-score-top{display:flex;align-items:center;justify-content:center;gap:8px}
+.mail-score-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:14px}
+.mail-score-side b{display:block;font-size:16px;font-weight:800;color:var(--mc-ink)}
+.mail-score-side.is-own b{color:#34d399}
+.mail-score-side small{display:block;margin-top:3px;font-size:11px;color:var(--mc-muted)}
+.mail-score-num{font-size:32px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--mc-ink);white-space:nowrap}
+.mail-standing-bar{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding-top:10px;border-top:1px solid rgba(148,163,184,.16);
+  font-size:12px;color:var(--mc-muted);
+}
+.mail-standing-bar b{color:#fbbf24;font-weight:800}
+.mail-standing-bar em{font-style:normal;color:var(--mc-ink);font-weight:700}
+
+/* Sections & Collapsible Details */
+.league-mail-reader .mail-content .mail-content-section,
+.league-mail-reader .mail-content .mail-content-details{
+  padding:15px 16px;border:1px solid var(--mc-border);border-radius:10px;background:var(--mc-surface);
+}
+.league-mail-reader .mail-content .mail-content-section.is-reward{
+  border-left:3px solid var(--mc-gold);
+}
+.league-mail-reader .mail-content .mail-content-section.is-danger,
+.league-mail-reader .mail-content .mail-content-details.is-danger{
+  border-left:3px solid var(--mc-danger);
+}
+.mail-content-details summary{cursor:pointer;font-weight:800;font-size:13px;min-height:22px;color:var(--mc-ink)}
+.mail-content-details summary:focus-visible{outline:2px solid var(--mc-emerald);outline-offset:4px}
+.mail-content-details[open]>div{margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,.14)}
+
+/* Key-Value & Structured Lists */
 .mail-content ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.mail-content li{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 16px}
-.mail-content li small{color:var(--muted)}
-.mail-content-details summary{cursor:pointer;font-weight:700;min-height:24px}
-.mail-content-details summary:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
-.mail-content-details[open]>div{margin-top:14px}
-.mail-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;gap:16px;padding:22px 12px;border-radius:10px;background:var(--panel2)}
-.mail-score>span{font-size:15px;font-weight:700}
-.mail-score small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:4px}
-.mail-score strong{font-size:30px;font-variant-numeric:tabular-nums;color:var(--cyan);white-space:nowrap}
-.mail-standing{color:var(--muted);text-align:center;font-size:13px}
-.mail-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.mail-summary-grid>span{padding:14px;border:1px solid var(--line);border-radius:8px;display:grid;gap:5px}
-.mail-summary-grid small{color:var(--muted);font-size:12px}
-.mail-summary-grid b{font-size:17px}
-.mail-content-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--line)}
+.mail-kv-list li{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;
+  padding:7px 10px;border-radius:7px;background:rgba(255,255,255,.03);font-size:13px;
+}
+.mail-kv-list li small{color:var(--mc-muted);font-size:12px}
+.mail-rank-dot{
+  display:inline-grid;place-items:center;width:19px;height:19px;margin-right:6px;border-radius:50%;
+  background:rgba(245,158,11,.2);color:#fbbf24;font-size:11px;font-style:normal;font-weight:900;
+}
+.mail-score-chip{
+  padding:2px 8px;border-radius:6px;font-size:12px;font-variant-numeric:tabular-nums;
+  background:rgba(148,163,184,.14);color:var(--mc-ink);
+}
+.mail-score-chip.is-win{background:rgba(16,185,129,.16);color:#34d399}
+.mail-score-chip.is-loss{background:rgba(239,68,68,.16);color:#f87171}
+
+/* Next Match Card */
+.league-mail-reader .mail-content .mail-next-card{
+  display:grid;gap:8px;padding:14px 16px;border-radius:10px;
+  border:1px solid rgba(56,189,248,.3);background:rgba(15,23,42,.68);
+}
+.mail-next-meta{display:flex;align-items:center;gap:8px;color:var(--mc-muted);font-size:12px}
+.mail-next-main{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.mail-next-main b{font-size:16px;font-weight:800;color:var(--mc-ink)}
+.mail-next-tags{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--mc-muted)}
+.mail-venue-tag{padding:2px 7px;border-radius:5px;font-style:normal;font-weight:800;font-size:11px;background:rgba(148,163,184,.16);color:var(--mc-ink)}
+.mail-venue-tag.is-home{background:rgba(16,185,129,.18);color:#34d399}
+.mail-venue-tag.is-away{background:rgba(245,158,11,.18);color:#fbbf24}
+
+/* Daily Summary KPI Grid */
+.mail-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mail-kpi-card{
+  padding:13px 14px;border:1px solid var(--mc-border);border-radius:10px;
+  background:var(--mc-surface-2);display:grid;gap:4px;
+}
+.mail-kpi-card small{color:var(--mc-muted);font-size:11px;font-weight:700}
+.mail-kpi-card b{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--mc-ink)}
+.mail-kpi-card.is-gold b{color:#fbbf24}
+.mail-kpi-card.is-danger b{color:#f87171}
+
+/* Smart Rich Prose & Official Notice Sheet */
+.mail-notice-sheet{
+  display:grid;gap:12px;padding:18px 20px;border-radius:12px;
+  border:1px solid var(--mc-border);border-top:3px solid var(--mc-info);background:var(--mc-surface);
+}
+.mail-notice-ribbon{display:flex;align-items:center;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(148,163,184,.16)}
+.mail-notice-ribbon small{font-size:11px;color:var(--mc-muted)}
+.mail-prose-sheet{display:grid;gap:10px;font-size:14px;line-height:1.78;color:var(--mc-ink)}
+.mail-prose-p{margin:0}
+.mail-prose-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.mail-prose-list li{position:relative;padding-left:16px;font-size:14px;line-height:1.68}
+.mail-prose-list li::before{content:"•";position:absolute;left:2px;color:var(--mc-emerald);font-weight:900}
+.mail-kv-grid{
+  margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.mail-kv-grid>div{
+  padding:9px 12px;border-radius:8px;border:1px solid rgba(148,163,184,.16);background:rgba(255,255,255,.025);
+  display:grid;gap:2px;
+}
+.mail-kv-grid dt{font-size:11px;color:var(--mc-muted);font-weight:700}
+.mail-kv-grid dd{margin:0;font-size:13px;font-weight:700;color:var(--mc-ink)}
+
+/* Activity Timeline */
 .mail-activity-list{margin:0;padding:0;list-style:none;display:grid;gap:0}
-.mail-content .mail-activity-list li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;padding:14px 0;border-bottom:1px solid var(--line);gap:10px;align-items:center}
-.mail-activity-list time{color:var(--muted);font-size:12px}
+.mail-content .mail-activity-list li{
+  display:grid;grid-template-columns:48px minmax(0,1fr) auto;
+  padding:11px 0;border-bottom:1px solid var(--mc-border);gap:10px;align-items:center;font-size:13px;
+}
+.mail-activity-list li:last-child{border-bottom:0}
+.mail-activity-list time{color:var(--mc-muted);font-size:12px;font-variant-numeric:tabular-nums}
 .mail-activity-list .button{font-size:12px;padding:0 10px}
+
+/* Bottom Navigation Actions */
+.mail-content-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--mc-border)}
 .league-mail-item>small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;line-height:1.6}
+
+/* Light Mode Parity */
+html[data-league-theme="light"] .league-mail-reader .mail-content{
+  --mc-surface:#ffffff;
+  --mc-surface-2:#f8fafc;
+  --mc-border:#dbe3ed;
+  --mc-ink:#0f172a;
+  --mc-muted:#475569;
+}
+html[data-league-theme="light"] .mail-pill.is-gold,
+html[data-league-theme="light"] .mail-pill.is-warn{background:#fef3c7;border-color:#f59e0b;color:#b45309}
+html[data-league-theme="light"] .mail-pill.is-emerald,
+html[data-league-theme="light"] .mail-pill.is-win{background:#d1fae5;border-color:#10b981;color:#047857}
+html[data-league-theme="light"] .mail-pill.is-danger,
+html[data-league-theme="light"] .mail-pill.is-loss{background:#fee2e2;border-color:#ef4444;color:#b91c1c}
+html[data-league-theme="light"] .mail-pill.is-info,
+html[data-league-theme="light"] .mail-pill.is-draw{background:#e0f2fe;border-color:#38bdf8;color:#0369a1}
+html[data-league-theme="light"] .mail-val-gold{color:#b45309}
+html[data-league-theme="light"] .mail-val-emerald{color:#047857}
+html[data-league-theme="light"] .mail-val-danger{color:#b91c1c}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-banner.is-gold{background:linear-gradient(125deg,#fffbeb,#ffffff 68%)}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-banner.is-emerald{background:linear-gradient(125deg,#ecfdf5,#ffffff 68%)}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-banner.is-danger{background:linear-gradient(125deg,#fef2f2,#ffffff 68%)}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-banner.is-warn{background:linear-gradient(125deg,#fffbeb,#ffffff 68%)}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-banner.is-info{background:linear-gradient(125deg,#f0f9ff,#ffffff 68%)}
+html[data-league-theme="light"] .mail-metric-chip{background:#ffffff;border-color:#dbe3ed}
+html[data-league-theme="light"] .mail-metric-chip.is-gold b{color:#b45309}
+html[data-league-theme="light"] .mail-metric-chip.is-emerald b{color:#047857}
+html[data-league-theme="light"] .mail-metric-chip.is-danger b{color:#b91c1c}
+html[data-league-theme="light"] .mail-metric-chip.is-info b{color:#0369a1}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-score-hero.is-win{background:linear-gradient(135deg,#ecfdf5,#ffffff 65%)}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-score-hero.is-loss{background:linear-gradient(135deg,#fef2f2,#ffffff 65%)}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-score-hero.is-draw{background:linear-gradient(135deg,#f0f9ff,#ffffff 65%)}
+html[data-league-theme="light"] .mail-score-side.is-own b{color:#047857}
+html[data-league-theme="light"] .mail-standing-bar b{color:#b45309}
+html[data-league-theme="light"] .mail-kv-list li,
+html[data-league-theme="light"] .mail-kv-grid>div{background:#f8fafc;border-color:#e2e8f0}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-next-card{background:#f0f9ff;border-color:#bae6fd}
+html[data-league-theme="light"] .mail-venue-tag.is-home{background:#d1fae5;color:#047857}
+html[data-league-theme="light"] .mail-venue-tag.is-away{background:#fef3c7;color:#b45309}
+html[data-league-theme="light"] .mail-kpi-card.is-gold b{color:#b45309}
+html[data-league-theme="light"] .mail-kpi-card.is-danger b{color:#b91c1c}
+html[data-league-theme="light"] .mail-score-chip.is-win{background:#d1fae5;color:#047857}
+html[data-league-theme="light"] .mail-score-chip.is-loss{background:#fee2e2;color:#b91c1c}
+
+/* Responsive */
 @media(max-width:700px){
   .league-mail-reader>header{flex-direction:column}
   .league-mail-reader>header h2{font-size:18px}
-  .league-mail-reader .mail-content{padding:16px;gap:14px}
+  .league-mail-reader .mail-content{padding:14px;gap:12px}
   .mail-summary-grid{grid-template-columns:1fr}
-  .mail-summary-grid>span{display:flex;align-items:center;justify-content:space-between}
-  .mail-score{gap:8px;padding:18px 8px}
-  .mail-score>span{font-size:13px}
-  .mail-score strong{font-size:24px}
+  .mail-kpi-card{display:flex;align-items:center;justify-content:space-between}
+  .mail-kv-grid{grid-template-columns:1fr}
+  .mail-score-row{gap:8px}
+  .mail-score-side b{font-size:14px}
+  .mail-score-num{font-size:24px}
   .mail-content .mail-activity-list li{grid-template-columns:42px minmax(0,1fr)}
   .mail-activity-list .button{grid-column:2;justify-self:start}
   .mail-content-actions .button{flex:1 1 auto;min-height:44px}
+}
+/* ==========================================================================
+   Ballon d'Or Ceremonial Mail (.mail-ballon-mail)
+   ========================================================================== */
+.league-mail-reader .mail-content .mail-ballon-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 22px 20px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(245, 196, 81, 0.58);
+  background:
+    radial-gradient(ellipse 60% 80% at 14% 50%, rgba(245, 196, 81, 0.22), transparent 68%),
+    radial-gradient(ellipse 55% 75% at 88% 20%, rgba(245, 158, 11, 0.14), transparent 70%),
+    linear-gradient(135deg, #1b1609 0%, #111622 54%, #1a150b 100%);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(253, 224, 71, 0.22);
+  overflow: hidden;
+}
+.mail-ballon-spotlight {
+  position: absolute;
+  inset: -40% 20% auto;
+  height: 140px;
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.2), transparent 70%);
+  pointer-events: none;
+}
+.mail-ballon-trophy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+.mail-ballon-trophy img {
+  width: 88px;
+  height: 112px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 16px rgba(245, 196, 81, 0.34));
+}
+.mail-ballon-center {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.mail-ballon-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mail-ballon-eyebrow {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+  color: #1c1404;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.mail-ballon-count {
+  font-size: 11px;
+  font-weight: 800;
+  color: #fde68a;
+}
+.league-mail-reader .mail-content .mail-ballon-winner {
+  margin: 2px 0 0;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  background: linear-gradient(95deg, #fffbeb 0%, #fde047 52%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.mail-ballon-club {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.mail-ballon-honors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.mail-ballon-total {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  background: rgba(11, 15, 23, 0.56);
+  text-align: right;
+}
+.mail-ballon-total small {
+  font-size: 10px;
+  font-weight: 800;
+  color: #fcd34d;
+  letter-spacing: 0.04em;
+}
+.mail-ballon-total strong {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: #fde047;
+}
+.mail-ballon-mini-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 11px;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+}
+
+.mail-ballon-reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(245, 196, 81, 0.3);
+  background: rgba(245, 158, 11, 0.09);
+  font-size: 12px;
+}
+.mail-ballon-reward.is-owner {
+  border-color: rgba(245, 196, 81, 0.62);
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(16, 185, 129, 0.14));
+}
+.mail-ballon-reward span {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde047;
+  font-weight: 800;
+  font-size: 11px;
+}
+.mail-ballon-reward b {
+  color: var(--mc-ink);
+  font-weight: 700;
+}
+
+/* Podium Ranking with Visual Score Bars */
+.mail-ballon-podium,
+.mail-ballon-breakdown {
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--mc-border);
+  background: var(--mc-surface);
+  display: grid;
+  gap: 12px;
+}
+.mail-ballon-podium > header,
+.mail-ballon-breakdown > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mail-ballon-podium > header h3,
+.mail-ballon-breakdown > header h3 {
+  margin: 0;
+}
+.mail-ballon-podium > header small,
+.mail-ballon-breakdown > header small {
+  font-size: 11px;
+  color: var(--mc-muted);
+}
+.mail-podium-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.mail-podium-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--mc-border);
+  background: rgba(255, 255, 255, 0.025);
+}
+.mail-podium-row.rank-1 {
+  border-color: rgba(245, 196, 81, 0.56);
+  background: linear-gradient(95deg, rgba(245, 158, 11, 0.14), rgba(17, 24, 39, 0.5) 75%);
+}
+.mail-podium-row.rank-2 {
+  border-color: rgba(203, 213, 225, 0.36);
+}
+.mail-podium-row.rank-3 {
+  border-color: rgba(217, 119, 6, 0.34);
+}
+.mail-podium-rank {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.mail-podium-rank span {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 900;
+  background: rgba(148, 163, 184, 0.18);
+  color: var(--mc-ink);
+}
+.mail-podium-row.rank-1 .mail-podium-rank span {
+  background: linear-gradient(135deg, #fde047, #d97706);
+  color: #1c1404;
+  box-shadow: 0 0 14px rgba(245, 196, 81, 0.4);
+}
+.mail-podium-row.rank-2 .mail-podium-rank span {
+  background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+  color: #0f172a;
+}
+.mail-podium-row.rank-3 .mail-podium-rank span {
+  background: linear-gradient(135deg, #fdba74, #b45309);
+  color: #1c1404;
+}
+.mail-podium-rank small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mc-muted);
+}
+.mail-podium-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.mail-podium-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mail-podium-id {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.mail-podium-id b {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mc-ink);
+}
+.mail-podium-id small {
+  font-size: 12px;
+  color: var(--mc-muted);
+}
+.mail-podium-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.mail-podium-score strong {
+  font-size: 19px;
+  font-weight: 900;
+  color: var(--mc-ink);
+}
+.mail-podium-row.rank-1 .mail-podium-score strong {
+  color: #fde047;
+}
+.mail-podium-score em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f87171;
+}
+.mail-podium-score em.is-lead {
+  color: #34d399;
+}
+.mail-podium-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+.mail-podium-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #64748b;
+}
+.mail-podium-row.rank-1 .mail-podium-bar i {
+  background: linear-gradient(90deg, #f59e0b, #fde047);
+}
+.mail-podium-row.rank-2 .mail-podium-bar i {
+  background: linear-gradient(90deg, #94a3b8, #e2e8f0);
+}
+.mail-podium-row.rank-3 .mail-podium-bar i {
+  background: linear-gradient(90deg, #b45309, #fb923c);
+}
+.mail-podium-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 12px;
+  color: var(--mc-muted);
+  font-variant-numeric: tabular-nums;
+}
+.mail-podium-stats b {
+  color: var(--mc-ink);
+  font-weight: 800;
+}
+
+/* Breakdown Segmented Bar */
+.mail-bd-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  background: rgba(148, 163, 184, 0.14);
+}
+.mail-bd-bar .seg-gold { background: #f59e0b; }
+.mail-bd-bar .seg-emerald { background: #10b981; }
+.mail-bd-bar .seg-info { background: #38bdf8; }
+.mail-bd-bar .seg-slate { background: #94a3b8; }
+.mail-bd-bar .seg-amber { background: #fde047; }
+.mail-bd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mail-bd-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--mc-border);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mail-bd-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.mail-bd-chip.seg-gold i { background: #f59e0b; }
+.mail-bd-chip.seg-emerald i { background: #10b981; }
+.mail-bd-chip.seg-info i { background: #38bdf8; }
+.mail-bd-chip.seg-slate i { background: #94a3b8; }
+.mail-bd-chip.seg-amber i { background: #fde047; }
+.mail-bd-chip small { color: var(--mc-muted); }
+.mail-bd-chip b { color: var(--mc-ink); font-weight: 800; }
+
+/* Light Mode Parity for Ballon d'Or */
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-ballon-hero {
+  border-color: #d97706;
+  background:
+    radial-gradient(ellipse 60% 80% at 14% 50%, rgba(245, 158, 11, 0.2), transparent 68%),
+    linear-gradient(135deg, #fffbeb 0%, #ffffff 55%, #fef3c7 100%);
+  box-shadow: 0 12px 26px rgba(180, 83, 9, 0.12);
+}
+html[data-league-theme="light"] .mail-ballon-count { color: #b45309; }
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-ballon-winner {
+  background: linear-gradient(95deg, #92400e 0%, #d97706 60%, #b45309 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html[data-league-theme="light"] .mail-ballon-club { color: #475569; }
+html[data-league-theme="light"] .mail-ballon-total {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(217, 119, 6, 0.4);
+}
+html[data-league-theme="light"] .mail-ballon-total small { color: #b45309; }
+html[data-league-theme="light"] .mail-ballon-total strong { color: #b45309; }
+html[data-league-theme="light"] .mail-ballon-mini-stats { color: #475569; }
+html[data-league-theme="light"] .mail-ballon-reward { background: #fffbeb; border-color: #fcd34d; }
+html[data-league-theme="light"] .mail-ballon-reward.is-owner { background: linear-gradient(90deg, #fef3c7, #ecfdf5); border-color: #d97706; }
+html[data-league-theme="light"] .mail-ballon-reward span { background: #fef3c7; color: #92400e; }
+html[data-league-theme="light"] .mail-podium-row { background: #f8fafc; }
+html[data-league-theme="light"] .mail-podium-row.rank-1 { background: linear-gradient(95deg, #fffbeb, #ffffff 78%); border-color: #f59e0b; }
+html[data-league-theme="light"] .mail-podium-row.rank-1 .mail-podium-score strong { color: #b45309; }
+html[data-league-theme="light"] .mail-podium-score em { color: #b91c1c; }
+html[data-league-theme="light"] .mail-podium-score em.is-lead { color: #047857; }
+html[data-league-theme="light"] .mail-bd-chip { background: #f8fafc; }
+
+@media (max-width: 720px) {
+  .league-mail-reader .mail-content .mail-ballon-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+  .mail-ballon-kicker, .mail-ballon-honors, .mail-ballon-mini-stats { justify-content: center; }
+  .mail-ballon-total { width: 100%; justify-items: center; text-align: center; }
+  .mail-podium-row { grid-template-columns: 56px minmax(0, 1fr); gap: 10px; }
+}
+/* ==========================================================================
+   Daily League / Cup / Division Ceremonial Settlement (.mail-ceremony-hero)
+   ========================================================================== */
+.league-mail-reader .mail-content .mail-ceremony-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  border: 1.5px solid var(--mc-border);
+  background: var(--mc-surface-2);
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+}
+.league-mail-reader .mail-content .mail-ceremony-hero.is-gold {
+  border-color: rgba(245, 196, 81, 0.58);
+  background:
+    radial-gradient(ellipse 58% 80% at 12% 50%, rgba(245, 196, 81, 0.22), transparent 68%),
+    linear-gradient(135deg, #1b160a 0%, #111827 58%, #1d170b 100%);
+}
+.league-mail-reader .mail-content .mail-ceremony-hero.is-emerald {
+  border-color: rgba(16, 185, 129, 0.54);
+  background:
+    radial-gradient(ellipse 58% 80% at 12% 50%, rgba(16, 185, 129, 0.2), transparent 68%),
+    linear-gradient(135deg, #0b1f19 0%, #111827 60%, #0d211b 100%);
+}
+.league-mail-reader .mail-content .mail-ceremony-hero.is-silver {
+  border-color: rgba(203, 213, 225, 0.44);
+  background:
+    radial-gradient(ellipse 58% 80% at 12% 50%, rgba(203, 213, 225, 0.16), transparent 68%),
+    linear-gradient(135deg, #161d29 0%, #111827 60%, #1c2433 100%);
+}
+.league-mail-reader .mail-content .mail-ceremony-hero.is-info {
+  border-color: rgba(56, 189, 248, 0.42);
+  background:
+    radial-gradient(ellipse 58% 80% at 12% 50%, rgba(56, 189, 248, 0.16), transparent 68%),
+    linear-gradient(135deg, #0e1c2b 0%, #111827 60%, #122132 100%);
+}
+.league-mail-reader .mail-content .mail-ceremony-hero.is-danger {
+  border-color: rgba(239, 68, 68, 0.48);
+  background:
+    radial-gradient(ellipse 58% 80% at 12% 50%, rgba(239, 68, 68, 0.18), transparent 68%),
+    linear-gradient(135deg, #211014 0%, #111827 60%, #231115 100%);
+}
+.mail-ceremony-glow {
+  position: absolute;
+  inset: -45% 25% auto;
+  height: 120px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent 70%);
+  pointer-events: none;
+}
+.mail-ceremony-trophy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+.mail-ceremony-trophy img {
+  width: 78px;
+  height: 98px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+}
+.mail-ceremony-center {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.mail-ceremony-eyebrow {
+  display: inline-flex;
+  width: max-content;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde047;
+}
+.mail-ceremony-hero.is-emerald .mail-ceremony-eyebrow { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+.mail-ceremony-hero.is-info .mail-ceremony-eyebrow { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+.mail-ceremony-hero.is-danger .mail-ceremony-eyebrow { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+.mail-ceremony-hero.is-silver .mail-ceremony-eyebrow { background: rgba(203, 213, 225, 0.2); color: #e2e8f0; }
+
+.league-mail-reader .mail-content .mail-ceremony-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--mc-ink);
+}
+.mail-ceremony-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mc-muted);
+}
+.mail-ceremony-badge {
+  position: relative;
+  z-index: 1;
+  min-width: 92px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(11, 15, 23, 0.5);
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+.mail-ceremony-badge strong {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #fde047;
+}
+.mail-ceremony-hero.is-emerald .mail-ceremony-badge strong { color: #34d399; }
+.mail-ceremony-hero.is-info .mail-ceremony-badge strong { color: #7dd3fc; }
+.mail-ceremony-hero.is-danger .mail-ceremony-badge strong { color: #f87171; }
+.mail-ceremony-hero.is-silver .mail-ceremony-badge strong { color: #e2e8f0; }
+.mail-ceremony-badge small {
+  font-size: 10px;
+  color: var(--mc-muted);
+}
+
+/* Light Mode Parity for Ceremony Heroes */
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-ceremony-hero {
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-ceremony-hero.is-gold {
+  border-color: #d97706;
+  background: linear-gradient(135deg, #fffbeb 0%, #ffffff 60%, #fef3c7 100%);
+}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-ceremony-hero.is-emerald {
+  border-color: #059669;
+  background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 60%, #d1fae5 100%);
+}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-ceremony-hero.is-silver {
+  border-color: #94a3b8;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 60%, #e2e8f0 100%);
+}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-ceremony-hero.is-info {
+  border-color: #0284c7;
+  background: linear-gradient(135deg, #f0f9ff 0%, #ffffff 60%, #e0f2fe 100%);
+}
+html[data-league-theme="light"] .league-mail-reader .mail-content .mail-ceremony-hero.is-danger {
+  border-color: #dc2626;
+  background: linear-gradient(135deg, #fef2f2 0%, #ffffff 60%, #fee2e2 100%);
+}
+html[data-league-theme="light"] .mail-ceremony-eyebrow { background: #fef3c7; color: #b45309; }
+html[data-league-theme="light"] .mail-ceremony-hero.is-emerald .mail-ceremony-eyebrow { background: #d1fae5; color: #047857; }
+html[data-league-theme="light"] .mail-ceremony-hero.is-info .mail-ceremony-eyebrow { background: #e0f2fe; color: #0369a1; }
+html[data-league-theme="light"] .mail-ceremony-hero.is-danger .mail-ceremony-eyebrow { background: #fee2e2; color: #b91c1c; }
+html[data-league-theme="light"] .mail-ceremony-hero.is-silver .mail-ceremony-eyebrow { background: #e2e8f0; color: #334155; }
+html[data-league-theme="light"] .mail-ceremony-badge { background: rgba(255, 255, 255, 0.88); border-color: #dbe3ed; }
+html[data-league-theme="light"] .mail-ceremony-badge strong { color: #b45309; }
+html[data-league-theme="light"] .mail-ceremony-hero.is-emerald .mail-ceremony-badge strong { color: #047857; }
+html[data-league-theme="light"] .mail-ceremony-hero.is-info .mail-ceremony-badge strong { color: #0369a1; }
+html[data-league-theme="light"] .mail-ceremony-hero.is-danger .mail-ceremony-badge strong { color: #b91c1c; }
+html[data-league-theme="light"] .mail-ceremony-hero.is-silver .mail-ceremony-badge strong { color: #334155; }
+
+@media (max-width: 720px) {
+  .league-mail-reader .mail-content .mail-ceremony-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+  .mail-ceremony-eyebrow { margin: 0 auto; }
+  .mail-ceremony-badge { width: 100%; }
+}
+/* Ballon d'Or Top-3 Scoreboard Table */
+.mail-ballon-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--mc-border);
+}
+.mail-ballon-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.mail-ballon-table thead th {
+  padding: 9px 10px;
+  background: rgba(11, 15, 23, 0.52);
+  border-bottom: 1px solid var(--mc-border);
+  color: var(--mc-muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: left;
+  white-space: nowrap;
+}
+.mail-ballon-table thead th.col-num,
+.mail-ballon-table tbody td.col-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.mail-ballon-table thead th.col-total,
+.mail-ballon-table tbody td.col-total {
+  text-align: right;
+  min-width: 116px;
+}
+.mail-ballon-table tbody td {
+  padding: 11px 10px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  vertical-align: middle;
+  color: var(--mc-ink);
+}
+.mail-ballon-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.mail-ballon-table tbody tr.rank-1 {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.04) 70%);
+}
+.mail-ballon-table tbody tr.rank-2 {
+  background: rgba(203, 213, 225, 0.04);
+}
+.mail-ballon-table tbody tr.rank-3 {
+  background: rgba(217, 119, 6, 0.04);
+}
+.mail-ballon-table td.col-rank {
+  white-space: nowrap;
+}
+.mail-rank-medal {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 5px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 900;
+  vertical-align: middle;
+}
+.mail-ballon-table tr.rank-1 .mail-rank-medal {
+  background: linear-gradient(135deg, #fde047, #d97706);
+  color: #1c1404;
+  box-shadow: 0 0 10px rgba(245, 196, 81, 0.42);
+}
+.mail-ballon-table tr.rank-2 .mail-rank-medal {
+  background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+  color: #0f172a;
+}
+.mail-ballon-table tr.rank-3 .mail-rank-medal {
+  background: linear-gradient(135deg, #fdba74, #b45309);
+  color: #1c1404;
+}
+.mail-ballon-table td.col-rank small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mc-muted);
+}
+.mail-ballon-table td.col-player b {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mc-ink);
+}
+.mail-ballon-table td.col-player small {
+  display: block;
+  font-size: 11px;
+  color: var(--mc-muted);
+}
+.mail-table-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+.mail-table-score strong {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--mc-ink);
+}
+.mail-ballon-table tr.rank-1 .mail-table-score strong {
+  color: #fde047;
+}
+.mail-table-score em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  color: #f87171;
+}
+.mail-table-score em.is-lead {
+  color: #34d399;
+}
+.mail-ballon-table tr.rank-1 .mail-podium-bar i { background: linear-gradient(90deg, #f59e0b, #fde047); }
+.mail-ballon-table tr.rank-2 .mail-podium-bar i { background: linear-gradient(90deg, #94a3b8, #e2e8f0); }
+.mail-ballon-table tr.rank-3 .mail-podium-bar i { background: linear-gradient(90deg, #b45309, #fb923c); }
+
+html[data-league-theme="light"] .mail-ballon-table thead th {
+  background: #f1f5f9;
+  color: #475569;
+}
+html[data-league-theme="light"] .mail-ballon-table tbody td {
+  border-bottom-color: #e2e8f0;
+}
+html[data-league-theme="light"] .mail-ballon-table tbody tr.rank-1 {
+  background: linear-gradient(90deg, #fffbeb, #ffffff 72%);
+}
+html[data-league-theme="light"] .mail-ballon-table tr.rank-1 .mail-table-score strong {
+  color: #b45309;
+}
+html[data-league-theme="light"] .mail-table-score em { color: #b91c1c; }
+html[data-league-theme="light"] .mail-table-score em.is-lead { color: #047857; }
+
+
+/* Matchweek Scoreboard & Next-Match Team Crests */
+.mail-score-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.mail-score-team-meta {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+.mail-team-crest {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.mail-team-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(2, 6, 23, 0.38));
+}
+html[data-league-theme="light"] .mail-team-crest img {
+  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.16));
+}
+.mail-team-crest.is-fallback {
+  border-radius: 12px;
+  padding: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #e2e8f0;
+  background: linear-gradient(145deg, #1e293b, #0f172a);
+}
+.mail-team-crest.is-fallback.is-own {
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.52);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.22), #0f172a);
+}
+.mail-next-opp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.mail-next-opp .mail-team-crest {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 11px;
+}
+.mail-next-opp .mail-team-crest.is-fallback {
+  border-radius: 8px;
+  padding: 3px;
+  box-shadow: none;
+}
+html[data-league-theme="light"] .mail-team-crest.is-fallback {
+  color: #1e293b;
+  border-color: #cbd5e1;
+  background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+}
+html[data-league-theme="light"] .mail-team-crest.is-fallback.is-own {
+  color: #047857;
+  border-color: rgba(5, 150, 105, 0.5);
+  background: linear-gradient(145deg, #d1fae5, #ecfdf5);
+}
+
+
+/* Post-Match Email Sponsor Partner Exposure Strip */
+.mail-sponsor-strip {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mail-sponsor-strip > span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--mc-muted, #94a3b8);
+}
+.mail-sponsor-logos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mail-sponsor-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.mail-sponsor-chip img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+}
+html[data-league-theme="light"] .mail-sponsor-chip {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }

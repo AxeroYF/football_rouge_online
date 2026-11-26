@@ -49,5 +49,11 @@ test('healthy tired or booked players cannot trigger the passive exit path; benc
   const m=fixture(),p=playerByKey(m.state,'0:p7');p.fitness=10;p.yellowCards=1;
   assert.equal(applyPassiveExit(m.state,p,'fatigue').status,'ignored');assert.equal(applyPassiveExit(m.state,p,'injury').status,'ignored');assert.equal(m.state.stats[0].substitutions,0);
   assert.throws(()=>injurePlayer(m,p),/死球/);
-  const input=demoInput();input.teams[0].bench=[structuredClone(input.teams[0].players[0])];assert.throws(()=>createMatch(input),/替补/);
+  const input=demoInput(), reserve={...input.teams[0].players[0],id:'reserve'};
+  input.teams[0].bench=[reserve];
+  assert.doesNotThrow(()=>createMatch(input));
+  input.teams[0].bench=[structuredClone(input.teams[0].players[0])];
+  assert.throws(()=>createMatch(input),/重复球员/);
+  input.teams[0].bench=Array.from({length:13},(_,i)=>({...reserve,id:'reserve-'+i}));
+  assert.throws(()=>createMatch(input),/最多 12 人/);
 });

@@ -13,6 +13,8 @@ const copy=value=>structuredClone(value);
 const active=job=>job.selection.primary==='v4'||job.selection.shadow;
 const pending=job=>active(job)&&job.status!=='settled';
 const validId=value=>typeof value==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(value);
+const stalledWorker='比赛工作进程连续180秒没有完成录像分段';
+const oldWorkerTimeout='调度已暂停或工作进程超时';
 function validatePolicy(value){
   if(!value||!['off','shadow','canary'].includes(value.mode)||Object.keys(value).some(key=>!['mode','fixtureAllowlist','competitions'].includes(key)))throw new Error('服务端调度策略无效');
   if(value.mode==='canary'&&(!Array.isArray(value.fixtureAllowlist)||value.fixtureAllowlist.length>128||value.fixtureAllowlist.some(id=>!validId(id))||!Array.isArray(value.competitions)||value.competitions.some(c=>!['league','cup'].includes(c))))throw new Error('灰度策略需要有限的比赛与赛事名单');
@@ -22,14 +24,18 @@ function runWorker(options,signal){
   return new Promise((resolve,reject)=>{
     if(signal?.aborted){reject(new Error('调度已暂停'));return;}
     const child=fork(new URL('./dispatch-worker.js',import.meta.url),[],{windowsHide:true,execArgv:['--max-old-space-size=256'],stdio:['ignore','ignore','pipe','ipc']});
-    let response,stderr='',stopped=false,processError=null;
-    const stop=()=>{stopped=true;child.kill();};
-    const timeout=setTimeout(stop,180000);signal?.addEventListener('abort',stop,{once:true});
+    let response,stderr='',stopReason=null,processError=null;
+    const stop=reason=>{stopReason=reason;child.kill();};
+    const abort=()=>stop('调度已暂停');
+    const timeout=setTimeout(()=>stop(stalledWorker),180000);signal?.addEventListener('abort',abort,{once:true});
     child.stderr.on('data',bytes=>{stderr=(stderr+bytes).slice(-2000);});
-    child.on('message',message=>{response=message;});
-    const cleanup=()=>{clearTimeout(timeout);signal?.removeEventListener('abort',stop);};
+    child.on('message',message=>{
+      if(message?.type==='progress'){if(!stopReason)timeout.refresh();}
+      else response=message;
+    });
+    const cleanup=()=>{clearTimeout(timeout);signal?.removeEventListener('abort',abort);};
     child.once('error',error=>{processError=error;});
-    child.once('close',code=>{cleanup();if(code===0&&response?.ok&&!processError)resolve(response);else reject(new Error(stopped?'调度已暂停或工作进程超时':processError?.message||response?.error||stderr||`比赛工作进程退出 ${code}`));});
+    child.once('close',code=>{cleanup();if(!stopReason&&code===0&&response?.ok&&!processError)resolve(response);else reject(new Error(stopReason||processError?.message||response?.error||stderr||`比赛工作进程退出 ${code}`));});
     child.send(options,error=>{if(error){processError=error;child.kill();}});
   });
 }
@@ -103,7 +109,18 @@ function dispatcher(store,{candidate=null,settlement,now=Date.now}={}){
         await recoverDispatchLock(path.join(store.root,'writer.lock'));
         try{await settlement.recoverAbandonedLock();}catch(error){if(error.code!=='ENOENT')throw error;}
         const document=await store.read();for(const job of document.jobs.filter(pending))await recoverJob(job);
-        return await store.change(doc=>{for(const job of doc.jobs)if(job.status==='running')job.status='queued';return {recovered:true};});
+        return await store.change(doc=>{
+          for(const job of doc.jobs){
+            if(job.status==='running')job.status='queued';
+            // Replay an old, pinned job once with the report writer that supports forfeits.
+            if(job.status==='failed' && job.context.binding && !job.retriedForfeitReport && job.error==='战报尚未完整或比赛不可正常结算'){
+              job.retriedForfeitReport=true;
+              job.status='queued';
+              job.error=null;
+            }
+          }
+          return {recovered:true};
+        });
       }finally{await release();}
     },
     async retry(fixtureId){
@@ -117,7 +134,17 @@ function dispatcher(store,{candidate=null,settlement,now=Date.now}={}){
           if(signal?.aborted)throw new Error('调度已暂停');
           const document=await store.read(),queue=document.jobs.filter(pending),perWorker=document.limits.matchesPerWorker??1,batch=queue.slice(0,document.limits.maxWorkers*perWorker);
           if(!batch.length)return {computed,settled};
-          if(batch.some(job=>job.status==='failed'))throw new Error('队列中存在失败任务，需要显式重试');
+          const failed=batch.filter(job=>job.status==='failed');
+          if(failed.length){
+            const canRetry=failed.every(job=>job.context.binding&&!job.retriedWorkerTimeout&&
+              (job.error===oldWorkerTimeout||job.error===stalledWorker));
+            if(!canRetry)throw new Error('队列中存在失败任务，需要显式重试');
+            // Retry once from the original pinned inputs, including queues from before progress reporting.
+            await store.change(doc=>{
+              for(const job of failed)Object.assign(doc.jobs[job.sequence],{status:'queued',error:null,retriedWorkerTimeout:true});
+            });
+            continue;
+          }
           const groups=[];for(let i=0;i<batch.length;i+=perWorker)groups.push(batch.slice(i,i+perWorker));
           const outcomes=new Map();
           const grouped=await Promise.allSettled(groups.map(async(jobs,workerSlot)=>{

@@ -19,7 +19,7 @@
 .shape-v4-layer [data-kind=trail]{stroke:#b7f7c9;stroke-width:2}
 .shape-v4-layer [data-kind=trail][data-selected=true]{stroke:#ffea87;stroke-width:3}
 .shape-v4-dot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box}
-.shape-v4-dot{display:grid;place-items:center;padding:0;width:clamp(22px,4.8%,32px);height:auto;min-height:0;aspect-ratio:1;line-height:1;font-size:10px;font-weight:750;background:#b1f2bf;color:#11251b;border:2px solid #17412c;cursor:pointer}
+.shape-v4-dot{display:grid;place-items:center;padding:0;width:clamp(22px,4.8%,32px);height:auto;min-height:0;aspect-ratio:1;line-height:1;font-size:10px;font-weight:750;background:#b1f2bf;color:#0B0F17;border:2px solid #1E293B;cursor:pointer}
 .shape-v4-dot[aria-pressed=true],.shape-v4-dot:focus-visible{z-index:2;outline:2px solid #ffea87;outline-offset:2px}
 .shape-v4-dot[hidden]{display:none}
 .shape-v4-panel{display:grid;gap:8px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
@@ -40,7 +40,7 @@
 .movement-end[data-version=previous]{width:clamp(26px,5.8%,38px);border:2px dashed var(--movement-before);background:#16374499;color:#fff}
 .movement-end[aria-pressed=true]{z-index:2;box-shadow:0 0 0 1px white}
 .movement-end[aria-pressed=true][data-version=next]{z-index:3}
-.movement-origin{width:9px;height:9px;background:var(--movement-after);border:1px solid #193026;z-index:4;pointer-events:none}
+.movement-origin{width:9px;height:9px;background:var(--movement-after);border:1px solid #182234;z-index:4;pointer-events:none}
 .movement-origin[data-version=previous]{width:15px;height:15px;background:transparent;border:2px dashed var(--movement-before)}
 .movement-legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:12px}
 .movement-legend span:before{content:'';display:inline-block;width:18px;margin-right:5px;vertical-align:middle;border-top:3px dashed #4791bd}
@@ -53,7 +53,7 @@
 .review-board-note .button,.outlook-review-comparison .button{margin:3px 5px 0 0}
 #league-squad-form .review-focus-player::after{content:"";position:absolute;inset:-3px;pointer-events:none;border:3px solid var(--tactics-accent);border-radius:inherit}
 @media(max-width:620px){.shape-v4-panel button{min-height:40px}.shape-v4-dot{font-size:9px}}
-#league-squad-form.tactics-principles-workspace{--tactics-panel:#0c211a;--tactics-soft:#102a22;--tactics-text:#eaf5ef;--tactics-muted:#adc3b9;--tactics-border:#365447;--tactics-accent:#83bfff;--tactics-active:#1263bd;--tactics-active-text:#fff}
+#league-squad-form.tactics-principles-workspace{--tactics-panel:#111827;--tactics-soft:#182234;--tactics-text:#eaf5ef;--tactics-muted:#adc3b9;--tactics-border:#365447;--tactics-accent:#83bfff;--tactics-active:#1263bd;--tactics-active-text:#fff}
 #league-squad-form.tactics-principles-workspace .league-lineup-workspace{grid-template-columns:minmax(520px,1.5fr) minmax(204px,.6fr) minmax(330px,1fr);justify-content:stretch;height:auto;gap:12px;align-items:start}
 #league-squad-form.tactics-principles-workspace .league-board-panel,#league-squad-form.tactics-principles-workspace .league-bench{height:auto;max-height:none;overflow:visible}
 #league-squad-form.tactics-principles-workspace .league-board-panel{grid-template-rows:auto auto;align-content:start;scrollbar-gutter:auto;padding:12px}
@@ -241,7 +241,6 @@
   #league-squad-form [data-tactics-section="flow"]>.tactics-principles-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
   #league-squad-form.tactics-principles-workspace .league-lineup-workspace{grid-template-columns:minmax(520px,min(820px,var(--tactics-fit-board-width,calc(82dvh - 241.32px)))) 304px minmax(550px,1fr)}
   #league-squad-form.tactics-principles-workspace .league-bench .bench-magnet-list{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #league-squad-form.tactics-principles-workspace .league-tactics-detail-scroll{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(250px,1fr)}
   #league-squad-form .tactical-outlook{border-top:0;border-left:1px solid var(--tactics-border)}
 }
 
@@ -353,7 +352,6 @@
   #league-squad-form .tactical-outlook{padding-block:10px}
   #league-squad-form .tactics-details{margin-top:10px;padding-top:8px}
   #league-squad-form.tactics-principles-workspace .league-lineup-workspace{grid-template-columns:minmax(500px,min(620px,calc(82dvh - 241.32px),calc(100vw - 929px))) 190px minmax(560px,1fr)}
-  #league-squad-form.tactics-principles-workspace .league-tactics-detail-scroll{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(250px,1fr)}
   #league-squad-form .tactical-outlook{border-top:0;border-left:1px solid var(--tactics-border)}
 }
 @media(max-width:1279px) and (min-width:1051px){
@@ -410,3 +408,274 @@
 @media(max-width:620px){#league-squad-form .league-competition-bindings{grid-template-columns:repeat(2,minmax(0,1fr))}#league-squad-form .tactics-board-scheme-row .league-competition-bindings button{grid-column:2;grid-row:2}#league-squad-form .league-competition-bindings label:last-child{grid-column:1/-1}}
 #league-squad-form .league-bond-ready .tactical-bond-badge{min-height:25px;padding:4px 8px;border:1px solid var(--cyan);border-radius:7px;color:var(--cyan);background:var(--panel);font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .league-magnet-tooltip .lmt-stats.bond-tooltip-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+
+html[data-league-theme="light"] .shape-v4-panel { background: #FFFFFF; border-color: #CBD5E1; color: #0F172A; }
+html[data-league-theme="light"] .outlook-plans button,
+html[data-league-theme="light"] .outlook-findings button { background: #FFFFFF; border-color: #CBD5E1; color: #0F172A; }
+html[data-league-theme="light"] .outlook-findings article { background: #F8FAFC; border-color: #CBD5E1; }
+
+/* Tactics Header V2: Clean 3-band hierarchy (Title+Preset / Unified Action Bar / 4-col Param Grid) */
+#league-squad-form .tactics-header-v2 {
+  display: grid;
+  gap: 10px;
+}
+#league-squad-form .tactics-header-v2 .tactics-config-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#league-squad-form .tactics-header-v2 .tactics-heading-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#league-squad-form .tactics-header-v2 .tactics-header-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 0;
+}
+#league-squad-form .tactics-header-v2 .tactics-action-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--tactics-border, var(--line, rgba(148, 163, 184, 0.18)));
+  background: rgba(255, 255, 255, 0.025);
+}
+:root[data-league-theme="light"] #league-squad-form .tactics-header-v2 .tactics-action-toolbar {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+}
+#league-squad-form .tactics-header-v2 .tactics-action-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#league-squad-form .tactics-header-v2 .league-ai-training-actions,
+#league-squad-form .tactics-header-v2 .league-lineup-share-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  width: auto;
+  flex: 0 0 auto;
+}
+#league-squad-form .tactics-header-v2 .tactics-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--tactics-border, rgba(148, 163, 184, 0.22));
+  margin: 0 2px;
+}
+#league-squad-form .tactics-header-v2 .tactics-action-buttons .button,
+#league-squad-form .tactics-header-v2 .league-ai-training-open {
+  min-width: 0;
+  height: 30px;
+  min-height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+#league-squad-form .tactics-header-v2 .league-mirror-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--tactics-muted, var(--muted, #94a3b8));
+  cursor: pointer;
+  white-space: nowrap;
+}
+#league-squad-form .tactics-header-v2 .league-mirror-upload input {
+  margin: 0;
+  accent-color: var(--tactics-accent, #10b981);
+}
+#league-squad-form .tactics-header-v2 .tactics-utilities {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+#league-squad-form .tactics-header-v2 .league-tactics-detail-title.tactics-param-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  padding: 0;
+  width: 100%;
+}
+#league-squad-form .tactics-header-v2 .tactics-param-grid > .league-captain-controls,
+#league-squad-form .tactics-header-v2 .tactics-param-grid > .league-tactical-node-controls {
+  /* The legacy node controls force an independent grid. Use the shared tracks here. */
+  display: contents !important;
+  width: auto;
+  max-width: none;
+}
+#league-squad-form .tactics-header-v2 .tactics-param-grid label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+#league-squad-form .tactics-header-v2 .tactics-param-grid label > span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tactics-muted, var(--muted, #94a3b8));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-league-theme] #league-squad-form .tactics-header-v2 .tactics-param-grid select {
+  color: var(--ink);
+  background-color: var(--panel);
+  border-color: var(--line);
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+@media (max-width: 1360px) {
+  #league-squad-form .tactics-header-v2 .league-tactics-detail-title.tactics-param-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  #league-squad-form .tactics-header-v2 .tactics-action-toolbar {
+    padding: 8px;
+  }
+  #league-squad-form .tactics-header-v2 .league-mirror-upload {
+    margin-left: 0;
+    width: 100%;
+  }
+  #league-squad-form .tactics-header-v2 .league-tactics-detail-title.tactics-param-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tactical Board Duty Vector Overlay & Coordinated Top Bar */
+#league-tactics-pitch > .league-duty-vectors {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
+}
+.shape-v4-active > .league-duty-vectors {
+  visibility: hidden;
+  pointer-events: none;
+}
+.league-duty-vectors .duty-vec-path {
+  fill: none;
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.88;
+}
+.league-duty-vectors .duty-vec-flow {
+  stroke-dasharray: 2.1 2.2;
+  animation: yffm-duty-vec-march 1.4s linear infinite;
+}
+.league-duty-vectors .duty-vec-group.is-attack {
+  filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.42));
+}
+.league-duty-vectors .duty-vec-group.is-link {
+  filter: drop-shadow(0 0 2px rgba(16, 185, 129, 0.36));
+}
+.league-duty-vectors .duty-vec-group.is-defend {
+  filter: drop-shadow(0 0 2px rgba(96, 165, 250, 0.32));
+}
+@keyframes yffm-duty-vec-march {
+  from { stroke-dashoffset: 8.6; }
+  to { stroke-dashoffset: 0; }
+}
+#league-squad-form .league-relationship-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#league-squad-form .league-relationship-controls .league-board-chemistry {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .league-duty-vectors .duty-vec-flow {
+    animation: none;
+  }
+}
+
+/* === YFFM1 Four Special Attributes in Unified Tooltip (Backpack & Tactics Board) === */
+.lmt-special-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+.lmt-special-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+.lmt-special-chip em {
+  font-style: normal;
+  color: #10b981;
+  font-weight: 800;
+  margin-left: 2px;
+}
+.lmt-special-chip b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 900;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.lmt-special-chip .lmt-tier-s { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.5); }
+.lmt-special-chip .lmt-tier-a { background: rgba(16, 185, 129, 0.20); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+.lmt-special-chip .lmt-tier-b { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+.lmt-special-chip .lmt-tier-c { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+html[data-league-theme="light"] .lmt-special-grid {
+  border-top-color: #e2e8f0;
+}
+html[data-league-theme="light"] .lmt-special-chip {
+  background: #f8fafc;
+  border-color: #dbe2ea;
+  color: #334155;
+}
+html[data-league-theme="light"] .lmt-special-chip em { color: #059669; }
+html[data-league-theme="light"] .lmt-special-chip .lmt-tier-s { background: #fef3c7; color: #b45309; border-color: #f59e0b; }
+html[data-league-theme="light"] .lmt-special-chip .lmt-tier-a { background: #d1fae5; color: #047857; border-color: #10b981; }
+html[data-league-theme="light"] .lmt-special-chip .lmt-tier-b { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
+html[data-league-theme="light"] .lmt-special-chip .lmt-tier-c { background: #fee2e2; color: #b91c1c; border-color: #ef4444; }

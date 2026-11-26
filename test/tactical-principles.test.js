@@ -305,3 +305,43 @@ test("a cold service reload preserves principle choices, overrides and all three
   assert.equal(restored.tacticalPlans.opening.tacticalModelVersion, TACTICAL_MODEL_VERSION);
   assert.deepEqual(plain(restored.positionPresets), positions);
 });
+
+test("球队六维随同一首发的边卫套上和后腰前插变化，每项分数可由观察记录复算", () => {
+  const {service,user,body} = fixture();
+  const draft = body(), ids = draft.starterIds;
+  // Isolate duty changes from the randomly rolled kickoff loyalty effect.
+  for (const id of ids) {
+    const card = service.representativeCard(user.id, id);
+    if (card.specialAttributes) card.specialAttributes.loyalty = "B";
+  }
+  const layout = [[50,91],[16,77],[39,72],[61,72],[84,77],[50,57],[32,45],[65,43],[15,22],[50,18],[84,22]];
+  const positions = Object.fromEntries(ids.map((id,i)=>[id,{x:layout[i][0],y:layout[i][1]}]));
+  draft.positionPresets.position1 = draft.positions = positions;
+  draft.formationLinePresets.position1 = {attack:23,midfield:48,defense:70,goalkeeper:90};
+  function assess(leftDuty, pushPivot) {
+    positions[ids[5]].y = pushPivot ? 37 : 57;
+    draft.tacticalPlans.opening.playerDuties = {
+      [ids[1]]:leftDuty, [ids[4]]:"holdingFullback", [ids[5]]:pushPivot ? "shadowStriker" : "anchor",
+    };
+    const {axes} = service.teamTacticalRadar(user,draft);
+    assert.equal(axes.length,6);
+    for (const a of axes) {
+      const rates=a.criteria.map(c=>{
+        assert.ok(c.trials.length>=2 && c.trials.every(t=>t.samples>=3 && t.hits>=0 && t.hits<=t.samples));
+        assert.equal(c.samples,c.trials.reduce((total,t)=>total+t.samples,0));
+        const rate=c.trials.reduce((sum,t)=>sum+t.hits/t.samples,0)/c.trials.length;
+        assert.equal(c.percent,Math.round(100*rate));
+        return rate;
+      });
+      assert.equal(a.value,Math.round(100*rates.reduce((a,b)=>a+b,0)/3));
+    }
+    return Object.fromEntries(axes.map(a=>[a.id,a]));
+  }
+  const holding=assess("holdingFullback",false), overlap=assess("overlappingFullback",false);
+  const bothForward=assess("overlappingFullback",true);
+  assert.ok(overlap.wide.criteria[1].percent>holding.wide.criteria[1].percent);
+  assert.ok(Math.abs(overlap.protect.value-holding.protect.value)<=5);
+  assert.ok(bothForward.protect.value<overlap.protect.value);
+  assert.ok(bothForward.counter.value>overlap.counter.value);
+  assert.deepEqual(assess("holdingFullback",false),holding);
+});

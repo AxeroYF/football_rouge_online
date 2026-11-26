@@ -5,6 +5,11 @@ export const METRIC_DEFINITIONS = {
   xg:'几何估算：按射门距离、球门张角和头球计算；点球为 0.76。不影响比赛结果，尚未做实赛校准。',
   model:'v4-geometric-xg-1', unavailable:[],
 };
+const calibratedDefinitions={
+  ...METRIC_DEFINITIONS,
+  model:'v4-playtest-xg-2',
+  xg:'按 V4 测试赛季校准的射门前估值，结合距离、角度、门将覆盖及贴身封堵；点球为 0.76。',
+};
 const fresh=()=>({possession:0,xg:0,shots:0,shotsOnTarget:0,passes:0,completed:0,saves:0,
   corners:0,fouls:0,yellowCards:0,redCards:0,tackles:0,interceptions:0,blocks:0,clearances:0,substitutions:0});
 const controls=new Set(['kickoff','restart','carry','receive','tackle','interception','secondBall','save','pass','shot']);
@@ -19,10 +24,25 @@ export function estimateShotXg(event){
   const distance=Math.hypot(depth,width);
   const angle=Math.abs(Math.atan2(7.32*depth,depth*depth+(width-3.66)*(width+3.66)));
   const header=event.bodyPart==='head'||event.text?.includes('头球');
+  if(event.shotContext){
+    const context=event.shotContext;
+    const coverage=context.coverage??event.opportunity?.keeperCoverage??.5;
+    const blockers=context.blockers??event.opportunity?.blockers?.length??0;
+    const pressure=context.pressure??event.opportunity?.pressureDistance??event.execution?.pressureDistance??3;
+    // Regularized logistic fit on 2026-11-23 non-penalty shots. Inputs are known before contact.
+    const logOdds=-.36898 - .50296*Math.min(distance,40)/10 + .20157*Math.min(angle,1.4)
+      - 3.53446*coverage + .07622*Math.min(pressure,5)/5
+      - 2.16086*Number(context.keeperInReach) - 1.73772*Number(context.defenderInReach)
+      - .58075*Number(Boolean(header)) - .44447*Math.min(blockers,3);
+    return Math.round(10000/(1+Math.exp(-logOdds)))/10000;
+  }
   return Math.round(Math.max(.005,Math.min(.95,1/(1+Math.exp(1.2+.075*distance-1.6*angle))*(header?.65:1)))*10000)/10000;
 }
-export function createMatchMetrics(saved){
+export function createMatchMetrics(saved,engineVersion){
   const state=saved?structuredClone(saved):{version:1,cursor:0,time:0,side:null,shootout:false,stats:[fresh(),fresh()],events:[],pending:[null,null]};
+  if(['4.0.0-prototype.15','4.0.0-prototype.16'].includes(engineVersion))state.trackShotFlight=true;
+  if(['4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12','4.0.0-prototype.13','4.0.0-prototype.14','4.0.0-prototype.15','4.0.0-prototype.16'].includes(engineVersion))state.calibratedXg=true;
+  const definitions=()=>state.calibratedXg?calibratedDefinitions:METRIC_DEFINITIONS;
   function advance(time){
     if(Number.isFinite(time)&&time>=state.time){
       if(state.side!==null&&!state.shootout)state.stats[state.side].possession+=time-state.time;
@@ -57,13 +77,14 @@ export function createMatchMetrics(saved){
         state.events.push(row);
       }
       if(e.type==='shot'&&s){
+        if(e.shotContext)state.calibratedXg=true;
         row.xg=estimateShotXg(e);row.attackingTeamIndex=side;
         if(row.xg!==null)s.xg+=row.xg;
-        state.pending[side]={id:row.id,time:e.time,onTarget:false};
+        state.pending[side]={id:row.id,time:e.time,onTarget:false,...(state.trackShotFlight?{sourceId:e.id,aimInside:e.aimInside??(e.target&&Math.abs(e.target.y-34)<=3.66&&(e.target.z??0)<=2.44)}:{})};
       }
       if(['goal','save','parry'].includes(e.type)&&!e.ownGoal){
         const attacking=e.type==='goal'?e.scoringSide:1-side,shot=state.pending[attacking];
-        if(shot&&e.time-shot.time<=15){
+        if(shot&&(state.trackShotFlight?shot.sourceId===(e.sourceShotId??e.decisionId)&&(e.type==='goal'||shot.aimInside):e.time-shot.time<=15)){
           if(!shot.onTarget){state.stats[attacking].shotsOnTarget++;shot.onTarget=true;}
           if(e.type==='goal'){const record=state.events.find(row=>row.id===shot.id);if(record)record.goal=true;}
         }
@@ -73,8 +94,9 @@ export function createMatchMetrics(saved){
     view(time=state.time){
       const stats=structuredClone(state.stats);
       if(state.side!==null&&!state.shootout)stats[state.side].possession+=Math.max(0,time-state.time);
-      return {stats:stats.map(s=>({...s,xg:Number(s.xg.toFixed(4))})),events:structuredClone(state.events),metricDefinitions:METRIC_DEFINITIONS};
+      return {stats:stats.map(s=>({...s,xg:Number(s.xg.toFixed(4))})),events:structuredClone(state.events),metricDefinitions:definitions()};
     },
+    definitions,
     checkpoint(){return structuredClone(state);},
   };
 }

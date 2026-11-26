@@ -36,7 +36,7 @@ export function generateTeamDraft(preferences,unavailable,rng,number,previousIds
     const group=roleGroup(role),stage=group==='ATT'?0:group==='MID'?1:2;
     const picks=[];
     for(let copy=0;copy<2;copy++) {
-      const pool=REAL_PLAYERS.filter(p=>!isXPlayer(p)&&Object.hasOwn(VERSUS_PLAYER_GRADE_WEIGHTS,p.grade)&&!used.has(p.id));
+      const pool=REAL_PLAYERS.filter(p=>p.cardSeries!=="china"&&!isXPlayer(p)&&Object.hasOwn(VERSUS_PLAYER_GRADE_WEIGHTS,p.grade)&&!used.has(p.id));
       let candidates=pool.filter(p=>p.role===role);
       if(!candidates.length)candidates=pool.filter(p=>p.secondaryRole===role);
       if(!candidates.length)candidates=pool.filter(p=>roleGroup(p.role)===group);

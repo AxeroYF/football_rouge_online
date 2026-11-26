@@ -1,5 +1,7 @@
-import { isS4Legend, isXPlayer, REAL_PLAYER_BY_ID } from "./player-pool.js";
+import { hasSharedS4Rights, isS4Legend, isXPlayer, REAL_PLAYER_BY_ID } from "./player-pool.js";
+import { growthCapForPlayer, isSpecialAttributeEligible, normalizeSpecialAttributes, rollSpecialAttributes, specialAttributesCode } from "./public/s4-special-attributes.js";
 import { trackedMutationVersion, trackedRawReference, unwrapTracked } from "./league-shard-store.js";
+import { compareInventoryCards, selectLineupCard } from "./public/s4-card-priority.js";
 
 export const S4_ASSET_SCHEMA_VERSION = 1;
 export const S4_ROSTER_LIMIT = 33;
@@ -8,12 +10,10 @@ export const S4_EXTERNAL_CARD_EXEMPT_LEVEL = 5;
 
 const clone = (value) => structuredClone(unwrapTracked(value));
 const isLegend = (playerId) => isS4Legend(REAL_PLAYER_BY_ID[playerId]);
+const sharedRights = (playerId) => hasSharedS4Rights(REAL_PLAYER_BY_ID[playerId]);
 const activeCard = (card) => card && card.status !== "recycled";
-const cardStrength = (card) => Number(card.upgradeLevel ?? 0) * 1000
-  + Number(card.traitIds?.length ?? 0) * 10
-  - Number(card.acquiredAt ?? 0) / 1e15;
 const CARD_INDEX_BY_RAW = new WeakMap();
-const sortCards = (cards) => cards.sort((left, right) => cardStrength(right) - cardStrength(left) || String(left.id).localeCompare(String(right.id)));
+const sortCards = (cards) => cards.sort(compareInventoryCards);
 
 function trackedCardIndex(state) {
   const cards = state.s4Assets?.cards;
@@ -51,6 +51,7 @@ function cardId(playerId, ownerId, now, sequence) {
 }
 
 function normalizeCard(card) {
+  const player = REAL_PLAYER_BY_ID[card.playerId] ?? null;
   card.upgradeLevel = Math.max(0, Math.min(8, Math.floor(Number(card.upgradeLevel ?? 0))));
   card.ballonDorWins = Math.max(0, Math.floor(Number(card.ballonDorWins ?? 0)));
   card.traitIds = Array.isArray(card.traitIds) ? [...new Set(card.traitIds.map(String))] : [];
@@ -59,6 +60,16 @@ function normalizeCard(card) {
   card.status ??= "active";
   card.createdAt ??= card.acquiredAt ?? Date.now();
   card.acquiredAt ??= card.createdAt;
+  if (player && !isLegend(card.playerId) && !isXPlayer(card.playerId) && isSpecialAttributeEligible(player)) {
+    const cap = growthCapForPlayer(player);
+    card.growthBonus = Math.max(0, Math.min(cap, Math.floor(Number(card.growthBonus) || 0)));
+    card.specialAttributes = card.specialAttributes
+      ? normalizeSpecialAttributes(card.specialAttributes)
+      : rollSpecialAttributes(player, Math.random, `legacy-roll:${card.id}`);
+  } else {
+    card.growthBonus = 0;
+    card.specialAttributes = null;
+  }
   return card;
 }
 
@@ -93,8 +104,8 @@ export function ensureS4Assets(state) {
   // 加载既有状态时清除这类失效登记，避免启动断言抛“传奇球员不能登记唯一所有权”；
   // 只影响 ownerships 索引，不删除任何卡片、名单、钱包或比赛数据。
   for (const [playerId, ownerId] of Object.entries(assets.ownerships)) {
-    if (isLegend(playerId)) {
-      console.warn(`YDL运营覆盖将球员 ${playerId} 升级为传奇，已清除其唯一所有权登记（原持有人 ${ownerId}）；卡片、名单与钱包不受影响`);
+    if (sharedRights(playerId)) {
+      console.warn(`YDL运营覆盖将球员 ${playerId} 调整为共享球员，已清除其唯一所有权登记（原持有人 ${ownerId}）；卡片、名单与钱包不受影响`);
       delete assets.ownerships[playerId];
     }
   }
@@ -112,7 +123,7 @@ export function cardsForOwner(state, ownerId, playerId = null) {
   }
   return Object.values(state.s4Assets?.cards ?? {})
     .filter((card) => activeCard(card) && card.ownerId === ownerId && (!playerId || card.playerId === playerId))
-    .sort((left, right) => cardStrength(right) - cardStrength(left) || String(left.id).localeCompare(String(right.id)));
+    .sort(compareInventoryCards);
 }
 
 export function cardsForPlayer(state, playerId) {
@@ -120,11 +131,11 @@ export function cardsForPlayer(state, playerId) {
   if (index) return [...(index.byPlayer.get(playerId) ?? [])];
   return Object.values(state.s4Assets?.cards ?? {})
     .filter((card) => activeCard(card) && card.playerId === playerId)
-    .sort((left, right) => cardStrength(right) - cardStrength(left) || String(left.id).localeCompare(String(right.id)));
+    .sort(compareInventoryCards);
 }
 
 export function representativeCard(state, ownerId, playerId) {
-  return cardsForOwner(state, ownerId, playerId)[0] ?? null;
+  return selectLineupCard(cardsForOwner(state, ownerId, playerId));
 }
 
 export function ownershipOwner(state, playerId) {
@@ -132,17 +143,17 @@ export function ownershipOwner(state, playerId) {
 }
 
 export function ownsPlayerRights(state, ownerId, playerId) {
-  return isLegend(playerId) || ownershipOwner(state, playerId) === ownerId;
+  return sharedRights(playerId) || ownershipOwner(state, playerId) === ownerId;
 }
 
 export function isRosterExemptCard(state, card) {
-  if (isXPlayer(card?.playerId) || isLegend(card?.playerId)) return true;
+  if (isXPlayer(card?.playerId) || sharedRights(card?.playerId)) return true;
   if (!activeCard(card) || Number(card.upgradeLevel ?? 0) < S4_EXTERNAL_CARD_EXEMPT_LEVEL) return false;
   return ownershipOwner(state, card.playerId) !== card.ownerId;
 }
 
 export function rosterFamilyUsesSlot(state, ownerId, playerId) {
-  if (isXPlayer(playerId) || isLegend(playerId)) return false;
+  if (isXPlayer(playerId) || sharedRights(playerId)) return false;
   const cards = cardsForOwner(state, ownerId, playerId);
   if (!cards.length) return false;
   if (ownershipOwner(state, playerId) === ownerId) return true;
@@ -168,11 +179,18 @@ export function createS4Card(state, options) {
   if (!assets || !REAL_PLAYER_BY_ID[options.playerId]) throw new Error("无法创建未知球员卡");
   const sequence = assets.nextCardSequence++;
   const acquiredAt = Number(options.acquiredAt ?? Date.now());
+  const sourcePlayer = REAL_PLAYER_BY_ID[options.playerId];
+  const eligibleSpecial = !isLegend(options.playerId) && !isXPlayer(options.playerId) && isSpecialAttributeEligible(sourcePlayer);
+  const rolledSpecial = eligibleSpecial
+    ? (options.specialAttributes ? normalizeSpecialAttributes(options.specialAttributes) : rollSpecialAttributes(sourcePlayer, options.rng ?? Math.random))
+    : null;
   const card = normalizeCard({
     id:options.id ?? cardId(options.playerId, options.ownerId, acquiredAt, sequence),
     playerId:options.playerId,
     ownerId:options.ownerId,
     upgradeLevel:options.upgradeLevel ?? 0,
+    growthBonus:eligibleSpecial ? Number(options.growthBonus ?? 0) : 0,
+    specialAttributes:rolledSpecial,
     traitIds:clone(options.traitIds ?? []),
     acquisitionSource:options.acquisitionSource ?? "system",
     externalAcquisition:Boolean(options.externalAcquisition),
@@ -182,7 +200,7 @@ export function createS4Card(state, options) {
   });
   if (assets.cards[card.id]) throw new Error("球员卡ID重复");
   assets.cards[card.id] = card;
-  if (options.grantOwnership && !isLegend(card.playerId)) {
+  if (options.grantOwnership && !sharedRights(card.playerId)) {
     const current = ownershipOwner(state, card.playerId);
     if (current && current !== card.ownerId) throw new Error("该非传奇球员所有权已属于其他玩家");
     assets.ownerships[card.playerId] = card.ownerId;
@@ -212,7 +230,7 @@ export function recycleS4Card(state, cardIdValue, reason, now = Date.now()) {
 }
 
 export function transferPlayerOwnership(state, playerId, fromOwnerId, toOwnerId) {
-  if (isLegend(playerId)) throw new Error("传奇球员不使用唯一所有权");
+  if (sharedRights(playerId)) throw new Error("共享球员不使用唯一所有权");
   if (ownershipOwner(state, playerId) !== fromOwnerId) throw new Error("卖家不拥有该球员所有权");
   if (!cardsForOwner(state, toOwnerId, playerId).length) throw new Error("新所有者必须至少持有一张该球员卡");
   state.s4Assets.ownerships[playerId] = toOwnerId;
@@ -271,7 +289,7 @@ export function assertS4AssetInvariants(state, options = {}) {
   if (!assets) throw new Error("S4资产结构不存在");
   for (const [playerId, ownerId] of Object.entries(assets.ownerships)) {
     if (!REAL_PLAYER_BY_ID[playerId]) throw new Error(`所有权引用未知球员：${playerId}`);
-    if (isLegend(playerId)) throw new Error(`传奇球员不能登记唯一所有权：${playerId}`);
+    if (sharedRights(playerId)) throw new Error(`共享球员不能登记唯一所有权：${playerId}`);
     if (!cardsForOwner(state, ownerId, playerId).length) throw new Error(`球员所有权缺少锚点卡：${playerId}`);
   }
   for (const card of Object.values(assets.cards)) {
@@ -289,6 +307,12 @@ export function assertS4AssetInvariants(state, options = {}) {
     }
     for (const [ownerId, team] of teamsByOwner) {
       const cardFamilies = new Set(cardsForOwner(state, ownerId).map((card) => card.playerId));
+      for (const loan of state.activeLoans ?? []) {
+        if (loan.status !== "active" || loan.toOwnerId !== ownerId) continue;
+        const card = assets.cards[loan.cardId];
+        if (card?.status !== "active" || card.ownerId !== loan.fromOwnerId || card.playerId !== loan.playerId) throw new Error("租借合约缺少有效的母队球员卡");
+        cardFamilies.add(loan.playerId);
+      }
       const rosterFamilies = new Set(team.rosterIds ?? []);
       if (cardFamilies.size !== rosterFamilies.size || [...cardFamilies].some((playerId) => !rosterFamilies.has(playerId))) {
         throw new Error(`球队名单与S4球员卡资产不一致：${team.id}`);
@@ -311,6 +335,9 @@ export function publicS4Card(state, card) {
     id:card.id,
     playerId:card.playerId,
     permanentOverallPenalty:Number(card.permanentOverallPenalty ?? 0),
+    growthBonus:Number(card.growthBonus ?? 0),
+    specialAttributes:card.specialAttributes ? clone(card.specialAttributes) : null,
+    specialAttributesCode:specialAttributesCode(card.specialAttributes),
     ballonDorWins:Number(card.ballonDorWins ?? 0),
     upgradeLevel:Number(card.upgradeLevel ?? 0),
     traitIds:clone(card.traitIds ?? []),

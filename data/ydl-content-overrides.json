@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-11-19T08:10:48.813Z",
+  "updatedAt": "2026-11-26T10:46:30.453Z",
   "players": {
     "s4-fc26-231443": {
       "name": "登贝莱",
@@ -12452,20 +12452,5 @@
       "updatedAt": "2026-07-31T17:29:03.857Z"
     }
   },
-  "traitDrafts": {
-    "custom-912de687-9ab0-4da6-88f4-4d608a78681f": {
-      "id": "custom-912de687-9ab0-4da6-88f4-4d608a78681f",
-      "name": "极限一换一",
-      "summary": "该球员在比赛中有较高概率踢伤对面随机一名球员，但是自己也会受伤下场并伤停2场",
-      "category": "custom",
-      "eligibleRoleGroups": [
-        "ANY"
-      ],
-      "rules": [],
-      "status": "draft",
-      "custom": true,
-      "createdAt": "2026-07-31T17:19:36.187Z",
-      "updatedAt": "2026-07-31T17:19:36.187Z"
-    }
-  }
+  "traitDrafts": {}
 }

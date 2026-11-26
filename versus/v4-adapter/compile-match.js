@@ -1,5 +1,6 @@
 import {matchEnvironment,matchIncidentRules} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
+import {applyMatchCoach} from './head-coach.js';
 import {prepareSourceTeam} from './prepare-teams.js';
 import {compilePrincipleDimensions,isPrinciplesPlan} from '../public/tactical-principles.js';
 import {V2_PLAYER_DUTY_OPTIONS,resolveBoardDuty} from '../public/v2-player-duty-options.js';
@@ -9,6 +10,7 @@ import {ATTRIBUTE_NAMES,positionFitScore,roleGroup} from '../../shared/football/
 import {compileInput} from '../v4/fixtures.js';
 import {VERSION} from '../v4/world.js';
 import {SUPPORTED_TRAIT_HOOKS,TRAIT_CONDITIONS} from '../v4/player-effects.js';
+import {injuryMaxRoundsForAttributes,injuryRateMultiplierForAttributes} from '../public/s4-special-attributes.js';
 
 export const ADAPTER_VERSION='v4-league-adapter-1';
 const roles={GK:'GK',CB:'CB',LB:'LB',RB:'RB',LWB:'LB',RWB:'RB',DM:'DM',AM:'CM',LM:'CM',RM:'CM',CM:'CM',LW:'LW',RW:'RW',ST:'ST'};
@@ -56,7 +58,11 @@ export function compileTeam(team,coverage){
       anchor:starter?point(boards.normal[p.id]):{x:role==='GK'?5:45,y:34},
       ...(starter?{anchorPlans:Object.fromEntries(Object.entries(boards).map(([mode,board])=>[mode,point(board[p.id])])),rolePlans:Object.fromEntries(Object.keys(modes).map(mode=>[mode,roles[rolePlans[mode][p.id]]])),sourceRolePlans:Object.fromEntries(Object.keys(modes).map(mode=>[mode,rolePlans[mode][p.id]])),dutyPlans}:{}),
       attributes:structuredClone(p.ydlBondBaseAttributes??p.attributes),heightCm:p.heightCm??180,baseHeightCm:p.heightCm??180,fitness:p.state.fitness,overall:p.overall,positionFitByRole,
+      ...(p.lastOfficialAppearance ? {lastOfficialAppearance:p.lastOfficialAppearance} : {}),
       carrierBaseOverall:p.carrierBaseOverall ?? p.baseOverall ?? p.overall,matchCardId:p.matchCardId ?? p.card?.id,
+      specialAttributes:p.card?.specialAttributes ? structuredClone(p.card.specialAttributes) : (p.specialAttributes ? structuredClone(p.specialAttributes) : null),
+      injuryRateMultiplier:injuryRateMultiplierForAttributes(p.card?.specialAttributes ?? p.specialAttributes),
+      injuryMaxRounds:injuryMaxRoundsForAttributes(p.card?.specialAttributes ?? p.specialAttributes),
       nationality:p.nationality,club:p.club,upgradeLevel:p.upgradeLevel??0,...(p.bondIdentity?{bondIdentity:{...p.bondIdentity}}:{}),
       traitDefinitions:structuredClone(p.traitDefinitions??[]),sourceCard:structuredClone(p.card),baseAttributes:structuredClone(p.ydlBondBaseAttributes??p.attributes)};
   };
@@ -64,7 +70,9 @@ export function compileTeam(team,coverage){
   const bench=[...keepers.slice(0,2),...outfield,...keepers.slice(2)].slice(0,12);
   coverage.excludedBench.push(...team.substitutes.filter(p=>!bench.includes(p)).map(p=>({team:team.id,player:p.id,reason:'十二人比赛替补席上限，优先保留门将与可用能力'})));
   const fallback={attackFocus:team.attackFocus??'balanced',defenseFocus:team.defenseFocus??'balanced',...opening};
-  return {id:team.id,name:team.name,preset:'balanced',instructions:instructions(opening,fallback),scorePlans:{leading:instructions(plans.leading,fallback),trailing:instructions(plans.trailing,fallback)},
+  return {id:team.id,name:team.name,...(team.staffForfeit?{staffForfeit:true}:{}),...(team.headCoach?{headCoach:team.headCoach}:{}),preset:'balanced',instructions:instructions(opening,fallback),scorePlans:{leading:instructions(plans.leading,fallback),trailing:instructions(plans.trailing,fallback)},
+    ...(team.players.length<11?{shortHanded:true,availableCount:team.players.length+team.substitutes.length}:{}),
+    ...(team.rotations?.length?{prematchRotations:structuredClone(team.rotations)}:{}),
     scoreTriggers:Object.fromEntries(['leading','trailing'].map(mode=>[mode,{goalDifference:Number(plans[mode].triggerGoalDifference??1),afterMinute:Number(plans[mode].planAfter??0)}])),
     players:team.players.map((p,i)=>preparePlayer(p,i,true)),bench:bench.map((p,i)=>preparePlayer(p,11+i,false)),
     captainId:team.captainId,captainStyle:team.captainStyle,captainPlans:Object.fromEntries(['level','leading','trailing'].map(mode=>[mode,captainStyleModifiers(team,mode)])),sourcePlans:plans,sourceBonds:team.bonds};
@@ -74,10 +82,10 @@ export function compileRealMatch(snapshot,{homeId,awayId,fixtureId,seed,competit
   if(!fixtureId||!seed||homeId===awayId)throw new Error('真实球队输入需要不同球队、固定比赛ID和种子');
   environment=matchEnvironment(environment.weather,environment.referee);
   const source=id=>snapshot.teams.find(t=>t.id===id);
-  const prepared=[prepareSourceTeam(snapshot,homeId,{competition,seed,side:0,opponentStyle:source(awayId)?.style}),prepareSourceTeam(snapshot,awayId,{competition,seed,side:1,opponentStyle:source(homeId)?.style})];
+  const prepared=[prepareSourceTeam(snapshot,homeId,{competition,seed,side:0,opponentTeamId:awayId,opponentStyle:source(awayId)?.style}),prepareSourceTeam(snapshot,awayId,{competition,seed,side:1,opponentTeamId:homeId,opponentStyle:source(homeId)?.style})];
   const coverage={blockers:ATTRIBUTE_NAMES.filter(k=>!implementedAttributes.has(k)).map(k=>`attribute:${k}`),warnings:[],excludedBench:[],scope:'shadow-only'};
   const input=compileInput(JSON.parse(JSON.stringify({seed:String(seed),duration,format:'full',competitionMode:competition,competition:{resolution,aggregate},environment,matchIncidents:matchIncidentRules,adapterVersion:ADAPTER_VERSION,sourceFingerprint:snapshot.fingerprint,fixtureId,
-    teams:prepared.map(team=>({...compileTeam(team,coverage),sourceBondCatalog:structuredClone(snapshot.bondCatalog)})),passiveSubstitutions:true,playerEffects:true,publishGoalAssists:true})));
+    teams:prepared.map(team=>({...compileTeam(team,coverage),sourceBondCatalog:structuredClone(snapshot.bondCatalog)})).map((team,side,teams)=>applyMatchCoach(team,teams[1-side],competition)),passiveSubstitutions:true,playerEffects:true,publishGoalAssists:true})));
   coverage.blockers=[...new Set(coverage.blockers)].sort();
   if(coverage.blockers.length&&!allowPartial)throw Object.assign(new Error(`真实球队映射尚未覆盖：${coverage.blockers.join(', ')}`),{code:'V4_UNSUPPORTED_COVERAGE'});
   const fingerprint=createHash('sha256').update(JSON.stringify({engineVersion:VERSION,input})).digest('hex');

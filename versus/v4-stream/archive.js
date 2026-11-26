@@ -57,6 +57,7 @@ export async function createArchive(directory,{matchId,engineVersion,inputFinger
   let cursor={...INITIAL_CURSOR},base=null,busy=false,failed=false;
   return {
     get manifest(){return structuredClone(manifest);},
+    get segmentCount(){return manifest.segments.length;},
     async appendMatch(match){
       if(busy||failed||manifest.complete)throw new Error('归档不可继续写入');
       if(match.state.version!==engineVersion)throw new Error('归档引擎版本不一致');
@@ -137,6 +138,7 @@ export async function openArchive(directory,{cacheBytes=2*1024*1024}={}){
     get manifest(){return structuredClone(manifest);},
     get producedThrough(){return manifest.segments.at(-1)?.through??-1;},
     get publishedThrough(){return published;},
+    get publishedSegmentIndex(){return manifest.segments.findLastIndex(segment=>segment.through<=published);},
     get cachedBytes(){return cached;},
     publishedHead(){
       const released=manifest.segments.filter(segment=>segment.through<=published);

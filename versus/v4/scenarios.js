@@ -56,6 +56,7 @@ export function createScenario(id='match',options={}) {
   const place=(key,x,y)=>Object.assign(playerByKey(s,key),{x,y,vx:0,vy:0,task:null,nextDecision:.6});
   const held=key=>{const p=playerByKey(s,key);s.ball={mode:'held',holder:key,x:p.x,y:p.y,z:0,vx:0,vy:0,flight:null};s.lastOwner=p.side;};
   const flight=(kind,from,to,target,speed)=>{const p=playerByKey(s,from),d=Math.hypot(target.x-p.x,target.y-p.y);
+    if(kind==='shot')p.nextTouch=.45;
     s.ball={mode:'flight',holder:null,x:p.x,y:p.y,z:0,vx:(target.x-p.x)/d*speed,vy:(target.y-p.y)/d*speed,
       flight:{kind,side:p.side,from,to,start:{x:p.x,y:p.y},target,startedAt:0,endsAt:d/speed,decisionId:1}};s.lastOwner=p.side;s.rules.offside=offsideSnapshot(s,p);};
   if(['aerialCross','postRebound','highMiss'].includes(id)){

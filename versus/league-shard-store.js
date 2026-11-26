@@ -5,9 +5,11 @@ import {measureRuntimeSync} from "../src/runtime-metrics.js";
 import {ColdJsonCache,compressColdJson} from "./infrastructure/cold-json-cache.js";
 import {attachDeferredReport,copyDeferredReport,deferredReport,reportMetadata,storedReportMetadata} from "./infrastructure/lazy-match-report.js";
 
-const SHARD_SCHEMA_VERSION = 2;
+const SHARD_SCHEMA_VERSION = 3;
+export const V4_STORAGE_KEYS = ["v4LocalLeagueRounds", "v4LocalCupEvents", "v4LocalSettlements"];
 const DEFAULT_CLEANUP_INTERVAL_MS = 60_000;
 const LARGE_STATE_KEYS = new Set([
+  ...V4_STORAGE_KEYS,
   "clubHistory",
   "matches",
   "ledger",
@@ -28,6 +30,7 @@ const LARGE_STATE_KEYS = new Set([
   "seasonFinalTournament",
 ]);
 const ALL_SCOPES = Object.freeze([
+  ...V4_STORAGE_KEYS,
   "clubHistory",
   "core",
   "matches",
@@ -49,6 +52,7 @@ const MUTATION_VERSION_BY_RAW = new WeakMap();
 const SUBTREE_VERSION_BY_RAW = new WeakMap();
 
 function scopeForKey(key) {
+  if (V4_STORAGE_KEYS.includes(key)) return key;
   if (key === "clubHistory") return key;
   if (["matches"].includes(key)) return "matches";
   if (["ledger"].includes(key)) return "ledger";
@@ -290,10 +294,13 @@ export class LeagueShardStore {
   }
 
   loadManifest(manifest) {
-    if (![1, SHARD_SCHEMA_VERSION].includes(manifest?.schemaVersion) || !manifest.shards?.core) {
+    if (![1, 2, SHARD_SCHEMA_VERSION].includes(manifest?.schemaVersion) || !manifest.shards?.core) {
       throw new Error("YellowDogs League 分片存储版本无效");
     }
     const state = { ...readJson(resolveRef(this.root, manifest.shards.core)) };
+    for (const key of V4_STORAGE_KEYS) {
+      if (manifest.shards[key]) state[key] = this.readObjectShard(manifest.shards[key]);
+    }
     state.matches = this.readMatches(manifest.shards.matches);
     state.ledger = this.readLedger(manifest.shards.ledger);
     state.s4Assets = this.readAssets(manifest.shards.assets);
@@ -421,8 +428,8 @@ export class LeagueShardStore {
     mkdirSync(this.root, { recursive:true });
     mkdirSync(this.revisionsPath, { recursive:true });
     const previous = this.manifest ?? { revision:0, shards:{} };
-    if (previous.schemaVersion === 1 && this.backupDir) {
-      const rollbackPath = path.join(this.backupDir, `before-storage-v2-${previous.revision}.manifest.json`);
+    if (previous.schemaVersion && previous.schemaVersion < SHARD_SCHEMA_VERSION && this.backupDir) {
+      const rollbackPath = path.join(this.backupDir, `before-storage-v${previous.schemaVersion === 1 ? 2 : 3}-${previous.revision}.manifest.json`);
       if (!existsSync(rollbackPath)) this.backupSnapshot(rollbackPath);
     }
     const requestedScopes = options.forceFull || !options.scopes ? ALL_SCOPES : options.scopes;
@@ -434,6 +441,12 @@ export class LeagueShardStore {
     const revisionPath = path.join(this.revisionsPath, String(revision));
     mkdirSync(temporaryRevisionPath, { recursive:true });
     const shards = { ...(previous.shards ?? {}) };
+    for (const key of V4_STORAGE_KEYS) {
+      if (state[key] === undefined) delete shards[key];
+      else if (scopes.has(key) || !shards[key] || (!RAW_BY_PROXY.has(state) && scopes.has("core"))) {
+        shards[key] = this.writeRevisionJson(temporaryRevisionPath, key + ".json", state[key], previous.shards?.[key], { plain:true });
+      }
+    }
     if (!state.clubHistory) delete shards.clubHistory;
     else if (scopes.has("clubHistory") || !shards.clubHistory) shards.clubHistory = this.writeMapShards(temporaryRevisionPath, "club-history", state.clubHistory, previous.shards?.clubHistory, options);
     if (scopes.has("core") || !shards.core) shards.core = this.writeRevisionJson(temporaryRevisionPath, "core.json", stateCore(state), previous.shards?.core, { plain:true });
@@ -472,11 +485,8 @@ export class LeagueShardStore {
     if (scopes.has("matches") || !previous.shards?.matches) this.deferPersistedMatches(state.matches, this.matchReportPaths);
     if (scopes.has("seasonFinal") || !previous.shards?.seasonFinal) this.deferPersistedMatches(state.seasonFinalTournament?.matches, this.seasonFinalReportPaths);
     this.liveSeasonFinalMigrationNeeded = false;
-    const now = Date.now();
-    if (!this.lastCleanupAt || now - this.lastCleanupAt >= this.cleanupIntervalMs) {
-      this.cleanupRevisions(manifest);
-      this.lastCleanupAt = now;
-    }
+    this.cleanupPending = true;
+    if (!options.deferCleanup) this.runPendingCleanup();
     this.refreshPersistenceCursors(state);
     return manifest;
   }
@@ -682,6 +692,14 @@ export class LeagueShardStore {
     if (Array.isArray(value)) return value.map((item) => this.finalizeRevisionRefs(item, temporaryRevisionPath, revisionPath));
     if (!value || typeof value !== "object") return value;
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, this.finalizeRevisionRefs(item, temporaryRevisionPath, revisionPath)]));
+  }
+
+  runPendingCleanup() {
+    const now = Date.now();
+    if (!this.cleanupPending || now - this.lastCleanupAt < this.cleanupIntervalMs) return;
+    this.cleanupRevisions(this.manifest);
+    this.lastCleanupAt = now;
+    this.cleanupPending = false;
   }
 
   cleanupRevisions(manifest) {

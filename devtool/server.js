@@ -1,9 +1,10 @@
+import "./server-storage-config.js";
 import { acceptsGzip, createStaticAssetCache } from "./static-asset-cache.js";
 import { resolveMatchEngines } from "../src/runtime-config.js";
 import { V3_ENGINE_VERSION, V3_ENGINE_PROFILE } from "../versus/v3/model-config.js";
 import http from "node:http";
 import {handlePreviewAssets} from "../versus/v4-host/preview-assets.js";
-import { stat } from "node:fs/promises";
+import { stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -32,6 +33,11 @@ const v4StreamHost = await openConfiguredStreamHost(process.env.YDL_V4_STREAM_MA
 });
 const v4ScheduleEnabled = process.env.YDL_V4_SCHEDULE !== "0";
 const hasActiveV4 = () => Boolean(yellowDogsLeague.state.v4LocalLeagueRounds?.active || yellowDogsLeague.state.v4LocalCupEvents?.active);
+// Backfill titles already decided before live trophy settlement was introduced.
+if (yellowDogsLeague.recordConfirmedChampionships()) yellowDogsLeague.save({skipDailyBackup:true});
+if (process.env.YFFM_TEST_REALIGN_ON_BOOT === "1") {
+  yellowDogsLeague.realignTestScheduleOnBoot(Number(process.env.YFFM_TEST_BOOT_DELAY_SEC ?? 60) * 1000);
+}
 const scheduledHost = v4ScheduleEnabled || hasActiveV4() ? await openFormalSchedule({
   service:yellowDogsLeague, rooms:versusRooms,
   getCatalog:() => ({ catalog:REAL_PLAYERS, traitCatalog:YDL_TRAIT_CARDS, bondCatalog:S4_BOND_CATALOG }),
@@ -156,7 +162,7 @@ async function handleApi(request, response, pathname) {
     return sendJson(response, 200, { ok: true, publicOnly, offlineYdl, environment, environmentLabel, matchEngine, matchEngines, engineVersion:v4ScheduleEnabled ? scheduledHost.engineVersion : matchEngine === "v3" ? V3_ENGINE_VERSION : matchEngine === "v2" ? "2.1.0" : "1", engineProfile:v4ScheduleEnabled ? "v4-spatial" : matchEngine === "v3" ? V3_ENGINE_PROFILE : matchEngine === "v2" ? "v2.1-stable-dynamic.2" : "v1", offlineAttributeSettings:OFFLINE_ATTRIBUTE_SETTINGS });
   }
   if (request.method === "GET" && pathname === "/api/health") {
-    return sendJson(response, 200, { ok: true, publicOnly, localOnly:isLoopback(host), offlineYdl, environment, environmentLabel, offlineAttributeSettings:OFFLINE_ATTRIBUTE_SETTINGS });
+    return sendJson(response, 200, { ok: true, publicOnly, localOnly:isLoopback(host), offlineYdl, environment, environmentLabel, anytimeSchedule:yellowDogsLeague.anytimeSchedule, realignOnBoot:process.env.YFFM_TEST_REALIGN_ON_BOOT === "1", offlineAttributeSettings:OFFLINE_ATTRIBUTE_SETTINGS });
   }
   if (publicOnly && pathname === "/api/versus/dev-room") return sendJson(response, 404, { ok: false, error: "API not found" });
   if (pathname.startsWith("/api/versus/")) {
@@ -317,6 +323,7 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
+if (yellowDogsLeague.shardStore?.exists()) yellowDogsLeague.maintainBackups();
 server.listen(port, host, () => {
   const listeningPort = server.address().port;
   console.log("YFFM1 已启动：http://" + host + ":" + listeningPort);
@@ -336,7 +343,10 @@ let ticking = false;
 const leagueTimer = setInterval(async () => {
   if (ticking) return;
   ticking = true;
-  try { await measureRuntimeAsync("league.tick", () => yellowDogsLeague.tick(v4ScheduleEnabled || hasActiveV4() ? scheduledHost : null)); }
+  try {
+    await measureRuntimeAsync("league.tick", () => yellowDogsLeague.tick(v4ScheduleEnabled || hasActiveV4() ? scheduledHost : null));
+    yellowDogsLeague.shardStore?.runPendingCleanup();
+  }
   catch (error) { console.error("YFFM1 定时任务失败：", error); }
   finally { ticking = false; }
 }, 15_000);
@@ -348,3 +358,37 @@ const liveSliceTimer = setInterval(() => {
   catch (error) { console.error("YFFM1 直播切片失败：", error); }
 }, liveSliceIntervalMs);
 liveSliceTimer.unref();
+
+// Only the local test launcher sets this path. Stop accepting work before the final save.
+const stopRequest = process.env.YFFM_TEST_STOP_REQUEST;
+if (stopRequest) {
+  let stopping = false;
+  const stopTimer = setInterval(async () => {
+    if (stopping) return;
+    stopping = true;
+    try {
+      await stat(stopRequest);
+    } catch (error) {
+      stopping = false;
+      if (error.code !== "ENOENT") console.error("无法读取关服请求", error);
+      return;
+    }
+    clearInterval(stopTimer);
+    clearInterval(leagueTimer);
+    clearInterval(liveSliceTimer);
+    try {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+      while (ticking || scheduledHost?.busy) await new Promise(resolve => setTimeout(resolve, 100));
+      await yellowDogsLeague.flushLiveSettlementJobs();
+      await yellowDogsLeague.flushLiveCheckpointIo();
+      yellowDogsLeague.save({forceFull:true, skipDailyBackup:true});
+      await unlink(stopRequest);
+      console.log("测试服已保存并关闭");
+      process.exit(0);
+    } catch (error) {
+      console.error("测试服关服失败", error);
+      process.exitCode = 1;
+    }
+  }, 500);
+  stopTimer.unref();
+}

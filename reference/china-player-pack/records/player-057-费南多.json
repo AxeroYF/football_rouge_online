@@ -1,0 +1,16 @@
+{
+  "name": "费南多",
+  "page": "https://sofifa.com/player/211108",
+  "url": "https://ratings-images-prod.pulse.ea.com/FC25/full/player-portraits/p211108.png",
+  "source": "sources/057-费南多-v2.png",
+  "file": "portraits/057-费南多.webp",
+  "width": 512,
+  "height": 512,
+  "transparent": true,
+  "sha256": "c2205a430930efdb5b961b21658b4a3fc3308f1ce88648afa88e599dbe45d9aa",
+  "cardPosition": {
+    "xPercent": 56.1,
+    "yPercent": 51.7,
+    "widthPercent": 84.2
+  }
+}

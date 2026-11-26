@@ -16,7 +16,7 @@ export async function readSettledMetrics(ref){
   // Verify current availability even when the numeric reconstruction is cached.
   const head=await readSettledReplay(ref,'head'),key=ref.statePath+'|'+ref.inputFingerprint;
   if(!metricCache.has(key)){
-    const work=(async()=>{const metrics=createMatchMetrics();for(const s of head.segments){const packet=await readSettledReplay(ref,s.index);metrics.consume(packet.events);}return metrics.view(head.publishedThrough);})();
+    const work=(async()=>{const metrics=createMatchMetrics(null,ref.engineVersion);for(const s of head.segments){const packet=await readSettledReplay(ref,s.index);metrics.consume(packet.events);}return metrics.view(head.publishedThrough);})();
     metricCache.set(key,work);if(metricCache.size>8)metricCache.delete(metricCache.keys().next().value);
   }
   try{return await metricCache.get(key);}catch(error){metricCache.delete(key);throw error;}

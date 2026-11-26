@@ -16,24 +16,67 @@ import {createLocalDispatcher,openLocalDispatcher} from '../versus/v4-host/dispa
 import {createEngineBundle} from '../versus/v4-rollout/bundle.js';
 import {dependencyHashes} from '../scripts/v4-source-hashes.mjs';
 import {VERSION} from '../versus/v4/world.js';
+import {createHash} from 'node:crypto';
+import {openFormalSchedule} from '../versus/v4-host/formal-schedule.js';
 
 const root=await fs.mkdtemp(path.join(os.tmpdir(),'v4-canonical-storage-')),bundleDirectory=path.join(root,'engine');
 const bundle=await createEngineBundle(bundleDirectory,{sourceRoot:process.cwd(),engineVersion:VERSION,files:dependencyHashes(['versus/v4/engine.js'])});
 const instant=1794934800000,now=()=>instant,createService=options=>new YellowDogsLeagueService(options),field='v4LocalSettlements';
 const context={competition:'league',round:999};
-async function setup(storage,label){
+async function setup(storage,label,configure){
   const directory=path.join(root,storage+'-'+label);await fs.mkdir(directory);
   await fs.writeFile(path.join(directory,'v4-local-storage.json'),JSON.stringify({format:'yffm-v4-canonical-local-settlement-1'}));
   const options={statePath:path.join(directory,storage==='json'?'league.json':'league-shards'),backupDir:null,pagedInbox:label==='once'||label==='dispatcher',now,rng:()=>.5};
   const service=createService(options);service.save({skipDailyBackup:true});
   const initial=unwrapTracked(service.state),snapshot=createSourceSnapshot({league:initial,catalog:REAL_PLAYERS,traitCatalog:[],bondCatalog:S4_BOND_CATALOG});
   const envelope=compileRealMatch(snapshot,{homeId:initial.teams[0].id,awayId:initial.teams[1].id,fixtureId:'storage-proof',seed:'storage-proof',duration:60});
+  if(configure){
+    configure(envelope.input);
+    envelope.fingerprint=createHash('sha256').update(JSON.stringify({engineVersion:VERSION,input:envelope.input})).digest('hex');
+  }
   const job=path.join(directory,'job');await runShadowJob({directory:job,bundleDirectory,sourceDigest:bundle.sourceDigest,envelope});
   const bridge=await openCanonicalLocalStorageSettlement({root:directory,service,createService,now});
   return {directory,service,options,initial,job,bridge,envelope};
 }
 
 for(const storage of ['json','shards']){
+  test(`canonical ${storage}: legacy full index is retired on startup and stale jobs stay closed after rollover`,async()=>{
+    const {options,service,job,bridge}=await setup(storage,'retired-index');
+    const pins=Object.fromEntries(Array.from({length:4096},(_,i)=>['old-'+i,{seasonId:'previous',identityDigest:'digest-'+i}]));
+    service.state[field]={format:'yffm-v4-canonical-local-settlement-1',revision:4096,pins,receipts:{}};
+    service.save();
+    await openFormalSchedule({service,createService,now,rooms:{account:id=>({id})},getCatalog:()=>({})});
+    assert.equal(Object.keys(service.state[field].pins).length,0);
+    assert.equal(Object.keys(service.state[field].retired).length,4096);
+    await bridge.settleJob(job,context);
+    assert.equal((await bridge.settleJob(job,context)).duplicate,true);
+    service.state.season.status=service.state.cup.status='completed';
+    service.startNewSeason();
+    const restored=createService(options);
+    restored.save({skipDailyBackup:true});
+    const restoredBridge=await openCanonicalLocalStorageSettlement({root:path.dirname(job),service:restored,createService,now});
+    assert.equal(Object.keys(restored.state[field].pins).length,0);
+    assert.ok(restored.state[field].retired['storage-proof']);
+    await assert.rejects(restoredBridge.settleJob(job,context),/已归档/);
+    assert.equal(restored.state.matches.length,0);
+  });
+
+  test(`canonical ${storage}: injury abandonment is produced and settled once using the awarded score`,async()=>{
+    const {service,job,bridge}=await setup(storage,'forfeit',input=>{
+      input.matchIncidents.injury=1;
+      for(const team of input.teams)team.bench=[];
+    });
+    await bridge.settleJob(job,context);
+    assert.equal((await bridge.settleJob(job,context)).duplicate,true);
+    const [match]=service.state.matches;
+    const {report}=match;
+    assert.equal(report.abandonmentReason,'insufficientPlayers');
+    assert.deepEqual(match.score,report.forfeitingSide===0?[0,3]:[3,0]);
+    const opponent=1-report.forfeitingSide;
+    assert.equal(service.state.teams.find(t=>t.id===report.teams[opponent].id).table.points,3);
+    assert.equal(report.teams[opponent].stats.goals,report.playedScore[opponent]);
+    assert.ok(report.importantEvents.some(e=>e.type==='forfeit'));
+  });
   test(`canonical ${storage}: durable dispatcher commits through original storage and survives rollback/reopen`,async()=>{
     const {directory,service,options,initial,bridge,envelope}=await setup(storage,'dispatcher'),queuePath=path.join(directory,'queue');
     const candidate={accepted:true,bundleDirectory,engineVersion:VERSION,sourceDigest:bundle.sourceDigest};

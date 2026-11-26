@@ -31,10 +31,15 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
   }
   let result;
   if (pathname.startsWith("/api/versus/league")) {
+    if (pathname === "/api/versus/league/loans" && request.method === "GET") {
+      const owner = versusRooms.account(request.headers["x-player-id"], bearerToken(request));
+      return sendJson(response, 200, { ok:true, loanMarket:yellowDogsLeague.loanMarketView(owner.id) });
+    }
     if (request.method !== "POST") return sendJson(response, 405, { ok:false, error:"league API requires POST" });
     const account = versusRooms.account(body.playerId, body.accountToken);
     const developer = process.env.VERSUS_PUBLIC_ONLY !== "1";
     if (pathname === "/api/versus/league") result = { league:measureRuntimeSync("league.view", () => yellowDogsLeague.view(account, { developer, includePlayerDirectory:false })) };
+    else if (pathname === "/api/versus/league/standings") result = { standings:yellowDogsLeague.landingStandings(account) };
     else if (pathname === "/api/versus/league/season-final") result = { seasonFinalTournament:yellowDogsLeague.seasonFinalTournamentView(account) };
     else if (pathname === "/api/versus/league/season-final/ban") { yellowDogsLeague.submitSeasonFinalBan(account, body.selection); result = { league:yellowDogsLeague.view(account, { developer, includePlayerDirectory:false }) }; }
     else if (pathname === "/api/versus/league/season-final/simulate" && developer) result = { seasonFinalTournament:yellowDogsLeague.simulateNextSeasonFinalMatch() };
@@ -53,6 +58,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/draft/finish") result = { league:yellowDogsLeague.finishDraft(account, body) };
     else if (pathname === "/api/versus/league/team") result = { teamSave:yellowDogsLeague.saveTeam(account, body, { compact:true }) };
     else if (pathname === "/api/versus/league/team/tactical-shape-preview") result = { tacticalShapePreview:yellowDogsLeague.tacticalShapePreview(account, body) };
+    else if (pathname === "/api/versus/league/team/tactical-radar") result = { tacticalRadar:yellowDogsLeague.teamTacticalRadar(account, body) };
     else if (pathname === "/api/versus/league/team/tactical-outlook") result = { tacticalOutlook:yellowDogsLeague.tacticalOutlook(account, body) };
     else if (pathname === "/api/versus/league/team/lineup-scheme") result = { teamSave:yellowDogsLeague.updateLineupScheme(account, body, { compact:true }) };
     else if (pathname === "/api/versus/league/team/lineup-share/export") result = { lineupShare:yellowDogsLeague.exportLineupScheme(account) };
@@ -91,6 +97,16 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/shop/buy-s4") result = { league:yellowDogsLeague.buyS4Packs(account, body.packType, body.quantity, { compact:true }) };
     else if (pathname === "/api/versus/league/shop/buy-roster-expansion") result = { league:yellowDogsLeague.buyRosterExpansion(account, body.quantity, { compact:true }) };
     else if (pathname === "/api/versus/league/shop/buy-meteor-stand") result = { league:yellowDogsLeague.buyMeteorStand(account, { compact:true }) };
+    else if (pathname === "/api/versus/league/loans") result = { loanMarket:yellowDogsLeague.loanMarketView(account.id) };
+    else if (["/api/versus/league/loans/create","/api/versus/league/loans/respond","/api/versus/league/loans/withdraw"].includes(pathname)) {
+      if (pathname.endsWith("/create")) yellowDogsLeague.createLoanOffer(account, body);
+      else if (pathname.endsWith("/respond")) yellowDogsLeague.respondLoanOffer(account, body);
+      else yellowDogsLeague.withdrawLoanOffer(account, body);
+      result = { league:yellowDogsLeague.view(account, { developer, includePlayerDirectory:false }) };
+    }
+    else if (pathname === "/api/versus/league/coach/hire") result = { league:yellowDogsLeague.hireHeadCoach(account, body) };
+    else if (pathname === "/api/versus/league/coach/fire") result = { league:yellowDogsLeague.fireHeadCoach(account, body) };
+    else if (pathname === "/api/versus/league/coach/tactic") result = { league:yellowDogsLeague.toggleHeadCoachTactic(account, body) };
     else if (pathname === "/api/versus/league/x-growth/buy") result = { growth:yellowDogsLeague.buyXGrowthPoints(account, body.quantity, { compact:true, requestId:body.requestId }) };
     else if (pathname === "/api/versus/league/x-growth/spend") result = { growth:yellowDogsLeague.spendXGrowthPoints(account, body.field, body.amount, { compact:true, requestId:body.requestId }) };
     else if (pathname === "/api/versus/league/x-growth/reset") result = { growth:yellowDogsLeague.resetXGrowth(account, body.role, body.secondaryRole, { compact:true, requestId:body.requestId, traitId:body.traitId }) };

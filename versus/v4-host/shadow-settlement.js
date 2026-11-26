@@ -74,7 +74,7 @@ export function applyCanonicalShadowResult({state,pinned,result,descriptor,settl
         const refuse=()=>{throw new Error('隔离结算禁止事务外持久化');};service.save=refuse;service.scheduleLiveSettlementSave=refuse;service.backupFile=refuse;
         const fixture=scheduledBinding?.fixture??{id:pinned.fixtureId,homeId:result.report.teams[0].id,awayId:result.report.teams[1].id,matchId:null};
         if(fixture.homeId!==result.report.teams[0].id||fixture.awayId!==result.report.teams[1].id)throw new Error('绑定赛程与战报球队不一致');
-        const match={report:copy(result.report),winnerIndex:result.report.winnerIndex,leagueAutoRotations:[[],[]]};
+        const match={report:copy(result.report),winnerIndex:result.report.winnerIndex,leagueAutoRotations:pinned.input.teams.map(team=>copy(team.prematchRotations??[]))};
         if(scheduledBinding)match.report.v4ReviewArchive={roundKey:scheduledBinding.record.key,competition:descriptor.competition,sourceDigest:pinned.sourceDigest,
           cup:descriptor.competition==='cup'?{kind:'cup',stage:descriptor.event.stage,leg:descriptor.event.leg,aggregate:result.report.aggregateBaseScore}:null};
         if(descriptor.competition==='league')service.finalizeFixture(fixture,descriptor.round,match);else service.finalizeCupFixture(fixture,scheduledBinding?.event??descriptor.event,match);

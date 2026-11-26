@@ -339,6 +339,7 @@ function hydrateTeam(seat, index, seed, disableLegendAbilities = false) {
   });
   return {
     index,
+    startingPlayerIds:players.map(player => player.id),
     name: seat.name,
     importedLineup: Boolean(seat.importedLineup),
     tactic: seat.tactic,
@@ -1012,7 +1013,7 @@ function takeShot(match, attacking, defending, attackSnapshot, defenseSnapshot, 
   const legendFinishFactor = legendPlayerMultiplier(match, attacking, shooter, "finish", { attackType });
   const xg = clamp(baseXg * crossWidthBoost * (1 + (attackSnapshot.attack - defenseSnapshot.defense) / 130 + (finishing + heightEdge - markerDefense) / 190), 0.015, 0.5);
   const scoreDifference = Number(attacking.score ?? 0) - Number(defending.score ?? 0);
-  const goalProbability = clamp(xg * versusFinishingMultiplier(finishing, keeperValue, legendFinishFactor, scoreDifference), 0.01, 0.7);
+  const goalProbability = clamp(xg * (shooter.warmupKing ? 1.5 : 1) * versusFinishingMultiplier(finishing, keeperValue, legendFinishFactor, scoreDifference), 0.01, 0.7);
   attacking.stats.shots += 1;
   attacking.stats.xg += xg;
   shooter.matchStats.shots += 1;
@@ -1396,7 +1397,9 @@ function buildReport(match) {
         grade: player.grade, upgradeLevel:Number(player.upgradeLevel ?? 0), legendary:Boolean(player.legendary ?? player.grade === "S"),
         ...(["league", "cup", "friendly"].includes(match.competitionMode) ? {} : { legendAbility:player.legendAbility ?? null }),
         fitness: Number(player.state.fitness.toFixed(1)), active: player.active, sentOff: player.sentOff, injury: player.injury,
-        ...(player.sponsorEntry ? {sponsorEntry:true,startedMatch:true} : {}),
+        ...(player.matchCardId ? {matchCardId:player.matchCardId} : {}),
+        startedMatch:team.startingPlayerIds?.includes(player.id) ?? !player.enteredAsSubstitute,
+        ...(player.sponsorEntry ? {sponsorEntry:true} : {}),
         stats: player.matchStats,
       })).sort((left, right) => right.rating - left.rating),
     })),
@@ -1457,7 +1460,7 @@ export function createVersusMatch(seats, options = {}) {
   const ownGoalMatchChance = clamp(0.006 + Math.max(0, ownGoalPressure - 0.15) * 0.008, 0.006, 0.022);
   if (chance(match, ownGoalMatchChance)) match.ownGoalMinute = 8 + Math.floor(random(match) * 80);
   for (const team of match.teams) for (const player of team.players) {
-    if (player.allInMultiplier || player.sponsorEntry) for (const {text,level} of kickoffTraitAnnouncements(player,team.name,seed,team.index))
+    if (player.allInMultiplier || player.sponsorEntry || player.redemption || player.warmupKing) for (const {text,level} of kickoffTraitAnnouncements(player,team.name,seed,team.index))
       event(match,"traitActivated",team.index,text,{actorId:player.id,level,importance:"major"});
     if (player.spiritForm) event(match, "spiritPossession", team.index, possessionAnnouncement(player), {actorId:player.id});
   }

@@ -21,7 +21,7 @@ function roundRobin(ids){
 export const shadowSchedule=snapshot=>buildDivisionRounds(snapshot.teams,roundRobin);
 
 // Mirrors the existing league's match-drain factors, unused-player recovery,
-// one-match default injury and red-card suspension. No economy, reward,
+// reported injury duration and one-match red-card suspension. No economy, reward,
 // chemistry growth, promotion mutation or wall-clock fitness recovery writes.
 export function applyShadowRound(snapshot,round,results){
   if(round!==snapshot.shadow.round+1||results.length!==snapshot.teams.length/2)throw new Error('影子轮次不连续或比赛缺失');
@@ -38,7 +38,7 @@ export function applyShadowRound(snapshot,round,results){
         const previous=team.playerState[id]??{fitness:100,suspension:0,injuryRounds:0},player=byId.get(id),before=Number(previous.fitness??100);
         const fitness=player?Math.max(35,Math.min(100,Number((before-Math.max(0,before-player.fitness)*.36*(player.role==='GK'?.5:1)).toFixed(1)))):Math.min(100,before+18);
         team.playerState[id]={...previous,fitness,suspension:player?.status==='sentOff'?Math.max(1,previous.suspension??0):Math.max(0,(previous.suspension??0)-1),
-          injuryRounds:player?.injury?Math.max(1,previous.injuryRounds??0):Math.max(0,(previous.injuryRounds??0)-1)};
+          injuryRounds:player?.injury?Math.max(player.injury.injuryRounds??1,previous.injuryRounds??0):Math.max(0,(previous.injuryRounds??0)-1)};
       }
     }
   }

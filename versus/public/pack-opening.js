@@ -1,4 +1,4 @@
-// Adapted from Rougelite 0bdeaa8: bounded reveal, in-place claims and scene cleanup.
+// Adapted from Rougelite 0bdeaa8: viewport-based reveal, in-place claims and scene cleanup.
 const MOTION_STORAGE_KEY = 'yffm1_pack_opening_motion_v1';
 
 function normalizeMotionPreference(value) {
@@ -11,54 +11,40 @@ export function createPackOpeningEffects(root, env = root.ownerDocument.defaultV
   let motionPreference = 'system';
   try { motionPreference = normalizeMotionPreference(env.localStorage?.getItem(MOTION_STORAGE_KEY)); } catch { /* Storage is optional. */ }
   if (settings) motionPreference = normalizeMotionPreference(settings.value.packMotion);
-  let frame = null, decodeTimer = null, finishTimer = null, epoch = 0;
+  let observer = null, frame = null, decodeTimer = null, epoch = 0;
   let destroyed = false, pending = false, claimed = false, selectedId = null;
   let originalDisabled = new Map(), originalStatus = new Map();
   const cards = () => [...root.querySelectorAll('.inventory-choice-card')];
   function clearPending() {
     if (frame !== null) env.cancelAnimationFrame(frame);
-    env.clearTimeout(decodeTimer); env.clearTimeout(finishTimer);
-    frame = decodeTimer = finishTimer = null;
+    observer?.disconnect(); observer = null;
+    env.clearTimeout(decodeTimer);
+    frame = decodeTimer = null;
   }
   function finishReveal() {
     clearPending();
     root.classList.remove('is-preparing');
     for (const card of cards()) {
-      card.classList.remove('is-revealing');
+      card.classList.remove('is-awaiting-reveal', 'is-revealing');
       card.classList.add('is-revealed');
     }
   }
   function reducedMotion() {
     return motionPreference === 'off' || motionPreference === 'system' && motion.matches;
   }
-  function motionStatus() {
-    return motionPreference === 'system' ? (motion.matches ? '系统已关闭动画' : '系统已开启动画') : motionPreference === 'on' ? '动画已开启' : '动画已关闭';
-  }
-  function motionControlMarkup() {
-    return `<label class="pack-opening-motion"><span>开包动画</span><select data-pack-opening-motion aria-label="开包动画"><option value="system" ${motionPreference === 'system' ? 'selected' : ''}>跟随系统</option><option value="on" ${motionPreference === 'on' ? 'selected' : ''}>开启</option><option value="off" ${motionPreference === 'off' ? 'selected' : ''}>关闭</option></select><small data-pack-opening-motion-status role="status">${motionStatus()}</small></label>`;
-  }
   function syncMotion() {
     const wasDisabled = root.dataset.packMotionActive === 'false';
     const disabled = reducedMotion();
     root.dataset.packMotionActive = String(!disabled);
     root.classList.toggle('is-motion-paused', doc.hidden || disabled);
-    const select = root.querySelector('[data-pack-opening-motion]');
-    if (select) select.value = motionPreference;
-    const status = root.querySelector('[data-pack-opening-motion-status]');
-    if (status) status.textContent = motionStatus();
     if (doc.hidden || disabled) { ++epoch; finishReveal(); }
     else if (wasDisabled && !pending && !claimed) reveal();
   }
-  function changeMotion(event) {
-    if (!event.target.matches?.('[data-pack-opening-motion]')) return;
-    motionPreference = normalizeMotionPreference(event.target.value);
-    if (settings) { settings.update({ packMotion:motionPreference }); return; }
-    try { env.localStorage?.setItem(MOTION_STORAGE_KEY, motionPreference); } catch { /* Keep this scene usable without storage. */ }
-    syncMotion();
-  }
   function animationEnd(event) {
-    const revealing = root.querySelectorAll('.inventory-choice-card.is-revealing');
-    if (event.animationName === 'inventory-card-reveal' && event.target === revealing[revealing.length - 1]) finishReveal();
+    if (event.animationName === 'inventory-card-reveal') {
+      event.target.classList.remove('is-revealing');
+      event.target.classList.add('is-revealed');
+    }
   }
   function reveal() {
     if (destroyed) return;
@@ -73,7 +59,7 @@ export function createPackOpeningEffects(root, env = root.ownerDocument.defaultV
       card.classList.add('is-revealed');
       const button = card.querySelector('[data-s4-pack-choice]');
       if (button) originalDisabled.set(button, button.disabled);
-      const status = card.querySelector('.inventory-owned-status');
+      const status = card.querySelector('.inventory-owned-pill') ?? card.querySelector('.inventory-owned-status');
       if (status) originalStatus.set(status, status.textContent);
     }
     if (!candidates.length || reducedMotion() || doc.hidden) { finishReveal(); return; }
@@ -87,13 +73,29 @@ export function createPackOpeningEffects(root, env = root.ownerDocument.defaultV
         frame = null;
         if (destroyed || current !== epoch) return;
         root.classList.remove('is-preparing');
-        // Large designated pools stay usable without animating every offscreen card.
-        const animated = candidates.slice(0, 6);
-        animated.forEach((card, index) => {
-          card.style.setProperty('--reveal-index', index);
-          card.classList.remove('is-revealed'); card.classList.add('is-revealing');
-        });
-        finishTimer = env.setTimeout(finishReveal, 1080 + (animated.length - 1) * 180);
+        function animateCard(card, index) {
+          card.style.setProperty('--reveal-index', Math.min(index, 4));
+          card.classList.remove('is-revealed', 'is-awaiting-reveal');
+          card.classList.add('is-revealing');
+        }
+        const grid = root.querySelector('.inventory-choice-grid');
+        if (env.IntersectionObserver && grid) {
+          observer = new env.IntersectionObserver(entries => {
+            if (destroyed || current !== epoch) return;
+            let index = 0;
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              observer.unobserve(entry.target);
+              animateCard(entry.target, index++);
+            }
+          }, { root:grid });
+          for (const card of candidates) {
+            card.classList.add('is-awaiting-reveal');
+            observer.observe(card);
+          }
+        } else {
+          candidates.forEach(animateCard);
+        }
       });
     }
     const images = candidates.slice(0, 6).flatMap(card => [...card.querySelectorAll('img')]);
@@ -112,7 +114,7 @@ export function createPackOpeningEffects(root, env = root.ownerDocument.defaultV
       card.classList.toggle('is-pack-muted', !selected);
       const button = card.querySelector('[data-s4-pack-choice]');
       if (button) { button.disabled = true; button.setAttribute('aria-pressed', String(selected)); }
-      if (selected) { const status = card.querySelector('.inventory-owned-status'); if (status) status.textContent = '领取中…'; }
+      if (selected) { const status = card.querySelector('.inventory-owned-pill') ?? card.querySelector('.inventory-owned-status'); if (status) status.textContent = '领取中…'; }
     }
     root.setAttribute('aria-busy', 'true');
     return true;
@@ -121,7 +123,11 @@ export function createPackOpeningEffects(root, env = root.ownerDocument.defaultV
     if (destroyed || claimed) return;
     pending = false; selectedId = null;
     for (const card of cards()) card.classList.remove('is-pack-selected', 'is-pack-muted');
-    for (const [button, disabled] of originalDisabled) { button.disabled = disabled; button.removeAttribute('aria-pressed'); }
+    for (const [button, disabled] of originalDisabled) {
+      button.disabled = disabled;
+      if (button.closest?.('.is-pack-preview')) button.setAttribute('aria-pressed', 'true');
+      else button.removeAttribute('aria-pressed');
+    }
     for (const [status, text] of originalStatus) status.textContent = text;
     root.setAttribute('aria-busy', 'false');
   }
@@ -135,13 +141,13 @@ export function createPackOpeningEffects(root, env = root.ownerDocument.defaultV
     return card?.querySelector('.s4-player-card') ?? null;
   }
   root.addEventListener('animationend', animationEnd);
-  root.addEventListener('change', changeMotion);
+  root.addEventListener('animationcancel', animationEnd);
   doc.addEventListener('visibilitychange', syncMotion);
   motion.addEventListener('change', syncMotion);
   const unsubscribeSettings = settings?.subscribe(value => { motionPreference = normalizeMotionPreference(value.packMotion); syncMotion(); });
   syncMotion();
   return {
-    root, reveal, select, resetSelection, confirm, motionControlMarkup,
+    root, reveal, select, resetSelection, confirm,
     get motionPreference() { return motionPreference; },
     get busy() { return pending; },
     get selectedPlayerId() { return selectedId; },
@@ -149,7 +155,7 @@ export function createPackOpeningEffects(root, env = root.ownerDocument.defaultV
       if (destroyed) return;
       destroyed = true; ++epoch; clearPending();
       root.removeEventListener('animationend', animationEnd);
-      root.removeEventListener('change', changeMotion);
+      root.removeEventListener('animationcancel', animationEnd);
       doc.removeEventListener('visibilitychange', syncMotion);
       motion.removeEventListener('change', syncMotion);
       unsubscribeSettings?.();

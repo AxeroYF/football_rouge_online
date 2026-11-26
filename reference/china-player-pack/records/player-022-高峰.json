@@ -1,0 +1,11 @@
+{
+  "name": "高峰",
+  "page": "https://sports.sina.com.cn/star/gaofeng.shtml",
+  "url": "https://image2.sina.com.cn/ty/star/6-40-14_gaofeng0311120.jpg",
+  "source": "sources/022-高峰.jpg",
+  "file": "portraits/022-高峰.webp",
+  "width": 120,
+  "height": 182,
+  "transparent": false,
+  "sha256": "569ce87e927fe718eda973eed91641ae40ab50bf1fe54ce9dca652a9ccb9341d"
+}

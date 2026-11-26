@@ -4,6 +4,8 @@ export const DIVISION_SIZE = 8;
 export const PROMOTION_COUNT = 2;
 export const LEAGUE_TEAM_COUNT = DIVISION_SIZE * DIVISIONS.length;
 export const LEAGUE_ROUNDS = (DIVISION_SIZE - 1) * 2;
+export const ROUND_INTERVAL_MS = 30 * 60_000;
+export const CUP_OFFSET_MS = ROUND_INTERVAL_MS / 2;
 export const SEASON_FINAL_ENABLED = false;
 
 export function compareLeagueTeams(a, b) {
@@ -28,7 +30,7 @@ export function assignInitialDivisions(teams) {
 export function buildDivisionRounds(teams, roundRobin, shuffle = ids=>ids) {
   const schedules=DIVISIONS.map(division=>{
     const ids=teams.filter(t=>t.division===division).map(t=>t.id);
-    if(ids.length!==DIVISION_SIZE)throw new Error(`${division}级联赛必须有${DIVISION_SIZE}支球队`);
+    if(ids.length!==DIVISION_SIZE)throw new Error(`${division === 'B' ? '黄冠联赛' : '黄超联赛'}必须有${DIVISION_SIZE}支球队`);
     return roundRobin(shuffle(ids,division));
   });
   return schedules[0].map((round,index)=>({...round,fixtures:schedules.flatMap((rounds,i)=>rounds[index].fixtures.map(f=>({...f,division:DIVISIONS[i]})))}));

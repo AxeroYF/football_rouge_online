@@ -1,4 +1,4 @@
-.ai-player-label { display:inline-block; padding:1px 5px; margin-left:5px; border:1px solid #69d6c3; color:#69d6c3; font-size:10px; border-radius:3px; }
+.ai-player-label { display:inline-block; padding:1px 5px; margin-left:5px; border:1px solid #10B981; color:#10B981; font-size:10px; border-radius:3px; }
 .ai-club-boards { padding:20px 16px; border-top:1px solid var(--line); color:var(--ink); }
 .ai-club-boards-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
 .ai-club-boards-heading h3 { margin:0; font-size:17px; }
@@ -32,10 +32,10 @@
 .ai-club-notes ul { margin:0; padding:0; list-style:none; }
 .ai-club-notes li { display:flex; gap:12px; padding:8px 0; border-top:1px solid var(--line); }
 .ai-club-notes li b { color:var(--ink); min-width:90px; font-weight:600; }
-[data-board-population] { padding:7px 10px; border:1px solid #375b4a; background:#142a21; color:#def0e5; cursor:pointer; }
-[data-board-population].active { background:#c6ef54; color:#132111; }
-[data-ai-system-options] p { grid-column:1/-1; color:#a9bdb2; font-size:12px; }
-.ai-training-form input[name="trainingSeed"] { grid-column:1/-1; width:100%; min-width:0; min-height:40px; padding:8px 10px; color:var(--ink); background:var(--panel,#10261c); border:1px solid var(--line); border-radius:7px; font:inherit; }
+[data-board-population] { padding:7px 10px; border:1px solid #334155; background:#182234; color:#F8FAFC; cursor:pointer; }
+[data-board-population].active { background:#10B981; color:#0B0F17; }
+[data-ai-system-options] p { grid-column:1/-1; color:#94A3B8; font-size:12px; }
+.ai-training-form input[name="trainingSeed"] { grid-column:1/-1; width:100%; min-width:0; min-height:40px; padding:8px 10px; color:var(--ink); background:var(--panel,#111827); border:1px solid var(--line); border-radius:7px; font:inherit; }
 .ai-training-form label:has([name="trainingSeed"]) > span { grid-column:1/-1; }
 .ai-club-schemes .league-public-magnet { width:18%; min-width:0; max-width:86px; min-height:48px; padding:5px; }
 .ai-club-schemes .league-public-magnet b { position:absolute; left:4px; right:4px; bottom:11px; font-size:10px; }
@@ -47,3 +47,8 @@ html[data-league-theme="light"] .ai-training-form input[name="trainingSeed"] { b
 @media(max-width:700px) { .ai-club-schemes { grid-template-columns:1fr; } .ai-club-boards{padding:18px 10px}.ai-club-boards-heading{align-items:flex-start;flex-direction:column;gap:5px}.ai-scheme-content{padding:0 10px 12px}.ai-scheme-pitch .league-public-pitch{min-height:460px}.ai-club-notes li{flex-direction:column;gap:2px} }
 
 .ai-training-phases[hidden],[data-ai-custom-style][hidden] { display:none; }
+
+
+html[data-league-theme="light"] [data-board-population] { background: #F8FAFC; border-color: #CBD5E1; color: #0F172A; }
+html[data-league-theme="light"] [data-board-population].active { background: #059669; border-color: #059669; color: #FFFFFF; }
+html[data-league-theme="light"] .ai-player-label { border-color: #059669; color: #047857; background: #ECFDF5; }

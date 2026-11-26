@@ -1,15 +1,52 @@
 import {publicMatchWeather,publicMatchReferee} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
 import {analyzeElevenBoardFormation} from '../public/formation-rules.js';
-import {STEP,round} from '../v4/world.js';
+import {STEP,round,clockSnapshot} from '../v4/world.js';
 import {createMatchCommentary} from './match-commentary.js';
-import {createMatchMetrics,METRIC_DEFINITIONS} from './match-metrics.js';
+import {createMatchMetrics} from './match-metrics.js';
 
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const fields=['passes','completed','shots','shotsOnTarget','goals','ownGoals','assists','saves','parries','tackles','interceptions','clearances','blocks','pressuresWon','penaltiesWon','fouls','yellowCards','redCards','headers','crosses','miscontrols','secondBalls'];
 const fresh=()=>Object.fromEntries(fields.map(name=>[name,0]));
 const copy=value=>structuredClone(value);
 const position=p=>({x:p.anchor.y/68*100,y:(1-p.anchor.x/105)*100});
+
+function forfeitResult(state) {
+  const staffForfeitSides = [0,1].filter(i => state.input.teams[i].staffForfeit);
+  if (staffForfeitSides.length) {
+    const doubleForfeit = staffForfeitSides.length === 2;
+    const winnerIndex = doubleForfeit ? null : 1-staffForfeitSides[0];
+    const score = [0,1].map(i=>i === winnerIndex ? 3 : 0);
+    return {score,aggregateScore:score.map((n,i)=>n+state.input.competition.aggregate[i]),winnerIndex,doubleForfeit,
+      staffForfeitSides,playedScore:[0,0],abandoned:true,abandonmentReason:'staffSanction',stoppedAtMinute:0};
+  }
+  const shortTeams = [0, 1].filter(side => state.players.filter(p => p.side === side && p.active).length < 7);
+  if (shortTeams.length===2 && state.preKickoffForfeit) {
+    const aggregateScore=[...state.input.competition.aggregate];
+    const available=state.input.teams.map(team=>team.availableCount??team.players.length+team.bench.length);
+    let winnerIndex=null, decision=null;
+    if (state.input.competition.resolution!=='draw') {
+      if (aggregateScore[0]!==aggregateScore[1]) {
+        decision='aggregate';winnerIndex=Number(aggregateScore[1]>aggregateScore[0]);
+      } else if (available[0]!==available[1]) {
+        decision='availability';winnerIndex=Number(available[1]>available[0]);
+      } else {
+        decision='drawLots';winnerIndex=parseInt(digest([state.input.seed,'double-forfeit']).slice(0,8),16)%2;
+      }
+    }
+    return {score:[0,0],aggregateScore,winnerIndex,decision,available,doubleForfeit:true,playedScore:[0,0],
+      abandoned:true,abandonmentReason:'insufficientPlayers',stoppedAtMinute:0};
+  }
+  if (shortTeams.length !== 1) throw new Error('无法核实人数不足判负的球队');
+  const forfeitingSide = shortTeams[0], opponent = 1 - forfeitingSide;
+  const score = state.score[opponent] - state.score[forfeitingSide] >= 3
+    ? [...state.score] : [0, 1].map(side => side === opponent ? 3 : 0);
+  const aggregateScore = score.map((goals, side) => goals + state.input.competition.aggregate[side]);
+  const winnerIndex = aggregateScore[forfeitingSide] > aggregateScore[opponent] ? forfeitingSide : opponent;
+  const clock = clockSnapshot(state);
+  return {score, aggregateScore, winnerIndex, forfeitingSide, playedScore:[...state.score],
+    abandoned:true, abandonmentReason:'insufficientPlayers', stoppedAtMinute:Math.floor((clock.baseSeconds + clock.elapsed) / 60)};
+}
 
 // Match the established league adapter's event-based rating scale, rather than
 // importing its simulator or inventing ratings from player overall ability.
@@ -27,7 +64,7 @@ export function createPlayerReportLedger(input,engineVersion,saved=null){
   if(Object.values(ledger.players).some(s=>fields.some(name=>!Number.isSafeInteger(s[name])||s[name]<0))||!Array.isArray(ledger.actions)||ledger.actions.length>256||!Array.isArray(ledger.importantEvents)||ledger.importantEvents.length>2048)throw new Error('球员战报检查点内容无效');
   if(!Array.isArray(ledger.periodGoals)||ledger.periodGoals.length!==4||ledger.periodGoals.some(score=>!Array.isArray(score)||score.length!==2||score.some(n=>!Number.isSafeInteger(n)||n<0)))throw new Error('球员战报阶段比分无效');
   const actions=new Map(ledger.actions.map(a=>[a.id,a]));
-  const metrics=createMatchMetrics(ledger.metrics);
+  const metrics=createMatchMetrics(ledger.metrics,engineVersion);
   const commentary=createMatchCommentary(ledger.commentary);
   const stats=key=>ledger.players[key],identity=key=>identities.get(key);
   function add(key,name,value=1){if(!stats(key))throw new Error('战报事件球员不在比赛名单');stats(key)[name]+=value;}
@@ -106,11 +143,24 @@ export function createPlayerReportLedger(input,engineVersion,saved=null){
     },
     checkpoint(){return copy({...ledger,commentary:commentary.state,metrics:metrics.checkpoint(),actions:[...actions.values()]});},
     finish(state){
-      if(state.phase!=='finished'||state.abandoned||state.clock.mode!=='full'||state.version!==engineVersion||digest({engineVersion,input:state.input})!==fingerprint||state.nextEventId-1!==ledger.cursor)throw new Error('战报尚未完整或比赛不可正常结算');
+      if(state.phase!=='finished'||state.clock.mode!=='full'||state.version!==engineVersion||digest({engineVersion,input:state.input})!==fingerprint||state.nextEventId-1!==ledger.cursor)throw new Error('战报尚未完整或比赛不可正常结算');
+      const finalClock=clockSnapshot(state);
+      const finalMinute=(finalClock.baseSeconds+finalClock.elapsed)/60;
+      function minutesOnField(player) {
+        const events=ledger.importantEvents.filter(e=>e.teamIndex===player.side);
+        const entry=events.find(e=>e.type==='substitution' && e.actorId===player.id);
+        const exit=events.find(e=>(e.type==='injury' || e.type==='red') && e.actorId===player.id ||
+          e.type==='substitution' && e.outgoingId===player.id);
+        return Math.max(0,(exit?.minute ?? finalMinute)-(entry?.minute ?? 0));
+      }
       const teams=input.teams.map((team,side)=>{
-        const played=state.players.filter(p=>p.side===side&&p.status!=='bench'),positions=Object.fromEntries(played.map(p=>[p.id,position(p)]));
+        const played=state.preKickoffForfeit?[]:state.players.filter(p=>p.side===side&&p.status!=='bench'),positions=Object.fromEntries(played.map(p=>[p.id,position(p)]));
         const players=played.map(p=>{const s=copy(stats(p.key));return {id:p.id,name:p.name,grade:p.grade??p.sourceCard?.grade,upgradeLevel:p.upgradeLevel,club:p.club,nationality:p.nationality,...(p.spiritForm ? {spiritForm:copy(p.spiritForm),upgradeLevel:4,grade:"S"} : {}),role:p.sourceRole??p.role,assignedRole:p.sourceRole??p.role,secondaryRole:p.secondaryRole,overall:p.overall,
           position:positions[p.id],fitness:Number(p.fitness.toFixed(1)),active:p.active,sentOff:p.status==='sentOff',injury:copy(p.injury??null),captain:p.id===team.captainId,
+          ...(p.specialAttributes && p.matchCardId ? {matchCardId:p.matchCardId, specialAttributes:{...p.specialAttributes},
+            minutesPlayed:minutesOnField(p),
+            ...(p.loyaltyTrigger ? {loyaltyTrigger:{...p.loyaltyTrigger}} : {})} : {}),
+          ...(p.matchCardId ? {matchCardId:p.matchCardId} : {}),
           ...(p.nineDragonsActive ? {nineDragonsActive:true,matchCardId:p.matchCardId} : {}),
           ...(p.sponsorEntry ? {sponsorEntry:true} : {}),startedMatch:team.players.some(q=>q.id===p.id),enteredAsSubstitute:Number.isFinite(p.enteredAt),substitutedOut:['substituted','injured'].includes(p.status),substitutedForId:identity(p.substitutedFor)?.id??null,
           rating:legacyScaleRating(s),stats:s,traits:(p.traitDefinitions??[]).map(t=>({id:t.id,name:t.name}))};});
@@ -119,7 +169,7 @@ export function createPlayerReportLedger(input,engineVersion,saved=null){
         if(sum('pressuresWon')!==state.stats[side].counterPressRecoveries)throw new Error('球员反抢统计与球队统计不一致');
         const opponentOwnGoals=state.players.filter(p=>p.side!==side).reduce((n,p)=>n+stats(p.key).ownGoals,0);
         if(sum('goals')+opponentOwnGoals!==state.score[side])throw new Error('球员进球与球队比分不一致');
-        return {id:team.id,name:team.name,captainId:team.captainId??null,formation:analyzeElevenBoardFormation(players.filter(p=>p.active),positions).name,positions,players,
+        return {id:team.id,name:team.name,...(state.wageEvents?.[side] ? {wageEvent:copy(state.wageEvents[side])} : {}),...(team.headCoach?{headCoach:{...team.headCoach}}:{}),captainId:team.captainId??null,formation:analyzeElevenBoardFormation(players.filter(p=>p.active),positions).name,positions,players,
           stats:{...copy(state.stats[side]),...metrics.view(state.time).stats[side],passes:state.stats[side].passes,completed:state.stats[side].completed,goals:state.score[side],saves:sum('saves'),shotsOnTarget:sum('shotsOnTarget'),clearances:sum('clearances'),blocks:sum('blocks'),pressuresWon:sum('pressuresWon')}};
       });
       const possessionTotal=teams.reduce((n,t)=>n+t.stats.possession,0);
@@ -128,13 +178,23 @@ export function createPlayerReportLedger(input,engineVersion,saved=null){
       if(periodScore(4).some((n,side)=>n!==state.score[side]))throw new Error('阶段比分与完场比分不一致');
       const important=new Map(metrics.view().events.map(e=>[e.id,e]));
       for(const e of ledger.importantEvents)important.set(e.id,{...important.get(e.id),...e});
-      const rendered=commentary.feed(important.values()).filter(e=>important.has(e.id)||e.importance==='major');
+      const rendered=commentary.feed(important.values(), { includeStatShots:true }).filter(e=>important.has(e.id)||e.importance==='major');
+      const ruling = state.abandoned ? forfeitResult(state) : null;
+      if (ruling?.abandonmentReason === 'staffSanction') {
+        rendered.push({id:'v4-forfeit',type:'forfeit',minute:0,text:'球队受到纪律处罚，本场未开球，裁定比分 '+ruling.score.join(' : ')+'。',importance:'major'});
+      } else if (ruling?.doubleForfeit) {
+        const reason={aggregate:'两回合总比分',availability:'可用人数',drawLots:'固定种子抽签'}[ruling.decision];
+        const outcome=reason?`按${reason}，${teams[ruling.winnerIndex].name}晋级。`:input.competitionMode==='league'?'双方各得 0 分。':'本回合记 0:0。';
+        rendered.push({id:'v4-forfeit',type:'forfeit',minute:0,text:'双方首发均不足七人，比赛未开球。'+outcome,importance:'major'});
+      } else if (ruling) rendered.push({id:'v4-forfeit',type:'forfeit',teamIndex:ruling.forfeitingSide,minute:ruling.stoppedAtMinute,
+        text:teams[ruling.forfeitingSide].name+'场上不足七人，本场判负。场上比分 '+state.score.join(' : ')+'，裁定比分 '+ruling.score.join(' : ')+'。',importance:'major'});
       return {schema:'v4-legacy-player-report-1',weather:publicMatchWeather(input.environment),referee:publicMatchReferee(input.environment),...(state.weatherStopped!=null?{abandoned:true,abandonmentReason:'superStorm',stoppedAtMinute:state.weatherStopped}:{}),engineVersion,engineProfile:'v4-spatial',fixtureId:input.fixtureId??null,inputFingerprint:fingerprint,
         score:[...state.score],penalties:state.shootout?[...state.shootout.score]:null,winnerIndex:state.result?.winner??null,teams,importantEvents:rendered,
         halfTimeScore:periodScore(1),regulationScore:periodScore(2),extraTimeScore:state.clock.completed.length===4?ledger.periodGoals[2].map((n,side)=>n+ledger.periodGoals[3][side]):null,
         aggregateBaseScore:copy(input.competition.aggregate),aggregateScore:copy(state.result?.aggregate??null),
-        extraTimePlayed:state.clock.completed.length===4,penaltyShootout:copy(state.shootout),settlementAllowed:false,
-        metricDefinitions:{...METRIC_DEFINITIONS,assists:'Last completed teammate pass, at most ten football seconds before the first shot; deflections, saves, loose recovery and restarts clear eligibility.',pressuresWon:'Actual counterpress recoveries within the engine three-second transition window.'}};
+        extraTimePlayed:state.clock.completed.length===4 || Boolean(ruling && state.clock.period>2),penaltyShootout:copy(state.shootout),settlementAllowed:false,
+        ...(ruling ? {...ruling,regulationScore:state.clock.period<=2 ? ruling.score : periodScore(2)} : {}),
+        metricDefinitions:{...metrics.definitions(),assists:'Last completed teammate pass, at most ten football seconds before the first shot; deflections, saves, loose recovery and restarts clear eligibility.',pressuresWon:'Actual counterpress recoveries within the engine three-second transition window.'}};
     }
   };
 }

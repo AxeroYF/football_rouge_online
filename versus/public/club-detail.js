@@ -74,9 +74,12 @@ export function clubDetailMarkup(team, {
 
   const crestHtml = badge?.(team) || `<span aria-hidden="true">${e((team.name ?? 'FC').slice(0, 2))}</span>`;
   const divisionBadge = division
-    ? `<span class="yffm-competition comp-${division === 'B' ? 'b' : 'a'}">${e(division)}级联赛</span>`
+    ? `<span class="yffm-competition comp-${division === 'B' ? 'b' : 'a'}">${division === 'B' ? '黄冠联赛' : '黄超联赛'}</span>`
     : '';
   const typeBadge = `<span class="dossier-type-pill ${team.isAi ? 'is-ai' : 'is-player'}">${team.isAi ? 'AI 俱乐部' : '玩家俱乐部'}</span>`;
+  const coachChip = team.headCoach
+    ? `<span class="dossier-coach-chip" title="${e(team.headCoach.tacticName ?? '')}">${team.headCoach.portraitUrl ? `<img src="${e(team.headCoach.portraitUrl)}" alt="${e(team.headCoach.name)}">` : ''}<b>主帅：${e(team.headCoach.name)}</b><small>${e(team.headCoach.style ?? '')}</small></span>`
+    : '';
   const friendlyAction = team.canInviteFriendly
     ? `<button type="button" class="button primary league-friendly-invite" data-friendly-invite="${e(team.id)}">发起友谊赛</button>`
     : '';
@@ -129,7 +132,7 @@ export function clubDetailMarkup(team, {
           <div class="dossier-identity">
             <span class="home-crest dossier-crest">${crestHtml}</span>
             <div class="dossier-title-block">
-              <div class="dossier-badges">${divisionBadge}${typeBadge}</div>
+              <div class="dossier-badges">${divisionBadge}${typeBadge}${coachChip}</div>
               <h2>${e(team.name)}</h2>
               <p class="dossier-record">${played} 赛 · ${won}胜 ${drawn}平 ${lost}负</p>
             </div>

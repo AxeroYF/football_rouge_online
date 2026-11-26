@@ -40,7 +40,7 @@ const EXPECTED_NAMES = [
   "请神上身",
   "梭哈是一种智慧",
   "带资进组",
-  "疯狗来了","卷王来了","队霸来了","九龙拉棺",
+  "疯狗来了","卷王来了","队霸来了","九龙拉棺","脸都不要了","热身赛之王","中国功夫","讲奉献越讲越宽",
 ];
 
 function carrier(traitIds, overrides = {}) {
@@ -66,10 +66,10 @@ function matchSeat(name, offset, playerTraits = {}) {
   return { name, players, positions:defaultElevenPositions(players), tactic:"balanced", style:"possession" };
 }
 
-test("YDL后台和强化池包含26张已实现特性卡，极限一换一不进入正式池", () => {
-  assert.equal(YDL_TRAIT_CARDS.length, 26);
+test("YDL后台和强化池包含30张已实现特性卡，草稿按中国功夫名称发布", () => {
+  assert.equal(YDL_TRAIT_CARDS.length, 30);
   assert.deepEqual(YDL_TRAIT_CARDS.map((trait) => trait.name), EXPECTED_NAMES);
-  assert.equal(new Set(YDL_TRAIT_IDS).size, 26);
+  assert.equal(new Set(YDL_TRAIT_IDS).size, 30);
   assert.ok(YDL_TRAIT_CARDS.every((trait) => trait.rules.length > 0));
   assert.equal(YDL_TRAIT_CARDS.some((trait) => trait.name === "极限一换一"), false);
 });
@@ -85,7 +85,10 @@ test("旧引擎观战同样使用赛前抽中的形态和原球员编号", () =>
   assert.ok(form?.name);
   for (const match of [classic,v2]) {
     const player = match.teams[0].players.find(row=>row.id===keeper.id);
-    assert.deepEqual(player.spiritForm,form);
+    const {cardProfile,...identity}=player.spiritForm;
+    const {cardProfile:expectedArt,...expectedIdentity}=form;
+    assert.deepEqual(identity,expectedIdentity);
+    for(const key of ['imageUrl','xPercent','yPercent','widthPercent'])assert.equal(cardProfile?.[key],expectedArt?.[key]);
     assert.equal(player.upgradeLevel,4);
     assert.equal(player.name,keeper.name);
     assert.ok(match.events.some(event=>event.type==="spiritPossession" && event.text.includes(form.name)));

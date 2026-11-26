@@ -112,7 +112,7 @@ test("同一完赛存档走手动或每日换季，奖励、荣誉、升降级�
     assert.equal(s.dailyAutomation.lastRewardedSeasonId, id);
     const payments = s.ledger.filter(p => p.accountId === team.ownerId);
     assert.equal(payments.filter(p => p.type === "sponsor-season-installment").length, 1);
-    assert.equal(payments.find(p => p.type === "sponsor-season-installment").amount, 15000);
+    assert.equal(payments.find(p => p.type === "sponsor-season-installment").amount, contract.seasonBonus);
     assert.equal(payments.filter(p => p.type === "daily-season-settlement").length, 1);
     const balance = resumed.wallet(team.ownerId).balance;
     for (let attempt=0; attempt<2; attempt++) assert.throws(() => resumed.startNewSeason(), /未完赛/);

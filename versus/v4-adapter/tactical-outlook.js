@@ -1,6 +1,7 @@
 // Distances use the 68 x 105 m pitch. Board y increases towards our own goal.
 const length=(a,b)=>Math.hypot((a.x-b.x)*.68,(a.y-b.y)*1.05);
-function laneDistance(p,a,b){
+export {length as boardDistance};
+export function laneDistance(p,a,b){
   const dx=(b.x-a.x)*.68,dy=(b.y-a.y)*1.05;
   const x=(p.x-a.x)*.68,y=(p.y-a.y)*1.05;
   const t=Math.max(0,Math.min(1,(x*dx+y*dy)/(dx*dx+dy*dy||1)));

@@ -1,0 +1,16 @@
+{
+  "name": "艾克森",
+  "page": "https://sofifa.com/player/192598",
+  "url": "https://ratings-images-prod.pulse.ea.com/FC25/full/player-portraits/p192598.png",
+  "source": "sources/042-艾克森-v2.png",
+  "file": "portraits/042-艾克森.webp",
+  "width": 512,
+  "height": 512,
+  "transparent": true,
+  "sha256": "66654c76cfc4c7d4257a96e68c906cb5f3923b1ebea4a58e50914c52bac730c6",
+  "cardPosition": {
+    "xPercent": 54.9,
+    "yPercent": 50.1,
+    "widthPercent": 84.2
+  }
+}

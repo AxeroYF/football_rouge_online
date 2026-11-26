@@ -1,11 +1,15 @@
+import { tacticalRadarMarkup, radarEvidenceMarkup } from "./team-tactical-radar.js";
 import {createClubHistoryController} from "./club-history.js";
 import {spectatorCardPlayer} from './spirit-form.js';
+import {loadHomeLayout,saveHomeLayout,mountHomeSurface,maybeOpenSeasonRecapModal,openSeasonRecapModal} from './club-home-modular.js';
 import {clubHomeMarkup,clubHomeStatsMarkup,recentClubMatches} from './club-home.js';
+import {estimateLineupMatchWage} from './club-finance-rules.js';
 import {clubNavMarkup,clubMobileNavMarkup,clubSubnavMarkup} from './club-navigation.js';
 import {clubDetailMarkup,bindClubDetailTabs} from './club-detail.js';
 import {createInboxPager} from './inbox-pager.js';
 import {INBOX_RETENTION} from './inbox-policy.js';
 import {inboxStructuredMarkup,inboxPlainBodyMarkup,inboxContext,inboxActionsMarkup} from './inbox-content.js';
+import {computeLoanFeeBounds} from "./loan-market-rules.js";
 import {INBOX_CATEGORIES as LEAGUE_INBOX_CATEGORIES,INBOX_TYPE_META as LEAGUE_INBOX_TYPE_META,INBOX_ACTION_LABELS,inboxActionAt,inboxCategory,inboxMatchesCategory} from './inbox-rules.js';
 import {createInboxReadSync} from './inbox-read-sync.js';
 import {knockoutCupMarkup} from './division-ui.js';
@@ -16,10 +20,10 @@ import {normalizeFitnessThreshold,belowFitnessThreshold} from './fitness-rules.j
 import {COMPETITION_LABELS,assignedLineupScheme,competitionAvailability,nextMatchLineupScheme} from './lineup-competition.js';
 import {aiClubBoardsMarkup,bindAiClubBoards} from './ai-club-ui.js';
 import { createUiMotion } from './ui-motion.js';
-import { modernEnhancementMarkup, createEnhancementPresentation, createFusionWarehouseController } from './enhancement-interface.js';
+import { modernEnhancementMarkup, createEnhancementPresentation, createFusionWarehouseController, matchesEnhancementMaterial } from './enhancement-interface.js';
 import { createInteractionFeedback, leagueActionNotice } from './interaction-feedback.js';
 import {batchDraftMarkup,draftPreferencesMarkup,createBatchRevealController} from "./team-draft-ui.js";
-import {X_PLAYER_FEATURE_ENABLED} from "./team-draft-config.js";
+import {TEAM_DRAFT_FORMATIONS,TEAM_DRAFT_STYLES,X_PLAYER_FEATURE_ENABLED} from "./team-draft-config.js";
 let batchDraftPreview = null;
 let batchDraftAnimate = false;
 const batchRevealController = createBatchRevealController();
@@ -29,15 +33,17 @@ import { playerPreviewValues } from "./player-preview.js";
 import { createPackOpeningEffects } from "./pack-opening.js";
 import { createGameSettings, gameSettingsMarkup } from "./game-settings.js";
 import { applyTacticsCardDisplay } from "./tactics-card-display.js";
-import { broadcastDataMarkup } from "./broadcast-data.js";
+import { broadcastCommentaryRows, broadcastDataMarkup } from "./broadcast-data.js";
 import {isGoalEvent} from "./goal-event.js";
 import { historyTimelineEvents } from "./history-timeline.js";
 import { createBroadcastKeyPlays,keyPlayEntries,broadcastMinuteLabel } from "./broadcast-key-plays.js";
 import { createBroadcastHighlights, broadcastTacticalSummary, broadcastRenderFingerprint } from "./broadcast-presentation.js";
-import { principlePlanMarkup, tacticalOutlookMarkup, createTacticalOutlookController, createTacticalWorkspaceLayoutController, arrangeTacticalBoardToolbar } from "./tactics-interface.js";
+import { principlePlanMarkup, createTacticalWorkspaceLayoutController, arrangeTacticalBoardToolbar } from "./tactics-interface.js";
 import { isPrinciplesPlan, compilePrincipleDimensions, tacticalPrincipleFields, changeTacticalPrinciple, applyPrinciplePreset, MENTALITY_VALUES } from "./tactical-principles.js";
 import { meteorLayer } from "./pack-opening-meteors.js";
 import { shieldCardContent } from "./player-card-shield.js";
+import { growthCapForPlayer, isSpecialAttributeEligible, normalizeSpecialAttributes, specialAttributesCode } from "./s4-special-attributes.js";
+import { compareLineupCards } from "./s4-card-priority.js";
 import { patchHtmlChildren, patchHtmlElement, patchDomElement, htmlChildrenMatch } from "./dom-patch.js";
 import {evaluateTacticalBonds,applyTacticalBondBonuses,bondStyleLabel} from "./tactical-bonds.js";
 import { CAPTAIN_STYLES, DEFAULT_CAPTAIN_STYLE, normalizeCaptainStyle } from "./captain-rules.js";
@@ -48,11 +54,10 @@ import { DEFAULT_FORMATION_LINES, FORMATION_LINE_KEYS, formationRoleZones, infer
 import { mountShapePreview, shapeScenarios } from "./shape-preview-player.js";
 import {captureMovement} from "./shape-movement.js";
 import {mountShapeComparison} from "./shape-comparison-player.js";
-import { playerTacticalRadar } from "./v2-tactical-fit.js";
 import { dutyFieldPosition, resolveBoardDuty, v2PlayerDutyOptionsForRole } from "./v2-player-duty-options.js";
 import { v2OptimalLineupAssignment, v2RecommendedPlayerDuties } from "./v2-tactical-guidance.js";
 import {
-  resolveV2SplitTacticalPlan, applyV2TacticalProfiles,
+  applyV2TacticalProfiles,
   DEFAULT_IN_POSSESSION_DETAILS,
   DEFAULT_OUT_OF_POSSESSION_DETAILS,
   IN_POSSESSION_DETAIL_OPTIONS,
@@ -62,15 +67,13 @@ import {
 const tacticsUndo = new Map();
 let leagueReviewTarget=null;
 const tacticalWorkspaceLayout = createTacticalWorkspaceLayoutController();
-const tacticalOutlook = createTacticalOutlookController({
-  animateChart:(polygon, previous) => uiMotion.polygon(polygon,previous),
-  getContext:leagueTacticalOutlookContext,
-  selectPlan:preset => document.querySelector(`.league-board-panel [data-league-position-preset="${preset}"]`)?.click(),
-  playEvidence:evidence => requestLeagueTacticalShapePreview(evidence.scenario, evidence),
-  compareMovement:(scenario,playerId)=>requestLeagueTacticalShapePreview(scenario,null,{playerId}),
-  returnToReport:id => openLeagueMatch(id,leagueReviewTarget?.query),
-  request:async payload => (await api("/api/versus/league/team/tactical-outlook", { method:"POST", body:leagueIdentity(payload) })).tacticalOutlook,
-});
+const movementBaselines = new Map();
+
+function rememberMovementBaseline(context, fromReview = false) {
+  if (!context || (!fromReview && movementBaselines.has(context.key))) return;
+  if (!movementBaselines.has(context.key) && movementBaselines.size >= 12) movementBaselines.delete(movementBaselines.keys().next().value);
+  movementBaselines.set(context.key, { payload:structuredClone(context.payload), rosterSignature:context.rosterSignature, fromReview });
+}
 
 const V2_TACTICAL_DIMENSIONS = Object.freeze({
   tempo:"比赛节奏",
@@ -217,6 +220,8 @@ const broadcastKeyPlays = createBroadcastKeyPlays({loadClip:loadV4Clip, renderCa
 let broadcastHighlightTimer = null;
 let lastBroadcastValue = null;
 let broadcastDataTab = "overview";
+let broadcastEventFilter = "all";
+let tvHubFilter = "all";
 let authMode = "login";
 let leagueMode = false;
 let league = null;
@@ -226,6 +231,7 @@ let yellowDogsTvTab = "schedule";
 let yellowDogsTvTimer = null;
 let leagueTab = "overview";
 let leagueClubPage = "construction";
+let leagueHonorBoard = "appearances";
 let leagueReviewMatchId = null;
 let leagueReviewDetail = null;
 let leagueReviewLoading = false;
@@ -267,6 +273,7 @@ let leaguePlayerDirectoryRequest = null;
 let leagueShowChemistry = initialGameSettings.chemistryLines;
 let leagueShowBondBonuses = initialGameSettings.bondBonuses;
 let leagueShowRoleZones = initialGameSettings.positionZones;
+let leagueShowDutyVectors = (() => { try { return localStorage.getItem("yffm1_tactics_duty_vectors") !== "0"; } catch { return true; } })();
 let leagueMutationPending = false;
 let leagueSyncPending = false;
 let leagueEditorDirty = false;
@@ -295,13 +302,17 @@ let leagueEnhancementRankingPosition = "ALL";
 let leagueEnhancementRankingGrade = "ALL";
 let leagueEnhancementRankingLevel = "ALL";
 let leagueEnhancementRankingView = "list";
-let leagueBackpackSearch = "";
-let leagueBackpackPosition = "ALL";
-let leagueBackpackUpgrade = "ALL";
+const backpackPlayerFilters = {search:"", position:"ALL", upgrade:"ALL"};
+let materialFilters = {...backpackPlayerFilters};
+function activePlayerCardFilters() {
+  return leagueTab === "enhancement" && leagueEnhancementMainCardId ? materialFilters : backpackPlayerFilters;
+}
 let leagueBackpackSort = "upgrade";
 let leagueBackpackCompact = initialGameSettings.compactCards;
 let leagueBackpackStacked = initialGameSettings.stackCards;
 let leagueBackpackPage = "packs";
+let leagueCosmeticSearch = "";
+let leagueCosmeticSlot = "ALL";
 let leagueBackpackPackSearch = "";
 let leagueBackpackPackKind = "ALL";
 let leagueBackpackPackPool = "ALL";
@@ -333,7 +344,7 @@ const LEAGUE_AI_BATCH_UI_ENABLED = false;
 let leaguePackOpeningEffects = null;
 let leaguePackOpeningContext = null;
 let leaguePackChoicePending = false;
-const LEAGUE_TAB_LABELS = Object.freeze({ overview:"俱乐部主场", cup:"杯赛总览", seasonFinal:"赛季总决赛", predictions:"比赛预测", schedule:"日程表", squad:"阵容战术", coach:"主教练", inbox:"收件箱", backpack:"背包", enhancement:"球员强化", "x-growth":"巨星之路", players:"球员信息", television:"电视台", stats:"数据榜单", club:"俱乐部", shop:"商店", market:"交易市场" });
+const LEAGUE_TAB_LABELS = Object.freeze({ overview:"俱乐部主场", cup:"冠军杯", seasonFinal:"赛季总决赛", predictions:"比赛预测", schedule:"联赛日程", squad:"阵容战术", coach:"主教练", inbox:"收件箱", backpack:"背包收藏", cards:"球员卡管理", enhancement:"球员强化", "x-growth":"巨星之路", players:"球员信息", television:"YFFM电视台", stats:"数据榜单", club:"俱乐部", "club-history":"俱乐部数据", shop:"礼包商店", market:"交易市场", loan:"租借市场" });
 
 function comparePlayerGrade(left, right) {
   return (PLAYER_GRADE_ORDER[left.player?.grade] ?? 99) - (PLAYER_GRADE_ORDER[right.player?.grade] ?? 99);
@@ -356,6 +367,7 @@ function leagueWithCachedLazyViews(nextLeague, previousLeague = league) {
   const cached = previousLeague?.honorRoom;
   const sameHonorVersion = withDirectory.honorRoomUpdatedAt == null || cached?.updatedAt === withDirectory.honorRoomUpdatedAt;
   return cached?.club?.ownerId && cached.club.ownerId === withDirectory.ownTeam?.ownerId && sameHonorVersion
+    && (cached.sourceUpdatedAt == null || cached.sourceUpdatedAt === withDirectory.updatedAt)
     ? { ...withDirectory, honorRoom:cached }
     : withDirectory;
 }
@@ -402,13 +414,14 @@ function storeLeagueView() {
 }
 
 function restoreLeagueView(value) {
-  const validTabs = new Set(["overview", "cup", "predictions", "schedule", "squad", "coach", "inbox", "backpack", "enhancement", "x-growth", "players", "television", "stats", "club", "club-history", "shop", "market"]);
+  const validTabs = new Set(["overview", "cup", "predictions", "schedule", "squad", "coach", "inbox", "backpack", "cards", "enhancement", "x-growth", "players", "television", "stats", "club", "club-history", "shop", "market"]);
   leagueTab = value.leagueTab === "honorRoom" ? "club" : validTabs.has(value.leagueTab) ? value.leagueTab : "overview";
   leagueClubPage = value.leagueTab === "honorRoom" || value.leagueClubPage === "honorRoom" ? "honorRoom" : "construction";
   leagueCupPage = value.leagueCupPage === "knockout" ? "knockout" : "league";
   leagueCupRoundPage = Number.isFinite(value.leagueCupRoundPage) ? value.leagueCupRoundPage : null;
   leagueRoundPage = Number.isFinite(value.leagueRoundPage) ? value.leagueRoundPage : null;
-  leagueBackpackPage = ["packs", "cards", "items"].includes(value.leagueBackpackPage) ? value.leagueBackpackPage : "packs";
+  if (leagueTab === "backpack" && value.leagueBackpackPage === "cards") leagueTab = "cards";
+  leagueBackpackPage = value.leagueBackpackPage === "items" ? "items" : "packs";
   leaguePlayerInfoSection = typeof value.leaguePlayerInfoSection === "string" ? value.leaguePlayerInfoSection : null;
   leagueInboxMessageId = typeof value.leagueInboxMessageId === "string" ? value.leagueInboxMessageId : null;
   leagueInboxCategory = typeof value.leagueInboxCategory === "string" ? value.leagueInboxCategory : "all";
@@ -479,6 +492,31 @@ gameSettings.subscribe((settings, previous) => {
   }
 });
 
+let homeEditor = null;
+let unmountHome = null;
+async function openHomeLayoutSettings() {
+  if (!account || !league?.ownTeam) return showToast("请先进入自己的俱乐部主场");
+  if (leagueTab === "squad") {
+    try { await flushLeagueTeamAutoSave(); } catch (error) { showToast(error.message); return; }
+  }
+  closeLeagueDialog();
+  leagueTab = "overview";
+  const draft = loadHomeLayout();
+  homeEditor = {
+    draft, selected:draft.find(m=>m.visible)?.id ?? draft[0].id,
+    redraw:renderLeague,
+    finish(save) {
+      if (save && !saveHomeLayout(draft).saved) return showToast("布局保存失败，请检查浏览器存储权限后重试");
+      homeEditor = null;
+      renderLeague();
+      if (save) showToast("主页布局已保存");
+    },
+  };
+  renderLeague();
+  app.querySelector(".club-home")?.scrollIntoView({block:"start"});
+  app.querySelector("[data-home-select]")?.focus({preventScroll:true});
+}
+
 function openGameSettings() {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const markup = () => gameSettingsMarkup(gameSettings.value, { reducedMotion:motion.matches, showAccount:Boolean(account && !offlineYdl) });
@@ -500,7 +538,8 @@ function openGameSettings() {
       dialog.innerHTML = markup();
       notify(result.saved);
       overlay.querySelector('[data-game-settings-reset]').focus();
-    } else if (event.target.closest('[data-game-account-settings]')) openAccountSettings();
+    } else if (event.target.closest('[data-open-home-layout-studio]')) openHomeLayoutSettings();
+    else if (event.target.closest('[data-game-account-settings]')) openAccountSettings();
   });
   overlay.addEventListener('keydown', event => {
     if (event.key === 'Escape') { event.preventDefault(); closeLeagueDialog(); return; }
@@ -518,7 +557,7 @@ leagueDesktopMediaQuery.addEventListener?.("change", applyLeagueDesktopTheme);
 applyLeagueDesktopTheme();
 
 function storeAccount(value) {
-  if(value?.profile?.id!==account?.profile?.id){leagueReviewTarget=null;tacticalOutlook.clearReview();}
+  if(value?.profile?.id!==account?.profile?.id){leagueReviewTarget=null;movementBaselines.clear();}
   account = value;
   if (value) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(value));
   else localStorage.removeItem(ACCOUNT_KEY);
@@ -675,8 +714,15 @@ function historyPitchMagnets(team, stage = null, landscape = false, attackingLef
     const role = ROLE_LABELS[assignedRole] ?? assignedRole;
     const fitness = Math.max(0, Math.min(100, Math.round(stagePlayer?.fitness ?? player.fitness ?? 100)));
     const upgrade = Number(player.upgradeLevel ?? 0);
-    const tooltip = `${player.name} · ${role} · 综合能力 ${player.overall} · 比赛评分 ${Number(player.rating).toFixed(1)}${status ? ` · ${status}` : ""}`;
-    return `<div class="magnet league-squad-magnet history-report-magnet grade-${String(player.grade ?? "C").toLowerCase()} ${status ? "inactive unavailable" : ""}" style="left:${x}%;top:${y}%" data-traits="${escapeHtml(tooltip)}" title="${escapeHtml(tooltip)}">${captainBadgeMarkup(Boolean(player.captain ?? (player.id === team.captainId)))}<span class="league-magnet-role">${escapeHtml(fieldRoleAbbreviation(assignedRole, stagePlayer ? stagePlayer.tacticalDuty : player.tacticalDuty))}${status ? ` · ${status}` : ""}</span><b>${escapeHtml(player.name)}</b><i>${Number(player.overall ?? 0)}</i><span class="league-magnet-fitness" aria-label="体力 ${fitness}"><span style="width:${fitness}%"></span></span><span class="history-report-rating">评分 ${Number.isFinite(player.rating)?player.rating.toFixed(1):"—"}</span>${upgrade ? `<em class="league-magnet-upgrade level-${Math.min(8, upgrade)}">+${upgrade}</em>` : ""}</div>`;
+    const gaText = [player.stats?.goals ? `${player.stats.goals}球` : "", player.stats?.assists ? `${player.stats.assists}助` : ""].filter(Boolean).join(" ");
+    const traitNames = (player.traits ?? []).map((t) => typeof t === "string" ? t : t?.name).filter(Boolean);
+    const rateText = reportRating(player.rating)?.toFixed(1) ?? "—";
+    const tooltipLines = [
+      `${player.name}（${role}） · 能力 ${Number(player.overall ?? 0)}${upgrade ? ` +${upgrade}` : ""}`,
+      `评分 ${rateText} · 体力 ${fitness}%${gaText ? ` · ${gaText}` : ""}${status ? ` · ${status}` : ""}`,
+      traitNames.length ? `特性：${traitNames.join("、")}` : "",
+    ].filter(Boolean).join("\n");
+    return `<div class="magnet league-squad-magnet history-report-magnet grade-${String(player.grade ?? "C").toLowerCase()} ${status ? "inactive unavailable" : ""}" tabindex="0" data-tip-edge="${x < 35 ? "left" : x > 65 ? "right" : "center"}" aria-label="${escapeHtml(tooltipLines)}" style="left:${x}%;top:${y}%" data-traits="${escapeHtml(tooltipLines)}">${captainBadgeMarkup(Boolean(player.captain ?? (player.id === team.captainId)))}<span class="league-magnet-role">${escapeHtml(fieldRoleAbbreviation(assignedRole, stagePlayer ? stagePlayer.tacticalDuty : player.tacticalDuty))}${status ? ` · ${status}` : ""}</span><b>${escapeHtml(player.name)}</b><i>${Number(player.overall ?? 0)}</i><span class="league-magnet-fitness" aria-label="体力 ${fitness}"><span style="width:${fitness}%"></span></span><span class="history-report-rating">评分 ${rateText}</span>${upgrade ? `<em class="league-magnet-upgrade level-${Math.min(8, upgrade)}">+${upgrade}</em>` : ""}</div>`;
   }).join("");
 }
 
@@ -695,7 +741,7 @@ function historyTeamMarkup(team, hideStrategy = false, stageViews = {}) {
   const pitches = availableStages.length
     ? availableStages.map((stage) => `<div class="history-stage-panel ${stage === activeStage ? "active" : ""}" data-history-stage-panel="${stage}">${pitchMarkup(historyPitchMagnets(team, stageViews[stage]), "", "history-pitch s4-readonly-pitch")}</div>`).join("")
     : `<div class="history-stage-panel active">${pitchMarkup(historyPitchMagnets(team), "", "history-pitch s4-readonly-pitch")}</div>`;
-  return `<section class="history-team"><header><div class="history-team-title"><h3>${escapeHtml(team.name)}</h3><small>${escapeHtml(team.formation)} · ${escapeHtml(strategy)}</small></div>${availableStages.length ? switches : ""}<b>${Number.isFinite(team.stats.xg) ? team.stats.xg.toFixed(2) : "—"} xG <em class="yffm-estimate">估算</em> · 平均评分 ${averageRating?.toFixed(1) ?? "—"}</b></header>${pitches}<div class="history-player-list">${players.map((player) => `<div><span><b>${escapeHtml(player.name)}</b><small>${ROLE_LABELS[player.assignedRole ?? player.role] ?? player.assignedRole ?? player.role}${player.sentOff ? " · 红牌" : player.injury ? " · 伤退" : ""}</small></span><em>${player.stats.goals}球 ${player.stats.assists}助</em><span class="history-player-values"><small>能力</small><b>${Number(player.overall ?? 0)}</b></span><span class="history-player-values rating"><small>评分</small><b>${Number.isFinite(player.rating)?player.rating.toFixed(1):"—"}</b></span></div>`).join("")}</div></section>`;
+  return `<section class="history-team"><header><div class="history-team-title"><h3>${escapeHtml(team.name)}${coachNameTag(team)}</h3><small>${escapeHtml(team.formation)} · ${escapeHtml(strategy)}</small></div>${availableStages.length ? switches : ""}<b>${Number.isFinite(team.stats.xg) ? team.stats.xg.toFixed(2) : "—"} xG <em class="yffm-estimate">估算</em> · 平均评分 ${averageRating?.toFixed(1) ?? "—"}</b></header>${pitches}<div class="history-player-list">${players.map((player) => `<div><span><b>${escapeHtml(player.name)}</b><small>${ROLE_LABELS[player.assignedRole ?? player.role] ?? player.assignedRole ?? player.role}${player.sentOff ? " · 红牌" : player.injury ? " · 伤退" : ""}</small></span><em>${player.stats.goals}球 ${player.stats.assists}助</em><span class="history-player-values"><small>能力</small><b>${Number(player.overall ?? 0)}</b></span><span class="history-player-values rating"><small>评分</small><b>${Number.isFinite(player.rating)?player.rating.toFixed(1):"—"}</b></span></div>`).join("")}</div></section>`;
 }
 
 function historyReviewMetricMarkup(metric) {
@@ -745,17 +791,209 @@ function historyReplayMatch(detail, timeline = historyTimelineEvents(detail)) {
   return {...detail, events, keyPlays:[...clips.values()]};
 }
 
+function historyCrestMarkup(team) {
+  const matched = (league?.teams ?? []).find((t) => (team?.id && t.id === team.id) || (team?.name && t.name === team.name)) ?? team;
+  const badges = teamBadgeMarkup(matched);
+  if (badges) return `<span class="hrv2-crest has-img">${badges}</span>`;
+  const abbr = escapeHtml(String(team?.name ?? "FC").trim().slice(0, 2).toUpperCase() || "FC");
+  return `<span class="hrv2-crest is-fallback" aria-hidden="true">${abbr}</span>`;
+}
+
+function reportRating(value) {
+  if (typeof value !== "number" && (typeof value !== "string" || !value.trim())) return null;
+  const rating = Number(value);
+  return Number.isFinite(rating) ? rating : null;
+}
+
+function historyTeamAvgRating(team) {
+  const ratings = (team?.players ?? []).map(p => reportRating(p.rating)).filter(Number.isFinite);
+  return ratings.length ? ratings.reduce((sum, v) => sum + v, 0) / ratings.length : null;
+}
+
+function historyMirroredStatsMarkup(detail, order) {
+  const left = detail.teams[order[0]]?.stats ?? {};
+  const right = detail.teams[order[1]]?.stats ?? {};
+  const possTotal = Number.isFinite(left.possession) && Number.isFinite(right.possession) ? left.possession + right.possession : 0;
+  const possL = possTotal > 0 ? Math.round((left.possession / possTotal) * 100) : null;
+  const possR = possTotal > 0 ? 100 - possL : null;
+  const rows = [
+    { label: "控球率", l: possL, r: possR, fmt: (v) => v == null ? "—" : `${v}%` },
+    { label: "射门次数", l: Number(left.shots ?? 0), r: Number(right.shots ?? 0), fmt: (v) => String(v) },
+    { label: "射正次数", l: Number(left.shotsOnTarget ?? 0), r: Number(right.shotsOnTarget ?? 0), fmt: (v) => String(v) },
+    { label: "预期进球 xG", l: Number.isFinite(left.xg) ? Number(left.xg) : null, r: Number.isFinite(right.xg) ? Number(right.xg) : null, fmt: (v) => v == null ? "—" : v.toFixed(2) },
+    { label: "犯规次数", l: Number(left.fouls ?? 0), r: Number(right.fouls ?? 0), fmt: (v) => String(v) },
+    { label: "红牌", l: Number(left.redCards ?? 0), r: Number(right.redCards ?? 0), fmt: (v) => String(v) },
+  ];
+  return `<div class="hrv2-stats-list">${rows.map((row) => {
+    const lv = Number.isFinite(row.l) ? Math.max(0, row.l) : 0;
+    const rv = Number.isFinite(row.r) ? Math.max(0, row.r) : 0;
+    const tot = lv + rv;
+    const lw = tot > 0 ? Math.round((lv / tot) * 100) : 50;
+    const rw = tot > 0 ? 100 - lw : 50;
+    return `<div class="hrv2-stat-row">
+      <div class="hrv2-stat-nums yffm-num"><b>${row.fmt(row.l)}</b><span>${row.label}</span><b>${row.fmt(row.r)}</b></div>
+      <div class="hrv2-stat-bars">
+        <div class="hrv2-bar-track is-left"><div class="hrv2-bar-fill is-home" style="width:${lw}%"></div></div>
+        <div class="hrv2-bar-track"><div class="hrv2-bar-fill is-away" style="width:${rw}%"></div></div>
+      </div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function historyRatingsTableMarkup(team, mvpId) {
+  const players = [...(team?.players ?? [])].sort((a, b) => Number(b.rating ?? 0) - Number(a.rating ?? 0));
+  const avg = historyTeamAvgRating(team);
+  const tier = (r) => !Number.isFinite(r) ? "mid" : r >= 8.0 ? "gold" : r >= 7.0 ? "good" : r >= 6.0 ? "mid" : "low";
+  const rows = players.map((p) => {
+    const r = reportRating(p.rating);
+    const role = ROLE_LABELS[p.assignedRole ?? p.role] ?? p.assignedRole ?? p.role ?? "";
+    const isMvp = mvpId && p.id === mvpId;
+    const ga = [p.stats?.goals ? `${p.stats.goals}球` : "", p.stats?.assists ? `${p.stats.assists}助` : ""].filter(Boolean).join(" ") || "—";
+    const flags = [p.sentOff ? "🟥 红牌" : "", p.injury ? "🏥 伤退" : ""].filter(Boolean).join(" ") || "—";
+    return `<tr>
+      <td><div class="hrv2-pcell"><span class="hrv2-role">${escapeHtml(role)}</span><b>${escapeHtml(p.name)}</b>${isMvp ? '<span class="hrv2-mvp">MVP</span>' : ""}</div></td>
+      <td class="yffm-num">${ga}</td>
+      <td class="hrv2-status">${flags}</td>
+      <td class="yffm-num"><span class="hrv2-rate is-${tier(r)}">${Number.isFinite(r) ? r.toFixed(1) : "—"}</span></td>
+    </tr>`;
+  }).join("");
+  return `<section class="hrv2-card">
+    <header class="hrv2-card-head"><h3>${escapeHtml(team.name)} · 球员评分</h3><small>均分 ${avg != null ? avg.toFixed(1) : "—"}</small></header>
+    <table class="hrv2-rtable">
+      <thead><tr><th>球员</th><th>进/助</th><th>状态</th><th>评分</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </section>`;
+}
+
 function historyMatchMarkup(detail) {
   const viewerIndex = Number(detail.viewerIndex ?? 0);
   const opponentIndex = viewerIndex === 0 ? 1 : 0;
+  const homeTeam = detail.teams[viewerIndex];
+  const awayTeam = detail.teams[opponentIndex];
   const displayScore = detail.aggregateScore ?? detail.score;
-  const won = detail.winnerIndex === viewerIndex;
+  const tied = displayScore[viewerIndex] === displayScore[opponentIndex];
+  const shootout = tied && detail.penalties && detail.penalties[0] !== detail.penalties[1];
+  const isDraw = tied && !shootout;
+  const won = shootout ? detail.penalties[viewerIndex] > detail.penalties[opponentIndex] : displayScore[viewerIndex] > displayScore[opponentIndex];
+  const outcomeCls = isDraw ? "is-draw" : won ? "is-win" : "is-loss";
+  const outcomeLabel = isDraw ? "本场战平" : won ? "本场获胜" : "本场失利";
   const events = historyTimelineEvents(detail);
   const match = historyReplayMatch(detail, events);
-  const playable = new Set(keyPlayEntries(match).filter(entry => entry.clip).map(entry => String(entry.event.id)));
-  const timeline = events.length ? events.map(event => reportTimelineItem(event, isGoalEvent(event) && playable.has(String(event.id)))).join("") : `<p class="history-empty">本场没有记录到重要事件。</p>`;
-  const matchLabel = detail.matchLabel ?? (detail.competition === "friendly" ? "友谊赛" : Number.isFinite(Number(detail.round)) ? `第${detail.round}轮` : "比赛");
-  return `<header class="history-detail-head"><button class="icon-button" data-close-history aria-label="关闭">×</button><div><small>${new Date(detail.playedAt).toLocaleString()} · ${escapeHtml(detail.roomCode)} · ${escapeHtml(matchLabel)}</small><h2>${displayScore[viewerIndex] === displayScore[opponentIndex] ? "本场战平" : won ? "本场获胜" : "本场失利"}</h2></div></header><div class="history-detail-score"><span>${escapeHtml(detail.teams[viewerIndex].name)}</span><b>${displayScore[viewerIndex]} : ${displayScore[opponentIndex]}</b><span>${escapeHtml(detail.teams[opponentIndex].name)}</span>${detail.aggregateBaseScore ? `<small>首回合 ${detail.aggregateBaseScore[viewerIndex]}:${detail.aggregateBaseScore[opponentIndex]} · 第二回合 ${detail.score[viewerIndex]}:${detail.score[opponentIndex]}</small>` : ""}${detail.penalties ? `<small>点球 ${detail.penalties[viewerIndex]} : ${detail.penalties[opponentIndex]}</small>` : ""}<em>${weatherIcon(detail.weather)} ${escapeHtml(detail.weather?.name ?? "未知天气")}</em></div><div class="history-detail-grid"><section class="report-panel timeline-panel"><h2>重要事件</h2><div class="match-timeline">${timeline}</div></section><section class="report-panel compact-stats-panel"><h2>比赛统计</h2>${matchStatsMarkup(detail, [viewerIndex, opponentIndex])}</section></div>${playable.size ? `<dialog class="history-key-clips" aria-label="进球回放"><header><strong>进球回放</strong><button type="button" class="icon-button" data-dismiss-replay aria-label="关闭回放" autofocus>×</button></header><div data-history-key-host></div></dialog>` : ""}<div class="history-team-grid">${[viewerIndex, opponentIndex].map((index) => historyTeamMarkup(detail.teams[index], Boolean(detail.hideStrategies), {})).join("")}</div>`;
+  const playable = new Set(keyPlayEntries(match).filter((entry) => entry.clip).map((entry) => String(entry.event.id)));
+  const timeline = events.length
+    ? events.map((event) => reportTimelineItem(event, isGoalEvent(event) && playable.has(String(event.id)))).join("")
+    : `<p class="history-empty">本场没有记录到重要事件。</p>`;
+
+  const rawLabel = detail.matchLabel ?? (detail.competition === "friendly" ? "友谊赛" : Number.isFinite(Number(detail.round)) ? `第${detail.round}轮` : "比赛");
+  const matchLabel = String(rawLabel).replace(/([AB])\s*级(?:联赛|(?=\s*·))/g, (_, division) => division === "B" ? "黄冠联赛" : "黄超联赛");
+
+  const homeAvg = historyTeamAvgRating(homeTeam);
+  const awayAvg = historyTeamAvgRating(awayTeam);
+  const allPlayers = [...(homeTeam?.players ?? []), ...(awayTeam?.players ?? [])].filter(p => reportRating(p.rating) !== null);
+  allPlayers.sort((a, b) => Number(b.rating) - Number(a.rating));
+  const mvpId = allPlayers[0]?.id ?? null;
+
+  const hideStrategy = Boolean(detail.hideStrategies);
+  const tacticSummary = (t) => hideStrategy
+    ? "战术不公开"
+    : `${TACTICS[t.tactic] ?? t.tactic ?? "均衡"} · ${STYLES[t.style] ?? t.style ?? "常规"} · ${Number.isFinite(t.stats?.xg) ? `${t.stats.xg.toFixed(2)} xG` : "—"}`;
+
+  return `
+    <div class="history-report-v2">
+      <header class="hrv2-hero">
+        <div class="hrv2-meta-bar">
+          <div class="hrv2-meta-tags">
+            <span class="hrv2-pill is-comp">${escapeHtml(matchLabel)}</span>
+            <span class="hrv2-pill">${new Date(detail.playedAt).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}</span>
+            <span class="hrv2-pill history-detail-score"><em>${weatherIcon(detail.weather)} ${escapeHtml(detail.weather?.name ?? "晴朗")}</em></span>
+          </div>
+          <button type="button" class="icon-button hrv2-close" data-close-history aria-label="关闭">×</button>
+        </div>
+
+        <div class="hrv2-scoreboard">
+          <div class="hrv2-side is-home">
+            <div class="hrv2-tinfo">
+              <b>${escapeHtml(homeTeam.name)}</b>
+              ${coachNameTag(homeTeam)}
+              <small>${escapeHtml(homeTeam.formation ?? "—")} · 均分 ${homeAvg != null ? homeAvg.toFixed(1) : "—"}</small>
+            </div>
+            ${historyCrestMarkup(homeTeam)}
+          </div>
+
+          <div class="hrv2-score-center">
+            <span class="hrv2-outcome ${outcomeCls}">${outcomeLabel}</span>
+            <strong class="hrv2-score-big yffm-num">${displayScore[viewerIndex]} : ${displayScore[opponentIndex]}</strong>
+            ${detail.aggregateBaseScore ? `<small class="hrv2-score-sub">首回合 ${detail.aggregateBaseScore[viewerIndex]}:${detail.aggregateBaseScore[opponentIndex]} · 次回合 ${detail.score[viewerIndex]}:${detail.score[opponentIndex]}</small>` : ""}
+            ${detail.penalties ? `<small class="hrv2-score-sub">点球 ${detail.penalties[viewerIndex]} : ${detail.penalties[opponentIndex]}</small>` : ""}
+          </div>
+
+          <div class="hrv2-side is-away">
+            ${historyCrestMarkup(awayTeam)}
+            <div class="hrv2-tinfo">
+              <b>${escapeHtml(awayTeam.name)}</b>
+              ${coachNameTag(awayTeam)}
+              <small>${escapeHtml(awayTeam.formation ?? "—")} · 均分 ${awayAvg != null ? awayAvg.toFixed(1) : "—"}</small>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <nav class="hrv2-tabs" role="tablist">
+        <div class="hrv2-tab-list">
+          <button type="button" class="active" data-hrv2-tab="overview">赛况总览</button>
+          <button type="button" data-hrv2-tab="lineups">双方阵型</button>
+          <button type="button" data-hrv2-tab="ratings">球员评分</button>
+        </div>
+        ${playable.size ? `<button type="button" class="hrv2-replay-cta" data-hrv2-open-replay>▶ 进球集锦 (${playable.size})</button>` : ""}
+      </nav>
+
+      <div class="hrv2-body">
+        <div class="hrv2-pane active" data-hrv2-pane="overview">
+          <div class="hrv2-overview-grid">
+            <section class="hrv2-card">
+              <header class="hrv2-card-head"><h3>关键事件</h3><small>${events.length} 条记录</small></header>
+              <div class="match-timeline hrv2-timeline">${timeline}</div>
+            </section>
+            <section class="hrv2-card">
+              <header class="hrv2-card-head"><h3>全场数据对比</h3><small>${escapeHtml(homeTeam.name)} vs ${escapeHtml(awayTeam.name)}</small></header>
+              ${historyMirroredStatsMarkup(detail, [viewerIndex, opponentIndex])}
+            </section>
+          </div>
+        </div>
+
+        <div class="hrv2-pane" data-hrv2-pane="lineups">
+          <div class="hrv2-lineups-grid">
+            ${[homeTeam, awayTeam].map((team, idx) => {
+              const starters = (team.players ?? []).filter(p => p.startedMatch !== false && !p.enteredAsSubstitute);
+              const avg = historyTeamAvgRating({players:starters});
+              return `<section class="history-team hrv2-team-board ${idx === 0 ? "is-home" : "is-away"}">
+                <header class="hrv2-team-board-head">
+                  <div class="hrv2-team-board-id">
+                    ${historyCrestMarkup(team)}
+                    <div>
+                      <h3>${escapeHtml(team.name)}</h3>
+                      <small>${escapeHtml(team.formation ?? "—")} · ${escapeHtml(tacticSummary(team))}</small>
+                    </div>
+                  </div>
+                  <b class="yffm-num">均分 ${avg != null ? avg.toFixed(1) : "—"}</b>
+                </header>
+                <div class="hrv2-vertical-pitch-wrap">${pitchMarkup(historyPitchMagnets({...team, players:starters}), "", "history-pitch s4-readonly-pitch")}</div>
+              </section>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div class="hrv2-pane" data-hrv2-pane="ratings">
+          <div class="hrv2-ratings-grid">
+            ${historyRatingsTableMarkup(homeTeam, mvpId)}
+            ${historyRatingsTableMarkup(awayTeam, mvpId)}
+          </div>
+        </div>
+      </div>
+
+      ${playable.size ? `<dialog class="history-key-clips" aria-label="进球回放"><header><strong>进球回放</strong><button type="button" class="icon-button" data-dismiss-replay aria-label="关闭回放" autofocus>×</button></header><div data-history-key-host></div></dialog>` : ""}
+    </div>`;
 }
 
 function switchHistoryStage(button) {
@@ -818,84 +1056,184 @@ function broadcastListMarkup(leagueOnly = false) {
     (ownId && broadcast.teams?.some((t) => t.id === ownId || t.teamId === ownId)) ||
     (ownName && broadcast.teams?.some((t) => t.name === ownName))
   );
-  const broadcasts = [...rawBroadcasts].sort((a, b) => Number(isOwnBroadcast(b)) - Number(isOwnBroadcast(a)));
-  const upcoming = leagueOnly ? upcomingBroadcasts : [];
+  const allBroadcasts = [...rawBroadcasts].sort((a, b) => Number(isOwnBroadcast(b)) - Number(isOwnBroadcast(a)));
+  const allUpcoming = leagueOnly ? upcomingBroadcasts : [];
+  const tvCompetition = (match) => {
+    const comp = match.competition;
+    const label = match.competitionName || comp;
+    if (comp === "cup" || /冠军杯|champion cup/i.test(label)) return { key:"comp-cup", label:match.competitionName || "冠军杯" };
+    if (/黄冠|B级/i.test(label)) return { key:"comp-b", label };
+    if (/黄超|A级/i.test(label)) return { key:"comp-a", label };
+    if (comp === "league" || comp === "YFFM1") {
+      const home = match.teams?.[0];
+      const division = league?.teams?.find(team => team.id === (home?.id ?? match.homeId) || team.name === (home?.name ?? match.homeName))?.division;
+      if (division === "A") return { key:"comp-a", label:"黄超联赛" };
+      if (division === "B") return { key:"comp-b", label:"黄冠联赛" };
+      return { key:"", label:match.competitionName || "YFFM1 联赛" };
+    }
+    return { key:"", label:comp === "friendly" ? "友谊赛" : label || "公开赛" };
+  };
+  const tvMatchesFilter = match => !leagueOnly || tvHubFilter === "all" || tvCompetition(match).key === tvHubFilter;
+  const tvUpcomingDate = (value) => {
+    const date = new Date(Number(value));
+    return Number.isFinite(date.getTime())
+      ? date.toLocaleDateString("zh-CN", { month:"numeric", day:"numeric", weekday:"short" })
+      : "";
+  };
+  const tvCountdownLabel = (startsAt) => {
+    const now = (Date.now() + leagueScheduleClockOffset);
+    const diffMs = Number(startsAt) - now;
+    if (!Number.isFinite(diffMs) || diffMs <= 0) return "即将开播";
+    const totalMins = Math.ceil(diffMs / 60000);
+    const hours = Math.floor(totalMins / 60);
+    const mins = totalMins % 60;
+    if (hours >= 24) {
+      const days = Math.floor(hours / 24);
+      const remH = hours % 24;
+      return remH ? `${days}天 ${remH}小时后` : `${days}天后`;
+    }
+    if (hours > 0) return mins ? `${hours}小时 ${mins}分后` : `${hours}小时后`;
+    return `${Math.max(1, mins)}分钟后`;
+  };
+
+  const countByComp = { all: 0, "comp-a": 0, "comp-b": 0, "comp-cup": 0 };
+  const activePool = allBroadcasts.length ? allBroadcasts : allUpcoming;
+  for (const match of activePool) {
+    const { key } = tvCompetition(match);
+    countByComp.all += 1;
+    if (countByComp[key] != null) countByComp[key] += 1;
+  }
+
+  const broadcasts = allBroadcasts.filter(tvMatchesFilter);
+  const upcoming = allUpcoming.filter(tvMatchesFilter);
   const tvCrest = (teamOrId, fallbackName = "FC") => {
     const team = leagueOnly && league?.teams?.find(t => t.id === teamOrId || t.name === fallbackName);
     const html = leagueOnly ? teamBadgeMarkup(team || teamOrId) : "";
     return `<span class="tv-crest">${html || `<span class="tv-crest-fallback" aria-hidden="true">${escapeHtml(String(fallbackName).slice(0, 2))}</span>`}</span>`;
   };
-  const compPill = (comp, label) => {
-    const isCup = comp === "cup" || /杯|cup/i.test(String(label ?? ""));
-    const isB = /B级/i.test(String(label ?? ""));
-    const cls = isCup ? "comp-cup" : isB ? "comp-b" : "comp-a";
-    const text = label || (isCup ? "冠军杯" : "联赛");
-    return `<span class="yffm-competition ${cls}">${escapeHtml(text)}</span>`;
+  const compPill = (match) => {
+    const { key, label } = tvCompetition(match);
+    return `<span class="yffm-competition ${key}">${escapeHtml(label)}</span>`;
   };
+  const isOwnSide = (id, name) => Boolean((ownId && id === ownId) || (ownName && name === ownName));
+  const isOwnUpcoming = (fixture) => isOwnSide(fixture.homeId, fixture.homeName) || isOwnSide(fixture.awayId, fixture.awayName);
+  const watchAttrOf = (broadcast) => broadcast.v4MatchId ? `data-watch-v4="${escapeHtml(broadcast.v4MatchId)}"` : `data-watch-room="${escapeHtml(broadcast.code)}"`;
+
+  const ownLive = broadcasts.find(isOwnBroadcast) ?? null;
+  const otherLive = ownLive ? broadcasts.filter((b) => b !== ownLive) : broadcasts;
+
+  const ownBannerMarkup = ownLive ? (() => {
+    const t0 = ownLive.teams?.[0] ?? { name: "主队" };
+    const t1 = ownLive.teams?.[1] ?? { name: "客队" };
+    return `<button type="button" class="broadcast-card is-own-live" ${watchAttrOf(ownLive)}>
+      <div class="tv-own-meta">
+        <div class="tv-own-tags">
+          <span class="tv-own-ribbon">我方正在比赛</span>
+          <i class="tv-live-pill">LIVE</i>
+          ${compPill(ownLive)}
+        </div>
+        <div class="tv-live-meta">
+          <span class="yffm-num">${ownLive.minute == null ? "" : ownLive.minute + "′"}</span>
+          <small>${ownLive.weather ? weatherIcon(ownLive.weather) : ""} ${escapeHtml(ownLive.weather?.name ?? "比赛中")}</small>
+          ${ownLive.spectatorCount == null ? "" : `<small class="yffm-num">· ${ownLive.spectatorCount} 人正在观看</small>`}
+        </div>
+      </div>
+      <div class="tv-card-score is-own-matchup">
+        <div class="tv-side is-home"><b>${escapeHtml(t0.name)}</b>${tvCrest(t0.id ?? t0.teamId ?? t0, t0.name)}</div>
+        <strong class="yffm-num">${ownLive.score?.join(" : ") ?? "— : —"}</strong>
+        <div class="tv-side is-away">${tvCrest(t1.id ?? t1.teamId ?? t1, t1.name)}<b>${escapeHtml(t1.name)}</b></div>
+      </div>
+      <div class="tv-own-cta"><em class="tv-watch-cta is-primary">进入直播 →</em></div>
+    </button>`;
+  })() : "";
+
+  const otherCardsMarkup = otherLive.length ? `<div class="broadcast-list">
+    ${otherLive.map((broadcast) => {
+      const t0 = broadcast.teams?.[0] ?? { name: "主队" };
+      const t1 = broadcast.teams?.[1] ?? { name: "客队" };
+      return `<button type="button" class="broadcast-card ${tvCompetition(broadcast).key === "comp-cup" ? "is-cup" : ""}" ${watchAttrOf(broadcast)}>
+        <div class="tv-card-top">
+          <div class="tv-live-meta"><i class="tv-live-pill">LIVE</i><span class="yffm-num">${broadcast.minute == null ? "" : broadcast.minute + "′"}</span><small>${broadcast.weather ? weatherIcon(broadcast.weather) : ""} ${escapeHtml(broadcast.weather?.name ?? "比赛中")}</small></div>
+          ${compPill(broadcast)}
+        </div>
+        <div class="tv-card-score">
+          <div class="tv-side">${tvCrest(t0.id ?? t0.teamId ?? t0, t0.name)}<b>${escapeHtml(t0.name)}</b></div>
+          <strong class="yffm-num">${broadcast.score?.join(" : ") ?? "— : —"}</strong>
+          <div class="tv-side">${tvCrest(t1.id ?? t1.teamId ?? t1, t1.name)}<b>${escapeHtml(t1.name)}</b></div>
+        </div>
+        <div class="tv-card-foot">
+          <span class="tv-viewers yffm-num">${broadcast.spectatorCount == null ? "公开转播" : broadcast.spectatorCount + " 人观看"}</span>
+          <em class="tv-watch-cta">进入直播 →</em>
+        </div>
+      </button>`;
+    }).join("")}
+  </div>` : "";
+
+  const nextStartsAt = upcoming
+    .map((f) => Number(f.startsAt))
+    .filter((t) => Number.isFinite(t) && t > 0)
+    .sort((a, b) => a - b)[0];
+  const countdownPill = !broadcasts.length && nextStartsAt
+    ? `<span class="tv-idle-countdown yffm-num">距 ${yellowDogsTvTime(nextStartsAt, false)} 开播 · ${escapeHtml(tvCountdownLabel(nextStartsAt))}</span>`
+    : "";
 
   const liveGrid = broadcasts.length
     ? `<div class="tv-section">
-        <div class="tv-section-head"><h3>正在直播</h3><span>${broadcasts.length} 场进行中</span></div>
-        <div class="broadcast-list ${broadcasts.some(isOwnBroadcast) && broadcasts.length > 1 ? "has-featured-own" : ""}">
-          ${broadcasts.map((broadcast) => {
-            const own = isOwnBroadcast(broadcast);
-            const t0 = broadcast.teams?.[0] ?? { name: "主队" };
-            const t1 = broadcast.teams?.[1] ?? { name: "客队" };
-            const compLabel = broadcast.competitionName ?? ({cup:"冠军杯",friendly:"友谊赛",league:"YFFM1 联赛",YFFM1:"YFFM1 联赛","YellowDogs Champion Cup":"黄狗冠军杯"}[broadcast.competition] ?? broadcast.competition ?? "公开赛");
-            const watch = broadcast.v4MatchId ? `data-watch-v4="${escapeHtml(broadcast.v4MatchId)}"` : `data-watch-room="${escapeHtml(broadcast.code)}"`;
-            return `<button type="button" class="broadcast-card ${own ? "is-own-live" : ""}" ${watch}>
-              ${own ? `<div class="tv-own-ribbon">我方正在比赛</div>` : ""}
-              <div class="tv-card-top">
-                <div class="tv-live-meta"><i class="tv-live-pill">LIVE</i><span class="yffm-num">${broadcast.minute == null ? "" : broadcast.minute + "′"}</span><small>${broadcast.weather ? weatherIcon(broadcast.weather) : ""} ${escapeHtml(broadcast.weather?.name ?? "比赛中")}</small></div>
-                ${compPill(broadcast.competition, compLabel)}
-              </div>
-              <div class="tv-card-score">
-                <div class="tv-side">${tvCrest(t0.id ?? t0.teamId ?? t0, t0.name)}<b>${escapeHtml(t0.name)}</b></div>
-                <strong class="yffm-num">${broadcast.score?.join(" : ") ?? "— : —"}</strong>
-                <div class="tv-side">${tvCrest(t1.id ?? t1.teamId ?? t1, t1.name)}<b>${escapeHtml(t1.name)}</b></div>
-              </div>
-              <div class="tv-card-foot">
-                <span class="tv-viewers yffm-num">${broadcast.spectatorCount == null ? "" : broadcast.spectatorCount + " 人正在观看"}</span>
-                <em class="tv-watch-cta ${own ? "is-primary" : ""}">进入直播 →</em>
-              </div>
-            </button>`;
-          }).join("")}
-        </div>
+        <div class="tv-section-head"><h3>正在直播</h3><span class="yffm-num">${broadcasts.length} 场进行中</span></div>
+        ${ownBannerMarkup}
+        ${otherCardsMarkup}
       </div>`
     : `<div class="tv-idle-banner">
-        <div>
-          <b>当前暂无正在进行的公开直播</b>
-          <span>${upcoming.length ? `下一轮共有 ${upcoming.length} 场赛事即将开播，请查看下方直播预告。` : "当前处于赛程间歇期，开赛后将在此自动接入实时直播。"}</span>
+        <div class="tv-idle-copy">
+          <b>${allBroadcasts.length ? "当前筛选条件下暂无直播场次" : "当前暂无正在进行的公开直播"}</b>
+          <span>${upcoming.length ? `下方有 ${upcoming.length} 场直播预告。` : allBroadcasts.length || allUpcoming.length ? "可切换赛事筛选查看其他比赛。" : "当前处于赛程间歇期，开赛后将在此自动接入实时直播。"}</span>
+          ${countdownPill}
         </div>
         ${leagueOnly ? `<button type="button" class="button secondary" data-league-tab="schedule">查看完整赛程</button>` : ""}
       </div>`;
 
   const upcomingSection = upcoming.length
     ? `<div class="tv-section">
-        <div class="tv-section-head"><h3>下一轮直播预告</h3><span>${upcoming.length} 场待播</span></div>
+        <div class="tv-section-head"><h3>下一轮直播预告</h3><span class="yffm-num">${upcoming.length} 场待播</span></div>
         <div class="tv-upcoming-grid">
-          ${upcoming.map((fixture) => `<article class="broadcast-upcoming tv-upcoming-card">
-            <time class="yffm-num"><b>${yellowDogsTvTime(fixture.startsAt, false)}</b><small>${yellowDogsTvTime(fixture.startsAt)}</small></time>
-            <div class="tv-upcoming-main">
-              <div class="tv-upcoming-meta">${compPill(fixture.competition, fixture.competitionName)}<span>${escapeHtml(fixture.label ?? "下一轮")}</span></div>
+          ${upcoming.map((fixture) => {
+            const ownFixture = isOwnUpcoming(fixture);
+            const isCup = tvCompetition(fixture).key === "comp-cup";
+            const homeOwn = isOwnSide(fixture.homeId, fixture.homeName);
+            const awayOwn = isOwnSide(fixture.awayId, fixture.awayName);
+            return `<article class="broadcast-upcoming tv-upcoming-card ${ownFixture ? "is-own" : ""} ${isCup ? "is-cup" : ""}">
+              <time class="yffm-num"><b>${yellowDogsTvTime(fixture.startsAt, false)}</b><small>${escapeHtml(tvUpcomingDate(fixture.startsAt))}</small></time>
               <div class="tv-upcoming-teams">
-                <span>${tvCrest(fixture.homeId ?? fixture.homeName, fixture.homeName)}<b>${escapeHtml(fixture.homeName)}</b></span>
+                <span class="tv-up-side is-home ${homeOwn ? "is-own-team" : ""}"><b>${escapeHtml(fixture.homeName)}</b>${tvCrest(fixture.homeId ?? fixture.homeName, fixture.homeName)}</span>
                 <i>VS</i>
-                <span>${tvCrest(fixture.awayId ?? fixture.awayName, fixture.awayName)}<b>${escapeHtml(fixture.awayName)}</b></span>
+                <span class="tv-up-side is-away ${awayOwn ? "is-own-team" : ""}">${tvCrest(fixture.awayId ?? fixture.awayName, fixture.awayName)}<b>${escapeHtml(fixture.awayName)}</b></span>
               </div>
-            </div>
-          </article>`).join("")}
+              <div class="tv-upcoming-meta">
+                <div class="tv-upcoming-meta-top">${ownFixture ? `<em class="tv-own-tag">我方</em>` : ""}${compPill(fixture)}</div>
+                <span>${escapeHtml(fixture.label ?? "下一轮")}</span>
+              </div>
+            </article>`;
+          }).join("")}
         </div>
+      </div>`
+    : "";
+
+  const filterBar = leagueOnly && (allBroadcasts.length || allUpcoming.length)
+    ? `<div class="tv-filter-pills" role="group" aria-label="赛事筛选">
+        ${[["all","全部"],["comp-a","黄超"],["comp-b","黄冠"],["comp-cup","冠军杯"]].map(([key, label]) =>
+          `<button type="button" data-tv-filter="${key}" aria-pressed="${tvHubFilter === key}" class="${countByComp[key] === 0 ? "is-empty" : ""}">${label}<small class="yffm-num">${countByComp[key]}</small></button>`
+        ).join("")}
       </div>`
     : "";
 
   return `<section class="broadcast-hub tv-hub-v2 ${leagueOnly ? "league-television" : ""}">
     <header class="tv-hub-header">
       <div>
-        <small>YFFM1 BROADCAST · 比赛电视台</small>
-        <h2>${leagueOnly ? "YFFM1 比赛电视台" : "比赛电视台"}</h2>
+        <small>YFFM BROADCAST</small>
+        <h2>${leagueOnly ? "YFFM电视台" : "比赛电视台"}</h2>
       </div>
       <div class="tv-hub-badges">
+        ${filterBar}
         <span class="tv-badge-live ${broadcasts.length ? "is-active" : ""} yffm-num"><i></i>${broadcasts.length} 场直播中</span>
         ${upcoming.length ? `<span class="tv-badge-upcoming yffm-num">${upcoming.length} 场预告</span>` : ""}
       </div>
@@ -948,9 +1286,13 @@ function broadcastPitchMarkup(team) {
   return pitchMarkup(magnets, "", "live-pitch broadcast-pitch s4-readonly-pitch");
 }
 
+function coachNameTag(team) {
+  return team.headCoach ? `<span class="broadcast-coach-tag">主帅 · ${escapeHtml(team.headCoach.name)}</span>` : "";
+}
+
 function broadcastTeamPanel(team) {
   const strategy = `${TACTICS[team.tactic]} · ${STYLES[team.style]} · 主攻${FOCUSES[team.attackFocus]} · 主守${FOCUSES[team.defenseFocus]}`;
-  return `<section class="live-team-panel broadcast-team-panel"><header><div><h2>${escapeHtml(team.name)}${team.importedLineup ? `<span class="lineup-origin-badge">自带阵容</span>` : ""}</h2><small>${escapeHtml(team.formation)} · ${team.activeCount} 人</small></div><span class="broadcast-strategy">${escapeHtml(strategy)}</span></header>${broadcastPitchMarkup(team)}<footer>${escapeHtml(strategy)}</footer></section>`;
+  return `<section class="live-team-panel broadcast-team-panel"><header><div><h2>${escapeHtml(team.name)}${coachNameTag(team)}${team.importedLineup ? `<span class="lineup-origin-badge">自带阵容</span>` : ""}</h2><small>${escapeHtml(team.formation)} · ${team.activeCount} 人</small></div><span class="broadcast-strategy">${escapeHtml(strategy)}</span></header>${broadcastPitchMarkup(team)}<footer>${escapeHtml(strategy)}</footer></section>`;
 }
 
 function broadcastCombinedPosition(position = { x:50, y:50 }, teamIndex = 0) {
@@ -990,8 +1332,11 @@ function broadcastVenueProfile(match) {
 
 function broadcastSponsorBoardsMarkup(venue) {
   if (!venue.sponsors.length) return "";
-  const boards = venue.sponsors.slice(0, 3).map((sponsor, index) => `<div class="broadcast-v2-sponsor-board sponsor-slot-${index + 1}"><span>${sponsor.icon ? `<img src="${escapeHtml(sponsor.icon)}" alt="${escapeHtml(sponsor.name)}">` : ""}</span></div>`).join("");
-  return `<div class="broadcast-v2-ad-layout sponsor-stack" aria-label="普通赞助商广告">${boards}</div>`;
+  const boards = venue.sponsors.filter(sponsor => sponsor.icon).slice(0, 3).map(sponsor =>
+    `<img src="${escapeHtml(sponsor.icon)}" alt="${escapeHtml(sponsor.name)}">`
+  ).join("");
+  if (!boards) return "";
+  return `<aside class="broadcast-sideline" aria-label="主队场边赞助商">${boards}</aside>`;
 }
 function broadcastMeteorParticlesMarkup() {
   return Array.from({ length:48 }, (_, index) => {
@@ -1006,6 +1351,7 @@ function broadcastMeteorParticlesMarkup() {
 
 function ensureBroadcastMeteorBackground(overlay, match) {
   const enabled = broadcastVenueProfile(match).backgroundEffect === "meteor";
+  overlay.classList.toggle("has-meteor-bg", enabled);
   let layer = overlay.querySelector(":scope > .broadcast-v2-meteor-background");
   if (!enabled) {
     layer?.remove();
@@ -1025,17 +1371,46 @@ function broadcastEventForDisplay(entry) {
   return { ...event, detail:[summary.reason, summary.mentality, ...summary.principles.map(item => item.value)].filter(Boolean).join(" · ") };
 }
 
+const BROADCAST_KEY_EVENT_TYPES = new Set([
+  "goal", "superWorldie", "ownGoal", "butterFingers", "penalty", "penaltyAwarded",
+  "penaltyShootoutStart", "penaltyShootoutKick", "red", "yellow", "woodwork", "save",
+  "keeperSpill", "injury", "matchInjury", "weatherInjury", "substitution", "emergencyKeeper",
+  "spiritPossession", "traitActivated", "bondActive", "captainBoost", "blackWhistle",
+  "brawl", "lightning", "kickoff", "halftime", "fulltime", "abandoned",
+]);
+
+function isKeyBroadcastEvent(entry) {
+  return Boolean(entry && (entry.importance === "major" || BROADCAST_KEY_EVENT_TYPES.has(entry.type)));
+}
+
 function broadcastV2MatchLayoutMarkup(match, broadcast, highlight) {
-  const latestEvent = highlight?.event;
+  const candidate = highlight?.event;
+  const pinnedEvent = isKeyBroadcastEvent(candidate) && !["kickoff", "addedTime"].includes(candidate.type) ? candidate : null;
   const venue = broadcastVenueProfile(match);
   const sponsorAds = broadcastSponsorBoardsMarkup(venue);
-  const strategies = match.teams.map((team, index) => `${broadcastTacticalSummary(team, match.events, index).plan} · ${team.formation}`);
   const clips = new Set(keyPlayEntries(match).filter(entry=>entry.clip).map(entry=>String(entry.event.id)));
-  const eventFeed = match.events.length ? [...match.events].reverse().map(entry => {
+  const filteredEvents = broadcastCommentaryRows(match.events).filter(entry => broadcastEventFilter === "all" || isKeyBroadcastEvent(entry));
+  const newestFirst = filteredEvents.reverse();
+  const pinnedFirst = pinnedEvent?.id != null && String(newestFirst[0]?.id) === String(pinnedEvent.id);
+  const feedEvents = pinnedFirst ? newestFirst.slice(1) : newestFirst;
+  const pinnedReplay = isGoalEvent(pinnedEvent) && clips.has(String(pinnedEvent.id))
+    ? `<button type="button" class="home-text-button broadcast-highlight-replay" data-live-replay="${escapeHtml(pinnedEvent.id)}">▶ 小圆点回放</button>` : "";
+  const eventFeed = feedEvents.length ? feedEvents.map(entry => {
     const event = matchEventMarkup(broadcastEventForDisplay(entry), true);
     return isGoalEvent(entry) && clips.has(String(entry.id)) ? `<article class="broadcast-replay-event" data-render-key="clip-${escapeHtml(entry.id)}">${event}<button type="button" class="home-text-button" data-live-replay="${escapeHtml(entry.id)}">▶ 小圆点回放</button></article>` : event;
-  }).join("") : `<p class="feed-empty">比赛进行中</p>`;
-  return `<div class="broadcast-v2-layout"><section class="broadcast-v2-field-column stand-${escapeHtml(venue.standStyle)}"><header class="broadcast-v2-venue-head"><div><small>HOME STADIUM</small><h2>${escapeHtml(venue.name)}</h2></div><div data-key-play-controls data-render-key="key-play-controls" data-dom-owned="broadcast-key-plays"></div></header><div data-key-play-host data-render-key="key-play-host" data-dom-owned="broadcast-key-plays"></div><div class="broadcast-v2-stadium pitch-${escapeHtml(venue.pitchStyle)}">${sponsorAds}${broadcastCombinedPitchMarkup(match.teams)}</div></section><aside class="broadcast-v2-sidebar"><section class="commentary-panel match-center-panel broadcast-v2-commentary"><header><h2>${broadcast.live ? "实时战况" : "比赛详情"}</h2><div class="broadcast-v2-team-strategies"><div><i></i><span><b>${escapeHtml(match.teams[0].name)}</b><small>${escapeHtml(strategies[0])}</small></span></div><div><i></i><span><b>${escapeHtml(match.teams[1].name)}</b><small>${escapeHtml(strategies[1])}</small></span></div></div><span>${match.events.length}</span></header><div class="broadcast-highlight-slot">${latestEvent ? `<div class="broadcast-highlight level-${highlight.level}" data-render-key="broadcast-highlight-${escapeHtml(latestEvent.id)}" aria-label="置顶重点事件">${matchEventMarkup({ ...broadcastEventForDisplay(latestEvent), detail:undefined, xg:undefined }, false)}</div>` : ""}</div><div class="event-feed">${eventFeed}</div></section>${broadcastDataMarkup(match, broadcastDataTab)}</aside></div>`;
+  }).join("") : pinnedEvent ? "" : `<p class="feed-empty">${broadcastEventFilter === "key" ? "暂无关键事件" : broadcast.live ? "比赛进行中" : "暂无解说记录"}</p>`;
+  const filterControls = `<div class="broadcast-feed-filter" role="group" aria-label="战况筛选"><button type="button" data-broadcast-event-filter="all" class="${broadcastEventFilter === "all" ? "is-active" : ""}" aria-pressed="${broadcastEventFilter === "all"}">全部</button><button type="button" data-broadcast-event-filter="key" class="${broadcastEventFilter === "key" ? "is-active" : ""}" aria-pressed="${broadcastEventFilter === "key"}">仅看关键</button></div>`;
+  const teamStrategies = match.teams.map((team, index) => {
+    const plan = broadcastTacticalSummary(team, match.events, index).plan;
+    const strategy = [plan, team.formation].filter(Boolean).join(" · ");
+    return `<div class="${index === 0 ? "is-home" : "is-away"}"><i aria-hidden="true"></i>
+      <div class="tactics-team-body"><div class="tactics-team-head"><b>${escapeHtml(team.name)}</b>${coachNameTag(team)}</div>
+      <small>${escapeHtml(strategy)}</small></div></div>`;
+  }).join("");
+  const tacticsCard = `<section class="broadcast-v2-tactics-card" aria-label="双方主帅与战术部署">
+    <header><h3>双方主帅与战术部署</h3></header>
+    <div class="broadcast-v2-team-strategies is-below-data">${teamStrategies}</div></section>`;
+  return `<div class="broadcast-v2-layout"><section class="broadcast-v2-field-column ${sponsorAds ? "has-sideline" : ""} stand-${escapeHtml(venue.standStyle)}"><header class="broadcast-v2-venue-head"><div><small>HOME STADIUM</small><h2>${escapeHtml(venue.name)}</h2></div><div data-key-play-controls data-render-key="key-play-controls" data-dom-owned="broadcast-key-plays"></div></header>${sponsorAds}<div data-key-play-host data-render-key="key-play-host" data-dom-owned="broadcast-key-plays"></div><div class="broadcast-v2-stadium pitch-${escapeHtml(venue.pitchStyle)}">${broadcastCombinedPitchMarkup(match.teams)}</div></section><aside class="broadcast-v2-sidebar"><section class="commentary-panel match-center-panel broadcast-v2-commentary"><header><h2>${broadcast.live ? "实时战况" : "比赛详情"}</h2><div class="broadcast-feed-tools">${filterControls}<span aria-label="事件数">${filteredEvents.length}</span></div></header><div class="broadcast-highlight-slot">${pinnedEvent ? `<div class="broadcast-highlight level-${highlight.level}" data-render-key="broadcast-highlight-${escapeHtml(pinnedEvent.id)}" aria-label="置顶重点事件">${matchEventMarkup(broadcastEventForDisplay(pinnedEvent), false)}${pinnedReplay}</div>` : ""}</div><div class="event-feed">${eventFeed}</div></section><div class="broadcast-v2-data-stack">${broadcastDataMarkup(match, broadcastDataTab)}${tacticsCard}</div></aside></div>`;
 }
 
 
@@ -1057,7 +1432,7 @@ function broadcastScreenMarkup(broadcast, highlight) {
   const match = broadcast.match;
   const centerValue = match.segment === "penalties" ? `${match.penalties?.score?.[0] ?? 0}:${match.penalties?.score?.[1] ?? 0}` : `${match.clock?.display ?? match.minute}'`;
   const viewerNames = broadcast.spectators.length ? broadcast.spectators.map((viewer) => escapeHtml(viewer.name)).join("、") : "暂无其他观众";
-  const toolbarTitle = broadcast.aiTraining ? "AI 战术训练赛" : "FT1 比赛电视台";
+  const toolbarTitle = broadcast.aiTraining ? "AI 战术训练赛" : "YFFM电视台";
   const toolbarMeta = broadcast.aiTraining
     ? `${escapeHtml(broadcast.aiTrainingConfig?.formation ?? "AI")} · AI 均值 ${escapeHtml(broadcast.aiTrainingConfig?.actualAverageOverall ?? "-")}`
     : broadcast.scheduled ? "正式比赛直播" : `房间 ${escapeHtml(broadcast.code)} · 第 ${broadcast.round} 轮`;
@@ -1079,7 +1454,7 @@ function renderBroadcast(broadcast) {
     overlay.replaceChildren(content);
   }
   ensureBroadcastMeteorBackground(overlay, broadcast.match);
-  if (lastBroadcastValue?.code !== broadcast.code) broadcastDataTab = "overview";
+  if (lastBroadcastValue?.code !== broadcast.code) { broadcastDataTab = "overview"; broadcastEventFilter = "all"; }
   lastBroadcastValue = broadcast;
   const highlight = broadcastHighlights.update(broadcast);
   clearTimeout(broadcastHighlightTimer);
@@ -1105,6 +1480,17 @@ function renderBroadcast(broadcast) {
   restoreEventFeedScroll(content, feedScroll);
   const dataBody = content.querySelector('.broadcast-data-body');
   if (dataBody) dataBody.scrollTop = dataScroll;
+  for (const btn of content.querySelectorAll('[data-broadcast-event-filter]')) {
+    btn.onclick = () => {
+      const next = btn.dataset.broadcastEventFilter === "key" ? "key" : "all";
+      if (broadcastEventFilter === next) return;
+      broadcastEventFilter = next;
+      const feed = content.querySelector(".event-feed");
+      if (feed) feed.scrollTop = 0;
+      lastBroadcastRenderFingerprint = null;
+      renderBroadcast(lastBroadcastValue);
+    };
+  }
   const dataTabs = [...content.querySelectorAll('[data-broadcast-data-tab]')];
   const selectDataTab = (button) => {
     broadcastDataTab = button.dataset.broadcastDataTab;
@@ -1125,7 +1511,15 @@ function renderBroadcast(broadcast) {
   content.querySelector("[data-broadcast-settings]").onclick = openGameSettings;
 }
 function mountHistoryClips(dialog,detail){
+  const tabs = dialog.querySelectorAll('[data-hrv2-tab]');
+  for (const tab of tabs) {
+    tab.onclick = () => {
+      for (const button of tabs) button.classList.toggle('active',button === tab);
+      for (const pane of dialog.querySelectorAll('[data-hrv2-pane]')) pane.classList.toggle('active',pane.dataset.hrv2Pane === tab.dataset.hrv2Tab);
+    };
+  }
   const host=dialog.querySelector('[data-history-key-host]');if(!host)return;
+  dialog.querySelector('[data-hrv2-open-replay]').onclick = () => dialog.querySelector('[data-history-replay]')?.click();
   const viewer = host.closest("dialog");
   viewer.querySelector("[data-dismiss-replay]").onclick = () => viewer.close();
   viewer.addEventListener("close", () => historyKeyPlays.reset());
@@ -1334,7 +1728,111 @@ async function renderOfflineTeamPicker() {
   }
 }
 
+function landingStandingsRowsMarkup(teams, ownTeamId) {
+  if (!teams.length) {
+    return `<tr><td colspan="6" class="landing-standings-empty">暂无积分榜数据</td></tr>`;
+  }
+  return teams.map((team) => {
+    const t = team.table ?? {};
+    const gd = Number(t.goalsFor ?? 0) - Number(t.goalsAgainst ?? 0);
+    const gdText = gd > 0 ? `+${gd}` : String(gd);
+    const badges = teamBadgeMarkup(team);
+    const crest = badges
+      ? `<span class="landing-team-badges">${badges}</span>`
+      : `<span class="landing-team-crest-fallback" aria-hidden="true">${escapeHtml(String(team.name ?? "FC").slice(0, 2))}</span>`;
+    const isOwn = ownTeamId && team.id === ownTeamId;
+    const zoneCls = team.movement === "relegation" ? "zone-relegation" : team.movement === "promotion" ? "zone-promotion" : Number(team.rank) === 1 && team.division !== "B" ? "zone-champion" : "";
+    return `<tr class="${isOwn ? "is-own" : ""} ${zoneCls}">
+      <td class="landing-rank yffm-num">${Number(team.rank ?? 0) || "—"}</td>
+      <td><div class="landing-team-cell">${crest}<b title="${escapeHtml(team.name)}">${escapeHtml(team.name)}</b>${isOwn ? '<span class="landing-own-pill">我队</span>' : ""}</div></td>
+      <td class="yffm-num">${Number(t.played ?? 0)}</td>
+      <td class="yffm-num">${Number(t.won ?? 0)}/${Number(t.drawn ?? 0)}/${Number(t.lost ?? 0)}</td>
+      <td class="yffm-num">${gdText}</td>
+      <td class="landing-pts yffm-num">${Number(t.points ?? 0)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderLandingStandingsCard(host, data, landingStandingsDivision) {
+  if (!data?.teams?.length) {
+    host.innerHTML = `<div class="landing-standings-loading">正在同步实时联赛积分榜…</div>`;
+    return;
+  }
+  const hasDivB = data.teams.some((t) => t.division === "B");
+  if (!hasDivB) landingStandingsDivision = "A";
+  const divTeams = hasDivB
+    ? data.teams.filter((t) => (t.division ?? "A") === landingStandingsDivision)
+    : data.teams;
+  const sorted = [...divTeams].sort((a, b) => Number(a.rank ?? 99) - Number(b.rank ?? 99));
+  const ownTeam = data.teams.find(team => team.id === data.ownTeamId);
+  const season = data.season ?? {};
+
+  const seasonPill = app.querySelector("[data-landing-season]");
+  if (seasonPill && season.name) {
+    seasonPill.innerHTML = `<i></i>${escapeHtml(season.name)} · 第 ${Number(season.currentRound ?? 0)}/${Number(season.totalRounds ?? 14)} 轮`;
+  }
+  const clubBadge = app.querySelector("[data-landing-club-rank]");
+  if (clubBadge && ownTeam) {
+    const divLabel = ownTeam.division === "B" ? "黄冠联赛" : "黄超联赛";
+    clubBadge.textContent = `${divLabel} · 第 ${Number(ownTeam.rank ?? 0) || "—"} 名 · ${Number(ownTeam.table?.points ?? 0)} 分`;
+    clubBadge.hidden = false;
+  }
+
+  const divTitle = hasDivB ? (landingStandingsDivision === "B" ? "黄冠联赛" : "黄超联赛") : "黄超联赛";
+  const legend = landingStandingsDivision === "B"
+    ? `<span><i class="dot-pro"></i>1–2 名升入黄超</span>`
+    : `<span><i class="dot-champ"></i>第 1 名 冠军</span>${hasDivB ? `<span><i class="dot-rel"></i>7–8 名降入黄冠</span>` : ""}`;
+
+  host.innerHTML = `
+    <header class="landing-standings-head">
+      <div>
+        <small>LEAGUE STANDINGS</small>
+        <h2>${divTitle}积分榜</h2>
+      </div>
+      ${hasDivB ? `<div class="landing-div-tabs" role="tablist">
+        <button type="button" data-landing-div="A" class="${landingStandingsDivision === "A" ? "active" : ""}">黄超联赛</button>
+        <button type="button" data-landing-div="B" class="${landingStandingsDivision === "B" ? "active" : ""}">黄冠联赛</button>
+      </div>` : ""}
+    </header>
+    <div class="landing-table-wrap">
+      <table class="landing-standings-table">
+        <thead>
+          <tr><th>#</th><th>球队</th><th>赛</th><th>胜/平/负</th><th>净胜</th><th>积分</th></tr>
+        </thead>
+        <tbody>${landingStandingsRowsMarkup(sorted, ownTeam?.id)}</tbody>
+      </table>
+    </div>
+    <footer class="landing-standings-foot">
+      <div class="landing-legend">${legend}</div>
+      <span>双循环 ${Number(season.totalRounds ?? 14)} 轮</span>
+    </footer>`;
+
+  host.querySelectorAll("[data-landing-div]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      host.dataset.division = btn.dataset.landingDiv;
+      renderLandingStandingsCard(host, data, host.dataset.division);
+    });
+  });
+}
+
+async function loadLandingStandings() {
+  const host = app.querySelector("[data-landing-standings]");
+  if (!host || !account?.accountToken) return;
+  try {
+    const {standings} = await api("/api/versus/league/standings", { method:"POST", body:leagueIdentity({}) });
+    if (!host.isConnected) return;
+    const ownTeam = standings.teams.find(team => team.id === standings.ownTeamId);
+    renderLandingStandingsCard(host, standings, host.dataset.division ?? ownTeam?.division ?? "A");
+  } catch {
+    if (!host.querySelector("table")) {
+      host.innerHTML = `<div class="landing-standings-loading">积分榜暂时无法加载，可进入联赛查看。</div>`;
+    }
+  }
+  if (host.isConnected) setTimeout(() => { if (host.isConnected) void loadLandingStandings(); }, 60_000);
+}
+
 function renderLanding() {
+  unmountHome?.(); unmountHome = null; homeEditor = null;
   if (offlineYdl) {
     void renderOfflineTeamPicker();
     return;
@@ -1348,10 +1846,45 @@ function renderLanding() {
   room = null;
   storeAppView("landing");
   updateChrome();
+
   const developerControls = publicHosting ? "" : `<div class="divider">开发者测试</div><div class="developer-actions"><button class="button secondary" id="dev-full-flow">单人完整流程</button><button class="button secondary" id="dev-quick-start">快速进入比赛</button></div>`;
-  app.innerHTML = `<section class="landing"><div class="landing-copy"><h1>选出你的十一人，<span>决定比赛的方式。</span></h1>${profileMarkup()}</div><section class="room-console mode-console"><h2>${escapeHtml(account.profile.nickname)}</h2><p class="bound-player-id">玩家ID <b>${escapeHtml(account.profile.id)}</b></p><label class="field"><span>自定义分享码</span><input id="custom-room-code" maxlength="20" autocomplete="off" placeholder="快速比赛与锦标赛可选" /></label><div class="competition-create mode-selector"><button class="mode-button mode-league" id="open-league">YFFM1 联赛</button><button class="mode-button mode-tv" id="open-yellowdogs-tv">YFFM1 TV</button><button class="mode-button mode-quick" id="create-room">快速比赛</button><button class="mode-button mode-cup" id="create-tournament">锦标赛</button></div><div class="divider">加入已有好友房间</div><label class="field"><span>分享码</span><input id="room-code" maxlength="20" autocomplete="off" placeholder="输入分享码" /></label><button class="button secondary wide" id="join-room">加入房间</button>${developerControls}</section></section>`;
-  document.querySelector(".landing-copy")?.insertAdjacentHTML("beforeend", broadcastListMarkup());
-  refreshBroadcasts();
+  app.innerHTML = `
+    <section class="landing-v2">
+      <div class="landing-stadium-bg" aria-hidden="true">
+        <div class="landing-stadium-photo"></div>
+        <div class="landing-stadium-scrim"></div>
+      </div>
+      <div class="landing-stage">
+        <div class="landing-hero-col">
+          <div class="landing-season-pill" data-landing-season><i></i>YFFM1 职业联赛</div>
+          <div class="landing-entry-card">
+            <div class="landing-manager-row">
+              <div class="landing-manager-id">
+                <b>${escapeHtml(account.profile.nickname)}</b>
+                <small>@${escapeHtml(account.profile.id)}</small>
+              </div>
+              <span class="landing-club-rank" data-landing-club-rank hidden></span>
+            </div>
+            <button type="button" class="landing-start-cta" id="open-league">
+              <span>开始执教</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <details class="landing-more">
+              <summary>更多模式与历史对局</summary>
+              <div class="landing-more-content">
+                <label class="field"><span>自定义分享码</span><input id="custom-room-code" maxlength="20" autocomplete="off" placeholder="快速比赛与锦标赛可选" /></label><div class="competition-create mode-selector"><button class="mode-button mode-tv" id="open-yellowdogs-tv">YFFM1 TV</button><button class="mode-button mode-quick" id="create-room">快速比赛</button><button class="mode-button mode-cup" id="create-tournament">锦标赛</button></div><div class="divider">加入已有好友房间</div><label class="field"><span>分享码</span><input id="room-code" maxlength="20" autocomplete="off" placeholder="输入分享码" /></label><button class="button secondary wide" id="join-room">加入房间</button>${developerControls}
+                ${profileMarkup()}
+                ${broadcastListMarkup()}
+              </div>
+            </details>
+          </div>
+        </div>
+        <section class="landing-standings-card" data-landing-standings aria-label="联赛积分榜">
+          <div class="landing-standings-loading">正在同步实时联赛积分榜…</div>
+        </section>
+      </div>
+    </section>`;
+
   document.querySelector("#create-room").onclick = () => createRoom("quick");
   document.querySelector("#create-tournament").onclick = () => createRoom("tournament");
   document.querySelector("#open-league").onclick = openLeague;
@@ -1363,6 +1896,10 @@ function renderLanding() {
   if (quickStartButton) quickStartButton.onclick = () => createDeveloperRoom(true);
   document.querySelector("#room-code").oninput = (event) => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""); };
   document.querySelector("#custom-room-code").oninput = (event) => { event.target.value = event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, ""); };
+  app.querySelector(".landing-more").addEventListener("toggle", event => {
+    if (event.currentTarget.open) void refreshBroadcasts();
+  });
+  void loadLandingStandings();
 }
 
 function leagueIdentity(extra = {}) {
@@ -1410,7 +1947,7 @@ function yellowDogsTvHistoryMarkup() {
 function yellowDogsTvBroadcastMarkup() {
   const broadcasts = yellowDogsTv.broadcasts.filter((entry) => String(entry.code).startsWith("YDL-"));
   const cards = broadcasts.map((broadcast) => `<button type="button" class="ydtv-broadcast" data-watch-room="${escapeHtml(broadcast.code)}"><header><b>LIVE</b><small>${escapeHtml(broadcast.competition)} · ${broadcast.minute}'</small></header><div><span>${escapeHtml(broadcast.teams[0].name)}</span><strong>${broadcast.score[0]} : ${broadcast.score[1]}</strong><span>${escapeHtml(broadcast.teams[1].name)}</span></div><footer><span>${broadcast.spectatorCount} 人观看</span><b>进入直播 ›</b></footer></button>`).join("");
-  return `<section class="ydtv-panel"><header><div><small>YELLOWDOGS TELEVISION</small><h2>电视台</h2></div><b>${broadcasts.length} 场直播</b></header><div class="ydtv-broadcast-grid">${cards || `<p class="league-empty">当前没有正在进行的联赛直播。</p>`}</div></section>`;
+  return `<section class="ydtv-panel"><header><div><small>YFFM TELEVISION</small><h2>YFFM电视台</h2></div><b>${broadcasts.length} 场直播</b></header><div class="ydtv-broadcast-grid">${cards || `<p class="league-empty">当前没有正在进行的联赛直播。</p>`}</div></section>`;
 }
 
 function renderYellowDogsTv() {
@@ -1420,11 +1957,11 @@ function renderYellowDogsTv() {
   storeAppView("yellowDogsTv", { yellowDogsTvTab });
   updateChrome();
   if (!yellowDogsTv?.team) {
-    app.innerHTML = `<section class="ydtv-shell"><header class="ydtv-hero"><button type="button" class="button secondary" data-tv-back>返回</button><div><small>YFFM1 TV</small><h1>YFFM1 TV</h1></div></header><section class="ydtv-panel"><p class="league-empty">你还没有建立YFFM1 联赛球队，请先进入YFFM1 联赛完成建队。</p></section></section>`;
+    app.innerHTML = `<section class="ydtv-shell"><header class="ydtv-hero"><button type="button" class="button secondary" data-tv-back>返回</button><div><small>YFFM TELEVISION</small><h1>YFFM电视台</h1></div></header><section class="ydtv-panel"><p class="league-empty">你还没有建立YFFM1 联赛球队，请先进入YFFM1 联赛完成建队。</p></section></section>`;
     return;
   }
   const content = yellowDogsTvTab === "history" ? yellowDogsTvHistoryMarkup() : yellowDogsTvTab === "television" ? yellowDogsTvBroadcastMarkup() : yellowDogsTvScheduleMarkup();
-  app.innerHTML = `<section class="ydtv-shell"><header class="ydtv-hero"><button type="button" class="button secondary" data-tv-back>返回</button><div><small>${escapeHtml(yellowDogsTv.season.name)} · ROUND ${yellowDogsTv.season.currentRound}/${yellowDogsTv.season.totalRounds}</small><h1>YFFM1 TV</h1><p>${escapeHtml(yellowDogsTv.team.name)}</p></div><span>每 10 秒自动刷新</span></header><nav class="ydtv-tabs"><button data-tv-tab="schedule" class="${yellowDogsTvTab === "schedule" ? "active" : ""}">我的日程</button><button data-tv-tab="history" class="${yellowDogsTvTab === "history" ? "active" : ""}">历史战绩</button><button data-tv-tab="television" class="${yellowDogsTvTab === "television" ? "active" : ""}">电视台</button></nav>${content}</section>`;
+  app.innerHTML = `<section class="ydtv-shell"><header class="ydtv-hero"><button type="button" class="button secondary" data-tv-back>返回</button><div><small>${escapeHtml(yellowDogsTv.season.name)} · ROUND ${yellowDogsTv.season.currentRound}/${yellowDogsTv.season.totalRounds}</small><h1>YFFM电视台</h1><p>${escapeHtml(yellowDogsTv.team.name)}</p></div><span>每 10 秒自动刷新</span></header><nav class="ydtv-tabs"><button data-tv-tab="schedule" class="${yellowDogsTvTab === "schedule" ? "active" : ""}">我的日程</button><button data-tv-tab="history" class="${yellowDogsTvTab === "history" ? "active" : ""}">历史战绩</button><button data-tv-tab="television" class="${yellowDogsTvTab === "television" ? "active" : ""}">YFFM电视台</button></nav>${content}</section>`;
 }
 
 async function refreshYellowDogsTv(silent = false) {
@@ -1526,9 +2063,14 @@ function applyLeagueMutationDeltas(nextLeague) {
       }
       player.cards ??= [];
       if (!player.cards.some((card) => card.id === delta.card.id)) player.cards.push(delta.card);
-      if (!player.activeCardId || Number(delta.card.upgradeLevel ?? 0) > Number(player.upgradeLevel ?? 0)) {
+      const currentCard = player.cards.find((card) => card.id === player.activeCardId);
+      if (!currentCard || compareLineupCards(delta.card, currentCard) < 0) {
         player.activeCardId = delta.card.id;
         player.upgradeLevel = Number(delta.card.upgradeLevel ?? 0);
+        player.specialAttributes = delta.card.specialAttributes ?? null;
+        player.specialAttributesCode = specialAttributesCode(player.specialAttributes);
+        player.growthBonus = Number(delta.card.growthBonus ?? 0);
+        player.baseOverall = delta.card.baseOverall ?? player.overall;
         player.effectiveOverall = delta.card.effectiveOverall ?? player.overall;
       }
       if (delta.ownershipGranted) player.ownsRights = true;
@@ -1665,17 +2207,29 @@ const inboxPager = createInboxPager({
   onError:error=>showToast(error.message),
 });
 
-async function pagedInboxBatch(operation) {
+let autoSelectedInboxPage = null;
+
+function autoOpenPagedInbox() {
+  const state = inboxPager.state;
+  if (!state.page?.messages?.length || state.loading || state.busy || state.detailLoading || state.selectedId || state.error || autoSelectedInboxPage === state.filter) return;
+  autoSelectedInboxPage = state.filter;
+  void inboxPager.openFirst(() => leagueMode && leagueTab === "inbox" && autoSelectedInboxPage === state.filter);
+}
+
+async function pagedInboxBatch(operation, allCategories = false) {
   const owner=account?.profile?.id,token=account?.accountToken;
   try {
-    const selection=await inboxPager.select(operation);
+    const selection=await inboxPager.select(operation, allCategories ? {category:"all", unreadOnly:true} : undefined);
     if(owner!==account?.profile?.id || token!==account?.accountToken)return;
-    if(!selection.count){showToast('当前筛选没有可操作的邮件');return;}
+    if(!selection.count){showToast(allCategories ? '所有邮件均已读' : '当前筛选没有可操作的邮件');return;}
     const apply=()=>{
       if(owner!==account?.profile?.id || token!==account?.accountToken)return;
       return inboxPager.mutate('/inbox/apply-selection',{selectionToken:selection.token});
     };
-    if(operation==='read')await apply();
+    if(operation==='read'){
+      const receipt=await apply();
+      if(allCategories && receipt)showToast('已将全部未读邮件标记为已读');
+    }
     else openLeagueConfirm({title:'删除当前分类邮件',text:`删除当前筛选的${selection.count}封${operation==='delete-read'?'已读':'可删除'}邮件？覆盖所有分页，有效待办保留。`,confirmText:'确认删除',onConfirm:apply});
   }catch(error){showToast(error.message);}
 }
@@ -1697,8 +2251,7 @@ async function leagueInboxReadRequest(messageId) {
   return result;
 }
 
-async function leagueInboxReadBatchRequest(messageIds) {
-  const category = leagueInboxCategory;
+async function leagueInboxReadBatchRequest(messageIds, category = leagueInboxCategory) {
   leagueInboxMessageId = null;
   return inboxReadSync.read(messageIds, {category});
 }
@@ -1714,6 +2267,16 @@ async function leagueDraftRequest(path, body = {}) {
     batchDraftAnimate = path === "/draft/reveal" && (value.draft?.current?.revealed ?? 0) > previousReveal;
     leagueEditorDirty = false;
     return value.draft;
+  } catch (error) {
+    if (league?.draft) {
+      const current = await api("/api/versus/league", {method:"POST", body:leagueIdentity()});
+      league = leagueWithCachedLazyViews(current.league);
+      if (!league.draft && !league.ownTeam) {
+        batchDraftPreview = null;
+        throw new Error("建队席位已释放，请重新创建球队。");
+      }
+    }
+    throw error;
   } finally {
     leagueMutationPending = false;
     if (leagueMode) renderLeague();
@@ -1933,7 +2496,7 @@ function setLeagueAutoSaveStatus(state, textValue) {
   const label = status.querySelector("[data-league-autosave-label]");
   if (label) label.textContent = textValue;
   else status.textContent = textValue;
-  tacticalOutlook.refresh(state === "saved" ? 0 : 300);
+  syncTeamRadar();
 }
 
 function effectiveLeaguePlanDimensions(plan) {
@@ -1951,7 +2514,9 @@ function leagueTacticalOutlookContext() {
   const key = `${account?.profile?.id}:${league.ownTeam.id}:${league.ownTeam.activeLineupSchemeId}:${planState}`;
   const preset = leagueActivePositionPreset;
   const roster=league.ownTeam.roster.map(player => [player.id, player.effectiveAttributes, player.state, player.upgradeLevel, player.traits]);
+  const coach = league.ownTeam.headCoach;
   return { key, payload, dirty:leagueEditorDirty, rosterSignature:JSON.stringify([payload.starterIds,roster,league.ownTeam.chemistryLinks]),signature:JSON.stringify({ key, starters:payload.starterIds,
+    headCoach:coach?.tacticEnabled ? coach.id : null,
     positions:payload.positionPresets[preset], lines:payload.formationLinePresets[preset], plan:payload.tacticalPlans[planState],
     captain:[payload.captainId,payload.captainStyle], focus:[payload.attackFocus,payload.defenseFocus], chemistry:league.ownTeam.chemistryLinks,
     roster }) };
@@ -2028,7 +2593,7 @@ function stopLeagueTacticalShapePreview() {
   menu?.querySelectorAll('[data-league-tactical-shape-mode]').forEach(b=>b.classList.toggle('active',b.dataset.leagueTacticalShapeMode==='base'));
 }
 
-async function requestLeagueTacticalShapePreview(mode, evidence = null, comparison = null) {
+async function requestLeagueTacticalShapePreview(mode, comparison = null) {
   const menu = document.querySelector("[data-league-tactical-shape-preview]");
   menu?.removeAttribute("open");
   stopLeagueTacticalShapePreview();
@@ -2047,18 +2612,21 @@ async function requestLeagueTacticalShapePreview(mode, evidence = null, comparis
       method:"POST", body:leagueIdentity({ ...context.payload, scenario:mode }),
     });
     if (requestId !== leagueTacticalShapePreviewRequestId || !pitch?.isConnected) return;
-    if (evidence && evidence.clipId !== value.tacticalShapePreview.clipId) {
-      tacticalOutlook.recalculate();
-      throw new Error("阵容或战术已更新，正在重新评估当前预案。");
-    }
     const clip=value.tacticalShapePreview;
     function single(){
       disposeShapePreview?.();
-      disposeShapePreview=mountShapePreview(pitch,clip,stopLeagueTacticalShapePreview,evidence,overlay);
+      disposeShapePreview=mountShapePreview(pitch,clip,stopLeagueTacticalShapePreview,null,overlay);
     }
     async function overlay(playerId){
       try{
-        const {snapshot,caption}=await tacticalOutlook.movementBaseline(context,mode);
+        const baseline = movementBaselines.get(context.key);
+        if (!baseline) throw new Error("缺少调整前的战术记录，请重新打开本预案");
+        const before = await api("/api/versus/league/team/tactical-shape-preview", {
+          method:"POST", body:leagueIdentity({ ...baseline.payload, scenario:mode }),
+        });
+        const snapshot = captureMovement(before.tacticalShapePreview);
+        const source = baseline.fromReview ? "进入本次复盘调整时" : "首次打开本预案时";
+        const caption = `调整前取自${source}。${baseline.rosterSignature !== context.rosterSignature ? "两次预览的名单或球员状态有变化。" : ""}`;
         if(requestId!==leagueTacticalShapePreviewRequestId||!pitch.isConnected)return;
         if(leagueTacticalOutlookContext()?.signature!==context.signature){
           stopLeagueTacticalShapePreview();
@@ -2267,30 +2835,35 @@ function scheduleLeagueTeamAutoSave(delay = 420, options = {}) {
 function leagueInteractionActive() {
   const focused = document.activeElement;
   const editingField = focused && app.contains(focused) && focused.matches("input, select, textarea, [contenteditable='true']");
-  return draggingMagnet || leagueTacticalShapePreviewPlaying || controlInteraction || leagueMutationPending || leagueEditorDirty || editingField
+  return Boolean(homeEditor) || draggingMagnet || leagueTacticalShapePreviewPlaying || controlInteraction || leagueMutationPending || leagueEditorDirty || editingField
     || Boolean(app.querySelector(".batch-draft.is-flipping"))
-    || Boolean(document.querySelector("#league-dialog-overlay")) || Boolean(league?.shop?.offer);
+    || Boolean(document.querySelector("#league-dialog-overlay, dialog.fusion-trait-picker[open]")) || Boolean(league?.shop?.offer);
 }
 
 function leagueVisibleFingerprint(view = league, tab = leagueTab) {
   if (!view) return "";
   if (view.draft) return JSON.stringify(view.draft);
+  if (!view.ownTeam) return JSON.stringify([view.aiSlotsRemaining,view.teams?.length,view.season?.name]);
   const common = {
     tab,
     wallet: view.wallet,
     unread: view.inboxUnreadCount,
+    sponsorBadge: clubPendingSponsorBadge(view),
     seasonStatus: view.season?.status,
     ownTeamId: view.ownTeam?.id,
   };
   const contentByTab = {
-    overview: { season:view.season, cup:view.cup, teams:view.teams, schedule:view.schedule, report:view.report, schemes:view.ownTeam?.lineupSchemes, sponsorship:view.ownTeam?.clubManagement?.sponsorship, last:view.recentMatches?.[0]?.id },
+    overview: { homeHighlights:view.homeHighlights, season:view.season, cup:view.cup, teams:view.teams, schedule:view.schedule, report:view.report, schemes:view.ownTeam?.lineupSchemes, club:view.ownTeam?.clubManagement, coach:view.ownTeam?.headCoach, roster:view.ownTeam?.roster?.map(p=>[p.id,p.state,p.blockedReason,p.effectiveFitness]), form:view.ownTeam?.form, recent:view.recentMatches?.slice(0,8).map(m=>m.id) },
     cup: view.cup,
     seasonFinal: view.seasonFinalTournament,
     predictions: { predictions:view.matchPredictions, season:view.season, cup:view.cup },
     schedule: { season:view.season, cup:view.cup, schedule:view.schedule },
     squad: view.ownTeam,
+    coach: view.headCoachShop,
+    loan: {market:view.loanMarket,teams:view.teams,assets:view.ownTeam?.s4Assets,listings:view.listings,tradeLocks:view.tradeLockedCardIds},
     inbox: { inbox:view.inbox, inboxMeta:view.inboxMeta, tradeOffers:view.cardTradeOffers, friendlyInvitations:view.friendlyInvitations },
     backpack: { ownTeam:view.ownTeam, packs:view.s4Packs, cosmetics:view.cosmetics, listings:view.listings },
+    cards: { ownTeam:view.ownTeam, listings:view.listings, tradeLocks:view.tradeLockedCardIds, loanLocks:view.loanMarket?.loanLockedCardIds },
     enhancement: {
       ownTeam:view.ownTeam,
       enhancement:view.enhancement,
@@ -2314,13 +2887,45 @@ function leagueVisibleFingerprint(view = league, tab = leagueTab) {
   return JSON.stringify({ common, content:contentByTab[tab] });
 }
 
-async function refreshLeagueSilently() {
-  if (!leagueMode || !league || !account?.profile?.id || document.hidden || leagueSyncPending || leagueInteractionActive()) return;
+async function refreshLeagueSilently({honorsOnly=false} = {}) {
+  if (!leagueMode || !league || !account?.profile?.id || document.hidden || leagueSyncPending) return;
   leagueSyncPending = true;
   const identity = leagueIdentity();
   const stillCurrent = () => !document.hidden && leagueMode && league && account?.profile?.id === identity.playerId
     && account?.accountToken === identity.accountToken;
   try {
+    // 轻量同步：先查 head（几十字节），数据真正变化后才拉完整视图。
+    const headValue = await api("/api/versus/league/head", { method:"POST", body:identity });
+    if (!stillCurrent()) return;
+    const head = headValue.head;
+    league.serverTime = head.serverTime;
+    if (leagueTab === "club" && leagueClubPage === "honorRoom" && head.honorRoomUpdatedAt != null
+        && (league.honorRoom?.updatedAt !== head.honorRoomUpdatedAt
+          || league.honorRoom?.sourceUpdatedAt != null && league.honorRoom.sourceUpdatedAt !== head.updatedAt)) {
+      await loadLeagueHonorRoom({force:true});
+      if (!stillCurrent()) return;
+    }
+    if (honorsOnly) return;
+    const changed = league.updatedAt === undefined
+      || Number(head.updatedAt) !== Number(league.updatedAt)
+      || head.seasonStatus !== (league.season?.status ?? null)
+      || Number(head.seasonCurrentRound ?? 0) !== Number(league.season?.currentRound ?? 0);
+    if (leagueTab === "inbox" && head.inboxMeta?.paged) {
+      inboxPager.sync(head.inboxMeta);
+      league.inboxMeta=inboxPager.state.meta;
+      league.inboxUnreadCount=league.inboxMeta.unreadCount;
+      if(head.walletBalance!=null)league.wallet={...league.wallet,balance:head.walletBalance};
+      inboxPager.ensureLoaded({category:leagueInboxCategory,unreadOnly:leagueInboxUnreadOnly},{retryError:true});
+      updateLeagueTopbarClub();return;
+    }
+    if (leagueInteractionActive()) {
+      if (head.inboxMeta?.paged && Number(head.inboxMeta.revision) >= Number(league.inboxMeta?.revision ?? 0)) {
+        league.inboxMeta = head.inboxMeta;
+        league.inboxUnreadCount = head.inboxMeta.unreadCount;
+        refreshLeagueInboxBadge(app);
+      }
+      return;
+    }
     const liveFixture = leagueTab === 'overview' && league.schedule?.fixtures?.find(f => f.status === 'live' && f.v4MatchId);
     if (liveFixture && !spectatorSession) {
       try {
@@ -2334,22 +2939,7 @@ async function refreshLeagueSilently() {
         }
       } catch { /* The next regular refresh retries the published broadcast. */ }
     } else await refreshBroadcasts();
-    // 轻量同步：先查 head（几十字节），数据真正变化后才拉完整视图。
-    const headValue = await api("/api/versus/league/head", { method:"POST", body:identity });
-    if (!stillCurrent()) return;
-    const head = headValue.head;
-    league.serverTime = head.serverTime;
-    const changed = league.updatedAt === undefined
-      || Number(head.updatedAt) !== Number(league.updatedAt)
-      || head.seasonStatus !== (league.season?.status ?? null)
-      || Number(head.seasonCurrentRound ?? 0) !== Number(league.season?.currentRound ?? 0);
-    if (leagueTab === "inbox" && head.inboxMeta?.paged) {
-      league.inboxMeta=head.inboxMeta;league.inboxUnreadCount=head.inboxMeta.unreadCount;
-      if(head.walletBalance!=null)league.wallet={...league.wallet,balance:head.walletBalance};
-      inboxPager.sync(head.inboxMeta);
-      inboxPager.ensureLoaded({category:leagueInboxCategory,unreadOnly:leagueInboxUnreadOnly});
-      updateLeagueTopbarClub();return;
-    }
+    if (!stillCurrent() || leagueInteractionActive()) return;
     if (!changed) {
       if (leagueTab === 'overview') {
         const clock = app.querySelector('[data-home-countdown]');
@@ -2439,11 +3029,63 @@ function seasonFinalStarMarkup(value) {
   return `<span class="season-final-champion-stars" title="${count}次赛季总决赛冠军" aria-label="${count}次赛季总决赛冠军">${"★".repeat(count)}</span>`;
 }
 
+function joinPreviewDotsMarkup(formation) {
+  return TEAM_DRAFT_FORMATIONS[formation].map(([role, x, y]) =>
+    `<span class="join-pitch-dot ${role === "GK" ? "is-gk" : ""}" style="left:${100-y}%;top:${x}%">${role}</span>`
+  ).join("");
+}
+
+function syncLeagueJoinPreview(form) {
+  const preview = form.closest(".league-join-v2").querySelector(".join-v2-preview");
+  const name = form.elements.namedItem("teamName").value.trim();
+  const formation = form.elements.namedItem("formation").value;
+  const style = form.elements.namedItem("style").value;
+  preview.querySelector("[data-join-preview-name]").textContent = name || "未命名俱乐部";
+  preview.querySelector("[data-join-preview-shield]").textContent = Array.from(name || "Y")[0].toUpperCase();
+  preview.querySelector("[data-join-preview-style]").textContent = TEAM_DRAFT_STYLES[style];
+  const label = preview.querySelector("[data-join-preview-formation]");
+  if (label.textContent !== formation) {
+    label.textContent = formation;
+    preview.querySelector("[data-join-preview-dots]").innerHTML = joinPreviewDotsMarkup(formation);
+  }
+}
+
 function leagueJoinMarkup() {
+  const seasonLabel = escapeHtml(league.season?.name ?? "YFFM1");
+  const totalSlots = league.teams.length;
   const create = league.aiSlotsRemaining > 0
-    ? `<form class="league-create-team" id="league-create-team-form"><label class="field"><span>球队名称</span><input name="teamName" maxlength="30" autocomplete="off" required autofocus /></label>${draftPreferencesMarkup()}<button class="button primary wide" type="submit">创建球队，开始集结</button></form>`
-    : `<p class="league-empty">当前16支球队都已由真人创建，新玩家将在后续扩容时加入。</p>`;
-  return `<section class="league-shell league-join"><header class="league-hero"><div><p class="eyebrow">S1 · YFFM1</p><h1>创建你的球队</h1></div><div class="league-clock"><small>比赛时段</small><b>10:00—22:00</b><span>每20分钟一轮 · 服务器离线暂停</span></div></header><div class="league-create-shell"><div><small>CREATE A CLUB</small><h2>球队将加入当前联赛</h2><p>剩余席位 ${league.aiSlotsRemaining}/10</p></div>${create}</div><button class="button secondary" data-league-back>返回首页</button></section>`;
+    ? `<form class="league-create-team join-v2-form" id="league-create-team-form"><label class="field"><span>俱乐部名称</span><input name="teamName" maxlength="30" autocomplete="off" placeholder="输入俱乐部名称" required autofocus /></label>${draftPreferencesMarkup()}<small>开始选秀后，连续 30 分钟无操作将释放席位和队名。</small><div class="join-v2-actions"><button class="button secondary" type="button" data-league-back>返回首页</button><button class="button primary" type="submit">创建球队</button></div></form>`
+    : `<p class="league-empty">当前 ${totalSlots} 支球队暂无空余席位。</p><div class="join-v2-actions"><button class="button secondary" type="button" data-league-back>返回首页</button></div>`;
+  return `<section class="league-shell league-join league-join-v2">
+    <header class="join-v2-topbar">
+      <div class="join-v2-brand"><span class="join-v2-crest">YF</span><div><small>${seasonLabel} · YFFM1</small><h1>创建你的俱乐部</h1></div></div>
+      <div class="join-v2-pills">
+        <span class="join-v2-pill is-seats">剩余席位 <b>${league.aiSlotsRemaining} / ${totalSlots}</b></span>
+        <span class="join-v2-pill">比赛时段 <b>${escapeHtml(league.schedule.activeHours)}</b></span>
+      </div>
+    </header>
+    <div class="join-v2-grid">
+      <section class="join-v2-card">${create}</section>
+      <aside class="join-v2-card join-v2-preview">
+        <div class="join-v2-club-head">
+          <div class="join-v2-shield" data-join-preview-shield>Y</div>
+          <div class="join-v2-club-meta">
+            <h3 data-join-preview-name>未命名俱乐部</h3>
+            <div class="join-v2-tags"><span data-join-preview-formation>4-3-3</span><span class="is-gold" data-join-preview-style>均衡建队</span></div>
+          </div>
+        </div>
+        <div class="join-v2-pitch">
+          <svg viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><rect x="4" y="4" width="152" height="92" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="1"/><line x1="80" y1="4" x2="80" y2="96" stroke="rgba(255,255,255,.32)" stroke-width="1"/><circle cx="80" cy="50" r="14" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="1"/><rect x="4" y="26" width="22" height="48" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="1"/><rect x="134" y="26" width="22" height="48" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="1"/></svg>
+          <div class="join-v2-dots" data-join-preview-dots>${joinPreviewDotsMarkup("4-3-3")}</div>
+        </div>
+        <div class="join-v2-kpis">
+          <div><strong>${league.draftRules.rosterSize} 人</strong><small>初始阵容</small></div>
+          <div class="is-gold"><strong>${league.draftRules.initialBalance.toLocaleString("zh-CN")}</strong><small>启动金币</small></div>
+          <div><strong>${league.draftRules.attempts} 次</strong><small>整队机会</small></div>
+        </div>
+      </aside>
+    </div>
+  </section>`;
 }
 
 function s4UpgradeBand(level) {
@@ -2467,9 +3109,14 @@ function s4PlayerCardMarkup(player, options = {}) {
   const traits = (card?.traits ?? options.traits ?? []).map((trait) => typeof trait === "string" ? trait : trait?.name).filter(Boolean);
   const ballonDorMarkup = ballonDorWins ? `<span class="s4-player-card-ballon-dor" title="${ballonDorWins}次赛季金球奖" aria-label="${ballonDorWins}次赛季金球奖">${Array.from({ length:Math.min(5, ballonDorWins) }, () => '<i aria-hidden="true"></i>').join("")}${ballonDorWins > 5 ? `<b>+${ballonDorWins - 5}</b>` : ""}</span>` : "";
   const art = playerProfile ? { url:playerProfile.imageUrl, x:playerProfile.xPercent, y:playerProfile.yPercent, width:playerProfile.widthPercent } : null;
+  const rawSpecial = card?.specialAttributes ?? player.specialAttributes ?? null;
+  const specialCode = (!legendary && !player.xPlayer && player.grade !== "X")
+    ? (card?.specialAttributesCode || player.specialAttributesCode || specialAttributesCode(rawSpecial))
+    : "";
   const shield = shieldCardContent({
     playerId:player.id, cardInstanceId:card?.id, name:player.name, sourceName:player.sourceName,
     grade:player.grade ?? "C", role:player.role ?? "", overall:displayedOverall, upgradeLevel,
+    specialAttributesCode:specialCode, cardSeries:player.cardSeries,
     club:player.club ?? "无俱乐部", nationality:player.nationality ?? "无国家队", traits, art,
   }, { animated:false, eager:!options.lazyImage }, escapeHtml, value => String(value ?? "").replace(/[^a-z0-9_-]/gi, ""));
   const profileStyle = art ? `--profile-x:${art.x}%;--profile-y:${art.y}%;--profile-width:${art.width}%;` : "";
@@ -2482,7 +3129,8 @@ function s4PlayerCardMarkup(player, options = {}) {
 }
 
 function tacticsShieldCardMarkup(player) {
-  return s4PlayerCardMarkup(player, { interactive:false, className:'tactics-shield-card', upgradeLevel:player.upgradeLevel, traits:player.traits, lazyImage:true });
+  const card = player.cards?.find((entry) => entry.id === player.activeCardId);
+  return s4PlayerCardMarkup(player, { card, interactive:false, className:'tactics-shield-card', upgradeLevel:player.upgradeLevel, traits:player.traits, lazyImage:true });
 }
 
 function applyLeagueTacticsCardDisplay(root) {
@@ -2517,14 +3165,15 @@ function s4PackVisualMarkup(pack, options = {}) {
   const tone = kind === "cosmetic"
     ? cosmeticType === "club-badge" ? "club-badge" : "country-badge"
     : kind === "legend" || pool === "LEGEND" ? "legend"
+    : kind === "china" ? "china"
     : kind === "public" ? "public"
       : pool === "ATT" ? "att"
         : pool === "MID" ? "mid"
           : pool === "DEF" ? "def"
             : pool === "GK" ? "gk"
               : "mixed";
-  const code = tone === "country-badge" ? "NAT" : tone === "club-badge" ? "CLB" : tone === "legend" ? "LEG" : tone === "public" ? "PUB" : pool === "MIXED" ? "ALL" : pool;
-  const label = tone === "country-badge" ? "国家徽章" : tone === "club-badge" ? "俱乐部徽章" : tone === "legend" ? "传奇" : tone === "public" ? "公共池" : pool === "MIXED" ? "全位置" : LINE_LABELS[pool] ?? pack.name;
+  const code = tone === "country-badge" ? "NAT" : tone === "club-badge" ? "CLB" : tone === "china" ? "CHN" : tone === "legend" ? "LEG" : tone === "public" ? "PUB" : pool === "MIXED" ? "ALL" : pool;
+  const label = tone === "country-badge" ? "国家徽章" : tone === "club-badge" ? "俱乐部徽章" : tone === "china" ? "中国球员" : tone === "legend" ? "传奇" : tone === "public" ? "公共池" : pool === "MIXED" ? "全位置" : LINE_LABELS[pool] ?? pack.name;
   const tag = options.tag === "button" ? "button" : "div";
   const buttonAttributes = tag === "button" ? `type="button"${options.disabled ? " disabled" : ""}` : "";
   const state = options.state ? `<span class="s4-pack-state">${escapeHtml(options.state)}</span>` : "";
@@ -2596,12 +3245,12 @@ function homeMatchCacheKey(matchId) { return `${account?.profile?.id}:${matchId}
 function leagueOverviewMarkup() {
   const last=recentClubMatches(league)[0], cached=homeMatchCache.get(homeMatchCacheKey(last?.id));
   const simulateButton = league.developer && league.season.status === "active" ? '<button class="button secondary" data-league-simulate>模拟下一轮</button>' : '';
-  return clubHomeMarkup(league,{fixtures:resolvedLeagueScheduleFixtures(),broadcasts:homeLiveSnapshot?[homeLiveSnapshot,...liveBroadcasts]:liveBroadcasts,escape:escapeHtml,badge:teamBadgeMarkup,card:s4PlayerCardMarkup,standingRows:leagueStandingRows,time:scheduleTimeText,countdown:scheduleCountdownText,detail:cached?.match,detailState:cached?.state,
+  return clubHomeMarkup(league,{layout:homeEditor?.draft,editing:Boolean(homeEditor),fixtures:resolvedLeagueScheduleFixtures(),broadcasts:homeLiveSnapshot?[homeLiveSnapshot,...liveBroadcasts]:liveBroadcasts,escape:escapeHtml,badge:teamBadgeMarkup,card:s4PlayerCardMarkup,standingRows:leagueStandingRows,time:scheduleTimeText,countdown:scheduleCountdownText,detail:cached?.match,detailState:cached?.state,
     playerSearch:leagueOverviewPlayerSearchMarkup(), archive:leagueMatchCentreMarkup()+simulateButton});
 }
 async function loadHomeMatchSummary() {
   const last=recentClubMatches(league)[0];
-  if(!last?.id || !last.hasDetails)return;
+  if(!last?.id || !last.hasDetails || !app.querySelector('[data-home-last-stats]'))return;
   const key=homeMatchCacheKey(last.id);
   if(homeMatchCache.has(key))return;
   homeMatchCache.set(key,{state:'loading'});
@@ -3183,27 +3832,35 @@ function leaguePlayerTooltip(player, assignedRole = player.role) {
   return `${player.nationality ?? ""}${player.club ? ` · ${player.club}` : ""}\n综合能力：${player.effectiveOverall ?? player.overall}${player.upgradeLevel ? `（基础 ${player.baseOverall ?? player.overall}，强化 +${player.upgradeLevel}）` : ""}\n主位置：${ROLE_LABELS[player.role] ?? player.role} · 副位置：${ROLE_LABELS[player.secondaryRole] ?? "无"}\n当前位置：${ROLE_LABELS[assignedRole] ?? assignedRole}\n身高：${Math.round(player.effectiveHeightCm ?? player.heightCm ?? 0)}cm · ${leaguePlayerStatus(player)}\n${attributes}${enhancementTraits}`;
 }
 
-function leaguePlayerTooltipPayload(player, assignedRole = player.role, isBench = false, live = false) {
+function leaguePlayerTooltipPayload(player, assignedRole = player.role, isBench = false, live = false, specificCard = null) {
   const assignedGroup = assignedRole === "GK" ? "GK" : ["CB", "LB", "RB", "LWB", "RWB"].includes(assignedRole) ? "DEF" : ["ST", "LW", "RW"].includes(assignedRole) ? "ATT" : "MID";
   const keys = LEAGUE_ROLE_CORE_ATTRIBUTES[assignedGroup] ?? [];
   const attributes = player.effectiveAttributes ?? player.attributes ?? {};
   const stats = keys.filter(key => Number.isFinite(attributes[key])).map(key => ({
     label:STAT_LABELS[key] ?? key, value:Math.round(attributes[key]),
   }));
-  const representativeCard = player.cards?.find(card => card.id === player.activeCardId) ?? player.cards?.[0];
+  const representativeCard = specificCard ?? player.cards?.find(card => card.id === player.activeCardId) ?? player.cards?.[0];
+  const specialAttrs = isSpecialAttributeEligible(player)
+    ? normalizeSpecialAttributes(representativeCard?.specialAttributes ?? player.specialAttributes)
+    : null;
+  const growthBonus = Number(representativeCard?.growthBonus ?? player.growthBonus ?? 0);
+  const growthCap = specialAttrs ? growthCapForPlayer(player) : 0;
   const traits = (representativeCard?.traits ?? player.traits ?? []).filter(trait => trait?.name)
     .map(trait => ({ name:trait.name, summary:trait.summary ?? "" }));
   const avail = live ? null : competitionAvailability(player, leaguePreviewCompetition());
   const rawFitness = live ? player.fitness : avail?.fitness ?? player.state?.fitness ?? 100;
-  const fitness = Number.isFinite(rawFitness) ? Math.round(Math.max(0, Math.min(100, rawFitness))) : null;
+  const fitness = Number.isFinite(rawFitness) ? Math.max(0, Math.min(100, rawFitness)) : null;
   const heightCm = Math.round(player.effectiveHeightCm ?? player.heightCm);
   const fit = isBench ? "primary" : assignedRole === player.role ? "primary" : assignedRole === player.secondaryRole ? "secondary" : "unfamiliar";
   return JSON.stringify({
     name: player.name ?? "",
     grade: String(player.grade ?? "C").toUpperCase(),
-    ovr: Math.round(player.effectiveOverall ?? player.overall ?? 0),
-    baseOvr: live && player.baseOverall == null ? null : Math.round(player.baseOverall ?? player.overall ?? 0),
-    upgrade: Number(player.upgradeLevel ?? 0),
+    ovr: Math.round(representativeCard?.effectiveOverall ?? player.effectiveOverall ?? player.overall ?? 0),
+    baseOvr: live && player.baseOverall == null ? null : Math.round(representativeCard?.baseOverall ?? player.baseOverall ?? player.overall ?? 0),
+    upgrade: Number(representativeCard?.upgradeLevel ?? player.upgradeLevel ?? 0),
+    specialAttrs,
+    growthBonus,
+    growthCap,
     meta: [player.nationality, player.club, heightCm > 0 ? `${heightCm}cm` : "身高未记录"].filter(Boolean).join(" · "),
     role: ROLE_LABELS[player.role] ?? player.role ?? "",
     secondary: player.secondaryRole && player.secondaryRole !== player.role ? (ROLE_LABELS[player.secondaryRole] ?? player.secondaryRole) : "",
@@ -3228,10 +3885,18 @@ function leagueMagnetTooltipCardMarkup(data) {
     const tier = s.value >= 90 ? "tier-gold" : s.value >= 80 ? "tier-emerald" : "tier-base";
     return `<div class="lmt-stat ${tier}"><span>${escapeHtml(s.label)}</span><b>${s.value}</b></div>`;
   }).join("");
+  const specialMarkup = data.specialAttrs
+    ? `<div class="lmt-special-grid">${[
+        ["耐受伤", data.specialAttrs.injury, ""],
+        ["体能", data.specialAttrs.stamina, ""],
+        ["成长", data.specialAttrs.growth, data.growthBonus > 0 ? `+${data.growthBonus}/${data.growthCap}` : ""],
+        ["忠诚", data.specialAttrs.loyalty, ""],
+      ].map(([label, tier, sub]) => `<div class="lmt-special-chip"><span>${label}${sub ? ` <em>${escapeHtml(sub)}</em>` : ""}</span><b class="lmt-tier-${escapeHtml(String(tier).toLowerCase())}">${escapeHtml(tier)}</b></div>`).join("")}</div>`
+    : "";
   const traitsMarkup = (data.traits ?? []).length
     ? `<footer class="lmt-traits">${data.traits.map((t) => `<div class="lmt-trait"><b>✦ ${escapeHtml(t.name)}</b><span>${escapeHtml(t.summary)}</span></div>`).join("")}</footer>`
     : "";
-  return `<div class="lmt-card grade-${escapeHtml(grade)}"><header class="lmt-head"><div class="lmt-id"><div class="lmt-name-row"><b>${escapeHtml(data.name)}</b><span class="lmt-grade grade-${escapeHtml(grade)}">${escapeHtml(data.grade)}</span>${data.upgrade ? `<span class="lmt-upg">+${data.upgrade}</span>` : ""}</div><small>${escapeHtml(data.meta)}</small></div><div class="lmt-ovr"><strong>${data.ovr}</strong>${data.upgrade && data.baseOvr != null ? `<em>基础 ${data.baseOvr}</em>` : ""}</div></header><div class="lmt-pills"><span class="lmt-fit fit-${escapeHtml(data.fit)}">${data.isBench ? `位置: ${escapeHtml(data.role)}` : `当前: ${escapeHtml(data.assigned)} (${fitText})`}</span>${data.secondary ? `<span class="lmt-sub-role">副: ${escapeHtml(data.secondary)}</span>` : ""}${statusText ? `<span class="lmt-status is-${statusTone}">${escapeHtml(statusText)}</span>` : ""}</div>${statsMarkup ? `<div class="lmt-stats">${statsMarkup}</div>` : ""}${traitsMarkup}</div>`;
+  return `<div class="lmt-card grade-${escapeHtml(grade)}"><header class="lmt-head"><div class="lmt-id"><div class="lmt-name-row"><b>${escapeHtml(data.name)}</b><span class="lmt-grade grade-${escapeHtml(grade)}">${escapeHtml(data.grade)}</span>${data.upgrade ? `<span class="lmt-upg">+${data.upgrade}</span>` : ""}</div><small>${escapeHtml(data.meta)}</small></div><div class="lmt-ovr"><strong>${data.ovr}</strong>${data.upgrade && data.baseOvr != null ? `<em>基础 ${data.baseOvr}</em>` : ""}</div></header><div class="lmt-pills"><span class="lmt-fit fit-${escapeHtml(data.fit)}">${data.isBench ? `位置: ${escapeHtml(data.role)}` : `当前: ${escapeHtml(data.assigned)} (${fitText})`}</span>${data.secondary ? `<span class="lmt-sub-role">副: ${escapeHtml(data.secondary)}</span>` : ""}${statusText ? `<span class="lmt-status is-${statusTone}">${escapeHtml(statusText)}</span>` : ""}</div>${statsMarkup ? `<div class="lmt-stats">${statsMarkup}</div>` : ""}${specialMarkup}${traitsMarkup}</div>`;
 }
 
 function leagueMagnetFitnessMarkup(fitnessValue) {
@@ -3363,6 +4028,7 @@ function setLeaguePlayerDuty(playerId, assignedRole, state, dutyId) {
     magnet.querySelectorAll("[data-league-duty-label], .league-tactical-preview-duty").forEach(label => { label.textContent = next.label; });
     magnet.querySelector(".league-magnet-duty")?.setAttribute("aria-label", `当前职责：${next.label}`);
   }
+  syncLeagueDutyVectorsInPlace(playerId);
   syncLeagueInteractionFeedback();
   scheduleLeagueTeamAutoSave(180);
 }
@@ -3382,12 +4048,14 @@ function automaticallyOptimizeLeagueLineup() {
   const activeRoles = formationFromPositions(currentPlayers, activePositions, { formationLines:activeLines }).roles;
   const slots = sourceStarterIds.map((playerId) => ({ playerId, role:activeRoles[playerId] }));
   const candidates = canUseBench ? roster : currentPlayers;
+  const fitnessThreshold = normalizeLeagueFitnessThreshold(ensureLeagueTacticalDraft().fitnessThreshold, 65);
   const assignments = v2OptimalLineupAssignment(slots, candidates, (player, slot) => {
-    const unavailable = leaguePlayerUnavailable(player);
+    const {unavailable, fitness} = competitionAvailability(player, leaguePreviewCompetition());
     const fit = leagueGuidancePositionFitValue(player, slot.role);
     const overall = Number(player.effectiveOverall ?? player.overall ?? 0);
-    const fitness = Number(player.effectiveFitness ?? player.state?.fitness ?? 0);
-    return (unavailable ? -10_000_000 : 0) + fit * 100_000 + overall * 100 + fitness;
+    const keeperMismatch = (slot.role === "GK") !== (player.role === "GK" || player.secondaryRole === "GK");
+    const lowFitness = !unavailable && fitness < fitnessThreshold;
+    return (unavailable ? -10_000_000 : 0) + (keeperMismatch ? -2_000_000 : 0) + (lowFitness ? -500_000 : 0) + fit * 100_000 + overall * 100 + fitness;
   });
   if (assignments.length !== sourceStarterIds.length) return showToast("当前名单不足，无法完成自动替换");
   const nextStarterIds = assignments.map((assignment) => assignment.player.id);
@@ -3425,7 +4093,13 @@ function automaticallyOptimizeLeagueLineup() {
   leagueEditorDirty = true;
   renderLeague();
   scheduleLeagueTeamAutoSave(180);
-  if (canUseBench) showToast(`默认站位指导完成：替补更换 ${replacements} 人，场上调整 ${rearrangements} 人`);
+  if (canUseBench) {
+    const rested = currentPlayers.filter(player => !nextStarterIds.includes(player.id));
+    const unavailable = rested.filter(leaguePlayerUnavailable).length;
+    const tired = rested.filter(player => !leaguePlayerUnavailable(player) && competitionAvailability(player, leaguePreviewCompetition()).fitness < fitnessThreshold).length;
+    const wage = estimateLineupMatchWage(assignments.map(({player}) => player), team.division ?? "B");
+    showToast(`替补更换 ${replacements} 人，场上调整 ${rearrangements} 人；避开伤停 ${unavailable} 人、低体能 ${tired} 人。预计首发工资 ${wage.toLocaleString("zh-CN")} 金币/场`);
+  }
   else {
     const phaseLabel = leagueActivePositionPreset === "position2" ? "领先" : "落后";
     showToast(`${phaseLabel}站位指导完成：仅重排默认首发 ${rearrangements} 人`);
@@ -3506,16 +4180,16 @@ function leagueBackpackCardCount() {
 }
 
 function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries()) {
-  const search = leagueBackpackSearch.trim().toLocaleLowerCase("zh-CN");
+  const search = backpackPlayerFilters.search.trim().toLocaleLowerCase("zh-CN");
   const filteredCards = allCards.filter(({ player, card }) => {
     const matchesSearch = !search || [player.name, player.club, player.nationality].some((value) => String(value ?? "").toLocaleLowerCase("zh-CN").includes(search));
-    const matchesPosition = leagueBackpackPosition === "ALL" || player.pool === leagueBackpackPosition;
+    const matchesPosition = backpackPlayerFilters.position === "ALL" || player.pool === backpackPlayerFilters.position;
     const level = Number(card.upgradeLevel ?? 0);
-    const matchesUpgrade = leagueBackpackUpgrade === "ALL"
-      || leagueBackpackUpgrade === "BASE" && level === 0
-      || leagueBackpackUpgrade === "MID" && level >= 1 && level <= 4
-      || leagueBackpackUpgrade === "HIGH" && level >= 5 && level <= 7
-      || leagueBackpackUpgrade === "MAX" && level >= 8;
+    const matchesUpgrade = backpackPlayerFilters.upgrade === "ALL"
+      || backpackPlayerFilters.upgrade === "BASE" && level === 0
+      || backpackPlayerFilters.upgrade === "MID" && level >= 1 && level <= 4
+      || backpackPlayerFilters.upgrade === "HIGH" && level >= 5 && level <= 7
+      || backpackPlayerFilters.upgrade === "MAX" && level >= 8;
     return matchesSearch && matchesPosition && matchesUpgrade;
   }).sort((left, right) => {
     if (leagueBackpackSort === "upgrade") {
@@ -3532,12 +4206,12 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
   const cardGridEntries = leagueBackpackRecoveryMode === "ownership"
     ? (league.ownTeam?.roster ?? []).filter((player) => player.ownsRights && player.grade !== "S").filter((player) => {
       const matchesSearch = !search || [player.name, player.club, player.nationality].some((value) => String(value ?? "").toLocaleLowerCase("zh-CN").includes(search));
-      return matchesSearch && (leagueBackpackPosition === "ALL" || player.pool === leagueBackpackPosition);
+      return matchesSearch && (backpackPlayerFilters.position === "ALL" || player.pool === backpackPlayerFilters.position);
     }).map((player) => ({ player, card:{ ...(player.cards[0] ?? {}), id:`ownership-${player.id}`, upgradeLevel:0 } }))
     : filteredCards;
   const displayCardEntries = leagueBackpackStacked && !leagueBackpackRecoveryMode
     ? [...cardGridEntries.reduce((groups, entry) => {
-      const key = `${entry.player.id}:${entry.card.upgradeLevel ?? 0}`;
+      const key = `${entry.player.id}:${entry.card.upgradeLevel ?? 0}:${entry.card.specialAttributesCode ?? ""}:${entry.card.growthBonus ?? 0}`;
       const group = groups.get(key) ?? { ...entry, stackCount:0 };
       group.stackCount += 1;
       groups.set(key, group);
@@ -3550,7 +4224,7 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
       if (leagueBackpackRecoveryMode === "single") {
         const listed = activeListings.some((item) => item.cardId === card.id || item.kind === "ownership" && item.playerId === player.id);
         const lastOwnershipCard = player.ownsRights && player.cards.length === 1;
-        const tradeLocked = league.tradeLockedCardIds?.includes(card.id);
+        const tradeLocked = league.tradeLockedCardIds?.includes(card.id) || league.loanMarket?.loanLockedCardIds?.includes(card.id);
         const disabled = !card.systemRecyclable || listed || tradeLocked || lastOwnershipCard;
         const reason = rosterLocked ? "超限锁定" : !card.systemRecyclable ? "+7及以上不可回收" : listed ? "资产已挂牌" : tradeLocked ? "交易报价中" : lastOwnershipCard ? "请使用所有权回收" : "";
         const selected = leagueBackpackSelectedCardIds.has(card.id);
@@ -3563,7 +4237,8 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
         const attributes = listed ? `aria-disabled="true"` : `data-backpack-recovery-ownership="${player.id}"`;
         return `<div data-render-key="${escapeHtml(card.id)}" class="backpack-recovery-card ownership ${listed ? "disabled" : ""} ${selected ? "selected" : ""}">${s4PlayerCardMarkup(player, { card, compact:leagueBackpackCompact, attributes })}<span>${listed ? "资产已挂牌" : selected ? "已选择所有权" : `预计 ${player.ownershipReturnPreview?.totalAmount ?? 0}金币`}</span></div>`;
       }
-      const cardMarkup = s4PlayerCardMarkup(player, { card, compact:leagueBackpackCompact, attributes:`data-s4-card-detail="${card.id}" data-s4-player-id="${player.id}"` });
+      const backpackTooltip = escapeHtml(leaguePlayerTooltipPayload(player, player.role, true, false, card));
+      const cardMarkup = s4PlayerCardMarkup(player, { card, compact:leagueBackpackCompact, attributes:`data-s4-card-detail="${card.id}" data-s4-player-id="${player.id}" data-tooltip-card="${backpackTooltip}"` });
       const content = stackCount > 1 ? `<div data-render-key="${escapeHtml(card.id)}" class="backpack-card-stack">${cardMarkup}<b>×${stackCount}</b></div>` : cardMarkup;
       return rosterLocked ? `<div class="backpack-card-locked">${content}<span>超限锁定 · 无法上场/合卡</span></div>` : content;
     }).join("")
@@ -3575,8 +4250,12 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
   const selectedOwnershipAmount = selectedOwnershipPlayers.reduce((sum, player) => sum + Number(player.ownershipReturnPreview?.totalAmount ?? 0), 0);
   const lockedPlayers = (league.ownTeam?.roster ?? []).filter(leagueRosterOverlimitLocked);
   const lockedNotice = lockedPlayers.length ? `<div class="backpack-roster-lock-notice"><b>大名单超限</b><span>${lockedPlayers.length} 名球员已被锁定，无法上场或合卡。请使用“所有权回收”将名单降至33人以内后解除锁定。</span><strong>${lockedPlayers.map((player) => escapeHtml(player.name)).join("、")}</strong></div>` : "";
-  const recoveryActions = `<div class="backpack-recovery-actions"><label class="backpack-stack-toggle"><input type="checkbox" data-backpack-stack ${leagueBackpackStacked ? "checked" : ""} ${leagueBackpackRecoveryMode ? "disabled" : ""}><span>叠放同名同强化</span></label><button type="button" class="${leagueBackpackRecoveryMode === "single" ? "active" : ""}" data-backpack-recovery-mode="single"><b>单卡回收</b><span>${leagueBackpackRecoveryMode === "single" ? `已选${selectedSingleCards.length}张 · ${selectedSingleAmount}金币` : "批量选择可回收卡片"}</span></button><button type="button" class="${leagueBackpackRecoveryMode === "ownership" ? "active" : ""}" data-backpack-recovery-mode="ownership"><b>所有权回收</b><span>${leagueBackpackRecoveryMode === "ownership" ? selectedOwnershipPlayers.length ? `已选${selectedOwnershipPlayers.length}人 · ${selectedOwnershipAmount}金币` : "选择需要返还的球员" : "返还所有权并清理同名卡"}</span></button>${leagueBackpackRecoveryMode ? `<button type="button" class="backpack-recovery-cancel" data-backpack-recovery-cancel>取消</button>` : ""}</div>`;
-  return `<section class="backpack-card-section"><header><div><small>PLAYER CARD MANAGEMENT</small><h2>球员卡管理</h2></div>${recoveryActions}</header><div class="backpack-card-tools"><input type="search" value="${escapeHtml(leagueBackpackSearch)}" placeholder="输入后按回车搜索球员、俱乐部或国家队" data-backpack-search/><select data-backpack-position><option value="ALL" ${leagueBackpackPosition === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${leagueBackpackPosition === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${leagueBackpackPosition === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${leagueBackpackPosition === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${leagueBackpackPosition === "GK" ? "selected" : ""}>门将</option></select><select data-backpack-upgrade ${leagueBackpackRecoveryMode === "ownership" ? "disabled" : ""}><option value="ALL" ${leagueBackpackUpgrade === "ALL" ? "selected" : ""}>全部强化</option><option value="BASE" ${leagueBackpackUpgrade === "BASE" ? "selected" : ""}>未强化</option><option value="MID" ${leagueBackpackUpgrade === "MID" ? "selected" : ""}>+1 ～ +4</option><option value="HIGH" ${leagueBackpackUpgrade === "HIGH" ? "selected" : ""}>+5 ～ +7</option><option value="MAX" ${leagueBackpackUpgrade === "MAX" ? "selected" : ""}>+8</option></select><select data-backpack-sort><option value="upgrade" ${leagueBackpackSort === "upgrade" ? "selected" : ""}>强化等级优先</option><option value="overall" ${leagueBackpackSort === "overall" ? "selected" : ""}>能力值优先</option><option value="name" ${leagueBackpackSort === "name" ? "selected" : ""}>姓名排序</option></select><div class="backpack-density"><button type="button" class="${leagueBackpackCompact ? "" : "active"}" data-backpack-density="normal" title="标准卡片">标准</button><button type="button" class="${leagueBackpackCompact ? "active" : ""}" data-backpack-density="compact" title="紧凑卡片">紧凑</button></div></div><div class="backpack-card-grid ${leagueBackpackCompact ? "compact" : ""}">${cardGrid}</div></section>`;
+  const recoveryActions = `<div class="backpack-recovery-actions"><label class="backpack-stack-toggle"><input type="checkbox" data-backpack-stack ${leagueBackpackStacked ? "checked" : ""} ${leagueBackpackRecoveryMode ? "disabled" : ""}><span>叠放同名</span></label><button type="button" class="${leagueBackpackRecoveryMode === "single" ? "active" : ""}" data-backpack-recovery-mode="single"><b>单卡回收</b></button><button type="button" class="${leagueBackpackRecoveryMode === "ownership" ? "active" : ""}" data-backpack-recovery-mode="ownership"><b>所有权回收</b></button>${leagueBackpackRecoveryMode ? `<button type="button" class="backpack-recovery-cancel" data-backpack-recovery-cancel>取消</button>` : ""}</div>`;
+  const recCount = leagueBackpackRecoveryMode === "single" ? selectedSingleCards.length : selectedOwnershipPlayers.length;
+  const recAmount = leagueBackpackRecoveryMode === "single" ? selectedSingleAmount : selectedOwnershipAmount;
+  const recUnit = leagueBackpackRecoveryMode === "single" ? "张" : "人";
+  const recoveryBar = leagueBackpackRecoveryMode ? `<div class="backpack-recovery-bar"><span>已选 <b>${recCount}</b> ${recUnit} · 预计回收 <b>+${recAmount.toLocaleString("zh-CN")}</b> 金币</span><div><button type="button" class="button secondary" data-backpack-recovery-cancel>取消</button><button type="button" class="button primary" data-backpack-recovery-submit ${recCount ? "" : "disabled"}>确认回收</button></div></div>` : "";
+  return `<section class="backpack-card-section"><header><div><small>PLAYER CARDS</small><h2>球员卡管理 <small data-backpack-card-count>${allCards.length} 张</small></h2></div>${recoveryActions}</header>${lockedNotice}<div class="backpack-card-tools"><input type="search" value="${escapeHtml(backpackPlayerFilters.search)}" placeholder="搜索球员 / 俱乐部 / 国家队" data-backpack-search/><select data-backpack-position><option value="ALL" ${backpackPlayerFilters.position === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${backpackPlayerFilters.position === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${backpackPlayerFilters.position === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${backpackPlayerFilters.position === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${backpackPlayerFilters.position === "GK" ? "selected" : ""}>门将</option></select><select data-backpack-upgrade ${leagueBackpackRecoveryMode === "ownership" ? "disabled" : ""}><option value="ALL" ${backpackPlayerFilters.upgrade === "ALL" ? "selected" : ""}>全部强化</option><option value="BASE" ${backpackPlayerFilters.upgrade === "BASE" ? "selected" : ""}>未强化</option><option value="MID" ${backpackPlayerFilters.upgrade === "MID" ? "selected" : ""}>+1 ～ +4</option><option value="HIGH" ${backpackPlayerFilters.upgrade === "HIGH" ? "selected" : ""}>+5 ～ +7</option><option value="MAX" ${backpackPlayerFilters.upgrade === "MAX" ? "selected" : ""}>+8</option></select><select data-backpack-sort><option value="upgrade" ${leagueBackpackSort === "upgrade" ? "selected" : ""}>强化优先</option><option value="overall" ${leagueBackpackSort === "overall" ? "selected" : ""}>能力优先</option><option value="name" ${leagueBackpackSort === "name" ? "selected" : ""}>姓名排序</option></select><div class="backpack-density"><button type="button" class="${leagueBackpackCompact ? "" : "active"}" data-backpack-density="normal" title="标准卡片">标准</button><button type="button" class="${leagueBackpackCompact ? "active" : ""}" data-backpack-density="compact" title="紧凑卡片">紧凑</button></div></div><div class="backpack-card-grid ${leagueBackpackCompact ? "compact" : ""}">${cardGrid}</div>${recoveryBar}</section>`;
 }
 
 function pendingDirectPackBatch(accountId = account?.profile?.id) {
@@ -3585,25 +4264,24 @@ function pendingDirectPackBatch(accountId = account?.profile?.id) {
 }
 
 let directPackBatchBusy = false;
-async function runDirectPackBatch(payload, button, {recover = false, lookupOnly = false} = {}) {
+async function runDirectPackBatch(payload, button, {recover = false} = {}) {
   if (directPackBatchBusy || leagueMutationPending || leaguePackChoicePending) return;
   const accountId = account?.profile?.id;
   const key = `yffm_direct_pack_pending_${accountId}`;
   const previousOverlay = document.querySelector('#league-dialog-overlay');
   const previousText = button?.textContent;
   directPackBatchBusy = true;
-  if (button) { button.disabled = true; button.textContent = lookupOnly ? '正在查询…' : `正在处理${payload.packIds.length}包…`; }
+  if (button) { button.disabled = true; button.textContent = `正在处理${payload.packIds.length}包…`; }
   try {
-    if (!lookupOnly) localStorage.setItem(key, JSON.stringify(payload));
+    localStorage.setItem(key, JSON.stringify(payload));
     const request = (path, body) => {
       if (accountId !== account?.profile?.id) return Promise.resolve(null);
       return leagueRequest(path, body, {render:false, ignoreStale:true});
     };
-    const value = lookupOnly ? await request('/packs/batch-result', {requestId:payload.requestId})
-      : await requestDirectPackBatch(request, payload, {recover});
+    const value = await requestDirectPackBatch(request, payload, {recover});
     if (!value || accountId !== account?.profile?.id) return;
     if (!value.packBatchOpening?.complete) { showToast('未找到这次开包结果，请刷新背包'); return; }
-    if (!lookupOnly || pendingDirectPackBatch(accountId)?.requestId === payload.requestId) localStorage.removeItem(key);
+    if (pendingDirectPackBatch(accountId)?.requestId === payload.requestId) localStorage.removeItem(key);
     if (!leagueMode || leagueTab !== 'backpack' || leagueBackpackPage !== 'packs' || previousOverlay !== document.querySelector('#league-dialog-overlay')) return;
     leaguePackOpeningContext = {packType:payload.packType ?? value.packBatchOpening.packType, packName:payload.packName};
     syncLeagueBackpackPackMutationInPlace({syncPackDialog:false});
@@ -3611,7 +4289,7 @@ async function runDirectPackBatch(payload, button, {recover = false, lookupOnly 
   } catch (error) {
     // Validation failures happen before any reward is written. Network failures
     // retain the request across reloads so the user can recover its receipt.
-    if (error.status >= 400 && error.status < 500 && !lookupOnly) localStorage.removeItem(key);
+    if (error.status >= 400 && error.status < 500) localStorage.removeItem(key);
     if (accountId === account?.profile?.id) {
       syncLeagueBackpackPackMutationInPlace({syncPackDialog:false});
       showToast(pendingDirectPackBatch(accountId) ? '结果暂未确认，请点击“恢复上次开包”查询或重试' : error.message);
@@ -3642,20 +4320,24 @@ function leagueBackpackPackSectionMarkup(inventory = league.s4Packs?.inventory ?
     const packVisual = s4PackVisualMarkup(pack, {
       tag:"button",
       className:"backpack-pack",
-      attributes:representative.status === "unopened" ? `data-s4-pack-open="${representative.id}"` : "",
+      attributes:representative.status === "unopened" ? `data-s4-pack-open="${escapeHtml(representative.id)}"` : "",
       disabled:representative.status !== "unopened",
       state:representative.status === "choosing" ? "待选择" : "点击打开1份",
     });
-    const batchHint = pack.kind === "cosmetic" ? `<span>连续三选一</span>` : "";
-    const actions = `<div class="backpack-tier-actions"><b>${items.length}份</b><input type="number" min="1" max="${Math.max(1, Math.min(100, openableItems.length))}" value="${Math.max(1, Math.min(100, openableItems.length))}" id="backpack-batch-count-${escapeHtml(packType)}" aria-label="批量打开数量" ${openableItems.length ? "" : "disabled"}><button type="button" data-s4-pack-open-batch="${escapeHtml(packType)}" ${openableItems.length && !league.s4Packs?.batchOpening ? "" : "disabled"}>批量打开</button>${batchHint}</div>`;
-    return `<section class="backpack-tier"><header><div><small>${pack.kind === "cosmetic" ? "COSMETIC PACK" : "S4 PACK"}</small><h2>${escapeHtml(pack.name)}</h2></div>${actions}</header><div class="backpack-pool-grid"><section class="backpack-pool"><div class="backpack-pack-stack">${packVisual}<strong>×${items.length}</strong><small>同类卡包已合并显示</small></div></section></div></section>`;
+    const maxBatch = Math.max(1, Math.min(100, openableItems.length));
+    const quickQtys = [1, 5, maxBatch].filter((v, i, arr) => v >= 1 && v <= maxBatch && arr.indexOf(v) === i);
+    const quickChips = openableItems.length > 1
+      ? `<div class="backpack-quick-qty">${quickQtys.map((q) => `<button type="button" class="backpack-qty-chip${q === 1 ? " is-active" : ""}" aria-pressed="${q === 1}" data-pack-quick-qty="${escapeHtml(packType)}:${q}">${q === maxBatch && q > 1 ? (q < openableItems.length ? `最多${q}份` : `全部(${q})`) : `×${q}`}</button>`).join("")}</div>`
+      : "";
+    const openOneBtn = `<button type="button" class="backpack-open-one-btn" ${representative.status === "unopened" ? `data-s4-pack-open="${escapeHtml(representative.id)}"` : "disabled"}>${representative.status === "choosing" ? "待选择" : "开 1 份"}</button>`;
+    const actions = `${quickChips}<div class="backpack-tier-actions">${openOneBtn}<input type="number" min="1" max="${maxBatch}" value="1" id="backpack-batch-count-${escapeHtml(packType)}" aria-label="批量打开数量" ${openableItems.length ? "" : "disabled"}><button type="button" class="backpack-batch-btn" data-s4-pack-open-batch="${escapeHtml(packType)}" ${openableItems.length && !league.s4Packs?.batchOpening ? "" : "disabled"}>批量开</button></div>`;
+    return `<section class="backpack-tier"><header><div><small>${pack.kind === "cosmetic" ? "COSMETIC PACK" : "S4 PACK"}</small><h2>${escapeHtml(pack.name)}</h2></div>${actions}</header><div class="backpack-pool-grid"><section class="backpack-pool"><div class="backpack-pack-stack">${packVisual}<strong>×${items.length}</strong></div></section></div></section>`;
   }).join("");
   const pendingBatch = pendingDirectPackBatch();
-  const lastBatch = league.s4Packs?.lastDirectOpening;
   const packTools = `<div class="backpack-pack-tools">
-    ${pendingBatch ? '<button type="button" class="button secondary" data-direct-pack-recover>恢复上次开包</button>' : lastBatch ? '<button type="button" class="button secondary" data-direct-pack-last>查看上次结果</button>' : ''}
+    ${pendingBatch ? '<button type="button" class="button secondary" data-direct-pack-recover>恢复上次开包</button>' : ''}
     <input type="search" value="${escapeHtml(leagueBackpackPackSearch)}" placeholder="搜索卡包名称" data-backpack-pack-search>
-    <select data-backpack-pack-kind><option value="ALL" ${leagueBackpackPackKind === "ALL" ? "selected" : ""}>全部类别</option><option value="cosmetic" ${leagueBackpackPackKind === "cosmetic" ? "selected" : ""}>装饰卡包</option><option value="legend" ${leagueBackpackPackKind === "legend" ? "selected" : ""}>传奇卡包</option><option value="private" ${leagueBackpackPackKind === "private" ? "selected" : ""}>私有池卡包</option><option value="public" ${leagueBackpackPackKind === "public" ? "selected" : ""}>公共池卡包</option></select>
+    <select data-backpack-pack-kind><option value="ALL" ${leagueBackpackPackKind === "ALL" ? "selected" : ""}>全部类别</option><option value="cosmetic" ${leagueBackpackPackKind === "cosmetic" ? "selected" : ""}>装饰卡包</option><option value="china" ${leagueBackpackPackKind === "china" ? "selected" : ""}>中国球员包</option><option value="legend" ${leagueBackpackPackKind === "legend" ? "selected" : ""}>传奇卡包</option><option value="private" ${leagueBackpackPackKind === "private" ? "selected" : ""}>私有池卡包</option><option value="public" ${leagueBackpackPackKind === "public" ? "selected" : ""}>公共池卡包</option></select>
     <select data-backpack-pack-pool><option value="ALL" ${leagueBackpackPackPool === "ALL" ? "selected" : ""}>全部定位</option><option value="MIXED" ${leagueBackpackPackPool === "MIXED" ? "selected" : ""}>全位置</option><option value="ATT" ${leagueBackpackPackPool === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${leagueBackpackPackPool === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${leagueBackpackPackPool === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${leagueBackpackPackPool === "GK" ? "selected" : ""}>门将</option><option value="LEGEND" ${leagueBackpackPackPool === "LEGEND" ? "selected" : ""}>传奇</option><option value="COUNTRY_BADGE" ${leagueBackpackPackPool === "COUNTRY_BADGE" ? "selected" : ""}>国家徽章</option><option value="CLUB_BADGE" ${leagueBackpackPackPool === "CLUB_BADGE" ? "selected" : ""}>俱乐部徽章</option></select>
     <select data-backpack-pack-source><option value="ALL" ${leagueBackpackPackSource === "ALL" ? "selected" : ""}>全部来源</option><option value="shop" ${leagueBackpackPackSource === "shop" ? "selected" : ""}>商店购买</option><option value="admin" ${leagueBackpackPackSource === "admin" ? "selected" : ""}>后台发放</option></select>
   </div>`;
@@ -3668,27 +4350,29 @@ function leagueBackpackPackSectionMarkup(inventory = league.s4Packs?.inventory ?
 function leagueBackpackItemSectionMarkup() {
   const allItems = [...(league.cosmetics?.items ?? [])];
   const collection = league.cosmetics?.collection ?? { ownedUnique:allItems.length, total:85 };
+  const q = leagueCosmeticSearch.trim().toLocaleLowerCase("zh-CN");
   const groupMarkup = ({ slot, title, kicker, fallbackTotal }) => {
-    const items = allItems.filter((item) => item.slot === slot).sort((left, right) => (PLAYER_GRADE_ORDER[left.grade] ?? 99) - (PLAYER_GRADE_ORDER[right.grade] ?? 99) || String(left.displayName ?? "").localeCompare(String(right.displayName ?? ""), "zh-CN"));
+    if (leagueCosmeticSlot !== "ALL" && leagueCosmeticSlot !== slot) return "";
+    const items = allItems
+      .filter((item) => item.slot === slot)
+      .filter((item) => !q || String(item.displayName ?? item.countryName ?? item.clubName ?? item.name ?? "").toLocaleLowerCase("zh-CN").includes(q))
+      .sort((left, right) => Number(Boolean(right.equipped)) - Number(Boolean(left.equipped)) || (PLAYER_GRADE_ORDER[left.grade] ?? 99) - (PLAYER_GRADE_ORDER[right.grade] ?? 99) || String(left.displayName ?? "").localeCompare(String(right.displayName ?? ""), "zh-CN"));
     const groupCollection = collection[slot === "clubBadge" ? "club" : "country"] ?? { ownedUnique:items.length, total:fallbackTotal };
     const cards = items.length ? items.map((item) => {
       const displayName = item.displayName ?? item.countryName ?? item.clubName ?? item.name;
-      return `<article class="cosmetic-item-card grade-${String(item.grade).toLowerCase()} ${item.equipped ? "is-equipped" : ""}"><div class="cosmetic-item-art"><span>${escapeHtml(item.grade)}</span><img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async"></div><div class="cosmetic-item-copy"><small>${escapeHtml(title)} · ${escapeHtml(item.grade)}级</small><h3>${escapeHtml(displayName)}</h3><span>免费使用</span></div><button type="button" class="button ${item.equipped ? "secondary" : "primary"}" data-cosmetic-slot="${slot}" data-cosmetic-equip="${item.equipped ? "" : escapeHtml(item.id)}">${item.equipped ? "取消佩戴" : "佩戴"}</button></article>`;
-    }).join("") : `<div class="backpack-item-empty"><b>暂无可用${escapeHtml(title)}</b><span>装饰均已免费开放，请刷新后重试。</span></div>`;
-    return `<section class="cosmetic-item-group"><header><div><small>${escapeHtml(kicker)}</small><h3>${escapeHtml(title)}</h3></div><b>${groupCollection.ownedUnique}/${groupCollection.total}</b></header><div class="cosmetic-item-grid">${cards}</div></section>`;
+      return `<article class="cosmetic-item-card grade-${String(item.grade).toLowerCase()} ${item.equipped ? "is-equipped" : ""}"><div class="cosmetic-item-art"><span>${escapeHtml(item.grade)}</span><img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async"></div><div class="cosmetic-item-copy"><small>${escapeHtml(item.grade)}级${item.equipped ? " · 已佩戴" : ""}</small><h3>${escapeHtml(displayName)}</h3></div><button type="button" class="button ${item.equipped ? "secondary" : "primary"}" data-cosmetic-slot="${slot}" data-cosmetic-equip="${item.equipped ? "" : escapeHtml(item.id)}">${item.equipped ? "卸下" : "佩戴"}</button></article>`;
+    }).join("") : `<div class="backpack-item-empty"><b>未找到匹配徽章</b></div>`;
+    return `<section class="cosmetic-item-group"><header><div><small>${escapeHtml(kicker)}</small><h3>${escapeHtml(title)}</h3></div><b>${items.length}/${groupCollection.total}</b></header><div class="cosmetic-item-grid">${cards}</div></section>`;
   };
-  return `<section class="backpack-item-section"><header><div><small>COSMETIC ITEM MANAGEMENT</small><h2>装饰</h2></div><div><b>${collection.ownedUnique}/${collection.total}</b><span>全部免费解锁 · 可随时切换</span></div></header><div class="cosmetic-item-groups">${groupMarkup({ slot:"teamBadge", title:"国家徽章", kicker:"NATIONAL BADGES", fallbackTotal:34 })}${groupMarkup({ slot:"clubBadge", title:"俱乐部徽章", kicker:"CLUB BADGES", fallbackTotal:51 })}</div></section>`;
+  const tools = `<div class="backpack-pack-tools"><input type="search" value="${escapeHtml(leagueCosmeticSearch)}" placeholder="搜索国家或俱乐部徽章" data-cosmetic-search><div class="backpack-density"><button type="button" class="${leagueCosmeticSlot === "ALL" ? "active" : ""}" data-cosmetic-filter="ALL">全部</button><button type="button" class="${leagueCosmeticSlot === "teamBadge" ? "active" : ""}" data-cosmetic-filter="teamBadge">国家</button><button type="button" class="${leagueCosmeticSlot === "clubBadge" ? "active" : ""}" data-cosmetic-filter="clubBadge">俱乐部</button></div></div>`;
+  return `<section class="backpack-item-section"><header><div><small>COSMETICS</small><h2>装饰徽章</h2></div><b>${collection.ownedUnique}/${collection.total}</b></header>${tools}<div class="cosmetic-item-groups">${groupMarkup({ slot:"teamBadge", title:"国家徽章", kicker:"NATIONAL BADGES", fallbackTotal:34 })}${groupMarkup({ slot:"clubBadge", title:"俱乐部徽章", kicker:"CLUB BADGES", fallbackTotal:51 })}</div></section>`;
 }
 
 function leagueBackpackMarkup() {
   const inventory = league.s4Packs?.inventory ?? [];
-  const allCards = leagueBackpackPage === "cards" ? leagueBackpackCardEntries() : null;
-  const cardCount = allCards?.length ?? leagueBackpackCardCount();
   const itemCount = league.cosmetics?.items?.length ?? 0;
-  const content = leagueBackpackPage === "cards"
-    ? leagueBackpackCardSectionMarkup(allCards)
-    : leagueBackpackPage === "items" ? leagueBackpackItemSectionMarkup() : leagueBackpackPackSectionMarkup(inventory);
-  return `<section class="league-backpack"><header><div><small>S4 CLUB INVENTORY</small><h2>球队背包</h2></div><div class="backpack-summary"><span><b data-backpack-card-count>${cardCount}</b>张球员卡</span><span><b data-backpack-pack-count>${inventory.length}</b>份礼包</span><span><b data-backpack-item-count>${itemCount}</b>件道具</span></div></header><nav class="backpack-page-tabs"><button type="button" class="${leagueBackpackPage === "packs" ? "active" : ""}" data-backpack-page="packs">卡包管理<span data-backpack-pack-count>${inventory.length}</span></button><button type="button" class="${leagueBackpackPage === "cards" ? "active" : ""}" data-backpack-page="cards">球员卡管理<span data-backpack-card-count>${cardCount}</span></button><button type="button" class="${leagueBackpackPage === "items" ? "active" : ""}" data-backpack-page="items">道具<span data-backpack-item-count>${itemCount}</span></button></nav>${content}</section>`;
+  const content = leagueBackpackPage === "items" ? leagueBackpackItemSectionMarkup() : leagueBackpackPackSectionMarkup(inventory);
+  return `<section class="league-backpack"><header><div><small>S4 CLUB INVENTORY</small><h2>球队背包</h2></div><div class="backpack-summary"><span>资金 <b>${Number(league.wallet?.balance ?? 0).toLocaleString("zh-CN")}</b> 金币</span></div></header><nav class="backpack-page-tabs"><button type="button" class="${leagueBackpackPage === "packs" ? "active" : ""}" data-backpack-page="packs">卡包管理<span data-backpack-pack-count>${inventory.length}</span></button><button type="button" class="${leagueBackpackPage === "items" ? "active" : ""}" data-backpack-page="items">装饰徽章<span data-backpack-item-count>${itemCount}</span></button></nav>${content}</section>`;
 }
 
 function syncLeagueBackpackPackMutationInPlace({ syncPackDialog = true } = {}) {
@@ -3703,8 +4387,6 @@ function syncLeagueBackpackPackMutationInPlace({ syncPackDialog = true } = {}) {
   const inventory = league.s4Packs?.inventory ?? [];
   currentSection.outerHTML = leagueBackpackPackSectionMarkup(inventory);
   root.querySelectorAll("[data-backpack-pack-count]").forEach((element) => { element.textContent = String(inventory.length); });
-  const cardCount = leagueBackpackCardCount();
-  root.querySelectorAll("[data-backpack-card-count]").forEach((element) => { element.textContent = String(cardCount); });
   const itemCount = league.cosmetics?.items?.length ?? 0;
   root.querySelectorAll("[data-backpack-item-count]").forEach((element) => { element.textContent = String(itemCount); });
   syncLeagueShellChrome();
@@ -3752,6 +4434,7 @@ function openLeagueBatchEnhancementDialog() {
       if (result.listings) league.listings = result.listings;
       const current = league.ownTeam.roster.find((entry) => entry.id === result.playerId);
       if (current && Array.isArray(result.cards)) current.cards = result.cards;
+      applyLeagueMutationDeltas(result);
       if (current) current.pendingTraitOffers = result.pendingTraitOffers ?? current.pendingTraitOffers;
       league.wallet = result.wallet;
       league.updatedAt = result.updatedAt;
@@ -3836,17 +4519,19 @@ function leagueEnhancementMarkup() {
   if (!main) leagueEnhancementMainCardId = null;
   if (!material) leagueEnhancementMaterialCardId = null;
   const selectedIds = new Set([leagueEnhancementMainCardId, leagueEnhancementMaterialCardId, leagueEnhancementResult?.card?.id, league.enhancement?.traitOffer?.cardId].filter(Boolean));
-  const search = leagueBackpackSearch.trim().toLocaleLowerCase("zh-CN");
+  const filters = activePlayerCardFilters();
+  const search = filters.search.trim().toLocaleLowerCase("zh-CN");
   const warehouseCards = allCards.filter(({ player, card }) => {
     if (selectedIds.has(card.id)) return false;
+    if (main && !matchesEnhancementMaterial(main.player, player)) return false;
     const matchesSearch = !search || [player.name, player.club, player.nationality].some((value) => String(value ?? "").toLocaleLowerCase("zh-CN").includes(search));
-    const matchesPosition = leagueBackpackPosition === "ALL" || player.pool === leagueBackpackPosition;
+    const matchesPosition = filters.position === "ALL" || player.pool === filters.position;
     const level = Number(card.upgradeLevel ?? 0);
-    const matchesUpgrade = leagueBackpackUpgrade === "ALL"
-      || leagueBackpackUpgrade === "BASE" && level === 0
-      || leagueBackpackUpgrade === "MID" && level >= 1 && level <= 4
-      || leagueBackpackUpgrade === "HIGH" && level >= 5 && level <= 7
-      || leagueBackpackUpgrade === "MAX" && level >= 8;
+    const matchesUpgrade = filters.upgrade === "ALL"
+      || filters.upgrade === "BASE" && level === 0
+      || filters.upgrade === "MID" && level >= 1 && level <= 4
+      || filters.upgrade === "HIGH" && level >= 5 && level <= 7
+      || filters.upgrade === "MAX" && level >= 8;
     const listed = leagueEnhancementCardListed(player.id, card.id);
     const matchesListing = leagueEnhancementListingFilter === "ALL" || !listed;
     return matchesSearch && matchesPosition && matchesUpgrade && matchesListing;
@@ -3863,9 +4548,8 @@ function leagueEnhancementMarkup() {
   });
   const mainLevel = Number(main?.card.upgradeLevel ?? 0);
   const materialLevel = Number(material?.card.upgradeLevel ?? 0);
-  const compatibleCards = Boolean(main && material && !material.player.xPlayer
-    && !material.card.ownershipAnchorRequired
-    && (main.player.xPlayer ? main.player.role === material.player.role : main.player.id === material.player.id));
+  const compatibleCards = Boolean(main && material && !material.card.ownershipAnchorRequired
+    && matchesEnhancementMaterial(main.player, material.player));
   const materialLevelTooHigh = compatibleCards && materialLevel > mainLevel;
   const chance = compatibleCards ? leagueEnhancementChance(mainLevel, materialLevel) : 0;
   const protectionAvailable = Boolean(main && compatibleCards && !materialLevelTooHigh && chance < 100 && mainLevel < Number(league.enhancement?.maxLevel ?? 8));
@@ -3873,7 +4557,7 @@ function leagueEnhancementMarkup() {
   const failureChance = Math.max(0, 100 - chance);
   const protectionUnit = Number(league.enhancement?.protectionCostUnit ?? 100);
   const protectionBaseCost = protectionAvailable ? Math.ceil((failureChance * failureChance * Number(league.enhancement?.protectionCostFactor ?? .7)) / protectionUnit) * protectionUnit : 0;
-  const protectionCost = Math.ceil(protectionBaseCost * Number(league.enhancement?.protectionCostDiscount ?? .75));
+  const protectionCost = Math.ceil(Math.ceil(protectionBaseCost * Number(league.enhancement?.protectionCostDiscount ?? .75)) * (league.enhancement?.staffProtectionMultiplier ?? 1));
   const abilityBonuses = league.enhancement?.abilityBonuses ?? [0, 1, 2, 3, 5, 7, 9, 11, 13];
   const currentOverall = main ? Number(main.player.baseOverall ?? main.player.overall) + Number(abilityBonuses[mainLevel] ?? mainLevel) : null;
   const targetOverall = main ? Number(main.player.baseOverall ?? main.player.overall) + Number(abilityBonuses[mainLevel + 1] ?? mainLevel + 1) : null;
@@ -3903,7 +4587,7 @@ function leagueEnhancementMarkup() {
       const attributes = listed ? `draggable="false" aria-disabled="true"` : `draggable="true" data-enhancement-card="${card.id}" data-enhancement-player="${player.id}"`;
       return `<div class="enhancement-warehouse-card ${listed ? "listed" : ""} ${card.ownershipAnchorRequired ? "anchor-required" : ""}" data-render-key="${escapeHtml(card.id)}">${s4PlayerCardMarkup(player, { card, compact:true, attributes })}${listed ? "<span>已挂牌</span>" : card.ownershipAnchorRequired ? "<span>末张锚点 · 仅可作主卡</span>" : ""}</div>`;
     }).join("")
-    : `<div class="enhancement-warehouse-empty">没有符合条件的卡片</div>`;
+    : `<div class="enhancement-warehouse-empty">${main ? (main.player.xPlayer ? "当前筛选下没有同位置副卡" : "当前筛选下没有同名副卡") : "没有符合条件的卡片"}</div>`;
   const classicMarkup = `<section class="league-enhancement phase-${leagueEnhancementPhase}">
     <div class="enhancement-left-column"><section class="enhancement-composer">
       <header><h2>球员强化</h2><b>${league.wallet.balance} 金币</b></header>
@@ -3921,8 +4605,8 @@ function leagueEnhancementMarkup() {
       ${traitPicker}
     </section>${leagueEnhancementHistoryMarkup()}</div>
     <section class="enhancement-warehouse" data-enhancement-warehouse>
-      <header><h2>球员卡仓库</h2><div class="enhancement-warehouse-header-actions"><button type="button" class="button secondary" data-enhancement-batch-open>批量合卡</button><b>${warehouseCards.length}/${allCards.length}</b></div></header>
-      <div class="backpack-card-tools enhancement-tools"><input type="search" value="${escapeHtml(leagueBackpackSearch)}" placeholder="输入后按回车搜索球员、俱乐部或国家队" data-backpack-search><select data-backpack-position><option value="ALL" ${leagueBackpackPosition === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${leagueBackpackPosition === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${leagueBackpackPosition === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${leagueBackpackPosition === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${leagueBackpackPosition === "GK" ? "selected" : ""}>门将</option></select><select data-backpack-upgrade><option value="ALL" ${leagueBackpackUpgrade === "ALL" ? "selected" : ""}>全部强化</option><option value="BASE" ${leagueBackpackUpgrade === "BASE" ? "selected" : ""}>未强化</option><option value="MID" ${leagueBackpackUpgrade === "MID" ? "selected" : ""}>+1 ～ +4</option><option value="HIGH" ${leagueBackpackUpgrade === "HIGH" ? "selected" : ""}>+5 ～ +7</option><option value="MAX" ${leagueBackpackUpgrade === "MAX" ? "selected" : ""}>+8</option></select><select data-enhancement-listing-filter><option value="UNLISTED" ${leagueEnhancementListingFilter === "UNLISTED" ? "selected" : ""}>未挂牌</option><option value="ALL" ${leagueEnhancementListingFilter === "ALL" ? "selected" : ""}>所有</option></select><select data-backpack-sort><option value="upgrade" ${leagueBackpackSort === "upgrade" ? "selected" : ""}>强化等级</option><option value="overall" ${leagueBackpackSort === "overall" ? "selected" : ""}>能力值</option><option value="name" ${leagueBackpackSort === "name" ? "selected" : ""}>姓名</option></select></div>
+      <header><h2>球员卡仓库</h2></header>
+      <div class="backpack-card-tools enhancement-tools"><input type="search" value="${escapeHtml(filters.search)}" placeholder="输入后按回车搜索球员、俱乐部或国家队" data-backpack-search><select data-backpack-position><option value="ALL" ${filters.position === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${filters.position === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${filters.position === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${filters.position === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${filters.position === "GK" ? "selected" : ""}>门将</option></select><select data-backpack-upgrade><option value="ALL" ${filters.upgrade === "ALL" ? "selected" : ""}>全部强化</option><option value="BASE" ${filters.upgrade === "BASE" ? "selected" : ""}>未强化</option><option value="MID" ${filters.upgrade === "MID" ? "selected" : ""}>+1 ～ +4</option><option value="HIGH" ${filters.upgrade === "HIGH" ? "selected" : ""}>+5 ～ +7</option><option value="MAX" ${filters.upgrade === "MAX" ? "selected" : ""}>+8</option></select><select data-enhancement-listing-filter><option value="UNLISTED" ${leagueEnhancementListingFilter === "UNLISTED" ? "selected" : ""}>未挂牌</option><option value="ALL" ${leagueEnhancementListingFilter === "ALL" ? "selected" : ""}>所有</option></select><select data-backpack-sort><option value="upgrade" ${leagueBackpackSort === "upgrade" ? "selected" : ""}>强化等级</option><option value="overall" ${leagueBackpackSort === "overall" ? "selected" : ""}>能力值</option><option value="name" ${leagueBackpackSort === "name" ? "selected" : ""}>姓名</option></select><div class="enhancement-warehouse-actions"><button type="button" class="button secondary" data-enhancement-batch-open>批量合卡</button><b>${main ? (main.player.xPlayer ? "同位置副卡 · " : "同名副卡 · ") : ""}${warehouseCards.length}/${allCards.length}</b></div></div>
       <div class="backpack-card-grid compact enhancement-card-grid">${warehouseMarkup}</div>
     </section>
   </section>`;
@@ -3952,7 +4636,7 @@ function openS4CardDetail(cardId, playerId) {
 function leaguePackOpeningScene() {
   let overlay = document.querySelector('#league-dialog-overlay[data-pack-opening-scene]');
   if (overlay) return overlay;
-  overlay = openLeagueDialog(`${meteorLayer()}<header data-pack-opening-header></header><main data-pack-opening-content></main><footer data-pack-opening-actions></footer>`, "s4-pack-choice-dialog", { dismissOnBackdrop:false });
+  overlay = openLeagueDialog(`${meteorLayer()}<div class="pack-burst-flash" aria-hidden="true"></div><header data-pack-opening-header></header><main data-pack-opening-content></main><footer data-pack-opening-actions></footer>`, "s4-pack-choice-dialog", { dismissOnBackdrop:false });
   overlay.classList.add("s4-pack-choice-overlay", "rougelite-pack-overlay");
   overlay.dataset.packOpeningScene = "true";
   const dialog = overlay.querySelector('.league-dialog');
@@ -3965,16 +4649,14 @@ function leaguePackOpeningScene() {
       event.stopPropagation();
       const item = (league.s4Packs?.inventory ?? []).find(item => item.status === 'unopened' && item.packType === leaguePackOpeningContext?.packType);
       if (item) void openLeaguePlayerPack(item.id, event.target.closest('button'));
-    } else if (event.target.closest('[data-s4-pack-manage-roster]')) {
-      event.stopPropagation();
-      leagueBackpackPage = 'cards'; closeLeagueDialog(); renderLeague();
+
     }
   });
   return overlay;
 }
 
-function leaguePackOpeningHeader(title, note, progress = '') {
-  return `<div><small>YFFM1 PACK OPENING</small><h2 id="pack-opening-title">${escapeHtml(title)}</h2><p>${escapeHtml(note)}</p></div><div class="pack-opening-header-controls">${leaguePackOpeningEffects?.motionControlMarkup() ?? ''}${progress}<button type="button" class="icon-button" data-close-league-dialog aria-label="关闭开包展示">×</button></div>`;
+function leaguePackOpeningHeader(title, note, progress = '', choosing = false) {
+  return `<div><small>YFFM1 PACK OPENING</small><h2 id="pack-opening-title">${escapeHtml(title)}</h2>${note ? `<p>${escapeHtml(note)}</p>` : ''}</div><div class="pack-opening-header-controls">${progress}${choosing ? '' : '<button type="button" class="icon-button" data-close-league-dialog aria-label="关闭开包展示">×</button>'}</div>`;
 }
 
 function leaguePackOpeningActions(note) {
@@ -4009,17 +4691,19 @@ function openS4PackResult(result) {
     return;
   }
   if (!result?.player || !result?.card) return;
-  const ownershipText = result.legendaryHit ? "触发1.5%传奇概率，传奇S球员卡已进入背包" : result.cardCount > 1 ? `同时获得该球员所有权及 ${result.cardCount} 张+0基础卡` : result.ownershipGranted ? "同时获得该球员所有权" : result.mode === "direct" ? "球员卡已进入背包" : "传奇球员卡已进入背包";
+  const ownershipText = result.legendaryHit ? "触发1.5%传奇概率，传奇S球员卡已进入背包" : result.cardCount > 1 ? `同时获得该球员所有权及 ${result.cardCount} 张+0基础卡` : result.ownershipGranted ? "同时获得该球员所有权" : "球员卡已进入背包";
   const overlay = leaguePackOpeningScene();
   const selected = leaguePackOpeningEffects?.busy && leaguePackOpeningEffects.selectedPlayerId === String(result.player.id)
     ? leaguePackOpeningEffects.confirm() : null;
   if (selected) {
+    overlay.querySelector('.pack-designated-tools')?.remove();
     // Keep the selected card and its artwork mounted while its granted level updates.
     patchHtmlElement(selected, s4PlayerCardMarkup(result.player, { card:result.card, attributes:'disabled aria-pressed="true"' }));
   } else {
     overlay.querySelector('[data-pack-opening-content]').innerHTML = `<div class="inventory-acquired-card ${result.legendaryHit ? 'legendary-hit' : ''}">${s4PlayerCardMarkup(result.player, { card:result.card })}</div>`;
     leaguePackOpeningEffects.reveal();
   }
+  setPackChoiceModal(false);
   overlay.dataset.packOpeningComplete = 'true';
   overlay.querySelector('[data-pack-opening-header]').innerHTML = leaguePackOpeningHeader(`获得 ${result.player.name}`, ownershipText);
   overlay.querySelector('[data-pack-opening-actions]').innerHTML = leaguePackOpeningActions(`${result.card.upgradeLevel ? `强化 +${result.card.upgradeLevel}` : '未强化球员卡'} · ${result.player.club ?? ''} / ${result.player.nationality ?? ''}`);
@@ -4041,15 +4725,31 @@ function openS4PackBatchResults(batch) {
     return;
   }
   const pageSize = 20;
-  const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
-  const legendaryHitCount = results.filter((result) => result.legendaryHit).length;
+  const gradeScore = (r) => r.legendaryHit || r.player?.grade === "S" ? 4 : r.ownershipGranted ? 3 : r.player?.grade === "A" ? 2 : 0;
+  const sortedResults = [...results].sort((a, b) => gradeScore(b) - gradeScore(a) || Number(b.player?.overall ?? 0) - Number(a.player?.overall ?? 0));
+  const pageCount = Math.max(1, Math.ceil(sortedResults.length / pageSize));
+  const legendaryHitCount = sortedResults.filter((r) => r.legendaryHit || r.player?.grade === "S").length;
+  const newOwnershipCount = sortedResults.filter((r) => r.ownershipGranted).length;
+  const gradeACount = sortedResults.filter((r) => r.player?.grade === "A").length;
+  const highlightPills = [
+    legendaryHitCount ? `<b class="batch-hl-pill is-legend">★ 传奇/S级 ×${legendaryHitCount}</b>` : "",
+    newOwnershipCount ? `<b class="batch-hl-pill is-own">✦ 新获所有权 ×${newOwnershipCount}</b>` : "",
+    gradeACount ? `<b class="batch-hl-pill is-grade-a">A级 ×${gradeACount}</b>` : "",
+  ].filter(Boolean).join("");
   let page = 0;
   const overlay = leaguePackOpeningScene();
   const renderPage = () => {
     const start = page * pageSize;
-    const cards = results.slice(start, start + pageSize).map((result, index) => `<article class="${result.legendaryHit ? "legendary-hit" : ""}"><span>${result.legendaryHit ? "S" : start + index + 1}</span>${s4PlayerCardMarkup(result.player, { card:result.card, compact:true, lazyImage:true })}</article>`).join("");
+    const cards = sortedResults.slice(start, start + pageSize).map((result, index) => {
+      const isLegend = Boolean(result.legendaryHit || result.player?.grade === "S");
+      const isNewOwn = Boolean(result.ownershipGranted);
+      const isA = result.player?.grade === "A";
+      const cls = isLegend ? "legendary-hit is-batch-legend" : isNewOwn ? "is-batch-new-own" : isA ? "is-batch-grade-a" : "";
+      const tag = isLegend ? "★ S" : isNewOwn ? "新所有权" : isA ? "A" : String(start + index + 1);
+      return `<article class="${cls}"><span>${tag}</span>${s4PlayerCardMarkup(result.player, { card:result.card, compact:true, lazyImage:true })}</article>`;
+    }).join("");
     const pager = pageCount > 1 ? `<nav class="s4-pack-batch-pager"><button type="button" data-pack-batch-page="previous" ${page <= 0 ? "disabled" : ""}>上一页</button><b>${page + 1} / ${pageCount}</b><button type="button" data-pack-batch-page="next" ${page >= pageCount - 1 ? "disabled" : ""}>下一页</button></nav>` : "";
-    overlay.querySelector('[data-pack-opening-header]').innerHTML = leaguePackOpeningHeader('批量开包完成', `共获得 ${results.length} 张球员卡${legendaryHitCount ? `，其中触发 ${legendaryHitCount} 次1.5%传奇命中` : ""}；每页最多展示 ${pageSize} 张`);
+    overlay.querySelector('[data-pack-opening-header]').innerHTML = `${leaguePackOpeningHeader('批量开包完成', `共获得 ${sortedResults.length} 张球员卡（已按传奇 / 新所有权 / 评级置顶排序）`)}${highlightPills ? `<div class="batch-hl-bar">${highlightPills}</div>` : ""}`;
     overlay.querySelector('[data-pack-opening-content]').innerHTML = `<div class="s4-pack-batch-results">${cards}</div>`;
     overlay.querySelector('[data-pack-opening-actions]').innerHTML = `<div>${pager}<button type="button" data-close-league-dialog>全部收入背包</button></div>`;
     overlay.querySelectorAll('[data-pack-batch-page]').forEach(button => {
@@ -4061,6 +4761,7 @@ function openS4PackBatchResults(batch) {
     });
   };
   renderPage();
+  setPackChoiceModal(false);
   leaguePackOpeningEffects.reveal();
   overlay.dataset.packOpeningComplete = 'true';
 }
@@ -4130,6 +4831,7 @@ function legacyLeagueSquadMarkup() {
   const shape = formationFromPositions(starters, leaguePositions, { requireOutfieldLines:leagueActivePositionPreset === "position1", formationLines });
   const presetShapes = Object.fromEntries(Object.entries(leaguePositionPresets).map(([key, positions]) => [key, formationFromPositions(starters, positions, { requireOutfieldLines:key === "position1", formationLines:leagueFormationLinePresets[key] })]));
   const chemistryLines = leagueChemistryLinesMarkup(starters, leaguePositions, shape.roles);
+  const dutyVectors = leagueDutyVectorsMarkup(starters, leaguePositions, shape.roles);
   const tacticalDraft = ensureLeagueTacticalDraft();
   const bondPlan=tacticalDraft.tacticalPlans[leaguePlanStateForPositionPreset()];
   const bonds = evaluateTacticalBonds(starters, league.bondCatalog, bondPlan, shape.roles);
@@ -4140,7 +4842,7 @@ function legacyLeagueSquadMarkup() {
   const allPresetsValid = Object.values(presetValidity).every(Boolean);
   const positionLabels = { position1:"默认站位", position2:"领先站位", position3:"落后站位" };
   const positionTabs = `<nav class="league-position-tabs" aria-label="保存站位">${["position1", "position2", "position3"].map((key) => `<button type="button" data-league-position-preset="${key}" class="${leagueActivePositionPreset === key ? "active" : ""} ${presetValidity[key] ? "valid" : "invalid"}" aria-pressed="${leagueActivePositionPreset === key}">${positionLabels[key]}</button>`).join("")}${leagueActivePositionPreset==='position1'?'':`<label class="league-position-follow"><input type="checkbox" data-position-follow ${leaguePositionPresetOverrides?.[leagueActivePositionPreset]?'':'checked'}><span>跟随默认站位</span></label>`}</nav>`;
-  const relationshipControls = `<label class="league-board-chemistry"><input type="checkbox" data-league-chemistry-toggle ${leagueShowChemistry ? "checked" : ""}><span>默契连线</span></label><label class="league-board-chemistry"><input type="checkbox" data-league-bond-bonus-toggle ${leagueShowBondBonuses ? "checked" : ""}><span>羁绊增益</span></label><label class="league-board-chemistry league-board-role-zones-toggle"><input type="checkbox" data-league-role-zones-toggle ${leagueShowRoleZones ? "checked" : ""}><span>位置阴影</span></label>`;
+  const relationshipControls = `<label class="league-board-chemistry"><input type="checkbox" data-league-chemistry-toggle ${leagueShowChemistry ? "checked" : ""}><span>默契连线</span></label><label class="league-board-chemistry"><input type="checkbox" data-league-bond-bonus-toggle ${leagueShowBondBonuses ? "checked" : ""}><span>羁绊增益</span></label><label class="league-board-chemistry league-board-role-zones-toggle"><input type="checkbox" data-league-role-zones-toggle ${leagueShowRoleZones ? "checked" : ""}><span>位置阴影</span></label><label class="league-board-chemistry league-board-duty-vectors-toggle"><input type="checkbox" data-league-duty-vectors-toggle ${leagueShowDutyVectors ? "checked" : ""}><span>职责箭头</span></label>`;
   const fitnessThreshold = normalizeLeagueFitnessThreshold(tacticalDraft.fitnessThreshold, 65);
   const fitnessControl = `<label class="league-board-fitness" title="赛前低于红线时尝试轮休；轮休球员保留在替补席"><span>赛前体力红线</span><input type="number" inputmode="numeric" name="fitnessThreshold" min="45" max="100" step="1" value="${fitnessThreshold}" aria-label="赛前体力红线"><em>%</em></label>`;
   const schemes = team.lineupSchemes ?? [{ id:team.activeLineupSchemeId ?? "lineup-1", name:"方案 1" }];
@@ -4152,41 +4854,68 @@ function legacyLeagueSquadMarkup() {
     return `<option value="${id}">${scheme?.id===team.activeLineupSchemeId?'✓ ':''}${label} · ${escapeHtml(scheme?.name??'默认方案')}</option>`;
   }).join('')}<option value="all">全部使用当前方案</option></select></label><label class="scheme-preview-control"><span>状态预览</span><select data-lineup-availability aria-label="球员状态预览赛事">${competitions.map(([id,label])=>`<option value="${id}" ${leaguePreviewCompetition()===id?'selected':''}>${label}</option>`).join('')}</select></label>`;
   const schemeSwitcher = `<div class="league-lineup-scheme-switcher"><label><span>阵容方案</span><select data-lineup-scheme-select aria-label="切换阵容方案">${schemes.map((scheme) => `<option value="${escapeHtml(scheme.id)}" ${scheme.id === team.activeLineupSchemeId ? "selected" : ""}>${escapeHtml(scheme.name)}</option>`).join("")}</select></label><button type="button" data-lineup-scheme-rename title="重命名当前方案" aria-label="重命名当前方案">✎</button>${schemes.length < 3 ? `<button type="button" data-lineup-scheme-create title="新增阵容方案" aria-label="新增阵容方案">＋</button>` : ""}<button type="button" class="danger" data-lineup-scheme-delete title="${schemes.length > 1 ? "删除当前方案" : "至少保留一套方案"}" aria-label="删除当前方案" ${schemes.length > 1 ? "" : "disabled"}>×</button>${assignmentSelect}</div>`;
-  const boardToolbar = `<div class="league-board-controls"><div class="league-board-tool-stack"><div class="league-relationship-controls">${relationshipControls}${fitnessControl}</div><div class="league-board-toolbar">${positionTabs}</div></div><div class="league-board-side">${bondReady}${schemeSwitcher}</div></div>`;
+  const liveStarterWage = estimateLineupMatchWage(starters, activeTacticsTeam().division ?? "B");
+  const liveWagePill = `<span class="league-board-wage-pill" data-squad-live-wage title="按联赛标准、当前首发11人最终有效总评与联赛级别实时估算">首发工资 <b>-${liveStarterWage.toLocaleString("zh-CN")}</b>/场</span>`;
+  const boardToolbar = `<div class="league-board-controls"><div class="league-board-tool-stack"><div class="league-relationship-controls">${relationshipControls}${fitnessControl}${liveWagePill}</div><div class="league-board-toolbar">${positionTabs}</div></div><div class="league-board-side">${bondReady}${schemeSwitcher}</div></div>`;
   const descriptions={base:"回到当前战术板位置",attack:"观察右路接应与套上补位",left:"观察左路接应与套上补位",defense:"观察上抢与身后封线",gain:"观察接应与向前展开",loss:"观察反抢支援与回收"};
   const previewMenu = `<details class="league-tactical-shape-preview-menu" data-league-tactical-shape-preview><summary title="仅预览当前所选默认、领先或落后站位对应的动态落位"><span><small>当前站位动态</small><b data-league-tactical-shape-preview-label>选择落位预览</b></span></summary><div class="league-tactical-shape-preview-list" role="list">${Object.entries({base:"默认站位",...shapeScenarios}).map(([mode,label],i)=>`<button type="button" data-league-tactical-shape-mode="${mode}" role="listitem"><i>${String(i+1).padStart(2,"0")}</i><span><b>${label}</b><small>${descriptions[mode]}</small></span></button>`).join("")}</div></details>`;
   const autosaveFooter = `<footer class="league-autosave-footer"><div class="league-autosave-status" data-league-autosave-status data-state="${leagueEditorDirty ? "pending" : "saved"}" role="status" aria-live="polite"><i aria-hidden="true"></i><span class="league-autosave-copy"><small>战术实时保存</small><b data-league-autosave-label>${leagueEditorDirty ? "等待自动保存" : "已实时保存"}</b></span></div>${previewMenu}</footer>`;
   const guidanceButtons = `<div class="league-bench-guidance" aria-label="阵容系统指导"><button type="button" data-league-auto-lineup title="默认站位可从全队选择首发；领先和落后站位只重排默认首发">自动替换球员</button><button type="button" data-league-auto-duties title="根据当前阶段、球员能力和场上位置推荐职责">适配职责</button></div>`;
   const benchSummary = `<section class="league-bench-summary"><div class="league-bench-summary-title"><small>AUTO FORMATION</small><b>自动识别阵型</b></div><div class="league-bench-shape"><strong>${shape.name}</strong><span class="${shape.valid ? "valid" : "invalid"}">${shape.valid ? "阵型有效" : "需要调整"}</span></div>${shape.valid ? "" : `<p>${shape.message}</p>`}</section>`;
   const matchPlans = `<section class="league-match-plans league-bench-match-plans"><header><b>赛中战术</b></header><div class="league-match-plan-grid">${leagueMatchPlanMarkup("opening", "默认战术")}${leagueMatchPlanMarkup("leading", "领先战术")}${leagueMatchPlanMarkup("trailing", "落后战术")}</div></section>`;
-  return `<form class="league-tactics-layout" id="league-squad-form" data-tactics-mode="club">${leagueNextMatchMarkup()}<section class="league-lineup-workspace"><section class="board-panel league-board-panel"><header class="league-board-heading">${boardToolbar}</header>${pitchMarkup(`${formationRoleZonesMarkup(formationLines)}${formationReferenceLinesMarkup(formationLines)}${chemistryLines}${magnets}`, "league-tactics-pitch")}</section><aside class="tournament-bench league-bench"><header><div><small>FULL SQUAD</small><b>替补席 · ${bench.length}人</b></div><span>主力与替补磁贴可双向拖动交换</span>${guidanceButtons}</header><div class="bench-magnet-list">${bench.map(leagueBenchMagnet).join("")}</div>${benchSummary}${matchPlans}${autosaveFooter}</aside></section>${allPresetsValid ? "" : `<p class="league-position-save-warning">默认站位需要保持完整阵型；领先与落后站位只要求场上保留一名门将。</p>`}</form>`;
+  return `<form class="league-tactics-layout" id="league-squad-form" data-tactics-mode="club">${leagueNextMatchMarkup()}<section class="league-lineup-workspace"><section class="board-panel league-board-panel"><header class="league-board-heading">${boardToolbar}</header>${pitchMarkup(`${formationRoleZonesMarkup(formationLines)}${formationReferenceLinesMarkup(formationLines)}${chemistryLines}${dutyVectors}${magnets}`, "league-tactics-pitch")}</section><aside class="tournament-bench league-bench"><header><div><small>FULL SQUAD</small><b>替补席 · ${bench.length}人</b></div><span>主力与替补磁贴可双向拖动交换</span>${guidanceButtons}</header><div class="bench-magnet-list">${bench.map(leagueBenchMagnet).join("")}</div>${benchSummary}${matchPlans}${autosaveFooter}</aside></section>${allPresetsValid ? "" : `<p class="league-position-save-warning">默认站位需要保持完整阵型；领先与落后站位只要求场上保留一名门将。</p>`}</form>`;
 }
 
 let inspectedSquadPlayerId = null;
-function tacticalRadarMarkup(axes) {
-  const point = (i, radius) => {
-    const angle = i * 2 * Math.PI / axes.length - Math.PI / 2;
-    return [130 + radius * Math.cos(angle), 80 + radius * Math.sin(angle)].map(n => n.toFixed(1));
-  };
-  const ring = scale => axes.map((axis, i) => point(i, 50 * scale(axis)).join(",")).join(" ");
-  const grid = [0.25, 0.5, 0.75, 1].map(n => `<polygon points="${ring(() => n)}"/>`).join("");
-  const spokes = axes.map((_, i) => `<path d="M130 80 L${point(i,50).join(" ")}"/>`).join("");
-  const labels = axes.map(({label,value}, i) => {
-    const [x,y] = point(i,65);
-    const anchor = i === 0 || i === 3 ? "middle" : i < 3 ? "start" : "end";
-    return `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="middle">${label} <tspan>${value}</tspan></text>`;
-  }).join("");
-  return `<figure class="squad-tactical-radar"><figcaption>战术价值 <small>当前预案估算 · 百分制</small></figcaption>
-    <svg viewBox="0 0 260 160" role="img" aria-label="${axes.map(a => a.label+' '+a.value).join('，')}">
-      <g class="radar-grid">${grid}${spokes}</g><polygon class="radar-values" points="${ring(a => a.value / 100)}"/>${labels}
-    </svg></figure>`;
+let radarSignature = null, radarAxes = null, radarFailed = false, radarTimer = null;
+let radarGeneration = 0;
+
+function teamTacticalRadarMarkup() {
+  const label = {opening:"默认预案", leading:"领先预案", trailing:"落后预案"}[leaguePlanStateForPositionPreset()];
+  return tacticalRadarMarkup(label, radarAxes, radarFailed);
 }
+
+function paintTeamRadar() {
+  const target = app.querySelector(".squad-tactical-radar");
+  if (target) patchHtmlElement(target, teamTacticalRadarMarkup());
+}
+
+function syncTeamRadar(context = leagueTacticalOutlookContext()) {
+  const signature = context?.signature ?? null;
+  if (radarSignature === signature) return;
+  dismissRadarTooltip?.();
+  const generation = ++radarGeneration;
+  clearTimeout(radarTimer);
+  radarSignature = signature;
+  radarAxes = null;
+  radarFailed = false;
+  if (!context) return;
+  paintTeamRadar();
+  radarTimer = setTimeout(async () => {
+    try {
+      const value = await api("/api/versus/league/team/tactical-radar", {method:"POST", body:leagueIdentity(context.payload)});
+      if (generation !== radarGeneration) return;
+      radarAxes = value.tacticalRadar.axes;
+    } catch {
+      if (generation !== radarGeneration) return;
+      radarFailed = true;
+    }
+    paintTeamRadar();
+  }, 320);
+}
+
+app.addEventListener("click", event => {
+  if (event.target.closest("[data-radar-retry]")) {
+    radarSignature = null;
+    syncTeamRadar();
+  }
+});
 
 function squadInspectorMarkup() {
   const {roster} = activeTacticsTeam();
   const starters = roster.filter(p => leagueStartingIds.includes(p.id));
   const player = roster.find(p => p.id === inspectedSquadPlayerId) ?? starters[0];
-  if (!player) return "";
+  if (!player) return teamTacticalRadarMarkup();
   const shape = formationFromPositions(starters, leaguePositions, { formationLines:leagueFormationLinePresets?.[leagueActivePositionPreset] });
   const bench = !shape.roles[player.id];
   const role = shape.roles[player.id] ?? player.role;
@@ -4196,8 +4925,6 @@ function squadInspectorMarkup() {
   const dutyLabel = role === "GK" ? "门线门将" : v2PlayerDutyOptionsForRole(role).find(option => option.id === duty)?.label;
   const info = JSON.parse(leaguePlayerTooltipPayload(player, role, bench));
   const bonds = bench ? [] : evaluateTacticalBonds(starters, league.bondCatalog, plan, shape.roles).filter(b => b.active && b.memberIds.includes(player.id));
-  const [adjusted] = applyTacticalBondBonuses([{...player, attributes:player.effectiveAttributes ?? player.attributes}], bonds);
-  const axes = playerTacticalRadar({...adjusted,effectiveAttributes:adjusted.attributes}, role, duty, resolveV2SplitTacticalPlan(plan));
   const foot = {left:"左脚",right:"右脚",both:"双足"}[player.preferredFoot];
   const position = [info.role, info.secondary].filter(Boolean).join(" / ");
   const context = [shape.name, {opening:"默认预案",leading:"领先预案",trailing:"落后预案"}[state],
@@ -4210,7 +4937,7 @@ function squadInspectorMarkup() {
   return `<section class="club-player-inspector"><div class="yffm-card-slot size-l">${s4PlayerCardMarkup(player,{interactive:false,upgradeLevel:info.upgrade})}</div>
     <div class="squad-inspector-profile"><small>${escapeHtml(context)}</small><h3>${escapeHtml(player.name)}</h3>
     <p>${escapeHtml(info.meta)}</p><dl>${facts.map(([label,value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl></div>
-    ${tacticalRadarMarkup(axes)}</section>`;
+    ${teamTacticalRadarMarkup()}</section>`;
 }
 function inspectSquadPlayer(event) {
   const magnet = event.target.closest('[data-league-magnet],[data-league-bench-magnet]');
@@ -4252,12 +4979,9 @@ function leagueSquadMarkup() {
   const aiTrainingButton = `<div class="league-ai-training-actions" aria-label="单场对战入口"><button type="button" class="button secondary league-ai-training-open" data-ai-training-open title="使用当前已保存阵容进行单场 AI 对战"><span aria-hidden="true">▶</span> AI 对战</button><button type="button" class="button secondary league-ai-training-open" data-ai-training-open data-ai-training-mode="mirror" title="查看基础镜像与完整战术镜像，休赛期可进行单场对战">玩家镜像</button></div>`;
   const nodeOptions = (selected) => [1, 2, 3, 4, 5].map((value) => `<option value="${value}" ${Number(selected) === value ? "selected" : ""}>${value === 5 ? "5+" : value} 球</option>`).join("");
   const nodeControls = `<div class="league-tactical-node-controls"><label><span>领先战术节点</span><select name="leadingTriggerGoalDifference">${nodeOptions(ensureLeagueTacticalDraft().tacticalPlans.leading.triggerGoalDifference)}</select></label><label><span>落后战术节点</span><select name="trailingTriggerGoalDifference">${nodeOptions(ensureLeagueTacticalDraft().tacticalPlans.trailing.triggerGoalDifference)}</select></label></div>`;
-  detail.innerHTML = `<header><div class="tactics-config-heading"><span><small>TEAM PRINCIPLES</small><b>球队战术原则</b></span><label class="tactics-plan-selector"><span>编辑预案</span><select data-tactical-plan-select>${["position1", "position2", "position3"].map((preset, index) => `<option value="${preset}" ${leagueActivePositionPreset === preset ? "selected" : ""}>${["默认", "领先", "落后"][index]}预案</option>`).join("")}</select></label><button type="button" class="button secondary" data-tactical-undo ${tacticsUndo.has(leagueTacticalOutlookContext()?.key) ? "" : "hidden"}>撤销上次原则调整</button></div><div class="tactics-header-tools">${aiTrainingButton}<section class="tactics-utilities" aria-label="队长与战术工具"><div class="league-tactics-detail-title"><span hidden></span>${nodeControls}${mirrorUploadControl}</div></section></div></header><div class="league-tactics-detail-scroll"></div>`;
-  detail.querySelector(".league-tactics-detail-title>span")?.insertAdjacentHTML("afterend", lineupShareActions);
-  detail.querySelector(".league-tactics-detail-title>span")?.insertAdjacentHTML("afterend", captainControls);
+  detail.innerHTML = `<header class="tactics-header-v2"><div class="tactics-config-heading"><span><small>TEAM PRINCIPLES</small><b>球队战术原则</b></span><div class="tactics-heading-right"><label class="tactics-plan-selector"><span>编辑预案</span><select data-tactical-plan-select>${["position1", "position2", "position3"].map((preset, index) => `<option value="${preset}" ${leagueActivePositionPreset === preset ? "selected" : ""}>${["默认", "领先", "落后"][index]}预案</option>`).join("")}</select></label><button type="button" class="button secondary" data-tactical-undo ${tacticsUndo.has(leagueTacticalOutlookContext()?.key) ? "" : "hidden"}>撤销上次原则调整</button></div></div>${headCoachTacticsBannerMarkup()}<div class="tactics-header-tools"><div class="tactics-action-toolbar"><div class="tactics-action-buttons">${aiTrainingButton}<span class="tactics-toolbar-sep" aria-hidden="true"></span>${lineupShareActions}</div>${mirrorUploadControl}</div><section class="tactics-utilities" aria-label="队长与战术工具"><div class="league-tactics-detail-title tactics-param-grid">${captainControls}${nodeControls}</div></section></div></header><div class="league-tactics-detail-scroll"></div>`;
   const scroll = detail.querySelector(".league-tactics-detail-scroll");
   scroll.append(summary, plans);
-  scroll.insertAdjacentHTML("beforeend", tacticalOutlookMarkup());
   const form = template.content.querySelector("#league-squad-form");
   form.classList.add("tactics-principles-workspace");
   form.dataset.activeTacticalPlan = leaguePlanStateForPositionPreset();
@@ -4571,6 +5295,159 @@ function leagueChemistryLinesMarkup(starters, positions, roles) {
   }).join("");
   return lines ? `<svg class="league-chemistry-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="球员默契连线">${lines}</svg>` : "";
 }
+const DUTY_VECTOR_CATEGORY = Object.freeze({
+  advancedForward: "attack",
+  insideForward: "attack",
+  bylineWinger: "attack",
+  shadowStriker: "attack",
+  overlappingFullback: "attack",
+  targetForward: "link",
+  deepLyingForward: "link",
+  advancedPlaymaker: "link",
+  deepLyingPlaymaker: "link",
+  wideMidfielder: "link",
+  invertedWideMidfielder: "link",
+  invertedFullback: "link",
+  ballPlayingDefender: "link",
+  anchor: "defend",
+  ballWinningMidfielder: "defend",
+  defensiveWideMidfielder: "defend",
+  holdingFullback: "defend",
+  stopper: "defend",
+  coverDefender: "defend",
+});
+
+const DUTY_VECTOR_COLORS = { attack:"#f59e0b", link:"#10b981", defend:"#60a5fa" };
+function leaguePlayerDutyVectorMarkup(playerId, pos, role, state) {
+  const clampAxis = (v) => Math.max(5, Math.min(95, Number(v))).toFixed(1);
+  if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.y)) return "";
+  const x = Number(pos.x);
+  const y = Number(pos.y);
+  const isLeft = x < 50;
+  const inward = isLeft ? 1 : -1;
+  const duty = role === "GK" ? "goalkeeper" : leaguePlayerDutySelection(playerId, role, state);
+  if (!duty) return "";
+  const cat = duty === "goalkeeper" ? "defend" : (DUTY_VECTOR_CATEGORY[duty] ?? "link");
+  const color = DUTY_VECTOR_COLORS[cat];
+  const marker = `url(#yffm-duty-arrow-${cat})`;
+  let shapes = "";
+  switch (duty) {
+    case "advancedForward":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} L ${clampAxis(x)} ${clampAxis(y - 12)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "deepLyingForward":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y + 3.5)} L ${clampAxis(x)} ${clampAxis(y + 12)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "targetForward":
+      shapes = `<circle cx="${clampAxis(x)}" cy="${clampAxis(y)}" r="4.8" fill="none" stroke="${color}" stroke-width="0.7" stroke-dasharray="1.8 1.5" opacity="0.85"/><path class="duty-vec-path" d="M ${clampAxis(x - 4.5)} ${clampAxis(y - 1)} L ${clampAxis(x - 11.5)} ${clampAxis(y - 4)}" stroke="${color}" marker-end="${marker}"/><path class="duty-vec-path" d="M ${clampAxis(x + 4.5)} ${clampAxis(y - 1)} L ${clampAxis(x + 11.5)} ${clampAxis(y - 4)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "insideForward":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 1.5)} Q ${clampAxis(x + inward * 7)} ${clampAxis(y - 8.5)} ${clampAxis(x + inward * 16)} ${clampAxis(y - 8.5)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "bylineWinger":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 2)} Q ${clampAxis(x - inward * 4)} ${clampAxis(y - 8.5)} ${clampAxis(x - inward * 2)} ${clampAxis(y - 12.5)} L ${clampAxis(x + inward * 6.5)} ${clampAxis(y - 11.5)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "shadowStriker":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} Q ${clampAxis(x + (50 - x) * 0.4)} ${clampAxis(y - 10)} ${clampAxis(x + (50 - x) * 0.6)} ${clampAxis(y - 15.5)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "advancedPlaymaker":
+      shapes = `<circle cx="${clampAxis(x)}" cy="${clampAxis(y)}" r="5.4" fill="none" stroke="${color}" stroke-width="0.7" stroke-dasharray="1.8 1.6" opacity="0.75"/><path class="duty-vec-path" d="M ${clampAxis(x)} ${clampAxis(y - 3.5)} L ${clampAxis(x + (50 - x) * 0.35)} ${clampAxis(y - 11.5)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "wideMidfielder":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} L ${clampAxis(x)} ${clampAxis(y - 11)}" stroke="${color}" marker-end="${marker}"/><path class="duty-vec-path" d="M ${clampAxis(x)} ${clampAxis(y + 3)} L ${clampAxis(x)} ${clampAxis(y + 10)}" stroke="${color}" opacity="0.75" marker-end="${marker}"/>`;
+      break;
+    case "invertedWideMidfielder":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 1.5)} Q ${clampAxis(x + inward * 8)} ${clampAxis(y - 6)} ${clampAxis(x + inward * 15)} ${clampAxis(y - 9.5)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "defensiveWideMidfielder":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y + 3)} L ${clampAxis(x)} ${clampAxis(y + 12.5)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "anchor":
+      shapes = `<circle cx="${clampAxis(x)}" cy="${clampAxis(y)}" r="5.8" fill="rgba(96,165,250,0.12)" stroke="${color}" stroke-width="0.9"/><path class="duty-vec-path" d="M ${clampAxis(x - 5)} ${clampAxis(y + 4.5)} Q ${clampAxis(x)} ${clampAxis(y + 6.8)} ${clampAxis(x + 5)} ${clampAxis(y + 4.5)}" stroke="${color}"/>`;
+      break;
+    case "ballWinningMidfielder":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x - 3)} ${clampAxis(y - 2)} L ${clampAxis(x - 9.5)} ${clampAxis(y - 9)}" stroke="${color}" marker-end="${marker}"/><path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x + 3)} ${clampAxis(y - 2)} L ${clampAxis(x + 9.5)} ${clampAxis(y - 9)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "deepLyingPlaymaker":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} Q ${clampAxis(x + 11)} ${clampAxis(y - 12)} ${clampAxis(x + 15)} ${clampAxis(y - 20)}" stroke="${color}" marker-end="${marker}"/><path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} Q ${clampAxis(x - 11)} ${clampAxis(y - 12)} ${clampAxis(x - 15)} ${clampAxis(y - 20)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "overlappingFullback":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} Q ${clampAxis(x - inward * 6)} ${clampAxis(y - 16)} ${clampAxis(x - inward * 3.5)} ${clampAxis(y - 30)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "invertedFullback":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 2)} Q ${clampAxis(x + inward * 10)} ${clampAxis(y - 8)} ${clampAxis(x + inward * 18)} ${clampAxis(y - 14.5)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "holdingFullback":
+      shapes = `<path class="duty-vec-path" d="M ${clampAxis(x - 4.8)} ${clampAxis(y + 3.8)} Q ${clampAxis(x)} ${clampAxis(y + 6.2)} ${clampAxis(x + 4.8)} ${clampAxis(y + 3.8)}" stroke="${color}"/><circle cx="${clampAxis(x)}" cy="${clampAxis(y)}" r="4.8" fill="none" stroke="${color}" stroke-width="0.7" stroke-dasharray="1.6 1.6" opacity="0.8"/>`;
+      break;
+    case "ballPlayingDefender":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} L ${clampAxis(x + (50 - x) * 0.25)} ${clampAxis(y - 14)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "stopper":
+      shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} L ${clampAxis(x)} ${clampAxis(y - 11.5)}" stroke="${color}" marker-end="${marker}"/>`;
+      break;
+    case "coverDefender":
+      shapes = `<path class="duty-vec-path" d="M ${clampAxis(x)} ${clampAxis(y + 3)} L ${clampAxis(x)} ${clampAxis(y + 9.5)}" stroke="${color}" marker-end="${marker}"/><path class="duty-vec-path" d="M ${clampAxis(x - 5.2)} ${clampAxis(y + 8)} Q ${clampAxis(x)} ${clampAxis(y + 10.2)} ${clampAxis(x + 5.2)} ${clampAxis(y + 8)}" stroke="${color}" opacity="0.75"/>`;
+      break;
+    case "goalkeeper":
+      shapes = `<path class="duty-vec-path" d="M ${clampAxis(x - 8)} ${clampAxis(y + 3.6)} Q ${clampAxis(x)} ${clampAxis(y + 1)} ${clampAxis(x + 8)} ${clampAxis(y + 3.6)}" stroke="${color}" opacity="0.7"/>`;
+      break;
+    default:
+      return "";
+  }
+  return `<g class="duty-vec-group is-${cat}" data-render-key="duty-vec-${escapeHtml(playerId)}" data-duty-vec-player="${escapeHtml(playerId)}" data-vector-duty="${duty}">${shapes}</g>`;
+}
+
+function leagueDutyVectorsMarkup(starters, positions, roles) {
+  if (!leagueShowDutyVectors) return "";
+  const state = leaguePlanStateForPositionPreset();
+  const groups = starters.map(player =>
+    leaguePlayerDutyVectorMarkup(player.id, positions[player.id], roles[player.id] ?? player.role, state)
+  ).join("");
+  if (!groups) return "";
+  return `<svg class="league-duty-vectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="球员职责趋势箭头"><defs><marker id="yffm-duty-arrow-attack" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#f59e0b"/></marker><marker id="yffm-duty-arrow-link" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#10b981"/></marker><marker id="yffm-duty-arrow-defend" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.6" markerHeight="4.6" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#60a5fa"/></marker></defs>${groups}</svg>`;
+}
+
+function syncLeagueDutyVectorsInPlace(playerId = null) {
+  const pitch = document.querySelector("#league-tactics-pitch");
+  if (!pitch || !league?.ownTeam) return;
+  const layer = pitch.querySelector(".league-duty-vectors");
+  if (!leagueShowDutyVectors) {
+    layer?.remove();
+    return;
+  }
+  if (playerId && layer) {
+    const position = leaguePositions[playerId];
+    const lines = leagueFormationLinePresets[leagueActivePositionPreset] ?? DEFAULT_FORMATION_LINES;
+    const role = inferElevenBoardRoles([{id:playerId, position}], lines)[playerId];
+    const markup = leaguePlayerDutyVectorMarkup(playerId, position, role, leaguePlanStateForPositionPreset());
+    const group = layer.querySelector(`[data-duty-vec-player="${CSS.escape(playerId)}"]`);
+    if (!markup) group?.remove();
+    else {
+      const svg = document.createElementNS(layer.namespaceURI, "svg");
+      svg.innerHTML = markup;
+      if (group) patchDomElement(group, svg.firstElementChild);
+      else layer.append(svg.firstElementChild);
+    }
+    return;
+  }
+  const team = activeTacticsTeam();
+  const starters = leagueStartingIds.map((id) => team.roster.find((player) => player.id === id)).filter(Boolean);
+  const lines = leagueFormationLinePresets[leagueActivePositionPreset] ?? DEFAULT_FORMATION_LINES;
+  const shape = formationFromPositions(starters, leaguePositions, { formationLines: lines });
+  const markup = leagueDutyVectorsMarkup(starters, leaguePositions, shape.roles);
+  if (!markup) {
+    layer?.remove();
+    return;
+  }
+  const tpl = document.createElement("template");
+  tpl.innerHTML = markup;
+  const next = tpl.content.firstElementChild;
+  if (!next) return;
+  if (layer) patchDomElement(layer, next);
+  else pitch.insertBefore(next, pitch.querySelector("[data-league-magnet]") ?? null);
+}
+
 
 function refreshLeagueSquadPositionUi() {
   if (leagueTacticalShapePreviewPlaying) stopLeagueTacticalShapePreview();
@@ -4583,6 +5460,9 @@ function refreshLeagueSquadPositionUi() {
   const nextPitch = nextForm?.querySelector("#league-tactics-pitch");
   if (!nextForm || !currentPitch || !nextPitch) return renderLeague();
 
+  const wage = currentForm.querySelector("[data-squad-live-wage]");
+  const nextWage = nextForm.querySelector("[data-squad-live-wage]");
+  if (wage && nextWage) patchDomElement(wage, nextWage);
   const currentMagnets = new Map([...currentPitch.querySelectorAll("[data-league-magnet]")]
     .map((magnet) => [magnet.dataset.leagueMagnet, magnet]));
   for (const nextMagnet of nextPitch.querySelectorAll("[data-league-magnet]")) {
@@ -4606,6 +5486,12 @@ function refreshLeagueSquadPositionUi() {
   if (currentLines && nextLines) patchDomElement(currentLines, nextLines);
   else if (currentLines) currentLines.remove();
   else if (nextLines) currentPitch.insertBefore(nextLines.cloneNode(true), currentPitch.firstChild);
+
+  const currentVectors = currentPitch.querySelector(".league-duty-vectors");
+  const nextVectors = nextPitch.querySelector(".league-duty-vectors");
+  if (currentVectors && nextVectors) patchDomElement(currentVectors, nextVectors);
+  else if (currentVectors) currentVectors.remove();
+  else if (nextVectors) currentPitch.insertBefore(nextVectors.cloneNode(true), currentPitch.querySelector("[data-league-magnet]") ?? null);
 
   const currentZones = currentPitch.querySelector(".formation-role-zones");
   const nextZones = nextPitch.querySelector(".formation-role-zones");
@@ -4644,6 +5530,7 @@ function refreshLeagueSquadPositionUi() {
   if (currentWarning && nextWarning) patchDomElement(currentWarning, nextWarning);
   else if (currentWarning) currentWarning.remove();
   else if (nextWarning) currentForm.appendChild(nextWarning.cloneNode(true));
+  syncTeamRadar();
   syncLeagueInteractionFeedback();
 }
 
@@ -4666,10 +5553,11 @@ function swapLeagueStarter(benchId, starterId) {
 }
 
 let magnetTooltipBound = false;
+let dismissRadarTooltip = null;
 function bindLeagueMagnetTooltips() {
   if (magnetTooltipBound) return;
   magnetTooltipBound = true;
-  const selector = ".league-squad-magnet[data-tooltip-card],.league-bench-magnet[data-tooltip-card],[data-bond-tooltip]";
+  const selector = ".league-squad-magnet[data-tooltip-card],.league-bench-magnet[data-tooltip-card],.s4-player-card[data-tooltip-card],[data-bond-tooltip],[data-radar-axis],[data-radar-point]";
   let owner = null, tooltip = null, pointer = null, payload = null;
   const coarse = window.matchMedia("(hover: none), (pointer: coarse)");
   function hide() {
@@ -4678,6 +5566,7 @@ function bindLeagueMagnetTooltips() {
     owner = tooltip = payload = null;
     pointer = null;
   }
+  dismissRadarTooltip = () => { if (owner?.matches("[data-radar-axis],[data-radar-point]")) hide(); };
   function place(x, y) {
     const rect = tooltip.getBoundingClientRect();
     tooltip.style.left = Math.max(8, Math.min(innerWidth - rect.width - 8, x - rect.width / 2)) + "px";
@@ -4685,18 +5574,27 @@ function bindLeagueMagnetTooltips() {
     tooltip.style.top = Math.max(8, top >= 8 ? top : Math.min(innerHeight - rect.height - 8, y + 18)) + "px";
   }
   function show(magnet, x, y) {
-    const currentPayload = magnet.dataset.bondTooltip ?? magnet.dataset.tooltipCard;
+    const axisId = magnet.dataset.radarAxis ?? magnet.dataset.radarPoint;
+    const axis = axisId && radarAxes?.find(item=>item.id===axisId);
+    if (axisId && !axis) return hide();
+    const currentPayload = axis ?? magnet.dataset.bondTooltip ?? magnet.dataset.tooltipCard;
     if (magnet !== owner || payload !== currentPayload) {
       hide();
       payload = currentPayload;
       owner = magnet;
       tooltip = document.createElement("div");
       tooltip.className = "league-magnet-tooltip is-structured";
-      tooltip.id = magnet.hasAttribute("data-bond-tooltip") ? "league-bond-hover-card" : "league-player-hover-card";
+      if (axis) {
+        tooltip.id = "league-radar-hover-card";
+        tooltip.innerHTML = radarEvidenceMarkup(axis, magnet.closest("figure").querySelector("figcaption small").textContent);
+      } else if (magnet.hasAttribute("data-bond-tooltip")) {
+        tooltip.id = "league-bond-hover-card";
+        tooltip.innerHTML = tacticalBondTooltipMarkup(JSON.parse(currentPayload));
+      } else {
+        tooltip.id = "league-player-hover-card";
+        tooltip.innerHTML = leagueMagnetTooltipCardMarkup(JSON.parse(currentPayload));
+      }
       tooltip.setAttribute("role", "tooltip");
-      tooltip.innerHTML = magnet.hasAttribute("data-bond-tooltip")
-        ? tacticalBondTooltipMarkup(JSON.parse(magnet.dataset.bondTooltip))
-        : leagueMagnetTooltipCardMarkup(JSON.parse(magnet.dataset.tooltipCard));
       magnet.setAttribute("aria-describedby", tooltip.id);
       document.body.append(tooltip);
     }
@@ -4705,6 +5603,7 @@ function bindLeagueMagnetTooltips() {
   const hover = event => {
     if (event.pointerType === "touch" || coarse.matches || draggingMagnet) return;
     const magnet = event.target.closest?.(selector);
+    if (owner && !owner.isConnected) hide();
     if (magnet) {
       show(magnet, event.clientX, event.clientY);
       pointer = {x:event.clientX,y:event.clientY};
@@ -4723,11 +5622,12 @@ function bindLeagueMagnetTooltips() {
   });
   document.addEventListener("focusout", event => { if (owner?.contains(event.target)) hide(); });
   document.addEventListener("click", event => {
-    const badge = event.target.closest?.("[data-bond-tooltip], .s4-broadcast-magnet[data-tooltip-card]");
+    const badge = event.target.closest?.("[data-bond-tooltip], .s4-broadcast-magnet[data-tooltip-card], [data-radar-axis], [data-radar-point]");
     if (!badge) return;
     const rect = badge.getBoundingClientRect();
     show(badge, rect.left + rect.width / 2, rect.top);
   });
+  window.addEventListener("resize", hide);
   document.addEventListener("pointerdown", hide);
   document.addEventListener("keydown", event => { if (event.key === "Escape") hide(); });
   document.addEventListener("scroll", () => {
@@ -4989,7 +5889,11 @@ function bindLeagueSquad() {
       removeGhost();
       const x = Math.max(8, Math.min(92, ((moveEvent.clientX - rect.left) / rect.width) * 100));
       const y = Math.max(6, Math.min(94, ((moveEvent.clientY - rect.top) / rect.height) * 100));
-      leaguePositions[playerId] = { x:Math.round(x), y:Math.round(y) };
+      const next = { x:Math.round(x), y:Math.round(y) };
+      if (leaguePositions[playerId].x !== next.x || leaguePositions[playerId].y !== next.y) {
+        leaguePositions[playerId] = next;
+        if (leagueShowDutyVectors) syncLeagueDutyVectorsInPlace(playerId);
+      }
       magnet.style.left = `${x}%`; magnet.style.top = `${y}%`;
     };
     const move = frameThrottlePointerMove(applyMove);
@@ -5278,7 +6182,7 @@ function tradeCardChoiceMarkup(entry, side) {
   const selected = selectedSet.has(card.id);
   const ownerId = side === "offered" ? account.profile.id : leagueTradeTargetOwnerId;
   const listed = league.listings.some((item) => item.sellerId === ownerId && (item.cardId === card.id || item.kind === "ownership" && item.playerId === player.id));
-  const locked = league.tradeLockedCardIds?.includes(card.id);
+  const locked = league.tradeLockedCardIds?.includes(card.id) || league.loanMarket?.loanLockedCardIds?.includes(card.id);
   const ownLastAnchor = side === "offered" && !player.xPlayer && player.ownsRights && player.cards.length === 1;
   const disabled = listed || locked || ownLastAnchor;
   const reason = listed ? "已挂牌" : locked ? "交易中" : ownLastAnchor ? "所有权锚点" : "";
@@ -5457,13 +6361,17 @@ function pagedInboxMarkup() {
     : state.detailLoading ? '<div class="league-mail-placeholder">正在加载邮件…</div>' : state.detailError ? `<div class="league-mail-placeholder"><p>${escapeHtml(state.detailError)}</p><button type="button" class="button secondary" data-inbox-detail-retry>重试</button></div>` : '<div class="league-mail-placeholder"><b>选择一封邮件</b></div>';
   const disabled=state.loading||state.busy?'disabled':'';
   const policy=Object.values(INBOX_RETENTION).map(p=>`<li>${p.label}：${p.days}天，最多${p.limit}封</li>`).join('');
-  return `<div class="league-inbox"><aside class="league-mail-list"><header><h2>收件箱</h2><b>${meta.total}</b></header><nav class="league-mail-categories">${categories}</nav><div class="league-mail-filter-tools"><button type="button" class="${leagueInboxUnreadOnly?'active':''}" data-league-inbox-unread aria-pressed="${leagueInboxUnreadOnly}">仅看未读 <b>${meta.unread[leagueInboxCategory] ?? 0}</b></button><button type="button" data-league-inbox-read-batch ${disabled}>当前分类全部已读</button></div><nav class="league-mail-batch-actions"><button type="button" class="button secondary" data-league-inbox-delete-batch="read" ${disabled}>删除当前分类已读</button><button type="button" class="button secondary danger" data-league-inbox-delete-batch="all" ${disabled}>清空当前分类可删除邮件</button></nav><div class="mail-page-status" role="status">${state.loading?'正在加载…':state.error?escapeHtml(state.error):`当前筛选 ${state.page?.total ?? 0} 封`} <button type="button" data-inbox-page="refresh" ${disabled}>刷新</button></div><div data-league-mail-scroll>${list||(!state.loading?'<p class="league-empty">当前筛选暂无邮件</p>':'')}</div><nav class="mail-page-nav" aria-label="邮件分页"><button type="button" class="button secondary" data-inbox-page="previous" ${disabled||!state.index?'disabled':''}>上一页</button><span>第${state.index+1}页 · 每页${meta.pageSize}封</span><button type="button" class="button secondary" data-inbox-page="next" ${disabled||!state.page?.hasNext?'disabled':''}>下一页</button></nav><details class="mail-retention"><summary>邮件保留规则</summary><p>有效待办不自动清理。同类优先保留未读邮件，超过期限或容量会清理。</p><ul>${policy}</ul><p>含奖励的赛后结算按奖励规则保留。清理邮件不影响已到账资产。</p></details></aside><main class="league-mail-reader">${reader}</main></div>`;
+  return `<div class="league-inbox"><aside class="league-mail-list"><header><h2>收件箱</h2><b>${meta.total}</b></header><nav class="league-mail-categories">${categories}</nav><div class="league-mail-filter-tools"><button type="button" class="${leagueInboxUnreadOnly?'active':''}" data-league-inbox-unread aria-pressed="${leagueInboxUnreadOnly}">仅看未读 <b>${meta.unread[leagueInboxCategory] ?? 0}</b></button><button type="button" data-league-inbox-read-batch ${disabled}>本类已读</button><button type="button" data-league-inbox-read-all ${disabled || !(meta.unreadCount ?? league.inboxUnreadCount) ? 'disabled' : ''}>全部已读</button></div><nav class="league-mail-batch-actions"><button type="button" class="button secondary" data-league-inbox-delete-batch="read" ${disabled}>删除当前分类已读</button><button type="button" class="button secondary danger" data-league-inbox-delete-batch="all" ${disabled}>清空当前分类可删除邮件</button></nav><div class="mail-page-status" role="status">${state.loading?'正在加载…':state.error?escapeHtml(state.error):`当前筛选 ${state.page?.total ?? 0} 封`} <button type="button" data-inbox-page="refresh" ${disabled}>刷新</button></div><div data-league-mail-scroll>${list||(!state.loading?'<p class="league-empty">当前筛选暂无邮件</p>':'')}</div><nav class="mail-page-nav" aria-label="邮件分页"><button type="button" class="button secondary" data-inbox-page="previous" ${disabled||!state.index?'disabled':''}>上一页</button><span>第${state.index+1}页 · 每页${meta.pageSize}封</span><button type="button" class="button secondary" data-inbox-page="next" ${disabled||!state.page?.hasNext?'disabled':''}>下一页</button></nav><details class="mail-retention"><summary>邮件保留规则</summary><p>有效待办不自动清理。同类优先保留未读邮件，超过期限或容量会清理。</p><ul>${policy}</ul><p>含奖励的赛后结算按奖励规则保留。清理邮件不影响已到账资产。</p></details></aside><main class="league-mail-reader">${reader}</main></div>`;
 }
 
 function leagueInboxMarkup() {
   if (league.inboxMeta?.paged) {
     inboxPager.sync(league.inboxMeta);
-    queueMicrotask(()=>{if(leagueMode&&leagueTab==='inbox'&&league?.inboxMeta?.paged)inboxPager.ensureLoaded({category:leagueInboxCategory,unreadOnly:leagueInboxUnreadOnly});});
+    queueMicrotask(()=>{
+      if (!leagueMode || leagueTab !== "inbox" || !league?.inboxMeta?.paged) return;
+      inboxPager.ensureLoaded({category:leagueInboxCategory,unreadOnly:leagueInboxUnreadOnly});
+      autoOpenPagedInbox();
+    });
     return pagedInboxMarkup();
   }
   const messages = league.inbox ?? [];
@@ -5481,8 +6389,17 @@ function leagueInboxMarkup() {
   const deletable = filteredMessages.filter(message => !leagueInboxMessageNeedsAction(message) && (!leagueInboxUnreadOnly || !message.readAt));
   const deletableReadCount = deletable.filter(message => message.readAt).length;
   if (!filteredMessages.some((message) => message.id === leagueInboxMessageId)) leagueInboxMessageId = null;
+  if (!leagueInboxMessageId && filteredMessages.length) {
+    const first = filteredMessages.find(message => !message.readAt) ?? filteredMessages[0];
+    leagueInboxMessageId = first.id;
+    const owner = league.ownTeam.id;
+    if (!first.readAt) queueMicrotask(() => {
+      if (leagueMode && leagueTab === "inbox" && league?.ownTeam?.id === owner && leagueInboxMessageId === first.id) void inboxReadSync.read([first.id], {single:true});
+    });
+  }
   const selected = filteredMessages.find((message) => message.id === leagueInboxMessageId) ?? null;
   const filteredUnreadIds = filteredMessages.filter((message) => !message.readAt).map((message) => message.id);
+  const allUnreadCount = messages.filter((message) => !message.readAt).length;
   const categoryTabs = LEAGUE_INBOX_CATEGORIES.map((category) => `<button type="button" class="${leagueInboxCategory === category.id ? "active" : ""}" data-league-inbox-category="${category.id}"><span>${category.label}</span><b>${counts[category.id]}</b></button>`).join("");
   const list = filteredMessages.length ? filteredMessages.map((message) => {
     const time = new Date(message.createdAt).toLocaleString("zh-CN", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false });
@@ -5491,7 +6408,7 @@ function leagueInboxMarkup() {
     return `<button type="button" class="league-mail-item ${message.id === selected?.id ? "active" : ""} ${message.readAt ? "read" : "unread"} ${action ? "needs-action" : ""}" data-league-inbox-message="${escapeHtml(message.id)}"><span><i>${escapeHtml(message.payload?.competitionLabel ?? meta.label)}${action ? " · 待处理" : ""}${message.readAt && Number(message.updatedAt) > Number(message.readAt) ? " · 已更新" : ""}</i><time>${time}</time></span><b>${escapeHtml(message.title)}</b><small>${escapeHtml(message.summary)}</small></button>`;
   }).join("") : `<div class="league-mail-filter-empty"><b>${leagueInboxUnreadOnly ? "当前筛选没有未读邮件" : "当前分类暂无邮件"}</b><p>可以切换分类或关闭“仅看未读”。</p></div>`;
   const reader = selected ? leagueInboxDetailMarkup(selected) : `<div class="league-mail-placeholder"><b>选择一封邮件</b><p>点击左侧邮件后会标记为已读并显示完整内容。</p></div>`;
-  return `<div class="league-inbox"><aside class="league-mail-list"><header><div><small>CLUB INBOX</small><h2>收件箱</h2></div><b title="当前筛选 / 全部邮件">${filteredMessages.length}<small>/${messages.length}</small></b></header><nav class="league-mail-categories">${categoryTabs}</nav><div class="league-mail-filter-tools"><button type="button" class="${leagueInboxUnreadOnly ? "active" : ""}" data-league-inbox-unread aria-pressed="${leagueInboxUnreadOnly}"><span>仅看未读</span><b>${unreadCount}</b></button><button type="button" data-league-inbox-read-batch ${filteredUnreadIds.length ? "" : "disabled"}>当前分类全部已读</button></div><nav class="league-mail-batch-actions"><button type="button" class="button secondary" data-league-inbox-delete-batch="read" ${deletableReadCount ? "" : "disabled"}>删除当前分类已读</button><button type="button" class="button secondary danger" data-league-inbox-delete-batch="all" ${deletable.length ? "" : "disabled"}>清空当前分类可删除邮件</button></nav><div data-league-mail-scroll>${list}</div></aside><main class="league-mail-reader">${reader}</main></div>`;
+  return `<div class="league-inbox"><aside class="league-mail-list"><header><div><small>CLUB INBOX</small><h2>收件箱</h2></div><b title="当前筛选 / 全部邮件">${filteredMessages.length}<small>/${messages.length}</small></b></header><nav class="league-mail-categories">${categoryTabs}</nav><div class="league-mail-filter-tools"><button type="button" class="${leagueInboxUnreadOnly ? "active" : ""}" data-league-inbox-unread aria-pressed="${leagueInboxUnreadOnly}"><span>仅看未读</span><b>${unreadCount}</b></button><button type="button" data-league-inbox-read-batch ${filteredUnreadIds.length ? "" : "disabled"}>本类已读</button><button type="button" data-league-inbox-read-all ${allUnreadCount ? "" : "disabled"}>全部已读</button></div><nav class="league-mail-batch-actions"><button type="button" class="button secondary" data-league-inbox-delete-batch="read" ${deletableReadCount ? "" : "disabled"}>删除当前分类已读</button><button type="button" class="button secondary danger" data-league-inbox-delete-batch="all" ${deletable.length ? "" : "disabled"}>清空当前分类可删除邮件</button></nav><div data-league-mail-scroll>${list}</div></aside><main class="league-mail-reader">${reader}</main></div>`;
 }
 
 function tradeOfferCardsMarkup(entries = []) {
@@ -5536,7 +6453,7 @@ function leagueInboxDetailMarkup(message) {
   const sentAt = new Date(message.createdAt).toLocaleString("zh-CN", { year:"numeric", month:"long", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false });
   const actionState = leagueInboxAction(message);
   const needsAction = leagueInboxMessageNeedsAction(message);
-  const pendingTradeOffer = message.type === "trade-offer" && needsAction;
+  const pendingTradeOffer = (message.type === "trade-offer" || message.type === "loan-offer") && needsAction;
   const friendlyInvitation = message.type === "friendly-invite" ? message.friendlyInvitation ?? (league.friendlyInvitations ?? []).find((item) => item.id === message.payload?.friendlyInvitationId) : null;
   const pendingFriendlyInvitation = message.type === "friendly-invite" && needsAction;
   const pendingTraitCompensation = message.type === "trait-compensation" && needsAction;
@@ -5544,7 +6461,7 @@ function leagueInboxDetailMarkup(message) {
     ? '<span class="muted">详细战报已清理 · 仅保留摘要</span>'
     : `<button type="button" class="button secondary" data-league-match-detail="${escapeHtml(message.matchId)}">${message.matchLink?.archived ? '查看归档战报' : '查看比赛'}</button>`;
   const header = `<header><div><small>${escapeHtml(sentAt)}${inboxContext(message) ? `<span class="mail-context">${escapeHtml(inboxContext(message))}</span>` : ""}</small><h2>${escapeHtml(message.title)}</h2><p>${escapeHtml(message.summary)}</p></div><div class="league-mail-actions">${matchAction}${pendingTradeOffer || pendingFriendlyInvitation || pendingTraitCompensation ? "" : `<button type="button" class="button secondary danger" data-league-inbox-delete="${escapeHtml(message.id)}">删除邮件</button>`}</div></header>`;
-  const structured = inboxStructuredMarkup(message,{matchRow:match => leagueMatchRow(match,league.ownTeam.id)});
+  const structured = inboxStructuredMarkup(message,{teamBadge:teamBadgeMarkup,matchRow:match => leagueMatchRow(match,league.ownTeam.id)});
   if (structured) return `${header}${structured}`;
   if (message.type === "mirror-batch-report" && message.report) return `${header}${mirrorBatchReportMarkup(message.report)}`;
   if (message.type === "trade-offer") {
@@ -5552,6 +6469,12 @@ function leagueInboxDetailMarkup(message) {
     if (!offer) return `${header}<div class="league-mail-body"><p>该交易报价已经不存在。</p></div>`;
     const statusLabels = { pending:"等待你处理", rejected:"已拒绝", accepted:"交易成功", withdrawn:"发起方已撤回", failed:"交易失败" };
     return `${header}<div class="league-mail-body trade-offer-mail"><p>${escapeHtml(message.body)}</p><div class="trade-offer-mail-grid"><section><h3>对方提供</h3><ul>${tradeOfferCardsMarkup(offer.offeredCards)}</ul>${offer.coinAmount ? `<strong>附带 ${offer.coinAmount} 金币</strong>` : ""}</section><section><h3>对方希望获得</h3><ul>${tradeOfferCardsMarkup(offer.requestedCards)}</ul></section></div><footer><b>${statusLabels[offer.status] ?? offer.status}</b>${offer.status === "pending" && offer.toOwnerId === account.profile.id ? `<div><button type="button" class="button secondary danger" data-card-trade-respond="reject" data-card-trade-offer="${offer.id}">拒绝</button><button type="button" class="button primary" data-card-trade-respond="accept" data-card-trade-offer="${offer.id}">接受交易</button></div>` : ""}</footer>${inboxActionsMarkup(message)}</div>`;
+  }
+  if (message.type === "loan-offer") {
+    const offer = (league.loanMarket?.loanOffers ?? []).find((entry) => entry.id === message.payload?.loanOfferId) ?? message.payload?.loanOffer;
+    if (!offer) return `${header}<div class="league-mail-body"><p>该租借报价已不存在。</p></div>`;
+    const statusLabels = { pending:"等待你处理", rejected:"已拒绝", accepted:"租借已生效", withdrawn:"母队已撤回", expired:"已过期" };
+    return `${header}<div class="league-mail-body trade-offer-mail"><p>${escapeHtml(message.body)}</p><div class="trade-offer-mail-grid"><section><h3>租借球员</h3><p><b>${escapeHtml(offer.playerName)}</b>（${escapeHtml(offer.playerGrade)} · +${Number(offer.upgradeLevel ?? 0)} · 有效总评 ${Number(offer.effectiveOverall ?? 0)}）</p><strong>租借费 ${Number(offer.fee ?? 0).toLocaleString("zh-CN")} 金币 · 租入方承担全额主力工资</strong></section></div><footer><b>${statusLabels[offer.status] ?? offer.status}</b>${offer.status === "pending" && offer.toOwnerId === account.profile.id ? `<div><button type="button" class="button secondary danger" data-loan-offer-respond="reject" data-loan-offer="${escapeHtml(offer.id)}">拒绝租借</button><button type="button" class="button primary" data-loan-offer-respond="accept" data-loan-offer="${escapeHtml(offer.id)}">接受租借</button></div>` : ""}</footer>${inboxActionsMarkup(message)}</div>`;
   }
   if (message.type === "trade-public" || message.type === "trade-result") {
     const offer = message.payload?.tradeOffer;
@@ -5595,7 +6518,7 @@ function leagueShopMarkup() {
     const limited = pack.seasonPurchaseLimit != null;
     const soldOut = limited && pack.remainingQuantity < 1;
     const limitText = limited ? `<small class="league-pack-limit">赛季限购 ${pack.purchasedQuantity}/${pack.seasonPurchaseLimit}</small>` : "";
-    return `<article class="league-pack-product tone-${pack.cosmeticType ?? pack.kind} ${soldOut ? "sold-out" : ""}">${s4PackVisualMarkup(pack, { className:"league-shop-pack-visual", state:soldOut ? "已购完" : limited ? "限购1份" : "" })}<div class="league-pack-product-copy"><h3>${escapeHtml(pack.name)}</h3><p>${escapeHtml(pack.description)}</p><strong>${pack.price}<small>金币</small></strong>${limitText}</div><div class="league-pack-purchase"><label for="s4-pack-quantity-${pack.id}">购买数量</label><input type="number" min="1" max="${limited ? 1 : league.shop.maxPurchaseQuantity}" value="1" id="s4-pack-quantity-${pack.id}" aria-label="购买数量" ${limited ? "disabled" : ""}><button class="button primary" type="button" data-s4-pack-buy="${pack.id}" ${soldOut || league.wallet.balance < pack.price ? "disabled" : ""}>${soldOut ? "本赛季已购买" : "购买"}</button></div></article>`;
+    return `<article class="league-pack-product tone-${pack.cosmeticType ?? pack.kind} ${soldOut ? "sold-out" : ""}">${s4PackVisualMarkup(pack, { className:"league-shop-pack-visual", state:soldOut ? "已购完" : limited ? "限购1份" : "" })}<div class="league-pack-product-copy"><h3>${escapeHtml(pack.name)}</h3><p>${escapeHtml(pack.description)}</p><details><summary>概率公示</summary><p>${escapeHtml(pack.oddsText)}</p></details><strong>${pack.price}<small>金币</small></strong>${limitText}</div><div class="league-pack-purchase"><label for="s4-pack-quantity-${pack.id}">购买数量</label><input type="number" min="1" max="${limited ? 1 : league.shop.maxPurchaseQuantity}" value="1" id="s4-pack-quantity-${pack.id}" aria-label="购买数量" ${limited ? "disabled" : ""}><button class="button primary" type="button" data-s4-pack-buy="${pack.id}" ${soldOut || league.wallet.balance < pack.price ? "disabled" : ""}>${soldOut ? "本赛季已购买" : "购买"}</button></div></article>`;
   }).join("");
   const growth = X_PLAYER_FEATURE_ENABLED ? league.xGrowth : null;
   const growthProduct = growth ? `<article class="league-pack-product tone-x-growth ${leagueXGrowthMutationPending ? "is-pending" : ""}"><div class="x-growth-shop-icon">★<small>+${growth.shop.points}</small></div><div class="league-pack-product-copy"><h3>${escapeHtml(growth.shop.name)}</h3><p>${escapeHtml(growth.shop.description)}</p><strong>${growth.shop.price}<small>金币</small></strong></div><div class="league-pack-purchase"><label for="x-growth-quantity">购买数量</label><input type="number" min="1" max="20" value="1" id="x-growth-quantity" ${leagueXGrowthMutationPending ? "disabled" : ""}><button class="button primary" type="button" data-x-growth-buy ${league.wallet.balance < growth.shop.price || leagueXGrowthMutationPending ? "disabled" : ""}>${leagueXGrowthPendingField === "buy" ? "购买中…" : "购买"}</button></div></article>` : "";
@@ -5606,6 +6529,143 @@ function leagueShopMarkup() {
   const meteorProduct = meteorStand ? `<article class="league-pack-product tone-meteor-stand ${meteorStand.owned ? "sold-out" : ""}"><div class="meteor-stand-shop-icon"><b>☄</b><small>STADIUM FX</small></div><div class="league-pack-product-copy"><h3>${escapeHtml(meteorStand.name)}</h3><p>${escapeHtml(meteorStand.description)}</p><strong>${meteorStand.price.toLocaleString("zh-CN")}<small>金币</small></strong><small class="league-pack-limit">永久解锁 · 账号唯一</small></div><div class="league-pack-purchase"><button class="button primary" type="button" data-meteor-stand-buy ${meteorStand.owned || league.wallet.balance < meteorStand.price ? "disabled" : ""}>${meteorStand.owned ? "已拥有" : "购买并解锁"}</button></div></article>` : "";
   return `<section class="league-panel league-shop"><header><div><small>S4 PLAYER PACKS</small><h2>S4礼包商店</h2></div><b>${league.wallet.balance} 金币</b></header><div class="league-shop-intro"><div><strong>新赛季卡包与俱乐部道具</strong><span>礼包进入背包；成长点和永久直播背景会立即解锁。</span></div><span>名单额度 ${rosterSlotsUsed}/${rosterLimit}</span></div><div class="league-pack-product-grid">${growthProduct}${packs}${meteorProduct}${expansionProduct}</div></section>`;
 }
+
+let headCoachCategoryFilter = "ALL";
+function headCoachStoreSectionMarkup() {
+  const shop = league?.headCoachShop;
+  if (!shop?.catalog?.length) return "";
+  const active = shop.activeCoach;
+  const filterTabs = [["ALL","全部"],["tactics","战术大师"],["economy","经济经营"],["growth","青训成长"],["medical","体能医疗"],["referee","裁判公关"]]
+    .map(([key, label]) => `<button type="button" class="button ${headCoachCategoryFilter === key ? "primary" : "secondary"}" data-head-coach-cat="${key}">${label}</button>`).join("");
+  const visibleCatalog = shop.catalog.filter((coach) => headCoachCategoryFilter === "ALL" || coach.category === headCoachCategoryFilter);
+  const cards = visibleCatalog.map((coach) => {
+    const isMine = coach.status === "mine";
+    const isTaken = coach.status === "taken";
+    const isLocked = !isMine && !isTaken && coach.eligibleForTeam === false;
+    const statusLabel = isMine ? (shop.offseason ? "下季已签" : coach.suspendedRounds > 0 ? `停赛 ${coach.suspendedRounds} 轮` : "执教中") : isTaken ? (coach.takenByTeamName || "已签约") : isLocked ? "限黄超" : shop.hiringOpen ? "可签约" : "签约已关闭";
+    const statusCls = isMine ? "is-mine" : isTaken || isLocked ? "is-taken" : "is-open";
+    const prorated = Number(coach.proratedFee ?? coach.seasonSalary);
+    const full = Number(coach.seasonSalary) * (coach.consecutiveSeasons ?? 1);
+    return `<button type="button" class="coach-pack-card ${statusCls}" data-head-coach-inspect="${escapeHtml(coach.id)}">
+      <div class="coach-pack-portrait">
+        <img src="${escapeHtml(coach.portraitUrl)}" alt="${escapeHtml(coach.name)}" loading="lazy" decoding="async" />
+        <div class="coach-pack-fade"></div>
+        <div class="coach-pack-top">
+          <span class="coach-pack-tier">${escapeHtml(coach.tier)}</span>
+          <span class="coach-pack-status ${statusCls}">${escapeHtml(statusLabel)}</span>
+        </div>
+        <div class="coach-pack-title">
+          <h3>${escapeHtml(coach.name)}</h3>
+          <small>${escapeHtml(coach.categoryLabel || coach.style)}</small>
+        </div>
+      </div>
+      <div class="coach-pack-body">
+        <div class="coach-pack-tactic"><b>${escapeHtml(coach.tacticName)}</b></div>
+        <div class="coach-pack-price">
+          <strong>${prorated.toLocaleString("zh-CN")} 金币</strong>
+          ${coach.consecutiveSeasons > 1 ? `<small>连续第 ${coach.consecutiveSeasons} 季 · ${coach.consecutiveSeasons} 倍薪资</small>` : prorated !== full ? `<small>满季 ${full.toLocaleString("zh-CN")}</small>` : ""}
+        </div>
+      </div>
+    </button>`;
+  }).join("");
+  return `<section class="league-panel league-shop coach-store-section">
+    <header>
+      <div><h2>${shop.offseason ? "下赛季主教练签约" : "主教练"}</h2></div>
+      <div class="coach-store-meta">
+        <span>${shop.offseason ? "下季主帅" : "现任"} <b>${active ? escapeHtml(active.name) : "空缺"}</b></span>
+        <span>解雇 <b>${shop.firesRemaining}/${shop.maxFiresPerSeason}</b></span>
+        <span>余 <b>${shop.remainingRounds}/${shop.totalRounds} 轮</b></span>
+      </div>
+    </header>
+    <div class="coach-filter-bar">${filterTabs}</div>
+    <div class="league-pack-product-grid">${cards}</div>
+  </section>`;
+}
+
+function openHeadCoachDetailModal(coachId) {
+  const shop = league?.headCoachShop;
+  const coach = shop?.catalog?.find((item) => item.id === coachId);
+  if (!coach) return;
+  const isMine = coach.status === "mine";
+  const isTaken = coach.status === "taken";
+  const hasOther = Boolean(shop.activeCoach && !isMine);
+  const prorated = Number(coach.proratedFee ?? coach.seasonSalary);
+  const full = Number(coach.seasonSalary) * (coach.consecutiveSeasons ?? 1);
+  let actionMarkup = "";
+  if (isMine) {
+    actionMarkup = shop.firesRemaining > 0
+      ? `<button type="button" class="button danger" data-head-coach-fire-confirm>解雇（违约金 ${Number(coach.terminationFee).toLocaleString("zh-CN")}）</button>`
+      : `<button type="button" class="button danger" disabled>本季解雇额度已用完</button>`;
+  } else if (isTaken) {
+    actionMarkup = `<button type="button" class="button" disabled>已被 ${escapeHtml(coach.takenByTeamName || "其他球队")} 签约</button>`;
+  } else if (coach.eligibleForTeam === false) {
+    actionMarkup = `<button type="button" class="button" disabled>${escapeHtml(coach.ineligibleReason || "限黄超签约")}</button>`;
+  } else if (hasOther) {
+    actionMarkup = `<button type="button" class="button" disabled>需先解雇「${escapeHtml(shop.activeCoach.name)}」</button>`;
+  } else {
+    const canAfford = shop.hiringOpen && Number(league?.wallet?.balance ?? 0) >= prorated;
+    actionMarkup = `<button type="button" class="button primary" data-head-coach-hire-confirm="${escapeHtml(coach.id)}" ${canAfford ? "" : "disabled"}>${canAfford ? `签约 · ${prorated.toLocaleString("zh-CN")} 金币` : shop.hiringOpen ? "金币不足" : "本季签约已结束"}</button>`;
+  }
+  const overlay = openLeagueDialog(`
+    <div class="coach-modal-hero">
+      <img class="coach-modal-portrait" src="${escapeHtml(coach.portraitUrl)}" alt="${escapeHtml(coach.name)}" />
+      <div class="coach-modal-head-copy">
+        <span class="coach-pack-tier">${escapeHtml(coach.tier)} · ${escapeHtml(coach.categoryLabel || coach.style)}</span>
+        <h2>${escapeHtml(coach.name)}</h2>
+        <p class="coach-modal-tactic-name"><b>${escapeHtml(coach.tacticName)}</b></p>
+        <p class="coach-modal-price-note">${shop.offseason ? "下赛季签约" : "签约"} <b>${prorated.toLocaleString("zh-CN")}</b> 金币${prorated !== full ? ` · 满季 ${full.toLocaleString("zh-CN")}` : ""}${coach.consecutiveSeasons > 1 ? ` · 连续第 ${coach.consecutiveSeasons} 季，按基础薪资的 ${coach.consecutiveSeasons} 倍计算` : ""}</p>
+      </div>
+    </div>
+    <div class="coach-modal-effects">
+      <div class="coach-effect-box"><b>效果</b><p>${escapeHtml(coach.effectSummary)}</p></div>
+      ${coach.tradeoffSummary ? `<div class="coach-effect-box"><b>代价</b><p>${escapeHtml(coach.tradeoffSummary)}</p></div>` : ""}
+      ${coach.scandalRisk ? `<div class="coach-effect-box coach-scandal-box"><b>⚠ 反噬风险</b><p>每场 ${Math.round(coach.scandalRisk.chance * 100)}% 罚款 ${Number(coach.scandalRisk.fine).toLocaleString("zh-CN")} 金币${coach.scandalRisk.teamLeagueBanRounds ? `；联赛停赛 ${coach.scandalRisk.teamLeagueBanRounds} 轮（0:3）` : ""}${coach.scandalRisk.cupDisqualify ? "；杯赛直接淘汰" : ""}。</p></div>` : ""}
+    </div>
+    <footer class="coach-modal-actions"><button type="button" class="button secondary" data-close-league-dialog>关闭</button>${actionMarkup}</footer>
+  `, "coach-detail-dialog");
+  overlay.querySelector("[data-head-coach-hire-confirm]")?.addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    try {
+      await leagueRequest("/coach/hire", { coachId:coach.id, seasonId:shop.seasonId });
+      closeLeagueDialog();
+      showToast(shop.offseason ? `已签约 ${coach.name}，下赛季到任` : `已签约世界名帅 ${coach.name}，战术板已解锁「${coach.tacticName}」`);
+    } catch (error) {
+      btn.disabled = false;
+      showToast(error.message || "签约主教练失败");
+    }
+  });
+  overlay.querySelector("[data-head-coach-fire-confirm]")?.addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    try {
+      await leagueRequest("/coach/fire", { coachId:coach.id, seasonId:shop.seasonId });
+      closeLeagueDialog();
+      showToast(`已解雇 ${coach.name}，该名帅已回归商店`);
+    } catch (error) {
+      btn.disabled = false;
+      showToast(error.message || "解雇主教练失败");
+    }
+  });
+}
+
+function headCoachTacticsBannerMarkup() {
+  const coach = league?.ownTeam?.headCoach;
+  if (!coach) return "";
+  const enabled = coach.tacticEnabled !== false;
+  return `<div class="coach-tactics-banner">
+    <div class="coach-tactics-id">
+      <img src="${escapeHtml(coach.portraitUrl)}" alt="${escapeHtml(coach.name)}" />
+      <div>
+        <small>主帅专属战术 · ${escapeHtml(coach.name)}（${escapeHtml(coach.style)}）</small>
+        <b>${escapeHtml(coach.tacticName)}</b>
+        <span>${escapeHtml(coach.effectSummary)}</span>
+      </div>
+    </div>
+    <button type="button" class="button ${enabled ? "primary" : ""}" data-head-coach-tactic-toggle="${enabled ? "0" : "1"}">${enabled ? "已启用专属战术" : "已关闭 · 点击启用"}</button>
+  </div>`;
+}
+
 
 function leagueXGrowthFieldValueMarkup(field) {
   const isHeight = field.key === "heightCm";
@@ -5640,15 +6700,97 @@ function leagueXGrowthMarkup() {
   return `<section class="x-growth-page"><header class="x-growth-hero"><div><small>SUPERSTAR PATH · ${escapeHtml(ROLE_LABELS[player.role] ?? player.role)}</small><h2>★ ${escapeHtml(player.name)}</h2><p>X级 · ${escapeHtml(ROLE_LABELS[player.role] ?? player.role)} · 当前总评 <b data-x-growth-overall>${growth.effectiveOverall ?? player.overall}</b></p></div><aside><small>可用加成点数</small><strong data-x-growth-points>${growth.points}</strong><span data-x-growth-summary>任务 ${growth.earnedPoints} · 购买 ${growth.purchasedPoints} · 已用 ${growth.spentPoints}</span></aside></header><section class="league-panel x-growth-abilities"><header><div><small>27 ADJUSTABLE VALUES</small><h2>能力与身体</h2></div><span>加点会提升能力基础值，身高不影响总评</span></header><div class="x-growth-field-grid">${fields}</div></section><section class="league-panel x-growth-tasks"><header><div><small>LEAGUE & CUP ONLY</small><h2>成长任务</h2></div><span>仅联赛与杯赛计入，友谊赛无进度</span></header><div class="x-growth-task-grid">${tasks}</div></section></section>`;
 }
 
-/* coach system deferred to a future branch */
+
 function leagueCoachMarkup() {
-  return "";
-  const coach = league.coach ?? { cards:[], contract:null, catalog:[] };
-  const contract = coach.contract;
-  const cards = coach.cards.map((card) => `<article class="coach-card-tile grade-${String(card.coach.grade).toLowerCase()}"><div class="coach-card-art">${card.coach.imageUrl ? `<img src="${escapeHtml(card.coach.imageUrl)}" alt="">` : `<span>${card.coach.grade}</span>`}</div><div class="coach-card-copy"><small>${escapeHtml(card.coach.englishName)}</small><h3>${escapeHtml(card.coach.name)}</h3><p>${escapeHtml(card.coach.clubs)}</p><div class="coach-card-tags">${card.coach.styles.map((style) => `<span>${escapeHtml(style)}</span>`).join("")}</div>${card.signed ? `<b class="coach-card-status">执教中</b>` : `<button type="button" class="button primary" data-coach-sign="${escapeHtml(card.id)}">签约 · ${card.coach.signingFee.toLocaleString()} 金币</button>`}</div></article>`).join("") || `<div class="coach-empty"><strong>暂无教练卡</strong><span>购买教练卡包后，未持有的教练才会进入你的卡库。</span></div>`;
-  const recent = contract?.recentOfficialResults?.map((entry) => `<li class="${entry.result}"><b>${entry.result === "win" ? "胜" : entry.result === "draw" ? "平" : "负"}</b><span>${dateText(entry.playedAt)}</span></li>`).join("") || `<li class="empty">暂无正式比赛记录</li>`;
-  const active = contract ? `<section class="coach-active-panel"><div class="coach-active-top"><div class="coach-active-badge grade-${String(contract.coach.grade).toLowerCase()}">${contract.coach.grade}</div><div><small>当前主教练</small><h2>${escapeHtml(contract.coach.name)}</h2><p>${escapeHtml(contract.coach.englishName)} · ${escapeHtml(contract.coach.styles.join(" / "))}</p></div><div class="coach-contract-count"><b>${contract.matchesRemaining}</b><span>场正式比赛</span></div></div><div class="coach-active-grid"><div><small>最近五场</small><ol class="coach-form-list">${recent}</ol></div><div><small>当前解雇费用</small><strong class="coach-fee">${contract.terminationFee.toLocaleString()} <i>金币</i></strong><p>五连败可免费解雇。</p></div><div class="coach-active-actions"><label><input type="checkbox" data-coach-auto-renew ${contract.autoRenew ? "checked" : ""}> 到期自动续约</label><button type="button" class="button secondary danger" data-coach-terminate>强行解雇</button></div></div></section>` : `<section class="coach-vacant-panel"><div><small>主教练席位</small><h2>当前空缺</h2><p>签约主教练后，球队正式比赛体力消耗降低30%。</p></div></section>`;
-  return `<section class="coach-page"><header class="coach-page-header"><div><small>HEAD COACH OFFICE</small><h2>主教练办公室</h2><p>签约、续约、解雇和管理教练卡资产。</p></div><div class="coach-page-kpis"><span><b>${coach.cards.length}</b><small>教练卡 / 3</small></span><span><b>${contract ? "1" : "0"}</b><small>当前签约</small></span><button type="button" class="button primary" data-coach-pack-buy>购买教练卡包 · 9,000</button></div></header>${active}<section class="coach-library-section"><header><div><small>COACH CARD LIBRARY</small><h2>教练卡库</h2></div><span>未签约卡每场正式比赛收取 ${coach.unsignedCardFee} 金币</span></header><div class="coach-card-grid">${cards}</div></section></section>`;
+  return headCoachStoreSectionMarkup() || `<section class="league-panel"><header><div><small>HEAD COACH OFFICE</small><h2>主教练中心</h2></div></header><p class="league-empty">主教练列表正在加载，请稍候刷新。</p></section>`;
+}
+
+function leagueLoanMarketMarkup() {
+  const lm = league?.loanMarket ?? { activeLoans:[], loanOffers:[], maxLoanIn:5, maxLoanOut:5, loanLockedCardIds:[] };
+  const myId = account?.profile?.id;
+  const lockedIds = new Set([...(lm.loanLockedCardIds ?? []), ...(league.tradeLockedCardIds ?? []), ...(league.listings ?? []).map(item=>item.cardId)]);
+  const listedRights = new Set((league.listings ?? []).filter(item=>item.kind==="ownership" && item.sellerId===myId).map(item=>item.playerId));
+  const activeIn = (lm.activeLoans ?? []).filter((item) => item.toOwnerId === myId);
+  const activeOut = (lm.activeLoans ?? []).filter((item) => item.fromOwnerId === myId);
+  const targetTeams = (league?.teams ?? []).filter((t) => t.ownerId && t.ownerId !== myId);
+  const targetOptions = targetTeams.map((t) => `<option value="${escapeHtml(t.ownerId)}">${escapeHtml(t.name)}（${escapeHtml(t.ownerName || "玩家")} · ${t.division === "A" ? "黄超" : "黄冠"}）</option>`).join("");
+  const lendableCards = (league?.ownTeam?.roster ?? [])
+    .filter((p) => !p.xPlayer && !listedRights.has(p.id))
+    .flatMap((p) => (p.cards ?? []).filter((c) => !lockedIds.has(c.id)).map((c) => ({ player:p, card:c })));
+  const cardOptions = lendableCards.map(({ player, card }) => {
+    const bounds = computeLoanFeeBounds(card.referenceValue);
+    return `<option value="${escapeHtml(card.id)}" data-min="${bounds.minFee}" data-max="${bounds.maxFee}" data-suggested="${bounds.suggestedFee}">${escapeHtml(player.name)} · ${escapeHtml(player.grade)} · +${Number(card.upgradeLevel ?? 0)} · 有效总评 ${Number(card.effectiveOverall ?? player.overall ?? 0)}</option>`;
+  }).join("");
+
+  const activeRows = (lm.activeLoans ?? []).length
+    ? (lm.activeLoans ?? []).map((loan) => {
+        const isIn = loan.toOwnerId === myId;
+        return `<article class="loan-item-row">
+          <div class="loan-item-main">
+            <span class="loan-dir-pill ${isIn ? "is-in" : "is-out"}">${isIn ? "租入" : "租出"}</span>
+            <b>${escapeHtml(loan.playerName)}</b>
+            <small>${escapeHtml(loan.playerGrade)} · +${Number(loan.upgradeLevel ?? 0)} · 有效总评 ${Number(loan.effectiveOverall ?? 0)}</small>
+          </div>
+          <div class="loan-item-meta">
+            <span>${isIn ? `母队：${escapeHtml(loan.fromTeamName)}` : `去向：${escapeHtml(loan.toTeamName)}`}</span>
+            <span>租借费 ${Number(loan.fee ?? 0).toLocaleString("zh-CN")} 金币</span>
+            <span>对阵母队回避 · 赛季末自动归还</span>
+          </div>
+        </article>`;
+      }).join("")
+    : `<p class="league-empty">当前暂无生效中的租借合约。</p>`;
+
+  const statusLabels = { pending:"待处理", accepted:"已生效", rejected:"已拒绝", withdrawn:"已撤回", expired:"已过期" };
+  const offerRows = (lm.loanOffers ?? []).length
+    ? (lm.loanOffers ?? []).map((offer) => {
+        const isIncoming = offer.toOwnerId === myId;
+        const actions = offer.status === "pending"
+          ? isIncoming
+            ? `<div class="loan-offer-actions"><button type="button" class="button secondary danger" data-loan-offer-respond="reject" data-loan-offer="${escapeHtml(offer.id)}">拒绝</button><button type="button" class="button primary" data-loan-offer-respond="accept" data-loan-offer="${escapeHtml(offer.id)}">接受租借</button></div>`
+            : `<div class="loan-offer-actions"><button type="button" class="button secondary" data-loan-offer-withdraw="${escapeHtml(offer.id)}">撤回报价</button></div>`
+          : `<span class="loan-status-tag status-${escapeHtml(offer.status)}">${statusLabels[offer.status] ?? escapeHtml(offer.status)}</span>`;
+        return `<article class="loan-item-row">
+          <div class="loan-item-main">
+            <span class="loan-dir-pill ${isIncoming ? "is-in" : "is-out"}">${isIncoming ? "收到报价" : "我方发出"}</span>
+            <b>${escapeHtml(offer.playerName)}</b>
+            <small>+${Number(offer.upgradeLevel ?? 0)} · ${isIncoming ? `来自 ${escapeHtml(offer.fromTeamName)}` : `发往 ${escapeHtml(offer.toTeamName)}`}</small>
+          </div>
+          <div class="loan-item-meta">
+            <strong>${Number(offer.fee ?? 0).toLocaleString("zh-CN")} 金币</strong>
+            ${actions}
+          </div>
+        </article>`;
+      }).join("")
+    : `<p class="league-empty">暂无租借报价记录。</p>`;
+
+  return `<section class="league-panel loan-market-page">
+    <header>
+      <div><small>LOAN MARKET</small><h2>球员租借市场</h2></div>
+      <div class="coach-store-meta">
+        <span>租入 <b>${activeIn.length}/${lm.maxLoanIn ?? 5}</b></span>
+        <span>租出 <b>${activeOut.length}/${lm.maxLoanOut ?? 5}</b></span>
+        <span>全赛季开放 · 不限同队互租 · 租入方承担全额工资</span>
+      </div>
+    </header>
+    <section class="loan-create-panel">
+      <h3>发起单季外租报价</h3>
+      <p class="loan-create-hint">仅出租单卡本赛季使用权（永久所有权留在母队，对阵母队自动回避，赛季末自动归还）。选择球员卡可查看可报价区间。</p>
+      <div class="loan-form-grid">
+        <label><span>目标俱乐部</span><select data-loan-create-target><option value="">选择真人玩家俱乐部</option>${targetOptions}</select></label>
+        <label><span>外租球员卡（不含 X 球员）</span><select data-loan-create-card><option value="">选择己方可用球员卡</option>${cardOptions}</select></label>
+        <label><span data-loan-fee-label>单季租借费（金币）</span><input type="number" min="100" step="1" data-loan-create-fee placeholder="输入租借费"></label>
+        <button type="button" class="button primary" data-loan-create-submit ${lm.openAllSeason === false ? "disabled" : ""}>${lm.openAllSeason === false ? "本赛季已结算" : "发送租借报价"}</button>
+      </div>
+    </section>
+    <section class="loan-section-block">
+      <h3>生效中的租借合约</h3>
+      <div class="loan-list-grid">${activeRows}</div>
+    </section>
+    <section class="loan-section-block">
+      <h3>租借报价与历史记录</h3>
+      <div class="loan-list-grid">${offerRows}</div>
+    </section>
+  </section>`;
 }
 
 function leagueXGrowthResetMarkup(growth) {
@@ -5977,14 +7119,14 @@ async function loadLeaguePlayerDirectory({ force = false } = {}) {
 
 async function loadLeagueHonorRoom({ force = false } = {}) {
   if (!league?.ownTeam || !force && league.honorRoom) return league?.honorRoom ?? null;
-  if (leagueHonorRoomRequest) return leagueHonorRoomRequest;
-  const shouldRenderLoading = leagueTab === "club" && leagueClubPage === "honorRoom" && !league.honorRoom && !leagueHonorRoomLoading;
   const ownerId = league.ownTeam.ownerId;
+  if (leagueHonorRoomRequest?.ownerId === ownerId) return leagueHonorRoomRequest.promise;
+  const shouldRenderLoading = leagueTab === "club" && leagueClubPage === "honorRoom" && !league.honorRoom && !leagueHonorRoomLoading;
   leagueHonorRoomLoading = true;
   if (shouldRenderLoading) renderLeague();
   const request = api("/api/versus/league/honor-room", { method:"POST", body:leagueIdentity() })
     .then((value) => {
-      if (league?.ownTeam?.ownerId === ownerId) league = { ...league, honorRoom:value.honorRoom };
+      if (league?.ownTeam?.ownerId === ownerId && leagueHonorRoomRequest?.promise === request) league = { ...league, honorRoom:value.honorRoom, honorRoomUpdatedAt:value.honorRoom?.updatedAt };
       return value.honorRoom;
     })
     .catch((error) => {
@@ -5992,22 +7134,25 @@ async function loadLeagueHonorRoom({ force = false } = {}) {
       return league?.honorRoom ?? null;
     })
     .finally(() => {
-      if (leagueHonorRoomRequest === request) leagueHonorRoomRequest = null;
+      if (leagueHonorRoomRequest?.promise !== request) return;
+      leagueHonorRoomRequest = null;
       leagueHonorRoomLoading = false;
       if (leagueMode && leagueTab === "club" && leagueClubPage === "honorRoom" && league?.ownTeam?.ownerId === ownerId) renderLeague();
     });
-  leagueHonorRoomRequest = request;
+  leagueHonorRoomRequest = {ownerId, promise:request};
   return request;
 }
 
 const HONOR_TROPHY_ASSETS = Object.freeze({
   league:"/versus/honor_assets/trophy-league-v2.webp",
+  divisionB:"/versus/honor_assets/trophy-division-b-v2.webp",
   cup:"/versus/honor_assets/trophy-cup-v2.webp",
   worldCup:"/versus/honor_assets/trophy-world-cup-v2.webp",
   ballonDor:"/versus/honor_assets/trophy-ballon-dor-v2.webp",
 });
 const HONOR_TROPHY_DIMENSIONS = Object.freeze({
-  league:[585, 1200],
+  league:[770, 1200],
+  divisionB:[770, 1200],
   cup:[744, 1200],
   worldCup:[445, 1200],
   ballonDor:[791, 1200],
@@ -6025,78 +7170,117 @@ const HONOR_CLUB_ACCENTS = Object.freeze({
 });
 
 function honorTrophyMarkup(type, season, index) {
-  const label = type === "divisionB" ? "B级联赛升级冠军" : type === "league" ? "顶级联赛冠军" : type === "cup" ? "杯赛冠军" : "世界杯冠军";
-  const model = type === "divisionB" ? "league" : type;
+  const label = type === "divisionB" ? "黄冠联赛升级冠军" : type === "league" ? "黄超联赛冠军" : type === "cup" ? "黄狗冠军杯冠军" : "世界杯冠军";
+  const model = HONOR_TROPHY_ASSETS[type] ? type : "league";
   const [width, height] = HONOR_TROPHY_DIMENSIONS[model];
-  return `<figure class="honor-trophy type-${type}" style="--trophy-delay:${index * 45}ms" title="${escapeHtml(`${season} ${label}`)}"><div class="trophy-model"><img class="trophy-render" src="${HONOR_TROPHY_ASSETS[model]}" alt="" draggable="false" decoding="async" loading="lazy" fetchpriority="low" width="${width}" height="${height}"></div><figcaption><b>${escapeHtml(season)}</b></figcaption></figure>`;
+  return `<figure class="honor-trophy type-${type}" style="--trophy-delay:${index * 40}ms" title="${escapeHtml(`${season} ${label}`)}"><div class="trophy-model"><img class="trophy-render" src="${HONOR_TROPHY_ASSETS[model]}" alt="" draggable="false" decoding="async" loading="lazy" fetchpriority="low" width="${width}" height="${height}"></div><figcaption><b>${escapeHtml(season)}</b></figcaption></figure>`;
 }
 
 function honorTrophyGalleryMarkup(type, seasons) {
-  const title = type === "divisionB" ? "B级联赛升级冠军" : type === "league" ? "顶级联赛冠军" : type === "cup" ? "杯赛冠军" : "世界杯";
-  const english = type === "divisionB" ? "DIVISION B" : type === "league" ? "LEAGUE" : type === "cup" ? "CUP" : "WORLD CUP";
+  const title = type === "divisionB" ? "黄冠联赛升级冠军" : type === "league" ? "黄超联赛冠军" : type === "cup" ? "黄狗冠军杯" : "世界杯冠军";
+  const english = type === "divisionB" ? "CHAMPIONSHIP" : type === "league" ? "SUPER LEAGUE" : type === "cup" ? "CHAMPIONS CUP" : "WORLD CUP";
+  const isEmpty = !seasons.length;
   const trophies = seasons.length
     ? seasons.map((season, index) => honorTrophyMarkup(type, season, index)).join("")
     : `<div class="empty-trophy-case"><span>◇</span><b>尚待镌刻</b><small>NO ${english} TROPHY YET</small></div>`;
-  return `<article class="trophy-gallery type-${type}"><header><div><small>${english} HONOURS</small><h3>${title}</h3></div><strong>${seasons.length}<small>座</small></strong></header><div class="trophy-shelf">${trophies}</div></article>`;
+  return `<article class="trophy-gallery type-${type}${isEmpty ? " is-empty" : ""}"><header><div><small>${english}</small><h3>${title}</h3></div><strong>${seasons.length}<small>座</small></strong></header><div class="trophy-shelf">${trophies}</div></article>`;
 }
 
 function honorPlayerCardMarkup(record) {
   return record ? s4PlayerCardMarkup(record.player, { card:record.card, className:"honor-history-card", lazyImage:true }) : "";
 }
 
-function honorPodiumMarkup(record, rank) {
+function honorPodiumEntryMarkup(record, rank, metric, unit, isDiscipline = false) {
   if (!record) return "";
-  return `<article class="podium-entry rank-${rank}"><div class="podium-rank"><span>0${rank}</span><small>${rank === 1 ? "CLUB RECORD" : "APPEARANCES"}</small></div><div class="podium-card">${honorPlayerCardMarkup(record)}</div><footer><strong>${record.appearances}<small>场</small></strong><div><b>${escapeHtml(record.player.name)}</b><span>${record.goals}球 · ${record.assists}助 · ${Number(record.averageRating).toFixed(2)}评分</span></div></footer></article>`;
+  const rankTag = isDiscipline
+    ? (rank === 1 ? "DISCIPLINE #1" : "DISCIPLINE")
+    : (rank === 1 ? "CLUB RECORD" : "TOP THREE");
+  const detailText = metric === "appearances"
+    ? `${record.goals}球 · ${record.assists}助 · 评分 ${Number(record.averageRating).toFixed(2)}`
+    : `${record.appearances}场 · ${record.goals}球 · ${record.assists}助${record.redCards ? ` · ${record.redCards}红` : ""}`;
+  return `<article class="podium-entry rank-${rank}${isDiscipline ? " is-discipline" : ""}"><div class="podium-rank"><span>0${rank}</span><small>${rankTag}</small></div><div class="podium-card">${honorPlayerCardMarkup(record)}</div><footer><strong>${record[metric]}<small>${unit}</small></strong><div><b>${escapeHtml(record.player.name)}</b><span>${detailText}</span></div></footer></article>`;
 }
 
-function honorMetricPodiumMarkup(record, rank, metric, unit) {
-  if (!record) return "";
-  return `<article class="podium-entry rank-${rank}"><div class="podium-rank"><span>0${rank}</span><small>${rank === 1 ? "CLUB RECORD" : "TOP THREE"}</small></div><div class="podium-card">${honorPlayerCardMarkup(record)}</div><footer><strong>${record[metric]}<small>${unit}</small></strong><div><b>${escapeHtml(record.player.name)}</b><span>${record.appearances}场 · ${record.goals}球 · ${record.assists}助${record.redCards ? ` · ${record.redCards}红牌` : ""}</span></div></footer></article>`;
-}
-
-function honorMetricPodium(entries, metric, unit) {
-  const podium = [entries[1], entries[0], entries[2]].map((record, index) => honorMetricPodiumMarkup(record, [2, 1, 3][index], metric, unit)).join("");
-  return podium || '<div class="honor-record-empty">暂无队史记录</div>';
-}
-
-function honorRecordFeatureMarkup(record, kind, awardCount = 0) {
-  if (!record) return `<div class="honor-record-empty">暂无队史记录</div>`;
-  const ballonDor = kind === "ballonDor";
-  const assister = kind === "assister";
-  const redCardLeader = kind === "redCardLeader";
-  const headline = ballonDor
-    ? `金球奖<small>×${Math.max(1, awardCount)}</small>`
-    : assister
-      ? `${record.assists}<small>助攻</small>`
-      : redCardLeader
-        ? `${record.redCards}<small>红牌</small>`
-        : `${record.goals}<small>球</small>`;
-  const [awardWidth, awardHeight] = HONOR_TROPHY_DIMENSIONS.ballonDor;
-  const award = ballonDor ? `<div class="ballon-award-trophy" aria-label="金球奖奖杯"><img class="trophy-render" src="${HONOR_TROPHY_ASSETS.ballonDor}" alt="" draggable="false" decoding="async" loading="lazy" fetchpriority="low" width="${awardWidth}" height="${awardHeight}"></div>` : "";
-  const recordLabel = ballonDor ? "俱乐部金球奖得主" : assister ? "队史助攻纪录" : redCardLeader ? "队史红牌纪录" : "队史进球纪录";
-  return `<div class="record-feature-content"><div class="record-feature-card">${honorPlayerCardMarkup(record)}</div><div class="record-feature-copy">${award}<span>${recordLabel}</span><h3>${escapeHtml(record.player.name)}</h3><strong>${headline}</strong><p>${record.appearances}场 · ${record.goals}球 · ${record.assists}助攻${record.redCards ? ` · ${record.redCards}红牌` : ""}</p><dl><div><dt>场均评分</dt><dd>${Number(record.averageRating).toFixed(2)}</dd></div><div><dt>最高强化</dt><dd>${record.upgradeLevel ? `+${record.upgradeLevel}` : "未强化"}</dd></div></dl></div></div>`;
+function honorBoardPodiumMarkup(entries, metric, unit, emptyLabel, isDiscipline = false) {
+  const podium = [entries[1], entries[0], entries[2]]
+    .map((record, index) => honorPodiumEntryMarkup(record, [2, 1, 3][index], metric, unit, isDiscipline))
+    .join("");
+  return podium || `<div class="honor-record-empty">${emptyLabel}</div>`;
 }
 
 function honorBallonDorWinnersMarkup(winners) {
-  if (!winners.length) return `<div class="empty-ballon"><div class="empty-ballon-model"><img class="trophy-render" src="${HONOR_TROPHY_ASSETS.ballonDor}" alt="" draggable="false" decoding="async" loading="lazy" fetchpriority="low" width="${HONOR_TROPHY_DIMENSIONS.ballonDor[0]}" height="${HONOR_TROPHY_DIMENSIONS.ballonDor[1]}"></div><div><small>THE NEXT BALLON D'OR</small><h3>金色展台仍在等待</h3></div></div>`;
-  return `<div class="ballon-winners-grid">${winners.map((winner) => `<article class="ballon-winner"><div>${honorPlayerCardMarkup(winner.record)}</div><section><small>${escapeHtml(winner.seasons.join(" · "))}</small><h3>${escapeHtml(winner.record.player.name)}</h3><strong>金球奖 <b>×${winner.awardCount}</b></strong><p>${winner.record.appearances}场 · ${winner.record.goals}球 · ${winner.record.assists}助攻</p></section></article>`).join("")}</div>`;
+  if (!winners.length) return `<div class="empty-ballon"><div class="empty-ballon-model"><img class="trophy-render" src="${HONOR_TROPHY_ASSETS.ballonDor}" alt="" draggable="false" decoding="async" loading="lazy" fetchpriority="low" width="${HONOR_TROPHY_DIMENSIONS.ballonDor[0]}" height="${HONOR_TROPHY_DIMENSIONS.ballonDor[1]}"></div><div><small>THE NEXT BALLON D'OR</small><h3>金色展台仍在等待</h3><p>单季表现最耀眼的俱乐部核心将在此永久留名。</p></div></div>`;
+  return `<div class="ballon-winners-grid">${winners.map((winner) => `<article class="ballon-winner"><div>${honorPlayerCardMarkup(winner.record)}</div><section><small>${escapeHtml(winner.seasons.join(" · "))}</small><h3>${escapeHtml(winner.record.player.name)}</h3><strong>金球奖 <b>×${winner.awardCount}</b></strong><p>${winner.record.appearances}场 · ${winner.record.goals}球 · ${winner.record.assists}助</p></section></article>`).join("")}</div>`;
 }
 
 function leagueHonorRoomMarkup() {
   const history = league.honorRoom;
   if (leagueHonorRoomLoading && !history) return `<section class="league-panel honor-room-loading"><span></span><h2>正在载入荣誉档案</h2><p>奖杯与球员卡将在进入页面后按需加载。</p></section>`;
-  if (!history) return `<section class="league-panel"><p class="league-empty">荣誉室数据尚未建立，将在下一次每日联赛结算后自动生成。</p></section>`;
-  const honors = history.honors ?? { league:[], cup:[], worldCup:[] };
+  if (!history) return `<section class="league-panel"><p class="league-empty">荣誉室暂未载入。重新打开荣誉室即可重试。</p></section>`;
+  const honors = { league:[], cup:[], worldCup:[], ...history.honors };
   const totalTrophies = honors.league.length + (honors.divisionB?.length ?? 0) + honors.cup.length + honors.worldCup.length;
-  const accent = HONOR_CLUB_ACCENTS[history.club.ownerId] ?? ["#d7b06f","#7d4e92"];
-  const worldCupGallery = honors.worldCup.length ? honorTrophyGalleryMarkup("worldCup", honors.worldCup) : "";
+  const accent = HONOR_CLUB_ACCENTS[history.club.ownerId] ?? ["#f59e0b","#10b981"];
   const appearances = history.appearances ?? [];
-  const podium = [appearances[1], appearances[0], appearances[2]].map((record, index) => honorPodiumMarkup(record, [2, 1, 3][index])).join("");
   const scorers = history.scorers ?? (history.scorer ? [history.scorer] : []);
   const assisters = history.assisters ?? (history.assister ? [history.assister] : []);
   const redCardLeaders = history.redCardLeaders ?? (history.redCardLeader ? [history.redCardLeader] : []);
-  const ballonContent = honorBallonDorWinnersMarkup(history.ballonDorWinners ?? (history.ballonDor ? [{ ...history.ballonDor, seasons:[history.ballonDor.season] }] : []));
-  return `<section class="honor-room league-honor-room" style="--club-accent:${accent[0]};--club-accent-2:${accent[1]}"><section class="honor-hero"><div class="honor-hero-copy"><small>CLUB LEGACY · ${history.seasonCount} SEASONS</small><h1>${escapeHtml(history.club.teamName)}</h1><p>经理 ${escapeHtml(history.club.ownerName)} 的俱乐部荣誉档案</p><div class="hero-stat-line"><span><b>${totalTrophies}</b>冠军奖杯</span><span><b>${appearances[0]?.appearances ?? 0}</b>队史出场纪录</span><span><b>${history.scorer?.goals ?? 0}</b>队史进球纪录</span></div></div></section><section class="honor-section trophy-gallery-section"><header class="honor-section-heading"><div><small>TROPHY GALLERY</small><h2>冠军陈列馆</h2></div></header><div class="honor-trophy-galleries ${honors.worldCup.length ? "has-world-cup" : ""}">${honorTrophyGalleryMarkup("league", honors.league)}${honors.divisionB?.length ? honorTrophyGalleryMarkup("divisionB", honors.divisionB) : ""}${honorTrophyGalleryMarkup("cup", honors.cup)}${worldCupGallery}</div></section><section class="honor-section appearances-section"><header class="honor-section-heading"><div><small>ALL-TIME APPEARANCES</small><h2>队史出场殿堂</h2></div></header><div class="appearance-podium">${podium || '<div class="honor-record-empty">暂无队史出场数据</div>'}</div></section><section class="honor-section metric-podium-section"><header class="honor-section-heading"><div><small>ALL-TIME TOP SCORERS</small><h2>队史射手榜</h2></div></header><div class="appearance-podium metric-podium">${honorMetricPodium(scorers, "goals", "球")}</div></section><section class="honor-section metric-podium-section"><header class="honor-section-heading"><div><small>ALL-TIME TOP ASSISTERS</small><h2>队史助攻榜</h2></div></header><div class="appearance-podium metric-podium">${honorMetricPodium(assisters, "assists", "助")}</div></section><section class="honor-section metric-podium-section"><header class="honor-section-heading"><div><small>ALL-TIME RED CARD LEADERS</small><h2>队史红牌榜</h2></div></header><div class="appearance-podium metric-podium">${honorMetricPodium(redCardLeaders, "redCards", "张")}</div></section><section class="honor-section ballon-dor-section"><article class="record-feature ballon-feature"><header><div><small>SEASON BALLON D'OR</small><h2>金球奖荣誉</h2></div><span>GOLDEN LEGACY</span></header><div>${ballonContent}</div></article></section></section>`;
+  const ballonWinners = history.ballonDorWinners ?? (history.ballonDor ? [{ awardCount:1, ...history.ballonDor, seasons:[history.ballonDor.season] }] : []);
+  const totalBallonDors = ballonWinners.reduce((sum, item) => sum + Number(item.awardCount ?? 1), 0);
+
+  const galleries = [
+    honorTrophyGalleryMarkup("league", honors.league),
+    ...(honors.divisionB?.length ? [honorTrophyGalleryMarkup("divisionB", honors.divisionB)] : []),
+    honorTrophyGalleryMarkup("cup", honors.cup),
+    ...(honors.worldCup.length ? [honorTrophyGalleryMarkup("worldCup", honors.worldCup)] : []),
+  ];
+
+  const boards = [
+    { id:"appearances", label:"出场殿堂", en:"ALL-TIME APPEARANCES", entries:appearances, metric:"appearances", unit:"场", empty:"暂无队史出场数据", isDiscipline:false },
+    { id:"scorers", label:"队史射手榜", en:"ALL-TIME TOP SCORERS", entries:scorers, metric:"goals", unit:"球", empty:"暂无队史进球记录", isDiscipline:false },
+    { id:"assisters", label:"队史助攻榜", en:"ALL-TIME TOP ASSISTERS", entries:assisters, metric:"assists", unit:"助", empty:"暂无队史助攻记录", isDiscipline:false },
+    { id:"redCards", label:"纪律红牌榜", en:"ALL-TIME RED CARDS", entries:redCardLeaders, metric:"redCards", unit:"张", empty:"暂无队史红牌记录", isDiscipline:true },
+  ];
+  const activeBoard = boards.find((b) => b.id === leagueHonorBoard) ?? boards[0];
+  const boardTabsMarkup = boards.map((b) => {
+    const topVal = b.entries[0]?.[b.metric];
+    const countPill = topVal != null ? `<em>${topVal}${b.unit}</em>` : "";
+    return `<button type="button" class="honor-board-tab${b.id === activeBoard.id ? " is-active" : ""}${b.isDiscipline ? " is-discipline" : ""}" id="honor-tab-${b.id}" data-honor-board="${b.id}" role="tab" aria-selected="${b.id === activeBoard.id}" aria-controls="honor-board-panel" tabindex="${b.id === activeBoard.id ? 0 : -1}">${b.label}${countPill}</button>`;
+  }).join("");
+
+  return `<section class="honor-room league-honor-room" style="--club-accent:${accent[0]};--club-accent-2:${accent[1]}">
+    <header class="honor-summary-bar">
+      <div class="honor-summary-meta">
+        <small>CLUB LEGACY · ${history.seasonCount} SEASONS</small>
+        <h2>${escapeHtml(history.club.teamName)} 的荣誉档案</h2>
+      </div>
+      <div class="honor-kpi-strip">
+        <div class="honor-kpi-card is-gold"><span>冠军奖杯</span><b>${totalTrophies}</b><small>座正式锦标</small></div>
+        <div class="honor-kpi-card"><span>队史出场纪录</span><b>${appearances[0]?.appearances ?? 0}</b><small>${escapeHtml(appearances[0]?.player?.name ?? "虚位以待")}</small></div>
+        <div class="honor-kpi-card"><span>队史进球纪录</span><b>${scorers[0]?.goals ?? 0}</b><small>${escapeHtml(scorers[0]?.player?.name ?? "虚位以待")}</small></div>
+        <div class="honor-kpi-card is-gold"><span>金球奖次数</span><b>${totalBallonDors}</b><small>${ballonWinners.length ? `${ballonWinners.length} 位得主` : "尚待诞生"}</small></div>
+      </div>
+    </header>
+    <section class="honor-section trophy-gallery-section">
+      <header class="honor-section-heading">
+        <div><small>TROPHY GALLERY</small><h2>冠军陈列馆</h2></div>
+        <span class="honor-section-badge">共 ${totalTrophies} 座奖杯</span>
+      </header>
+      <div class="honor-trophy-galleries" data-gallery-count="${galleries.length}">${galleries.join("")}</div>
+    </section>
+    <section class="honor-section honor-hall-section${activeBoard.isDiscipline ? " is-discipline" : ""}">
+      <header class="honor-section-heading honor-hall-heading">
+        <div><small>${activeBoard.en}</small><h2>${activeBoard.label}</h2></div>
+        <div class="honor-board-tabs" role="tablist" aria-label="队史榜单切换">${boardTabsMarkup}</div>
+      </header>
+      <div role="tabpanel" id="honor-board-panel" aria-labelledby="honor-tab-${activeBoard.id}" tabindex="0" class="appearance-podium${activeBoard.isDiscipline ? " is-discipline" : ""}">${honorBoardPodiumMarkup(activeBoard.entries, activeBoard.metric, activeBoard.unit, activeBoard.empty, activeBoard.isDiscipline)}</div>
+    </section>
+    <section class="honor-section ballon-dor-section">
+      <article class="record-feature ballon-feature">
+        <header><div><small>SEASON BALLON D'OR</small><h2>金球奖荣誉</h2></div><span>GOLDEN LEGACY</span></header>
+        <div>${honorBallonDorWinnersMarkup(ballonWinners)}</div>
+      </article>
+    </section>
+  </section>`;
 }
 
 async function loadLeagueReviewMatch(matchId = leagueReviewMatchId) {
@@ -6131,8 +7315,16 @@ async function loadLeagueReviewMatch(matchId = leagueReviewMatchId) {
 function hasLiveLeagueBroadcast() {
   return scheduledTvListings.length > 0 || liveBroadcasts.some(b => String(b.code).startsWith("YDL-")) || league?.schedule?.fixtures?.some(f => f.status === "live" && f.v4MatchId);
 }
+function clubPendingSponsorBadge(view = league) {
+  const offers = view?.ownTeam?.clubManagement?.sponsorship?.offers ?? [];
+  const pending = offers.filter((offer) => offer.status === "pending");
+  if (!pending.length) return null;
+  const urgent = pending.some((offer) => offer.remainingRounds != null && Number(offer.remainingRounds) <= 1);
+  return { count: pending.length, urgent };
+}
+
 function leagueNavMarkup() {
-  return clubNavMarkup(leagueTab,league.inboxUnreadCount,hasLiveLeagueBroadcast());
+  return clubNavMarkup(leagueTab, league.inboxUnreadCount, hasLiveLeagueBroadcast(), clubPendingSponsorBadge());
 }
 
 function leagueClubConstructionMarkup() {
@@ -6140,30 +7332,76 @@ function leagueClubConstructionMarkup() {
   if (!club) return `<section class="league-panel"><p class="league-empty">俱乐部资料尚未建立。</p></section>`;
   const stadium = club.stadium;
   const sponsorship = club.sponsorship;
-  const next = stadium.nextExpansion;
   const pendingOffers = (sponsorship.offers ?? []).filter((offer) => offer.status === "pending");
   const activeContracts = sponsorship.activeSponsors ?? [];
   const meteorUnlocked = (stadium.unlockedBackgroundEffects ?? []).includes("meteor");
   const meteorOption = meteorUnlocked
     ? `<option value="meteor" ${stadium.backgroundEffect === "meteor" ? "selected" : ""}>流星雨背景</option>`
     : `<option value="meteor" disabled>流星雨背景（商店解锁）</option>`;
-  const activeMarkup = activeContracts.length
-    ? activeContracts.map((contract) => `<section class="active-sponsor-contract"><img src="${escapeHtml(contract.sponsor?.icon ?? "")}" alt=""><div><small>${escapeHtml(contract.typeName)}</small><h3>${escapeHtml(contract.sponsorName)}</h3><p>剩余 ${contract.remainingSeasons} 个赛季 · 合同总额 ${Number(contract.bonus).toLocaleString("zh-CN")} 金币 · ${contract.seasonBonus ? `每季 ${Number(contract.seasonBonus).toLocaleString("zh-CN")} 金币` : "签约时已付清"}</p></div></section>`).join("")
-    : `<p class="league-empty">当前没有生效中的赞助合同。</p>`;
+  const tierBadge = (tier) => `<span class="sponsor-tier-pill is-${escapeHtml(String(tier ?? "T1").toLowerCase())}">${escapeHtml(tier ?? "T1")}</span>`;
+  const pitchInfo = sponsorship.pitch ?? { cost:1500, used:0, limit:2, remaining:2 };
+  const eligibleTiers = sponsorship.eligibleTiers ?? [];
+  const rankMinRounds = Number(sponsorship.rankMinRounds ?? 3);
+  const playedRounds = Number(sponsorship.playedRounds ?? 0);
+  const rankNote = sponsorship.rankEstablished === false ? ` · 满 ${rankMinRounds} 轮解锁排名（${playedRounds}/${rankMinRounds}）` : "";
+  const divisionBadgeText = `${escapeHtml(sponsorship.divisionName ?? "联赛")} · 第 ${Number(sponsorship.divisionRank ?? 1)} 名${rankNote} · 可遇 ${eligibleTiers.join(" / ") || "T1"}`;
+  const slotCardMarkup = (contract, slotType, slotLabel) => {
+    if (!contract) {
+      return `<div class="sponsor-slot-card is-empty is-${slotType}"><small>${slotLabel}</small><span>空闲席位 · 等待报价</span></div>`;
+    }
+    const totalSeasons = Math.max(1, Number(contract.durationSeasons ?? contract.remainingSeasons ?? 1));
+    const remSeasons = Math.max(0, Number(contract.remainingSeasons ?? 0));
+    const pct = Math.min(100, Math.round((remSeasons / totalSeasons) * 100));
+    const kpi = contract.kpiProgress;
+    const kpiBonus = Number(contract.kpiBonus ?? 0);
+    const rankTarget = kpi?.metric === "rankTop2" || kpi?.metric === "rankTop4";
+    const progress = rankTarget ? (kpi.current == null ? "当前在黄冠" : `当前第 ${kpi.current} 名`) : `${kpi?.current}/${kpi?.target}`;
+    const kpiHtml = kpi?.label
+      ? `<div class="sponsor-slot-kpi ${kpi.achieved ? "is-done" : ""}"><span>赛季目标：${escapeHtml(kpi.label)}</span><b>${kpi.achieved ? "✓ 已达标" : progress} (+${kpiBonus.toLocaleString("zh-CN")})</b></div>`
+      : "";
+    const renewBtn = contract.canRenew
+      ? `<button class="button primary sponsor-mini-btn" type="button" data-club-sponsor-contract="${escapeHtml(contract.id)}" data-club-sponsor-action="renew" title="底薪上浮 15% 至 ${Number(contract.renewSeasonBonus ?? 0).toLocaleString("zh-CN")}/季">优先续约 (+15%)</button>`
+      : "";
+    const termBtn = `<button class="button secondary sponsor-mini-btn is-danger" type="button" data-club-sponsor-contract="${escapeHtml(contract.id)}" data-club-sponsor-action="terminate" data-terminate-penalty="${Number(contract.terminatePenalty ?? 0)}" title="需支付剩余底薪 30% 违约金">解约 (${Number(contract.terminatePenalty ?? 0).toLocaleString("zh-CN")})</button>`;
+    return `<section class="active-sponsor-contract sponsor-slot-card is-${slotType}">
+      <div class="sponsor-slot-top"><small>${escapeHtml(contract.typeName ?? slotLabel)} ${tierBadge(contract.tier)}</small><b class="yffm-num">+${Number(contract.seasonBonus ?? 0).toLocaleString("zh-CN")}/季</b></div>
+      <div class="sponsor-slot-brand"><span class="sponsor-logo-tile">${contract.sponsor?.icon ? `<img src="${escapeHtml(contract.sponsor.icon)}" alt="${escapeHtml(contract.sponsorName)}">` : ""}</span><div><h3>${escapeHtml(contract.sponsorName)}</h3><small>剩余 ${remSeasons} / ${totalSeasons} 赛季${contract.relegationAction === "terminate" ? " · 含降级解约" : contract.relegationAction === "cut25" ? " · 含降级降薪" : ""}</small></div></div>
+      ${kpiHtml}
+      <div class="sponsor-slot-bar"><i style="width:${pct}%"></i></div>
+      <div class="sponsor-slot-actions">${renewBtn}${termBtn}</div>
+    </section>`;
+  };
+  const teamContract = activeContracts.find((c) => c.type === "team") ?? null;
+  const stadiumContract = activeContracts.find((c) => c.type === "stadium") ?? null;
+  const normalContracts = activeContracts.filter((c) => c.type === "normal");
+  const activeMarkup = `<div class="sponsor-slots-wrap">
+    <div class="sponsor-slots-top">${slotCardMarkup(teamContract, "team", "球队冠名 (1/1)")}${slotCardMarkup(stadiumContract, "stadium", "球场冠名 (1/1)")}</div>
+    <div class="sponsor-slots-normal">${[0, 1, 2].map((i) => slotCardMarkup(normalContracts[i] ?? null, "normal", `场边赞助 #${i + 1}`)).join("")}</div>
+  </div>`;
   const offersMarkup = pendingOffers.length
-    ? pendingOffers.map((offer) => `<article class="club-sponsor-offer"><img src="${escapeHtml(offer.sponsorIcon ?? "")}" alt=""><div><small>${escapeHtml(offer.typeName)} · ${offer.durationSeasons} 个赛季</small><h3>${escapeHtml(offer.sponsorName)}</h3><p>每季 ${Number(offer.bonus / offer.durationSeasons).toLocaleString("zh-CN")} 金币 · 总额 ${Number(offer.bonus).toLocaleString("zh-CN")} 金币，首期签约时到账</p></div><footer><button class="button primary" type="button" data-club-sponsor-offer="${escapeHtml(offer.id)}" data-club-sponsor-action="accept">接受</button><button class="button secondary" type="button" data-club-sponsor-offer="${escapeHtml(offer.id)}" data-club-sponsor-action="reject">拒绝</button></footer></article>`).join("")
-    : `<p class="league-empty">暂无待处理报价。完成联赛或杯赛后，有机会收到新的赞助合同。</p>`;
+    ? pendingOffers.map((offer) => {
+        const sBonus = Number(offer.seasonBonus ?? Math.round(offer.bonus / Math.max(1, offer.durationSeasons)));
+        const kBonus = Number(offer.kpiBonus ?? 0);
+        const kpiText = offer.kpi?.label ? ` · 赛季目标「${escapeHtml(offer.kpi.label)}」达标 +${kBonus.toLocaleString("zh-CN")}/季` : "";
+        const relText = offer.relegationAction === "terminate" ? " · 含降级解约条款" : offer.relegationAction === "cut25" ? " · 含降级降薪25%" : "";
+        const remRounds = Math.max(1, Number(offer.remainingRounds ?? sponsorship.offerTtlRounds ?? 3));
+        const ttlBadge = `<span class="sponsor-ttl-pill ${remRounds <= 1 ? "is-urgent" : ""}" title="逾期未签约将自动失效">剩 ${remRounds} 轮失效</span>`;
+        return `<article class="club-sponsor-offer"><img src="${escapeHtml(offer.sponsorIcon ?? "")}" alt=""><div><small>${tierBadge(offer.tier)} ${escapeHtml(offer.typeName)} · ${offer.durationSeasons} 个赛季 ${ttlBadge}${relText}</small><h3>${escapeHtml(offer.sponsorName)}</h3><p>底薪 ${sBonus.toLocaleString("zh-CN")}/季${kpiText}</p></div><footer><button class="button primary" type="button" data-club-sponsor-offer="${escapeHtml(offer.id)}" data-club-sponsor-action="accept">接受</button><button class="button secondary" type="button" data-club-sponsor-offer="${escapeHtml(offer.id)}" data-club-sponsor-action="reject">拒绝</button></footer></article>`;
+      }).join("")
+    : `<p class="league-empty">暂无待处理报价。完成正式比赛后随机送达，或点击「发起招商」获取新报价。</p>`;
   return `<section class="club-construction">
     <header class="club-construction-hero"><div><small>CLUB DEVELOPMENT</small><h1>球队建设</h1><p>通过主场建设与商业合作，沉淀长期俱乐部资产。</p></div><dl><div><dt>俱乐部资金</dt><dd>${Number(league.wallet?.balance ?? 0).toLocaleString("zh-CN")}<small>金币</small></dd></div><div><dt>主场容量</dt><dd>${stadium.capacity.toLocaleString("zh-CN")}<small>座</small></dd></div><div><dt>预计门票收入</dt><dd>${stadium.estimatedTicketIncome.toLocaleString("zh-CN")}<small>/主场</small></dd></div></dl></header>
     <div class="club-management-grid">
-      <article class="club-management-card stadium-management"><header><span>01</span><div><small>HOME GROUND</small><h2>球场管理</h2></div><b>${escapeHtml(stadium.displayName)}</b></header><form data-club-stadium-form><label class="club-wide-field">主场名称<input name="name" maxlength="30" value="${escapeHtml(stadium.name)}" ${stadium.nameLocked ? "disabled" : ""}></label><label>看台样式<select name="standStyle"><option value="none" ${stadium.standStyle === "none" ? "selected" : ""}>无看台效果</option><option value="classic" ${stadium.standStyle === "classic" ? "selected" : ""}>经典分层看台</option><option value="steep" ${stadium.standStyle === "steep" ? "selected" : ""}>陡峭压迫看台</option><option value="continuous" ${stadium.standStyle === "continuous" ? "selected" : ""}>连续环形看台</option></select></label><label>草皮样式<select name="pitchStyle"><option value="striped" ${stadium.pitchStyle === "striped" ? "selected" : ""}>纵向条纹</option><option value="checker" ${stadium.pitchStyle === "checker" ? "selected" : ""}>棋盘草纹</option><option value="plain" ${stadium.pitchStyle === "plain" ? "selected" : ""}>纯色草皮</option></select></label><label>直播背景效果<select name="backgroundEffect"><option value="none" ${stadium.backgroundEffect !== "meteor" ? "selected" : ""}>无背景效果</option>${meteorOption}</select></label><button class="button primary" type="submit">保存球场外观</button></form>${stadium.nameLocked ? `<p class="club-contract-lock">冠名合同生效中，主场名称锁定为 ${escapeHtml(stadium.displayName)}</p>` : ""}<footer><div><small>当前容量 · 上座率 ${Math.round(Number(stadium.attendanceRate ?? .82) * 100)}%</small><strong>${stadium.capacity.toLocaleString("zh-CN")} 座</strong></div>${next ? `<button class="button secondary" type="button" data-club-stadium-expand>增加 5,000 座<br><small>${next.cost.toLocaleString("zh-CN")} 金币 · 升至 ${next.capacity.toLocaleString("zh-CN")}</small></button>` : `<b>已达到最高容量</b>`}</footer></article>
-      <article class="club-management-card sponsor-management"><header><span>02</span><div><small>COMMERCIAL</small><h2>赞助商管理</h2></div><b class="${activeContracts.length ? "is-active" : ""}">${activeContracts.length} 份生效 · ${pendingOffers.length} 份待处理</b></header><section class="club-sponsor-section"><h3>待处理报价</h3><div class="club-sponsor-offers">${offersMarkup}</div></section><section class="club-sponsor-section"><h3>生效中的合同</h3><div class="club-active-contracts">${activeMarkup}</div></section><p class="club-sponsor-rules">普通赞助最多同时 3 家；球场冠名与球队冠名分别最多 1 家。报价只会在正式赛事结束后随机送达。</p></article>
+      <article class="club-management-card stadium-management"><header><span>01</span><div><small>HOME GROUND</small><h2>球场管理</h2></div><b>${escapeHtml(stadium.displayName)}</b></header><form data-club-stadium-form><label class="club-wide-field">主场名称<input name="name" maxlength="30" value="${escapeHtml(stadium.name)}" ${stadium.nameLocked ? "disabled" : ""}></label><label>看台样式<select name="standStyle"><option value="none" ${stadium.standStyle === "none" ? "selected" : ""}>无看台效果</option><option value="classic" ${stadium.standStyle === "classic" ? "selected" : ""}>经典分层看台</option><option value="steep" ${stadium.standStyle === "steep" ? "selected" : ""}>陡峭压迫看台</option><option value="continuous" ${stadium.standStyle === "continuous" ? "selected" : ""}>连续环形看台</option></select></label><label>草皮样式<select name="pitchStyle"><option value="striped" ${stadium.pitchStyle === "striped" ? "selected" : ""}>纵向条纹</option><option value="checker" ${stadium.pitchStyle === "checker" ? "selected" : ""}>棋盘草纹</option><option value="plain" ${stadium.pitchStyle === "plain" ? "selected" : ""}>纯色草皮</option></select></label><label>直播背景效果<select name="backgroundEffect"><option value="none" ${stadium.backgroundEffect !== "meteor" ? "selected" : ""}>无背景效果</option>${meteorOption}</select></label><button class="button primary" type="submit">保存球场外观</button></form>${stadium.nameLocked ? `<p class="club-contract-lock">冠名合同生效中，主场名称锁定为 ${escapeHtml(stadium.displayName)}</p>` : ""}<footer><div><small>近五轮联赛上座率 · 主场票价 ${stadium.ticketUnitPrice} 金币/座</small><strong>${Math.round(stadium.attendanceRate * 100)}%</strong></div><div><small>预计首发工资 · 每场</small><strong>${stadium.estimatedMatchWage.toLocaleString("zh-CN")} 金币</strong><small>联赛满季约 ${stadium.estimatedSeasonWage.toLocaleString("zh-CN")} 金币</small></div></footer></article>
+      <article class="club-management-card sponsor-management"><header><span>02</span><div><small>COMMERCIAL · ${divisionBadgeText}</small><h2>赞助商管理</h2></div><b class="${activeContracts.length ? "is-active" : ""}">${activeContracts.length} 份生效 · ${pendingOffers.length} 份待处理</b></header><div class="sponsor-pitch-bar"><div><strong>主动商业招商</strong><small>消耗 ${Number(pitchInfo.cost).toLocaleString("zh-CN")} 金币，按当前联赛与排名最多获得 2 份新报价（本季剩余 ${pitchInfo.remaining}/${pitchInfo.limit} 次）</small></div><button class="button primary sponsor-mini-btn" type="button" data-club-sponsor-pitch ${pitchInfo.slotsFull || pitchInfo.remaining <= 0 || pendingOffers.length >= 5 ? "disabled" : ""}>${pitchInfo.slotsFull ? "赞助席位已满" : `发起招商 (${Number(pitchInfo.cost).toLocaleString("zh-CN")})`}</button></div><section class="club-sponsor-section"><h3>待处理报价</h3><div class="club-sponsor-offers">${offersMarkup}</div></section><section class="club-sponsor-section"><h3>生效中的合同</h3>${activeMarkup}</section><p class="club-sponsor-rules">普通赞助最多 3 家，球场/球队冠名各 1 家（球场冠名需黄超前 6 / 黄冠前 3，球队冠名需黄超前 3 / 黄冠第 1，均需本季联赛完赛满 3 轮）。黄冠池含 T1 与满 3 轮前 3 解锁的 T2（冠军杯 8 强破格遇 T3）；黄超享 T2、满 3 轮前 5 解锁 T3、前 2 或冠军杯 4 强解锁 T4。待处理报价保留 3 轮联赛，逾期未签约自动失效。</p></article>
     </div>
   </section>`;
 }
 function leagueClubMarkup() {
   const content = leagueClubPage === "honorRoom" ? leagueHonorRoomMarkup() : leagueClubConstructionMarkup();
-  return `<section class="league-club-page"><header class="league-club-header"><div><small>THE CLUB</small><h1>${escapeHtml(league.ownTeam?.name ?? "俱乐部")}</h1></div><nav><button type="button" class="${leagueClubPage === "construction" ? "active" : ""}" data-club-page="construction">球队建设</button><button type="button" class="${leagueClubPage === "honorRoom" ? "active" : ""}" data-club-page="honorRoom">荣誉室</button></nav></header>${content}</section>`;
+  const badge = clubPendingSponsorBadge();
+  const badgeHtml = badge ? `<span class="club-tab-badge${badge.urgent ? " is-urgent" : ""}" title="${badge.urgent ? "有赞助报价即将失效" : "待处理赞助报价"}">${badge.count}</span>` : "";
+  return `<section class="league-club-page"><header class="league-club-header"><div><small>THE CLUB</small><h1>${escapeHtml(league.ownTeam?.name ?? "俱乐部")}</h1></div><nav><button type="button" class="${leagueClubPage === "construction" ? "active" : ""}" data-club-page="construction">球队建设${badgeHtml}</button><button type="button" class="${leagueClubPage === "honorRoom" ? "active" : ""}" data-club-page="honorRoom">荣誉室</button></nav></header>${content}</section>`;
 }
 
 function leagueSidebarMarkup() {
@@ -6194,6 +7432,11 @@ function syncLeagueNavBadge(button, selector, markup) {
   else button.insertAdjacentHTML("beforeend", markup);
 }
 
+function refreshLeagueInboxBadge(shell) {
+  const inboxButton = shell.querySelector('.league-nav [data-league-tab="inbox"]');
+  syncLeagueNavBadge(inboxButton, ":scope > .nav-count", league.inboxUnreadCount ? `<span class="nav-count">${league.inboxUnreadCount}</span>` : "");
+}
+
 function syncLeagueShellChrome() {
   const shell = app.querySelector(":scope > .league-shell");
   const layout = shell?.querySelector(":scope > .league-main-layout");
@@ -6214,13 +7457,15 @@ function syncLeagueShellChrome() {
   const bottom=shell.querySelector('.yffm-bottom-nav');
   if(bottom)patchHtmlElement(bottom,clubMobileNavMarkup(leagueTab));
   shell.querySelectorAll('.league-nav [data-league-tab]').forEach(b=>{if(b.dataset.leagueTab===leagueTab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
-  const inboxButton = shell.querySelector('[data-league-tab="inbox"]');
-  syncLeagueNavBadge(inboxButton, ":scope > .nav-count", league.inboxUnreadCount ? `<span class="nav-count">${league.inboxUnreadCount}</span>` : "");
+  refreshLeagueInboxBadge(shell);
   const growthButton = shell.querySelector('[data-league-tab="x-growth"]');
   const xGrowthPoints = Number(league.xGrowth?.points ?? 0);
   syncLeagueNavBadge(growthButton, ':scope > span[title="可用加成点数"]', xGrowthPoints > 0 ? `<span title="可用加成点数">${xGrowthPoints}</span>` : "");
   const televisionButton = shell.querySelector('[data-league-tab="television"]');
   syncLeagueNavBadge(televisionButton, ":scope > .league-nav-live-badge", hasLiveLeagueBroadcast() ? `<span class="league-nav-live-badge">LIVE</span>` : "");
+  const clubButton = shell.querySelector('[data-league-tab="club"]');
+  const sponsorBadge = clubPendingSponsorBadge();
+  syncLeagueNavBadge(clubButton, ":scope > .nav-count-sponsor", sponsorBadge ? `<span class="nav-count nav-count-sponsor${sponsorBadge.urgent ? " is-urgent" : ""}" title="${sponsorBadge.urgent ? "有赞助报价仅剩 1 轮即将失效" : "待处理赞助报价"}">${sponsorBadge.count}</span>` : "");
   return true;
 }
 
@@ -6245,11 +7490,14 @@ function syncLeagueInteractionFeedback() {
 }
 
 function renderLeague() {
+  unmountHome?.(); unmountHome = null;
+  if (leagueTab !== "overview" || !league?.ownTeam || league.draft) homeEditor = null;
   inboxReadSync.reconcile();
   if (leagueTab !== 'enhancement') enhancementPresentation.skip();
   if (!X_PLAYER_FEATURE_ENABLED && leagueTab === "x-growth") leagueTab = "overview";
   if (leagueTacticalShapePreviewPlaying) stopLeagueTacticalShapePreview();
   if (leagueTab === "review") leagueTab = "overview";
+  if (leagueTab === "backpack" && league?.s4Packs?.offer) leagueBackpackPage = "packs";
   const inboxScrollTop = leagueTab === "inbox"
     ? app.querySelector("[data-league-mail-scroll]")?.scrollTop
     : undefined;
@@ -6264,9 +7512,20 @@ function renderLeague() {
     app.innerHTML = leagueDraftMarkup();
     batchRevealController.mount(app.querySelector(".batch-draft"));
   }
-  else if (!league.ownTeam) app.innerHTML = leagueJoinMarkup();
+  else if (!league.ownTeam) {
+    const previous = app.querySelector("#league-create-team-form");
+    const values = previous && new FormData(previous);
+    app.innerHTML = leagueJoinMarkup();
+    const form = app.querySelector("#league-create-team-form");
+    if (form) {
+      values?.forEach((value,key) => { form.elements.namedItem(key).value = value; });
+      syncLeagueJoinPreview(form);
+      form.addEventListener("input", () => syncLeagueJoinPreview(form));
+      form.addEventListener("change", () => syncLeagueJoinPreview(form));
+    }
+  }
   else {
-    const content = leagueTab === "club-history" ? '<div data-club-history-page></div>' : leagueTab === "cup" ? leagueCupOverviewMarkup() : leagueTab === "seasonFinal" ? seasonFinalTournamentMarkup() : leagueTab === "predictions" ? leaguePredictionsMarkup() : leagueTab === "schedule" ? leagueScheduleMarkup() : leagueTab === "squad" ? leagueSquadMarkup() : leagueTab === "coach" ? leagueCoachMarkup() : leagueTab === "inbox" ? leagueInboxMarkup() : leagueTab === "backpack" ? leagueBackpackMarkup() : leagueTab === "enhancement" ? leagueEnhancementMarkup() : leagueTab === "x-growth" ? leagueXGrowthMarkup() : leagueTab === "television" ? broadcastListMarkup(true) : leagueTab === "stats" ? leagueStatsMarkup() : leagueTab === "players" ? leaguePlayerInfoMarkup() : leagueTab === "club" ? leagueClubMarkup() : leagueTab === "market" ? leagueMarketMarkup() : leagueTab === "shop" ? leagueShopMarkup() : leagueOverviewMarkup();
+    const content = leagueTab === "club-history" ? '<div data-club-history-page></div>' : leagueTab === "cup" ? leagueCupOverviewMarkup() : leagueTab === "seasonFinal" ? seasonFinalTournamentMarkup() : leagueTab === "predictions" ? leaguePredictionsMarkup() : leagueTab === "schedule" ? leagueScheduleMarkup() : leagueTab === "squad" ? leagueSquadMarkup() : leagueTab === "coach" ? leagueCoachMarkup() : leagueTab === "inbox" ? leagueInboxMarkup() : leagueTab === "backpack" ? leagueBackpackMarkup() : leagueTab === "cards" ? `<div class="league-backpack">${leagueBackpackCardSectionMarkup()}</div>` : leagueTab === "enhancement" ? leagueEnhancementMarkup() : leagueTab === "x-growth" ? leagueXGrowthMarkup() : leagueTab === "television" ? broadcastListMarkup(true) : leagueTab === "stats" ? leagueStatsMarkup() : leagueTab === "players" ? leaguePlayerInfoMarkup() : leagueTab === "club" ? leagueClubMarkup() : leagueTab === "market" ? leagueMarketMarkup() : leagueTab === "loan" ? leagueLoanMarketMarkup() : leagueTab === "shop" ? leagueShopMarkup() : leagueOverviewMarkup();
     const pageContent = app.querySelector(":scope > .league-shell > .league-main-layout > .yffm-workspace > .league-page-content");
     const unchangedSquad = pageContent && renderedLeagueTab === leagueTab && leagueTab === "squad"
       && htmlChildrenMatch(pageContent, content);
@@ -6293,10 +7552,17 @@ function renderLeague() {
     mountClubHistory();
     if (leagueTab === "x-growth" && league.xGrowth) document.querySelector(".x-growth-hero")?.insertAdjacentHTML("afterend", leagueXGrowthResetMarkup(league.xGrowth));
     if (leagueTab === "squad" && !unchangedSquad) bindLeagueSquad();
-    tacticalOutlook.mount(leagueTab === "squad" ? document.querySelector("[data-tactical-outlook]") : null);
+    if (leagueTab === "cards" || leagueTab === "backpack") bindLeagueMagnetTooltips();
+    const radarContext = leagueTab === "squad" ? leagueTacticalOutlookContext() : null;
+    rememberMovementBaseline(radarContext);
+    syncTeamRadar(radarContext);
     tacticalWorkspaceLayout.mount(leagueTab === "squad" ? document.querySelector("#league-squad-form") : null);
     if(leagueTab==='squad')markReviewPlayer();
-    if (leagueTab === "overview") void loadHomeMatchSummary();
+    if (leagueTab === "overview") {
+      unmountHome = mountHomeSurface(app.querySelector(".club-home"),homeEditor);
+      void loadHomeMatchSummary();
+      if (!homeEditor && !league.shop?.offer && !league.s4Packs?.offer && !document.querySelector("#league-dialog-overlay")) maybeOpenSeasonRecapModal(league, seasonRecapHooks());
+    }
     if (leagueTab === "television") refreshBroadcasts();
     if (leagueTab === "schedule") {
       updateLeagueScheduleClock();
@@ -6313,13 +7579,32 @@ function renderLeague() {
   syncLeagueInteractionFeedback();
 }
 
+function setPackChoiceModal(active) {
+  app.inert = active;
+  document.querySelector(".topbar").inert = active;
+}
+
+function lockPackChoice(overlay) {
+  setPackChoiceModal(true);
+  const dialog = overlay.querySelector(".league-dialog");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.tabIndex = -1;
+  dialog.focus({ preventScroll:true });
+}
+
 function closeLeagueDialog() {
+  if (document.querySelector("[data-s4-pack-choice-dialog]")) setPackChoiceModal(false);
   historyKeyPlays.reset();
   const wasGameSettings = Boolean(document.querySelector('.game-settings-dialog'));
   leaguePackOpeningEffects?.destroy();
   leaguePackOpeningEffects = null;
   document.querySelector("#league-dialog-overlay")?.remove();
   if (wasGameSettings) (document.querySelector("[data-league-game-settings]") ?? gameSettingsButton).focus();
+}
+
+function seasonRecapHooks() {
+  return { openLeagueDialog, closeLeagueDialog, navigateTab(tab) { leagueTab = tab; renderLeague(); } };
 }
 
 function openLeagueDialog(content, className = "", { dismissOnBackdrop = true } = {}) {
@@ -6343,8 +7628,9 @@ function openS4PackChoiceDialog(offer) {
       `<button type="button" class="button primary" data-s4-pack-choice="${pool}" data-s4-offer-id="${escapeHtml(offer.id)}">${name}</button>`
     ).join("");
     const progress = offer.batchTotal ? ` · 第 ${offer.batchIndex}/${offer.batchTotal} 份` : "";
-    const overlay = openLeagueDialog(`<header><h2>私有池位置自选礼包${progress}</h2><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div class="league-confirm-body"><p>${choices ? "选择位置后，从你拥有所有权的该位置球员中等概率获得一张 +0 卡。" : "当前没有可选位置，获得球员所有权后可继续开启。"}</p><div>${choices}<button type="button" class="button secondary" data-s4-pack-choice="defer" data-s4-offer-id="${escapeHtml(offer.id)}">放回背包</button></div></div>`, "league-confirm-dialog");
+    const overlay = openLeagueDialog(`<header><h2>私有池位置自选礼包${progress}</h2></header><div class="league-confirm-body"><p>${choices ? "选择位置后，从你拥有所有权的该位置球员中等概率获得一张 +0 卡。" : "当前没有可选位置，获得球员所有权后可继续开启。"}</p><div>${choices || `<button type="button" class="button secondary" data-s4-pack-choice="defer" data-s4-offer-id="${escapeHtml(offer.id)}">放回背包</button>`}</div></div>`, "league-confirm-dialog", { dismissOnBackdrop:false });
     overlay.querySelector(".league-dialog").dataset.s4PackChoiceDialog = offer.id;
+    lockPackChoice(overlay);
     overlay.querySelectorAll("[data-s4-pack-choice]").forEach(button => { button.onclick = () => void chooseS4PackCard(button); });
     return;
   }
@@ -6364,23 +7650,95 @@ function openS4PackChoiceDialog(offer) {
     return;
   }
   const designated = offer.choiceMode === "all";
-  const title = designated ? offer.packType === "admin-private-choice-plus3" ? "私有池指定球员+3礼包" : `指定传奇球员卡+${offer.packType.endsWith("plus2") ? "2" : "1"}礼包` : offer.kind === "legend" ? "传奇随机卡包" : "公共池随机礼包";
+  const isBatch = Number(offer.batchTotal ?? 0) > 1;
+  const title = designated ? offer.packType === "admin-private-choice-plus3" ? "私有池指定球员+3礼包" : `指定传奇球员卡+${offer.packType.endsWith("plus2") ? "2" : "1"}礼包` : offer.kind === "china" ? "中国球员包" : offer.kind === "legend" ? "传奇随机卡包" : "公共池随机礼包";
   const progress = offer.batchTotal ? `<b class="backpack-batch-progress">第 ${offer.batchIndex}/${offer.batchTotal} 份</b>` : "";
-  const note = designated ? "从全部可用球员中选择一名，确认后立即获得指定强化等级的球员卡。" : offer.batchTotal ? "选择一名球员后，将自动展示下一份礼包。" : "从三张悬浮卡牌中选择一名球员。";
+  const highestGrade = offer.players.some(p => p.grade === "S") ? "s" : offer.players.some(p => p.grade === "A") ? "a" : "b";
   const previousContext = leaguePackOpeningContext;
   leaguePackOpeningContext = { packType:offer.packType, packName:previousContext?.packType === offer.packType ? previousContext.packName : title };
   const overlay = leaguePackOpeningScene();
-  overlay.querySelector('[data-pack-opening-header]').innerHTML = leaguePackOpeningHeader(title, "选择一名球员完成开包；名单已满时可先清理球员卡。", progress);
+  overlay.dataset.packTier = highestGrade;
+  overlay.classList.remove("is-bursting");
+  void overlay.offsetWidth;
+  overlay.classList.add("is-bursting");
+  overlay.querySelector('[data-pack-opening-header]').innerHTML = leaguePackOpeningHeader(title, "选定球员后即可完成开包。", progress, true);
   const cards = offer.players.map((player, index) => {
-    const owned = league.ownTeam?.roster?.find(item => item.id === player.id)?.cards?.length ?? 0;
-    return `<article class="inventory-choice-card" data-pack-player-id="${escapeHtml(player.id)}" style="--reveal-index:${index}">${s4PlayerCardMarkup(player, { lazyImage:designated, attributes:`data-s4-pack-choice="${escapeHtml(player.id)}" data-s4-offer-id="${escapeHtml(offer.id)}"` })}<p class="inventory-owned-status">${owned ? `当前持有 ${owned} 张` : "尚未持有"}</p></article>`;
+    const rosterEntry = league.ownTeam?.roster?.find(item => item.id === player.id);
+    const owned = rosterEntry?.cards?.length ?? 0;
+    const maxUpg = owned ? Math.max(0, ...(rosterEntry.cards ?? []).map(c => Number(c.upgradeLevel ?? 0))) : 0;
+    const statusCls = owned ? "is-owned" : "is-new";
+    const statusLabel = owned ? `已有 +${maxUpg} · ${owned}张` : "NEW · 未持有";
+    const searchMeta = `${player.name ?? ""} ${player.club ?? ""} ${player.nationality ?? ""}`.toLocaleLowerCase("zh-CN");
+    return `<article class="inventory-choice-card grade-${String(player.grade ?? "B").toLowerCase()}" data-pack-player-id="${escapeHtml(player.id)}" data-pack-player-name="${escapeHtml(player.name ?? "")}" data-pack-pool="${escapeHtml(player.pool ?? "")}" data-pack-search="${escapeHtml(searchMeta)}" style="--reveal-index:${index}">${s4PlayerCardMarkup(player, { lazyImage:designated, attributes:`data-s4-pack-choice="${escapeHtml(player.id)}" data-s4-offer-id="${escapeHtml(offer.id)}"` })}<p class="inventory-owned-status"><span class="inventory-owned-pill ${statusCls}">${statusLabel}</span></p></article>`;
   }).join("");
-  overlay.querySelector('[data-pack-opening-content]').innerHTML = `<div class="inventory-choice-grid ${designated ? 'is-designated' : ''}" data-choice-count="${offer.players.length}">${cards}</div>`;
-  overlay.querySelector('[data-pack-opening-actions]').innerHTML = `<p>${escapeHtml(note)}</p><div><button type="button" data-s4-pack-manage-roster>先去球员卡管理</button></div>`;
+  const designatedTools = designated ? `<div class="pack-designated-tools"><input type="search" data-pack-designated-search placeholder="搜索球员或俱乐部…"><div class="pack-designated-pos"><button type="button" class="is-active" data-pack-designated-pos="ALL">全部</button><button type="button" data-pack-designated-pos="ATT">前场</button><button type="button" data-pack-designated-pos="MID">中场</button><button type="button" data-pack-designated-pos="DEF">后场</button><button type="button" data-pack-designated-pos="GK">门将</button></div></div>` : "";
+  overlay.querySelector('[data-pack-opening-content]').innerHTML = `<div class="pack-choice-stage">${designatedTools}<div class="inventory-choice-grid ${designated ? 'is-designated' : ''}" data-choice-count="${offer.players.length}">${cards}</div>${designated ? '<p data-pack-filter-empty role="status" hidden>没有符合条件的球员</p>' : ''}</div>`;
+  const confirmBtnHtml = !isBatch ? `<button type="button" class="pack-confirm-pick-btn" data-pack-confirm-pick disabled>请先选择球员</button>` : "";
+  overlay.querySelector('[data-pack-opening-actions]').innerHTML = `<div>${confirmBtnHtml}</div>`;
   overlay.querySelector(".league-dialog").dataset.s4PackChoiceDialog = offer.id;
+
+  lockPackChoice(overlay);
+  let previewSelectedId = null;
+  const confirmBtn = overlay.querySelector('[data-pack-confirm-pick]');
+  const updatePreviewSelection = (playerId) => {
+    previewSelectedId = playerId;
+    const allCards = [...overlay.querySelectorAll('.inventory-choice-card')];
+    let pickedName = "";
+    allCards.forEach((card) => {
+      const match = card.dataset.packPlayerId === String(playerId);
+      card.classList.toggle('is-pack-preview', match);
+      card.classList.toggle('is-pack-preview-muted', Boolean(playerId) && !match);
+      card.querySelector('[data-s4-pack-choice]').setAttribute('aria-pressed', String(match));
+      if (match) pickedName = card.dataset.packPlayerName || "";
+    });
+    if (confirmBtn) {
+      confirmBtn.disabled = !playerId;
+      confirmBtn.textContent = playerId ? `确认签下 ${pickedName}` : "请先选择球员";
+    }
+  };
+  if (confirmBtn) {
+    confirmBtn.onclick = (event) => {
+      event.stopPropagation();
+      if (!previewSelectedId) return;
+      const targetBtn = overlay.querySelector(`[data-s4-pack-choice="${CSS.escape(previewSelectedId)}"]`);
+      if (targetBtn) void chooseS4PackCard(targetBtn);
+    };
+  }
   overlay.querySelectorAll("[data-s4-pack-choice]").forEach((button) => {
-    button.onclick = (event) => { event.stopPropagation(); void chooseS4PackCard(button); };
+    button.onclick = (event) => {
+      event.stopPropagation();
+      if (isBatch) { void chooseS4PackCard(button); return; }
+      const pid = String(button.dataset.s4PackChoice ?? "");
+      if (previewSelectedId === pid) {
+        void chooseS4PackCard(button);
+      } else {
+        updatePreviewSelection(pid);
+      }
+    };
   });
+  if (designated) {
+    let activePos = "ALL";
+    const searchInput = overlay.querySelector('[data-pack-designated-search]');
+    const applyDesignatedFilter = () => {
+      const q = String(searchInput?.value ?? "").trim().toLocaleLowerCase("zh-CN");
+      overlay.querySelectorAll('.inventory-choice-card').forEach((card) => {
+        const matchQ = !q || (card.dataset.packSearch ?? "").includes(q);
+        const matchPos = activePos === "ALL" || card.dataset.packPool === activePos;
+        card.hidden = !(matchQ && matchPos);
+      });
+      if (overlay.querySelector('.inventory-choice-card.is-pack-preview[hidden]')) updatePreviewSelection(null);
+      overlay.querySelector('[data-pack-filter-empty]').hidden = Boolean(overlay.querySelector('.inventory-choice-card:not([hidden])'));
+    };
+    searchInput?.addEventListener("input", applyDesignatedFilter);
+    overlay.querySelectorAll('[data-pack-designated-pos]').forEach((btn) => {
+      btn.onclick = (event) => {
+        event.stopPropagation();
+        activePos = btn.dataset.packDesignatedPos || "ALL";
+        overlay.querySelectorAll('[data-pack-designated-pos]').forEach((b) => b.classList.toggle("is-active", b === btn));
+        applyDesignatedFilter();
+      };
+    });
+  }
   leaguePackOpeningEffects.reveal();
 }
 
@@ -6461,11 +7819,13 @@ function markReviewPlayer(focus=false){
   const note=document.createElement('div');
   note.className='review-board-note';note.dataset.reviewBoardNote='';
   note.innerHTML=`<strong>${escapeHtml(target.planLabel)} · ${escapeHtml(target.label)}</strong><p>${escapeHtml(target.boardNote)}</p>
-    <p>${escapeHtml(target.advice)}</p><button type="button" class="button secondary">查看预览对比</button>`;
-  note.querySelector('button').onclick=()=>{
-    const box=app.querySelector('[data-outlook-review]');
-    box?.scrollIntoView({block:'center'});box?.querySelector('button')?.focus({preventScroll:true});
+    <p>${escapeHtml(target.advice)}</p><button type="button" class="button secondary" data-review-movement>对比跑位轨迹</button>
+    <button type="button" class="button secondary" data-review-report>返回比赛证据</button>`;
+  note.querySelector('[data-review-movement]').onclick = () => {
+    const scenario = {pass:'attack', overlap:'attack', press:'defense', loss:'loss'}[target.checkId];
+    if (scenario) void requestLeagueTacticalShapePreview(scenario, {playerId:target.playerId});
   };
+  note.querySelector('[data-review-report]').onclick = () => openLeagueMatch(target.reportId, target.query);
   app.querySelector('.league-board-heading')?.append(note);
   if(focus){(magnet??note).scrollIntoView({block:'center'});magnet?.focus({preventScroll:true});}
 }
@@ -6493,7 +7853,7 @@ async function adjustFromReview(detail,params){
   Object.assign(target,{accountId:identity,teamId:team.id,preset,boardScheme:league.ownTeam.activeLineupSchemeId,query:params.toString(),
     boardNote:`${name} · ${place}。${schemeNote}：${scheme?.name??'当前方案'}。`});
   leagueReviewTarget=target;
-  tacticalOutlook.startReview(target);
+  rememberMovementBaseline(leagueTacticalOutlookContext(), true);
   markReviewPlayer(true);
 }
 
@@ -7154,7 +8514,8 @@ function matchPhaseLabel(match) {
 function matchEventMarkup(entry, keyed = false) {
   const marks = {spiritPossession:"请神",traitActivated:"特性",bondActive:"羁绊",captainBoost:"队长",offside:"越位",emergencyKeeper:"临时门将",attack:"推进",kickoff:"开球",addedTime:"补时",woodwork:"中框",secondBall:"二点球",foul:"犯规",shot:"射门", kickoff:"开",duel:"对抗",attack:"推进",counter:"反击",save:"扑救",miss:"射门",block:"封堵",tackle:"抢断",interception:"拦截",goal:"进球",keeperSpill:"黄油手",brawl:"群体冲突",matchInjury:"意外受伤",weatherInjury:"天气伤病",butterFingers:"黄油手",ownGoal:"乌龙球",superWorldie:"超级世界波",foul:"犯规",yellow:"黄牌",red:"红牌",injury:"伤退",substitution:"换人",lightning:"雷击",weather:"天气",blackWhistle:"争议判罚",corner:"角球",setPiece:"定位球",setPieceDuel:"争顶",clearance:"解围",penaltyAwarded:"点球",halftime:"半场",extra:"加时",extraTimeEnd:"加时结束",penaltyShootoutStart:"点球大战",penaltyShootoutEqualise:"人数调整",penaltyShootoutKick:"点球主罚",penalties:"点球结束",tactical:"战术",penalty:"点球",shootout:"点球大战",fulltime:"结束",abandoned:"终止" };
   const icons = { spiritPossession:"⚡",traitActivated:"✦",bondActive:"◈",captainBoost:"©",offside:"⚑",emergencyKeeper:"🧤",brawl:"!",keeperSpill:"🧤",woodwork:"◎",shot:"↗",save:"◆",yellow:"■",goal:"⚽",butterFingers:"🧤",ownGoal:"↩",superWorldie:"★",yellow:"■",red:"■",injury:"✚",substitution:"↔",lightning:"ϟ",weather:"≈",blackWhistle:"⚖",penaltyAwarded:"P",penalty:"P",shootout:"P",penaltyShootoutStart:"P",penaltyShootoutEqualise:"↔",penaltyShootoutKick:"P",penalties:"■",save:"◆",block:"◆",tackle:"◆",interception:"◆",setPiece:"◆",setPieceDuel:"◆",clearance:"◇",corner:"◇",miss:"○",tactical:"↔",halftime:"Ⅱ",extraTimeEnd:"Ⅱ",fulltime:"■",abandoned:"!" };
-  return `<details ${keyed === true && entry.id ? `data-render-key="${escapeHtml(entry.id)}"` : ""} class="match-event event-${entry.type} importance-${entry.importance}" ${entry.importance === "major" ? "open" : ""}><summary><b>${entry.minute}'</b><span class="event-icon" aria-hidden="true">${icons[entry.type] ?? "•"}</span><i>${marks[entry.type] ?? "动态"}</i><span>${escapeHtml(entry.text)}${entry.assistId ? `<mark class="assist-mark">助攻</mark>` : ""}</span></summary>${entry.detail ? `<p>${escapeHtml(entry.detail)}</p>` : ""}${Number.isFinite(entry.xg) ? `<small>xG ${entry.xg} <em class="yffm-estimate">估算</em></small>` : ""}</details>`;
+  const autoOpen = keyed !== true ? entry.importance === "major" : ["penaltyShootoutKick", "goal", "superWorldie", "ownGoal", "butterFingers", "penalty", "penaltyAwarded", "red", "brawl", "blackWhistle", "lightning", "spiritPossession"].includes(entry.type);
+  return `<details ${keyed === true && entry.id ? `data-render-key="${escapeHtml(entry.id)}"` : ""} class="match-event${entry.shotSequence ? " shot-sequence" : ""} event-${entry.type} importance-${entry.importance}" ${autoOpen ? "open" : ""}><summary><b>${entry.minute}'</b><span class="event-icon" aria-hidden="true">${icons[entry.type] ?? "•"}</span><i>${marks[entry.type] ?? "动态"}</i><span>${escapeHtml(entry.text)}${entry.assistId ? `<mark class="assist-mark">助攻</mark>` : ""}</span></summary>${entry.detail ? `<p>${escapeHtml(entry.detail)}</p>` : ""}${Number.isFinite(entry.xg) ? `<small>${entry.shotSequence ? "末次射门 " : ""}xG ${entry.xg} <em class="yffm-estimate">估算</em></small>` : ""}</details>`;
 }
 
 function liveStatusMarkers(player) {
@@ -7518,8 +8879,8 @@ function renderReport() {
   const rivalRematchReady = Boolean(room.rematchReady?.[room.viewerIndex === 0 ? 1 : 0]);
   const rematchText = ownRematchReady ? (rivalRematchReady ? (firstTournamentLeg ? "正在进入第二回合" : "正在重新开局") : "已确认，等待好友") : (rivalRematchReady ? (firstTournamentLeg ? "好友已准备，进入第二回合" : "好友已确认，再来一局") : (firstTournamentLeg ? "准备第二回合" : "再来一局"));
   const exportContent = exportedLineupCode ? `<div class="seed-result"><textarea id="exported-lineup-code" readonly>${escapeHtml(exportedLineupCode)}</textarea><button class="button primary" id="copy-lineup-seed">复制阵容码</button></div>` : `<button class="button export-lineup-button" id="export-lineup">导出我的阵容</button>`;
-  app.innerHTML = `<section class="report-screen"><header class="report-hero"><h1>${winner}</h1><div class="report-score"><span>${escapeHtml(report.teams[0].name)}</span><b>${report.score[0]} : ${report.score[1]}</b><span>${escapeHtml(report.teams[1].name)}</span></div>${report.penalties ? `<p>点球 ${report.penalties[0]} : ${report.penalties[1]}</p>` : ""}<small>${escapeHtml(report.weather.name)} · ${report.teams[0].activeCount} 对 ${report.teams[1].activeCount} 人</small><button class="button primary rematch-button" id="rematch" ${ownRematchReady ? "disabled" : ""}>${rematchText}</button></header><section class="lineup-export-panel"><h2>保存本场阵容</h2>${exportContent}</section><div class="report-grid"><section class="report-panel"><h2>比赛统计</h2>${matchStatsMarkup(report)}</section><section class="report-panel"><h2>重要事件</h2><div class="report-events">${report.importantEvents.map(matchEventMarkup).join("")}</div></section></div>${report.teams.map((team,index) => `<section class="player-report"><header><h2>${escapeHtml(team.name)}${team.importedLineup ? `<span class="lineup-origin-badge">自带阵容</span>` : ""}</h2><strong>${team.formation} · ${index === room.viewerIndex ? `${TACTICS[team.tactic]} · ${STYLES[team.style]} · 主攻${FOCUSES[team.attackFocus]} · 主守${FOCUSES[team.defenseFocus]}` : "战术保密"}</strong></header><div class="table-wrap"><table><thead><tr><th>球员</th><th>评分</th><th>体能</th><th>进球</th><th>助攻</th><th>射正</th><th>抢断</th><th>拦截</th><th>解围</th><th>封堵</th><th>压迫成功</th><th>扑救</th></tr></thead><tbody>${reportPlayerRows(team)}</tbody></table></div></section>`).join("")}</section>`;
-  const timeline = report.importantEvents.length ? report.importantEvents.map(entry => reportTimelineItem(entry)).join("") : `<p class="history-empty">本场没有需要特别记录的事件。</p>`;
+  app.innerHTML = `<section class="report-screen"><header class="report-hero"><h1>${winner}</h1><div class="report-score"><span>${escapeHtml(report.teams[0].name)}</span><b>${report.score[0]} : ${report.score[1]}</b><span>${escapeHtml(report.teams[1].name)}</span></div>${report.penalties ? `<p>点球 ${report.penalties[0]} : ${report.penalties[1]}</p>` : ""}<small>${escapeHtml(report.weather.name)} · ${report.teams[0].activeCount} 对 ${report.teams[1].activeCount} 人</small><button class="button primary rematch-button" id="rematch" ${ownRematchReady ? "disabled" : ""}>${rematchText}</button></header><section class="lineup-export-panel"><h2>保存本场阵容</h2>${exportContent}</section><div class="report-grid"><section class="report-panel"><h2>比赛统计</h2>${matchStatsMarkup(report)}</section><section class="report-panel"><h2>重要事件</h2><div class="report-events">${broadcastCommentaryRows(report.importantEvents).map(matchEventMarkup).join("")}</div></section></div>${report.teams.map((team,index) => `<section class="player-report"><header><h2>${escapeHtml(team.name)}${team.importedLineup ? `<span class="lineup-origin-badge">自带阵容</span>` : ""}</h2><strong>${team.formation} · ${index === room.viewerIndex ? `${TACTICS[team.tactic]} · ${STYLES[team.style]} · 主攻${FOCUSES[team.attackFocus]} · 主守${FOCUSES[team.defenseFocus]}` : "战术保密"}</strong></header><div class="table-wrap"><table><thead><tr><th>球员</th><th>评分</th><th>体能</th><th>进球</th><th>助攻</th><th>射正</th><th>抢断</th><th>拦截</th><th>解围</th><th>封堵</th><th>压迫成功</th><th>扑救</th></tr></thead><tbody>${reportPlayerRows(team)}</tbody></table></div></section>`).join("")}</section>`;
+  const timeline = report.importantEvents.length ? broadcastCommentaryRows(report.importantEvents).map(entry => reportTimelineItem(entry)).join("") : `<p class="history-empty">本场没有需要特别记录的事件。</p>`;
   app.innerHTML = `<section class="report-screen"><header class="report-hero compact-report-hero"><h1>${winner}</h1><div class="report-score"><span>${escapeHtml(report.teams[0].name)}</span><b>${displayScore[0]} : ${displayScore[1]}</b><span>${escapeHtml(report.teams[1].name)}</span></div>${report.aggregateBaseScore ? `<p>首回合 ${report.aggregateBaseScore[0]} : ${report.aggregateBaseScore[1]} · 次回合 ${report.score[0]} : ${report.score[1]}</p>` : ""}${report.penalties ? `<p>点球 ${report.penalties[0]} : ${report.penalties[1]}</p>` : ""}<small>${weatherIcon(report.weather)} ${escapeHtml(report.weather.name)} · ${report.teams[0].activeCount} 对 ${report.teams[1].activeCount} 人</small><button class="button primary rematch-button" id="rematch" ${ownRematchReady ? "disabled" : ""}>${rematchText}</button></header><div class="report-story-layout"><section class="report-panel timeline-panel"><h2>比赛时间轴</h2><div class="match-timeline">${timeline}</div></section><section class="report-panel compact-stats-panel"><h2>比赛统计</h2>${matchStatsMarkup(report)}</section></div><div class="team-highlights-grid">${report.teams.map(teamHighlightsMarkup).join("")}</div><section class="lineup-export-panel compact-export-panel"><h2>保存本场阵容</h2>${exportContent}</section></section>`;
   document.querySelector(".compact-report-hero>small")?.insertAdjacentHTML("beforeend", ` · ⚖ ${escapeHtml(refereeText(report.referee))}${report.blackWhistle ? " · 本场出现争议判罚" : ""}`);
   document.querySelector("#rematch")?.insertAdjacentHTML("afterend", `<button class="button secondary return-main-button" id="return-main">返回主菜单</button>`);
@@ -7747,13 +9108,14 @@ function assignLeagueEnhancementCard(cardId, slot = null) {
     if (main?.card.id === cardId) return showToast("主卡和副卡不能是同一张卡");
     if (entry.player.xPlayer) return showToast("X级球员只能作为强化主卡");
     if (entry.card.ownershipAnchorRequired) return showToast("这是该球员所有权的最后一张锚点卡，只能作为主卡");
-    if (main && (main.player.xPlayer ? main.player.role !== entry.player.role : main.player.id !== entry.player.id)) return showToast(main.player.xPlayer ? "副卡必须与X级主卡位置相同" : "副卡必须是同名球员卡");
+    if (main && !matchesEnhancementMaterial(main.player, entry.player)) return showToast(main.player.xPlayer ? "副卡必须与X级主卡位置相同" : "副卡必须是同名球员卡");
     leagueEnhancementMaterialCardId = cardId;
   } else {
     if (leagueEnhancementMaterialCardId === cardId) leagueEnhancementMaterialCardId = null;
+    if (leagueEnhancementMainCardId !== cardId) materialFilters = {search:"", position:"ALL", upgrade:"ALL"};
     leagueEnhancementMainCardId = cardId;
     const material = leagueEnhancementCardEntry(leagueEnhancementMaterialCardId);
-    if (material && (material.player.xPlayer || (entry.player.xPlayer ? entry.player.role !== material.player.role : entry.player.id !== material.player.id))) leagueEnhancementMaterialCardId = null;
+    if (material && !matchesEnhancementMaterial(entry.player, material.player)) leagueEnhancementMaterialCardId = null;
   }
   leagueEnhancementResult = null;
   leagueEnhancementTraitSelectionOpen = false;
@@ -7806,7 +9168,7 @@ function returnLeagueEnhancementResultToWarehouse(cardId) {
 
 function leagueEnhancementRevealDelay(afterLevel) {
   const level = Number(afterLevel ?? 0);
-  if (level < 4) return 420;
+  if (level < 4) return 900; // Allow a full 720 ms classic scan before revealing the card.
   return 1440 + Math.min(4, level - 4) * 360;
 }
 
@@ -7827,6 +9189,7 @@ function applyLeagueEnhancementTraitMutation(mutation) {
     enhancement:{ ...league.enhancement, history:mutation.enhancementHistory ?? league.enhancement?.history ?? [], traitOffer:null },
     enhancementTraitResult:chosen,
   };
+  applyLeagueMutationDeltas(mutation);
   return chosen;
 }
 
@@ -7847,6 +9210,25 @@ function recoverPendingLeagueEnhancementResult() {
   };
 }
 
+function enhancementMeteorMarkup() {
+  return Array.from({ length:48 }, (_, index) => {
+    const startX = (index * 47) % 142 - 21;
+    const startY = (index * 31) % 136 - 52;
+    const delay = -((index * 37) % 120) / 10;
+    const duration = 2.5 + (index % 7) * .3;
+    const length = 62 + (index % 6) * 22;
+    return `<i style="--meteor-x:${startX}vw;--meteor-y:${startY}vh;--meteor-delay:${delay}s;--meteor-duration:${duration}s;--meteor-length:${length}px;--meteor-opacity:${.38 + index % 5 * .12}"></i>`;
+  }).join("");
+}
+
+function enhancementTraitCardsMarkup(traits) {
+  const traitRoleLabels = { ANY:"全位置", ATT:"前场", MID:"中场", DEF:"后场", GK:"门将" };
+  return traits.map((trait, index) => {
+    const roles = (trait.eligibleRoleGroups ?? ["ANY"]).map((role) => traitRoleLabels[role] ?? role).join(" · ");
+    return `<button type="button" class="enhancement-celebration-trait tone-${index + 1}" style="--trait-index:${index}" data-celebration-trait="${escapeHtml(trait.id)}"><span>0${index + 1}</span><i></i><h3>${escapeHtml(trait.name)}</h3><p>${escapeHtml(trait.summary ?? "特性效果由联赛后台配置。")}</p><b>${escapeHtml(roles)}</b><strong>选择并绑定</strong></button>`;
+  }).join("");
+}
+
 function showLeagueEnhancementCelebration(result) {
   const level = Number(result?.afterLevel ?? 0);
   if (!result?.success || level < 4) return;
@@ -7855,21 +9237,10 @@ function showLeagueEnhancementCelebration(result) {
   celebration.className = `enhancement-celebration ${level >= 8 ? "is-max" : "is-high"}`;
   celebration.setAttribute("role", "status");
   celebration.setAttribute("aria-live", "polite");
-  const meteors = Array.from({ length:48 }, (_, index) => {
-    const startX = (index * 47) % 142 - 21;
-    const startY = (index * 31) % 136 - 52;
-    const delay = -((index * 37) % 120) / 10;
-    const duration = 2.5 + (index % 7) * .3;
-    const length = 62 + (index % 6) * 22;
-    return `<i style="--meteor-x:${startX}vw;--meteor-y:${startY}vh;--meteor-delay:${delay}s;--meteor-duration:${duration}s;--meteor-length:${length}px;--meteor-opacity:${.38 + index % 5 * .12}"></i>`;
-  }).join("");
+  const meteors = enhancementMeteorMarkup();
   const cardMarkup = s4PlayerCardMarkup(result.player, { card:result.card });
   const traitOffer = result.traitOffer ?? null;
-  const traitRoleLabels = { ANY:"全位置", ATT:"前场", MID:"中场", DEF:"后场", GK:"门将" };
-  const traitCards = traitOffer ? traitOffer.traits.map((trait, index) => {
-    const roles = (trait.eligibleRoleGroups ?? ["ANY"]).map((role) => traitRoleLabels[role] ?? role).join(" · ");
-    return `<button type="button" class="enhancement-celebration-trait tone-${index + 1}" style="--trait-index:${index}" data-celebration-trait="${escapeHtml(trait.id)}"><span>0${index + 1}</span><i></i><h3>${escapeHtml(trait.name)}</h3><p>${escapeHtml(trait.summary ?? "特性效果由联赛后台配置。")}</p><b>${escapeHtml(roles)}</b><strong>选择并绑定</strong></button>`;
-  }).join("") : "";
+  const traitCards = traitOffer ? enhancementTraitCardsMarkup(traitOffer.traits) : "";
   const bindButton = traitOffer ? `<button type="button" class="enhancement-celebration-bind" data-celebration-bind><span>✦</span><b>绑定强化特性</b><small>从三张特性卡中选择一张</small></button>` : "";
   celebration.innerHTML = `<div class="enhancement-celebration-aurora"></div><div class="enhancement-celebration-meteors">${meteors}</div><div class="enhancement-celebration-flare"></div><div class="enhancement-celebration-stage"><small>${level >= 8 ? "ULTIMATE ENHANCEMENT" : "ENHANCEMENT SUCCESS"}</small><div class="enhancement-celebration-card"><div class="enhancement-celebration-card-glint"></div>${cardMarkup}</div><h2>${escapeHtml(result.player?.name ?? "球员")} 强化成功</h2>${bindButton}</div>${traitOffer ? `<section class="enhancement-celebration-traits"><header><small>SELECT ONE TRAIT</small><h2>选择强化特性</h2></header><div>${traitCards}</div></section>` : ""}`;
   celebration.addEventListener("click", (event) => {
@@ -7922,37 +9293,67 @@ function showLeagueEnhancementCelebration(result) {
 function openFusionTraitSelection(result) {
   const offer = result?.traitOffer;
   if (!offer) return;
+  if (document.querySelector("dialog.fusion-trait-picker")) return;
   const playerId = account?.profile?.id;
-  const cards = offer.traits.map(trait => `<button type="button" data-fusion-trait="${escapeHtml(trait.id)}"><span>强化特性</span><h3>${escapeHtml(trait.name)}</h3><p>${escapeHtml(trait.summary ?? '')}</p><b>选择并绑定</b></button>`).join('');
-  const overlay = openLeagueDialog(`<header><div><small>PLAYER FUSION</small><h2>选择强化特性</h2><p>为 ${escapeHtml(result.player.name)} 选择一项特性，绑定后即可继续合成。</p></div><button type="button" class="icon-button" data-close-league-dialog aria-label="稍后绑定">×</button></header><div class="fusion-trait-grid">${cards}</div>`, 'fusion-trait-dialog');
-  const dialog = overlay.querySelector('.league-dialog');
-  dialog.setAttribute('role', 'dialog');
-  dialog.setAttribute('aria-modal', 'true');
-  dialog.setAttribute('aria-label', '选择强化特性');
+  const dialog = document.createElement("dialog");
+  dialog.className = `enhancement-celebration fusion-trait-picker traits-open ${result.afterLevel >= 8 ? "is-max" : "is-high"}`;
+  dialog.setAttribute("aria-labelledby", "fusion-trait-heading");
+  dialog.innerHTML = `<div class="enhancement-celebration-aurora" aria-hidden="true"></div>
+    <div class="enhancement-celebration-meteors" aria-hidden="true">${enhancementMeteorMarkup()}</div>
+    <section class="enhancement-celebration-traits">
+      <header><small>${escapeHtml(result.player.name)}</small><h2 id="fusion-trait-heading">选择强化特性</h2></header>
+      <div>${enhancementTraitCardsMarkup(offer.traits)}</div>
+      <footer><span role="alert"></span><button type="button" data-defer-trait>稍后绑定</button></footer>
+    </section>`;
+  const defer = dialog.querySelector("[data-defer-trait]");
   let pending = false;
-  overlay.addEventListener('click', async event => {
-    const button = event.target.closest('[data-fusion-trait]');
+  defer.addEventListener("click", () => { if (!pending) dialog.close(); });
+  dialog.addEventListener("cancel", event => { if (pending) event.preventDefault(); });
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    app.querySelector(".fusion-workspace [data-enhancement-open-traits], .fusion-workspace [data-fusion-collect]")?.focus({preventScroll:true});
+  }, {once:true});
+  dialog.addEventListener("click", async event => {
+    const button = event.target.closest("[data-celebration-trait]");
     if (!button || pending || leagueMutationPending) return;
     pending = true;
     leagueMutationPending = true;
-    overlay.querySelectorAll('[data-fusion-trait]').forEach(node => { node.disabled = true; });
+    dialog.querySelector('[role="alert"]').textContent = "";
+    dialog.classList.add("trait-resolving");
+    const cards = dialog.querySelectorAll("[data-celebration-trait]");
+    cards.forEach(card => {
+      card.disabled = true;
+      card.classList.add(card === button ? "is-selected" : "is-dismissed");
+    });
+    defer.disabled = true;
+    const collection = button.getAnimations().filter(animation => animation.animationName === "enhancement-celebration-trait-collect");
     try {
-      const value = await api('/api/versus/league/card/enhancement-trait', {method:'POST', body:leagueIdentity({offerId:offer.id,traitId:button.dataset.fusionTrait})});
-      if (account?.profile?.id !== playerId) return;
+      const value = await api('/api/versus/league/card/enhancement-trait', {method:'POST', body:leagueIdentity({offerId:offer.id,traitId:button.dataset.celebrationTrait})});
+      await Promise.allSettled(collection.map(animation => animation.finished));
+      if (account?.profile?.id !== playerId) { dialog.close(); return; }
       const chosen = applyLeagueEnhancementTraitMutation(value.enhancementTrait);
       leagueEnhancementResult = chosen ? {id:chosen.offerId,success:true,beforeLevel:chosen.card.upgradeLevel,afterLevel:chosen.card.upgradeLevel,player:chosen.player,card:chosen.card} : null;
       leagueEnhancementPhase = 'success';
-      if (overlay.isConnected) closeLeagueDialog();
+      dialog.close();
       renderLeagueEnhancementInPlace();
       showToast(chosen ? `已绑定特性：${chosen.trait.name}` : '特性绑定完成');
     } catch (error) {
-      showToast(error.message);
+      dialog.querySelector('[role="alert"]').textContent = error.message;
+      dialog.classList.remove("trait-resolving");
+      cards.forEach(card => {
+        card.classList.remove("is-selected", "is-dismissed");
+        card.disabled = false;
+      });
+      defer.disabled = false;
+      button.focus();
     } finally {
       pending = false;
       leagueMutationPending = false;
-      overlay.querySelectorAll('[data-fusion-trait]').forEach(node => { node.disabled = false; });
     }
   });
+  document.body.append(dialog);
+  dialog.showModal();
+  dialog.classList.add("show");
 }
 
 async function performLeagueEnhancement() {
@@ -8020,6 +9421,7 @@ async function performLeagueEnhancement() {
       ownTeam:{ ...league.ownTeam, roster },
       enhancement:{ ...league.enhancement, history:enhancement.enhancementHistory ?? league.enhancement?.history ?? [], traitOffer:leagueEnhancementResult?.traitOffer ?? null },
     };
+    applyLeagueMutationDeltas(enhancement);
     leagueEnhancementTraitSelectionOpen = false;
     leagueEnhancementMainCardId = null;
     leagueEnhancementMaterialCardId = null;
@@ -8047,6 +9449,15 @@ async function performLeagueEnhancement() {
 }
 
 app.addEventListener("keydown", (event) => {
+  const honorTab = event.target.closest?.("[data-honor-board]");
+  if (honorTab && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+    event.preventDefault();
+    const tabs = [...honorTab.parentElement.querySelectorAll("[data-honor-board]")];
+    const index = tabs.indexOf(honorTab);
+    const next = { Home:0, End:tabs.length - 1, ArrowLeft:(index + tabs.length - 1) % tabs.length, ArrowRight:(index + 1) % tabs.length };
+    tabs[next[event.key]].click();
+    return;
+  }
   const sheet = event.target.closest?.("[data-league-duty-sheet]");
   if (sheet && event.key === "Escape") {
     event.preventDefault();
@@ -8134,6 +9545,13 @@ app.addEventListener("click", async (event) => {
   }
   const historyButton = event.target.closest("[data-history-match]");
   if (historyButton) openHistoryMatch(historyButton.dataset.historyMatch);
+  const tvFilterButton = event.target.closest("[data-tv-filter]");
+  if (tvFilterButton) {
+    tvHubFilter = tvFilterButton.dataset.tvFilter || "all";
+    const hub = tvFilterButton.closest(".league-television");
+    if (hub) patchHtmlElement(hub, broadcastListMarkup(true));
+    return;
+  }
   const scheduledWatch=event.target.closest("[data-watch-v4]");
   if(scheduledWatch)startScheduledWatching(scheduledWatch.dataset.watchV4);
   const watchButton = event.target.closest("[data-watch-room]");
@@ -8171,9 +9589,11 @@ app.addEventListener("click", async (event) => {
     return;
   }
   const batchFinish = event.target.closest("[data-league-finish]");
-  if (batchFinish) leagueRequest("/draft/finish", {attempt:Number(batchFinish.dataset.leagueFinish)}).then(() => { batchDraftPreview = null; leagueTab = "overview"; renderLeague(); showToast("球队建成，阵型与战术风格已应用"); }).catch(error=>showToast(error.message));
+  if (batchFinish && !leagueMutationPending) leagueDraftRequest("/draft/finish", {attempt:Number(batchFinish.dataset.leagueFinish)}).then(() => { batchDraftPreview = null; leagueTab = "overview"; renderLeague(); showToast("球队建成，阵型与战术风格已应用"); }).catch(error=>showToast(error.message));
   if (event.target.closest("[data-league-back]")) renderLanding();
   if (event.target.closest("[data-league-team-name-edit]")) openLeagueTeamNameEditor();
+  if (event.target.closest("[data-open-season-recap]")) return openSeasonRecapModal(league, seasonRecapHooks());
+  if (event.target.closest("[data-open-home-layout-studio]")) return openHomeLayoutSettings();
   if (event.target.closest("[data-league-game-settings]")) {
     openGameSettings();
     return;
@@ -8208,10 +9628,17 @@ app.addEventListener("click", async (event) => {
   }
   const inboxNav = event.target.closest("[data-inbox-nav]");
   const inboxTarget = inboxNav?.dataset.inboxNav;
-  const inboxRoute = ({packs:"backpack",cards:"backpack",squad:"squad",schedule:"schedule",predictions:"predictions",market:"market",television:"television",enhancement:"enhancement"})[inboxTarget];
+  const inboxRoute = ({packs:"backpack",cards:"cards",squad:"squad",schedule:"schedule",predictions:"predictions",market:"market",television:"television",enhancement:"enhancement",sponsorship:"club"})[inboxTarget];
   const leagueTabButton = event.target.closest("[data-league-tab]") ?? (inboxRoute ? inboxNav : null);
   if (leagueTabButton) {
     const nextTab = inboxRoute ?? leagueTabButton.dataset.leagueTab;
+    const openSponsor = nextTab === "club" && (leagueTabButton.hasAttribute("data-open-sponsorship") || inboxTarget === "sponsorship");
+    if (openSponsor) leagueClubPage = "construction";
+    if (nextTab === "inbox" && leagueTab !== "inbox") {
+      autoSelectedInboxPage = null;
+      leagueInboxMessageId = null;
+      if (league.inboxMeta?.paged) inboxPager.beginVisit();
+    }
     if (leagueTab === "squad" && nextTab !== "squad") {
       storeLeagueTacticsContext();
       if (leagueEditorDirty) saveLeagueTeamNow();
@@ -8223,7 +9650,7 @@ app.addEventListener("click", async (event) => {
       historyInitialTab = leagueTabButton.dataset.historyStart ?? "overview";
       if (leagueTab === nextTab) mountedClubHistory?.controller.navigate({tab:historyInitialTab});
     }
-    if (nextTab === "backpack") leagueBackpackPage = inboxTarget === "cards" ? "cards" : "packs";
+    if (nextTab === "backpack") leagueBackpackPage = "packs";
     if (leagueTabButton.matches("[data-open-player-ranking]")) leaguePlayerInfoSection = "ranking";
     else if (nextTab === "players" && leagueTab !== "players") leaguePlayerInfoSection = null;
     leagueEditorDirty = false;
@@ -8233,8 +9660,12 @@ app.addEventListener("click", async (event) => {
     if (nextTab === "club" && leagueClubPage === "honorRoom" && !league.honorRoom) leagueHonorRoomLoading = true;
     renderLeague();
     if (nextTab === "players") void loadLeaguePlayerDirectory();
-    if(tabChanged)window.scrollTo({top:0,left:0,behavior:"instant"});
-    if (nextTab === "club" && leagueClubPage === "honorRoom") void loadLeagueHonorRoom();
+    if (openSponsor) {
+      const offerId = inboxNav?.dataset.sponsorOffer;
+      const target = offerId && app.querySelector(`[data-club-sponsor-offer="${CSS.escape(offerId)}"]`)?.closest(".club-sponsor-offer");
+      (target || app.querySelector(".sponsor-management"))?.scrollIntoView({block:"start"});
+    } else if(tabChanged)window.scrollTo({top:0,left:0,behavior:"instant"});
+    if (nextTab === "club" && leagueClubPage === "honorRoom") void loadLeagueHonorRoom({force:true});
   }
   const playerInfoSection = event.target.closest("[data-player-info-section]");
   const clubPageButton = event.target.closest("[data-club-page]");
@@ -8242,18 +9673,44 @@ app.addEventListener("click", async (event) => {
     leagueClubPage = clubPageButton.dataset.clubPage === "honorRoom" ? "honorRoom" : "construction";
     if (leagueClubPage === "honorRoom" && !league.honorRoom) leagueHonorRoomLoading = true;
     renderLeague();
-    if (leagueClubPage === "honorRoom") void loadLeagueHonorRoom();
+    if (leagueClubPage === "honorRoom") void loadLeagueHonorRoom({force:true});
     return;
   }
-  if (event.target.closest("[data-club-stadium-expand]")) {
-    leagueRequest("/club/stadium/expand",{}, {trigger:event.target.closest("[data-club-stadium-expand]")}).then(() => showToast("球场扩建完成")).catch((error) => showToast(error.message));
+  const honorBoardButton = event.target.closest("[data-honor-board]");
+  if (honorBoardButton) {
+    const nextBoard = honorBoardButton.dataset.honorBoard;
+    if (["appearances", "scorers", "assisters", "redCards"].includes(nextBoard) && leagueHonorBoard !== nextBoard) {
+      leagueHonorBoard = nextBoard;
+      renderLeague();
+      document.getElementById(`honor-tab-${nextBoard}`)?.focus({ preventScroll:true });
+    }
+    return;
+  }
+  const sponsorPitchButton = event.target.closest("[data-club-sponsor-pitch]");
+  if (sponsorPitchButton) {
+    leagueRequest("/club/sponsor/respond", { action:"pitch" }, {trigger:sponsorPitchButton})
+      .then(() => showToast("主动招商完成，已送达最新赞助报价"))
+      .catch((error) => showToast(error.message));
+    return;
+  }
+  const sponsorContractButton = event.target.closest("[data-club-sponsor-contract]");
+  if (sponsorContractButton) {
+    const action = sponsorContractButton.dataset.clubSponsorAction;
+    const contractId = sponsorContractButton.dataset.clubSponsorContract;
+    if (action === "terminate") {
+      const penalty = Number(sponsorContractButton.dataset.terminatePenalty ?? 0);
+      if (!window.confirm(`确定提前解约？将扣除剩余底薪 30%（${penalty.toLocaleString("zh-CN")} 金币）作为违约金。`)) return;
+    }
+    leagueRequest("/club/sponsor/respond", { contractId, action }, {trigger:sponsorContractButton})
+      .then(() => showToast(action === "renew" ? "优先续约成功，合同期与 +15% 溢价底薪已生效" : "已提前解约并释放赞助席位"))
+      .catch((error) => showToast(error.message));
     return;
   }
   const sponsorOfferButton = event.target.closest("[data-club-sponsor-offer]");
   if (sponsorOfferButton) {
     const action = sponsorOfferButton.dataset.clubSponsorAction;
     leagueRequest("/club/sponsor/respond", { offerId:sponsorOfferButton.dataset.clubSponsorOffer, action }, {trigger:sponsorOfferButton})
-      .then(() => showToast(action === "accept" ? "赞助合同已生效，首季赞助金已经到账" : "已拒绝这份赞助报价"))
+      .then(() => showToast(action === "accept" ? "赞助合同已生效，首季固定底薪已到账" : "已拒绝这份赞助报价"))
       .catch((error) => showToast(error.message));
     return;
   }
@@ -8293,7 +9750,7 @@ app.addEventListener("click", async (event) => {
   }
   const backpackPageButton = event.target.closest("[data-backpack-page]");
   if (backpackPageButton) {
-    leagueBackpackPage = ["packs", "cards", "items"].includes(backpackPageButton.dataset.backpackPage) ? backpackPageButton.dataset.backpackPage : "packs";
+    leagueBackpackPage = backpackPageButton.dataset.backpackPage === "items" ? "items" : "packs";
     renderLeague();
     return;
   }
@@ -8325,6 +9782,13 @@ app.addEventListener("click", async (event) => {
     if(league.inboxMeta?.paged){void pagedInboxBatch("read");return;}
     const messageIds = leagueInboxFilteredMessages().filter((message) => !message.readAt).map((message) => message.id);
     leagueInboxReadBatchRequest(messageIds);
+    return;
+  }
+  if (event.target.closest("[data-league-inbox-read-all]")) {
+    if (league.inboxMeta?.paged) { void pagedInboxBatch("read", true); return; }
+    const allUnreadIds = (league.inbox ?? []).filter((message) => !message.readAt).map((message) => message.id);
+    if (!allUnreadIds.length) { showToast("所有邮件均已读"); return; }
+    leagueInboxReadBatchRequest(allUnreadIds, "all");
     return;
   }
   const inboxMessage = event.target.closest("[data-league-inbox-message]");
@@ -8533,6 +9997,27 @@ app.addEventListener("click", async (event) => {
     else openBackpackOwnershipRecoveryConfirm();
     return;
   }
+  const quickQtyBtn = event.target.closest("[data-pack-quick-qty]");
+  if (quickQtyBtn) {
+    const [packType, qtyStr] = String(quickQtyBtn.dataset.packQuickQty ?? "").split(":");
+    const input = document.getElementById(`backpack-batch-count-${packType}`);
+    if (input && qtyStr) {
+      input.value = qtyStr;
+      input.dispatchEvent(new Event("input", { bubbles:true }));
+    }
+    return;
+  }
+  if (event.target.closest("[data-backpack-recovery-submit]")) {
+    if (leagueBackpackRecoveryMode === "single") openBackpackSingleRecoveryConfirm();
+    else if (leagueBackpackRecoveryMode === "ownership") openBackpackOwnershipRecoveryConfirm();
+    return;
+  }
+  const cosFilterBtn = event.target.closest("[data-cosmetic-filter]");
+  if (cosFilterBtn) {
+    leagueCosmeticSlot = cosFilterBtn.dataset.cosmeticFilter || "ALL";
+    renderLeague();
+    return;
+  }
   if (event.target.closest("[data-backpack-recovery-cancel]")) {
     leagueBackpackRecoveryMode = null;
     leagueBackpackSelectedCardIds.clear();
@@ -8574,11 +10059,10 @@ app.addEventListener("click", async (event) => {
     void openLeaguePlayerPack(s4PackOpen.dataset.s4PackOpen, s4PackOpen);
     return;
   }
-  const recoverBatchButton = event.target.closest('[data-direct-pack-recover], [data-direct-pack-last]');
+  const recoverBatchButton = event.target.closest('[data-direct-pack-recover]');
   if (recoverBatchButton) {
     const pending = pendingDirectPackBatch();
-    const payload = pending ?? league.s4Packs?.lastDirectOpening;
-    if (payload) void runDirectPackBatch(payload, recoverBatchButton, {recover:Boolean(pending), lookupOnly:!pending});
+    if (pending) void runDirectPackBatch(pending, recoverBatchButton, {recover:true});
     return;
   }
   const s4PackBatchOpen = event.target.closest("[data-s4-pack-open-batch]");
@@ -8684,6 +10168,29 @@ app.addEventListener("click", async (event) => {
     openLeagueConfirm({ title:"撤回交易报价", text:"撤回后交易关闭，托管金币会立即退回，对方将收到撤回邮件。", confirmText:"确认撤回", onConfirm:() => leagueRequest("/card-trades/withdraw", { tradeOfferId:cardTradeWithdraw.dataset.cardTradeWithdraw }).then(() => showToast("交易报价已撤回")) });
     return;
   }
+  const loanCreateBtn = event.target.closest("[data-loan-create-submit]");
+  if (loanCreateBtn) {
+    const panel = loanCreateBtn.closest(".loan-create-panel");
+    const targetOwnerId = panel?.querySelector("[data-loan-create-target]")?.value ?? "";
+    const cardId = panel?.querySelector("[data-loan-create-card]")?.value ?? "";
+    const fee = Number(panel?.querySelector("[data-loan-create-fee]")?.value ?? 0);
+    if (!targetOwnerId || !cardId) { showToast("请先选择目标俱乐部和外租球员卡"); return; }
+    leagueRequest("/loans/create", { targetOwnerId, cardId, fee }, {trigger:loanCreateBtn}).then(() => showToast("租借报价已发送")).catch(error => showToast(error.message));
+    return;
+  }
+  const loanWithdrawBtn = event.target.closest("[data-loan-offer-withdraw]");
+  if (loanWithdrawBtn) {
+    const offerId = loanWithdrawBtn.dataset.loanOfferWithdraw;
+    openLeagueConfirm({ title:"撤回租借报价", text:"撤回后该球员卡将立即解除锁定。", confirmText:"确认撤回", onConfirm:() => leagueRequest("/loans/withdraw", { offerId }).then(() => showToast("租借报价已撤回")) });
+    return;
+  }
+  const loanOfferRespond = event.target.closest("[data-loan-offer-respond]");
+  if (loanOfferRespond) {
+    const action = loanOfferRespond.dataset.loanOfferRespond;
+    const offerId = loanOfferRespond.dataset.loanOffer;
+    openLeagueConfirm({ title:action === "accept" ? "接受单季租借" : "拒绝单季租借", text:action === "accept" ? "接受后立即扣除租借费并将该球员加入本队大名单，租借期主力工资由本队承担，对阵母队触发回避条款，赛季末自动归还。" : "拒绝后该租借报价关闭。", confirmText:action === "accept" ? "确认租借" : "确认拒绝", tone:action === "reject" ? "danger" : "primary", onConfirm:() => leagueRequest("/loans/respond", { offerId, action }).then(() => showToast("租借处理完成")) });
+    return;
+  }
   const cardTradeRespond = event.target.closest("[data-card-trade-respond]");
   if (cardTradeRespond) {
     const action = cardTradeRespond.dataset.cardTradeRespond;
@@ -8715,11 +10222,36 @@ app.addEventListener("click", async (event) => {
     }
     return;
   }
+  const coachCatBtn = event.target.closest("[data-head-coach-cat]");
+  if (coachCatBtn) {
+    headCoachCategoryFilter = coachCatBtn.dataset.headCoachCat || "ALL";
+    patchHtmlElement(coachCatBtn.closest(".coach-store-section"), headCoachStoreSectionMarkup());
+    return;
+  }
+  const coachInspect = event.target.closest("[data-head-coach-inspect]");
+  if (coachInspect) {
+    openHeadCoachDetailModal(coachInspect.dataset.headCoachInspect);
+    return;
+  }
+  const coachTacticBtn = event.target.closest("[data-head-coach-tactic-toggle]");
+  if (coachTacticBtn) {
+    coachTacticBtn.disabled = true;
+    const nextEnabled = coachTacticBtn.dataset.headCoachTacticToggle === "1";
+    try {
+      await flushLeagueTeamAutoSave();
+      await leagueRequest("/coach/tactic", { enabled:nextEnabled, coachId:league.ownTeam.headCoach.id, seasonId:league.headCoachShop.seasonId });
+      showToast(nextEnabled ? "已启用名帅专属战术" : "已关闭名帅专属战术");
+    } catch (error) {
+      coachTacticBtn.disabled = false;
+      showToast(error.message || "切换专属战术失败");
+    }
+    return;
+  }
   const meteorStandBuy = event.target.closest("[data-meteor-stand-buy]");
   if (meteorStandBuy) {
     const item = league.shop.meteorStand;
     if (!item || item.owned) return;
-    openLeagueConfirm({ title:"购买流星雨看台", text:`花费 ${item.price.toLocaleString("zh-CN")} 金币永久解锁流星雨看台？购买后可在俱乐部球场管理中选择直播背景，并使主场上座率提升至100%。`, confirmText:"确认购买", onConfirm:() => leagueRequest("/shop/buy-meteor-stand").then(() => showToast("流星雨看台已永久解锁")) });
+    openLeagueConfirm({ title:"购买流星雨看台", text:`花费 ${item.price.toLocaleString("zh-CN")} 金币永久解锁流星雨看台外观？购买后可在俱乐部球场管理中设为直播背景（纯外观装饰，不影响上座率与财政收入）。`, confirmText:"确认购买", onConfirm:() => leagueRequest("/shop/buy-meteor-stand").then(() => showToast("流星雨看台已永久解锁")) });
     return;
   }
   const rosterExpansionBuy = event.target.closest("[data-roster-expansion-buy]");
@@ -8879,6 +10411,15 @@ app.addEventListener("drop", (event) => {
 });
 
 app.addEventListener("change", (event) => {
+  if (event.target.matches("[data-loan-create-card]")) {
+    const {min,max,suggested} = event.target.selectedOptions[0].dataset;
+    const panel = event.target.closest(".loan-create-panel");
+    const fee = panel.querySelector("[data-loan-create-fee]");
+    fee.min = min ?? "100";
+    fee.max = max ?? "";
+    fee.value = suggested ?? "";
+    panel.querySelector("[data-loan-fee-label]").textContent = min ? "单季租借费（"+min+"–"+max+" 金币）" : "单季租借费（金币）";
+  }
   if (event.target.matches("[data-league-principle]")) {
     applyLeaguePrincipleChange(event.target.dataset.planState, event.target.dataset.leaguePrinciple, event.target.value);
     return;
@@ -9001,12 +10542,12 @@ app.addEventListener("change", (event) => {
     return;
   }
   if (event.target.matches("[data-backpack-position]")) {
-    leagueBackpackPosition = event.target.value;
+    activePlayerCardFilters().position = event.target.value;
     renderLeague();
     return;
   }
   if (event.target.matches("[data-backpack-upgrade]")) {
-    leagueBackpackUpgrade = event.target.value;
+    activePlayerCardFilters().upgrade = event.target.value;
     renderLeague();
     return;
   }
@@ -9042,6 +10583,12 @@ app.addEventListener("change", (event) => {
     gameSettings.update({ positionZones:event.target.checked });
     return;
   }
+  if (event.target.matches("[data-league-duty-vectors-toggle]")) {
+    leagueShowDutyVectors = event.target.checked;
+    try { localStorage.setItem("yffm1_tactics_duty_vectors", leagueShowDutyVectors ? "1" : "0"); } catch { /* Keep this session usable when storage is unavailable. */ }
+    syncLeagueDutyVectorsInPlace();
+    return;
+  }
   if (event.target.matches("[data-league-history-team]")) {
     leagueHistoryTeamId = event.target.value;
     renderLeague();
@@ -9072,6 +10619,16 @@ app.addEventListener("change", (event) => {
 });
 
 app.addEventListener("input", (event) => {
+  if (event.target.matches("[data-league-duty-vectors-toggle]")) return;
+  if (event.target.matches('input[id^="backpack-batch-count-"]')) {
+    const packType = event.target.id.slice("backpack-batch-count-".length);
+    event.target.closest(".backpack-tier").querySelectorAll("[data-pack-quick-qty]").forEach(button => {
+      const active = button.dataset.packQuickQty === `${packType}:${event.target.value}`;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    return;
+  }
   if (leagueTacticalShapePreviewPlaying && event.target.closest("#league-squad-form")) stopLeagueTacticalShapePreview();
   if (event.target.matches("[data-overview-player-search]")) {
     leagueOverviewPlayerSearch = event.target.value;
@@ -9092,6 +10649,15 @@ app.addEventListener("input", (event) => {
   }
   if (event.target.matches("[data-enhancement-ranking-search]")) {
     leagueEnhancementRankingSearch = event.target.value;
+    return;
+  }
+  if (event.target.matches("[data-cosmetic-search]")) {
+    if (event.isComposing) return;
+    leagueCosmeticSearch = event.target.value;
+    const pos = event.target.selectionStart;
+    renderLeague();
+    const next = app.querySelector("[data-cosmetic-search]");
+    if (next) { next.focus(); if (pos != null) next.setSelectionRange(pos, pos); }
     return;
   }
   if (event.target.matches("[data-backpack-pack-search]")) {
@@ -9152,7 +10718,7 @@ app.addEventListener("keydown", (event) => {
   }
   if (!event.target.matches("[data-backpack-search]") || event.key !== "Enter" || event.isComposing) return;
   event.preventDefault();
-  leagueBackpackSearch = event.target.value;
+  activePlayerCardFilters().search = event.target.value;
   renderLeague();
 });
 
@@ -9174,7 +10740,7 @@ app.addEventListener("search", (event) => {
     return;
   }
   if (!event.target.matches("[data-backpack-search]") || event.target.value) return;
-  leagueBackpackSearch = "";
+  activePlayerCardFilters().search = "";
   renderLeague();
 });
 
@@ -9299,4 +10865,9 @@ bootstrap();
 setInterval(() => {
   if (!spectatorSession && (!room || room.phase === "lobby")) refreshBroadcasts();
 }, 3000);
-setInterval(refreshLeagueSilently, 12_000);
+let leagueRefreshTick = 0;
+setInterval(() => {
+  leagueRefreshTick = (leagueRefreshTick + 1) % 4;
+  if (leagueTab === "inbox" || !leagueRefreshTick) void refreshLeagueSilently();
+  else if (leagueTab === "club" && leagueClubPage === "honorRoom") void refreshLeagueSilently({honorsOnly:true});
+}, 3_000);

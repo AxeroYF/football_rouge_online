@@ -97,6 +97,6 @@ test('structured and plain content escapes untrusted text; long notices retain f
   const {service,team,record}=setup();service.sendMatchSettlement(team,record);const mail=service.inbox(team)[0];mail.payload.ownName='<img src=x onerror=alert(1)>';
   const html=inboxStructuredMarkup(mail);assert.ok(html.includes('&lt;img'));assert.ok(!html.includes('<img'));assert.match(html,/data-inbox-nav="squad"/);assert.match(html,/<details/);
   const text='通知说明\n'+('<script>内容</script>'.repeat(50));const plain=inboxPlainBodyMarkup({type:'admin-update',body:text});
-  assert.match(plain,/<details/);assert.equal((plain.match(/&lt;script&gt;/g)??[]).length,50);assert.ok(inboxContext(mail).includes(`${team.division}级联赛`));
+  assert.match(plain,/<details/);assert.equal((plain.match(/&lt;script&gt;/g)??[]).length,50);assert.ok(inboxContext(mail).includes(team.division === "B" ? "黄冠联赛" : "黄超联赛"));
   assert.deepEqual(inboxNavigation({type:'reward',payload:{packIds:['p'],cardIds:['c']}}),[['packs','查看礼包'],['cards','查看球员卡']]);
 });

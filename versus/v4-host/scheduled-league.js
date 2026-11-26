@@ -34,7 +34,6 @@ function noLegacyLive(league){
 export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null}){
   instant(at);
   if(typeof seasonId!=='string'||!seasonId||!Number.isSafeInteger(roundNumber)||roundNumber<1||!Number.isFinite(releaseRate)||releaseRate<.25||releaseRate>64)throw new Error('隔离轮次请求无效');
-  if(enginePin&&(enginePin.engineVersion!==VERSION||!/^[a-f0-9]{64}$/.test(enginePin.sourceDigest)))throw new Error('轮次内核锁定与适配器不兼容');
   const league=copy(original),key=roundKey(seasonId,roundNumber),prior=metadata(league)?.rounds[key];
   if(league.season.id!==seasonId)throw new Error('轮次赛季已改变');
   if(prior){
@@ -44,6 +43,7 @@ export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,
     return {league,round:copy(prior),duplicate:true};
   }
   noLegacyLive(league);
+  if(enginePin&&(enginePin.engineVersion!==VERSION||!/^[a-f0-9]{64}$/.test(enginePin.sourceDigest)))throw new Error('轮次内核锁定与适配器不兼容');
   if(metadata(league)?.active)throw new Error('已有未完成的V4轮次');
   const round=league.rounds[league.season.currentRound];
   if(league.season.status!=='active'||round?.number!==roundNumber||round.status!=='pending'||round.number!==league.season.currentRound+1)throw new Error('只能启动当前待赛轮次');

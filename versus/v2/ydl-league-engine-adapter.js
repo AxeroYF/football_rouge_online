@@ -139,6 +139,7 @@ function reportPlayer(team, player) {
   return {
     id:player.id, name:player.name, role:player.role, assignedRole:player.assignedRole ?? player.role, tacticalDuty:player.tacticalDuty ?? null,
     ...broadcastCardArt(player),
+    ...(player.matchCardId ? {matchCardId:player.matchCardId} : {}),
     secondaryRole:player.secondaryRole, overall:player.overall, position:structuredClone(team.positions[player.id] ?? player.boardPosition ?? null),
     rating:Number(rating.toFixed(1)), heightCm:player.heightCm, nationality:player.nationality, club:player.club,
     grade:player.grade, upgradeLevel:Number(player.upgradeLevel ?? 0), legendary:Boolean(player.legendary ?? player.grade === "S"),
@@ -419,7 +420,7 @@ export function createYdlLeagueV2Match(seats, options = {}) {
   match.pauseUsed = [true, true];
   match.report = null;
   for (const [side, team] of match.teams.entries()) for (const player of team.players) {
-    if (player.startedMatch && (player.allInMultiplier || player.sponsorEntry)) for (const {text,level} of kickoffTraitAnnouncements(player,team.name,options.seed ?? startedAt,side))
+    if (player.startedMatch && (player.allInMultiplier || player.sponsorEntry || player.redemption || player.warmupKing)) for (const {text,level} of kickoffTraitAnnouncements(player,team.name,options.seed ?? startedAt,side))
       adapterEvent(match,"traitActivated",0,side,text,{actorId:player.id,level,importance:"major"});
     if (player.spiritForm) adapterEvent(match, "spiritPossession", 0, side, possessionAnnouncement(player), {actorId:player.id});
   }

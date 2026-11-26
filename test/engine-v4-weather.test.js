@@ -72,7 +72,11 @@ test('scheduled friendly keeps its forecast through lightning, early full time a
   const events=record.report.importantEvents;
   assert.equal(events.filter(e=>e.type==='lightning').length,1);
   assert.equal(events.filter(e=>e.type==='abandoned').length,1);
-  assert.ok(record.report.teams.some(team=>team.players.some(p=>p.injury?.injuryRounds===2)));
+  const lightningInjury=record.report.teams.flatMap(team=>team.players).find(p=>p.injury?.cause==='lightning')?.injury;
+  assert.ok([2,3].includes(lightningInjury?.rawInjuryRounds));
+  assert.equal(lightningInjury.injuryRounds,lightningInjury.rawInjuryRounds);
+  const beforeReload=service.state.matches.find(m=>m.id===record.id).report;
+  assert.deepEqual(beforeReload.teams.flatMap(team=>team.players).find(p=>p.injury?.cause==='lightning')?.injury,lightningInjury);
   assert.equal(record.report.stoppedAtMinute,88);
   assert.deepEqual(record.score,record.report.regulationScore);
 });

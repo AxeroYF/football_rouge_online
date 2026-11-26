@@ -8,6 +8,128 @@ import {REAL_PLAYERS} from '../versus/player-pool.js';
 import {YDL_TRAIT_CARDS} from '../versus/trait-pool.js';
 import {openFormalSchedule} from '../versus/v4-host/formal-schedule.js';
 import {expireSeasonReplays} from '../versus/v4-host/goal-clips.js';
+import {createArchive} from '../versus/v4-stream/archive.js';
+import {createMatch,advanceMatch} from '../versus/v4/engine.js';
+import {demoInput} from '../versus/v4/fixtures.js';
+import {createHash} from 'node:crypto';
+import {openScheduledStorageSettlement} from '../versus/v4-host/canonical-storage-settlement.js';
+import {createLocalDispatcher} from '../versus/v4-host/dispatcher.js';
+import {openDispatchStore} from '../versus/v4-host/dispatch-store.js';
+import {runShadowJob} from '../versus/v4-host/shadow-job.js';
+
+test('a pinned cup job failed by the old report writer resumes and the eight second legs advance once',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'v4-cup-forfeit-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  let time=Date.parse('2026-11-20T12:00:00+08:00');
+  const now=()=>time,createService=options=>new YellowDogsLeagueService(options);
+  const options={statePath:path.join(dir,'league.json'),backupDir:null,now};
+  let service=createService(options);
+  service.startCup();
+  const getCatalog=()=>({catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS,bondCatalog:S4_BOND_CATALOG});
+  const open=()=>openFormalSchedule({service,createService,getCatalog,now,duration:60,rooms:{account:id=>({id})}});
+  let host=await open();
+  await host.start('cup');
+  time+=60_000;
+  await host.resume();
+  const root=options.statePath+'.v4-schedule';
+  const {engineVersion,sourceDigest}=JSON.parse(await fs.readFile(new URL('../versus/v4-rollout/scheduled-kernel.json',import.meta.url),'utf8'));
+  const enginePin={engineVersion,sourceDigest};
+  const settlement=await openScheduledStorageSettlement({root,service,createService,sourceCatalog:getCatalog(),now});
+  const event=await settlement.beginCupEvent({seasonId:service.state.season.id,eventId:'cup-roundOf16-leg2',duration:60,releaseRate:32,enginePin});
+  // Model an old, already locked injury-heavy input before the first worker attempt.
+  const task=service.state.v4LocalCupEvents.events[event.key].tasks[0];
+  task.envelope.input.matchIncidents.injury=1;
+  for(const team of task.envelope.input.teams)team.bench=[];
+  task.envelope.fingerprint=createHash('sha256').update(JSON.stringify({engineVersion,input:task.envelope.input})).digest('hex');
+  service.save();
+  const directory=path.join(root,'cup-queue-'+event.key);
+  const queue=await createLocalDispatcher(directory,{settlement,candidate:{...enginePin,accepted:true,bundleDirectory:path.join(root,sourceDigest)}});
+  await queue.setPolicy({mode:'shadow'},{expectedRevision:0});
+  await queue.enqueue(task);
+  const timedOut=service.state.v4LocalCupEvents.events[event.key].tasks[1];
+  await queue.enqueue(timedOut);
+  // The old writer failed after the final archive segment, before its result journal commit.
+  const jobDirectory=path.join(directory,'jobs',task.fixture.id);
+  const archiveManifest=path.join(jobDirectory,'archive','manifest.json');
+  const oldError='战报尚未完整或比赛不可正常结算';
+  await assert.rejects(runShadowJob({directory:jobDirectory,bundleDirectory:path.join(root,sourceDigest),sourceDigest,
+    envelope:task.envelope,tacticalReview:true,onCommitted:async()=>{
+      if(JSON.parse(await fs.readFile(archiveManifest,'utf8')).complete)throw new Error(oldError);
+    }}),{message:oldError});
+  const queueStore=await openDispatchStore(directory);
+  await queueStore.change(doc=>{
+    doc.jobs[0].status='failed';
+    doc.jobs[0].attempts=1;
+    doc.jobs[0].error=oldError;
+    Object.assign(doc.jobs[1],{status:'failed',attempts:1,error:'调度已暂停或工作进程超时'});
+  });
+  service=createService(options);
+  host=await open();
+  await host.resume();
+  time+=60_000;
+  assert.equal((await host.resume()).settled,8);
+  const saved=createService(options);
+  const report=saved.state.matches.find(m=>m.report?.fixtureId===task.fixture.id).report;
+  const tie=saved.state.cup.knockout.roundOf16[0];
+  assert.equal(report.abandonmentReason,'insufficientPlayers');
+  assert.deepEqual(tie.legs[1].score,report.score);
+  assert.equal(tie.winnerId,report.teams[report.winnerIndex].id);
+  assert.equal(saved.state.cup.stage,'quarterfinals');
+  assert.equal(saved.state.matches.length,16);
+  assert.equal(host.resume(),false);
+  const [retried,retriedTimeout]=(await queueStore.read()).jobs;
+  assert.equal(retried.status,'settled');
+  assert.equal(retried.attempts,2);
+  assert.equal(retriedTimeout.retriedWorkerTimeout,true);
+  assert.equal(retriedTimeout.status,'settled');
+  assert.equal(retriedTimeout.attempts,2);
+});
+
+test('one unreadable settled replay leaves the host and sibling replays available and retries after repair',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'v4-replay-repair-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  let time=Date.parse('2026-11-20T12:00:00+08:00');
+  const now=()=>time, createService=options=>new YellowDogsLeagueService(options);
+  const options={statePath:path.join(dir,'league.json'),backupDir:null,now};
+  const service=createService(options),key='a'.repeat(64),digest='b'.repeat(64),fingerprint='c'.repeat(64);
+  const ids=[0,1].map(i=>'v4-'+key.slice(0,32)+'-'+i);
+  const round={status:'complete',key,seasonId:service.state.season.id,tasks:ids.map(id=>({fixture:{id}}))};
+  service.state.v4LocalLeagueRounds={format:'yffm-v4-local-league-rounds-1',revision:1,active:null,rounds:{[key]:round}};
+  const receipts={};
+  const job=id=>path.join(options.statePath+'.v4-schedule','league-queue-'+key,'jobs',id);
+  for(const id of ids){
+    const archive=path.join(job(id),'archive');
+    await fs.mkdir(job(id),{recursive:true});
+    const match=createMatch(demoInput({duration:10}));
+    const writer=await createArchive(archive,{matchId:id,engineVersion:match.state.version,sourceDigest:digest,inputFingerprint:fingerprint});
+    advanceMatch(match,100);
+    await writer.appendMatch(match);
+    receipts[id]={releaseAt:time,context:{binding:{roundKey:key}},sourceDigest:digest,inputFingerprint:fingerprint};
+    service.state.matches.push({id,playedAt:time,score:[0,0],report:{fixtureId:id,inputFingerprint:fingerprint,metricDefinitions:{model:'recorded'},importantEvents:[]}});
+  }
+  service.state.v4LocalSettlements={format:'yffm-v4-canonical-local-settlement-1',revision:1,pins:{},receipts};
+  service.save();
+  const manifest=path.join(job(ids[0]),'archive','manifest.json');
+  await fs.rename(manifest,manifest+'.held');
+  const open=()=>openFormalSchedule({service,createService,now,duration:60,rooms:{account:id=>({id})},
+    getCatalog:()=>({catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS,bondCatalog:S4_BOND_CATALOG})});
+  let host=await open();
+  assert.ok(host.replayUnavailable(ids[0]));
+  assert.equal(host.replayUnavailable(ids[1]),false);
+  await fs.access(path.join(job(ids[1]),'goal-clips.json.gz'));
+  host=await open();
+  assert.ok(host.replayUnavailable(ids[0]));
+  const first=await host.start('league');
+  assert.equal(first.computed,8);
+  time+=60_000;
+  assert.equal((await host.resume()).settled,8);
+  await fs.rename(manifest+'.held',manifest);
+  time+=60_000;
+  await host.retryReplays();
+  assert.equal(host.replayUnavailable(ids[0]),false);
+  await fs.access(path.join(job(ids[0]),'goal-clips.json.gz'));
+  assert.equal(service.state.matches.length,10);
+});
 
 for(const [kind,store] of [['league','league.json'],['cup','shards']]){
   test('formal timer starts, resumes and settles '+kind+' once on '+store,async t=>{
@@ -101,6 +223,7 @@ for(const [kind,store] of [['league','league.json'],['cup','shards']]){
     assert.equal(broadcast.status,200);
     assert.deepEqual(broadcast.data.match.score,match.score);
     assert.equal(broadcast.data.match.phase,'finished');
+    assert.deepEqual((await finalResponse('scoreboard')).data,{score:match.score,minute:broadcast.data.match.minute});
     assert.equal(broadcast.data.match.v4Replay,undefined);
     assert.deepEqual(broadcast.data.match.keyPlays.map(c=>c.eventId),match.report.importantEvents.filter(e=>e.type==='goal'||e.shootoutGoal).map(e=>e.id));
     assert.equal((await finalResponse('segments/0')).status,410);

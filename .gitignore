@@ -76,7 +76,11 @@ handoff/YFFM1-frontend-*/
 .local-s4-server.pid
 Cloud_league_data/
 *.png
+!versus/public/favicon.png
+!versus/public/assets/yffm1-logo-mark.png
+!versus/public/assets/yffm1-logo-full.png
 !versus/public/assets/sponsors/zhuren-kabushiki-kaisha.png
+!versus/public/assets/sponsors/jissbon.png
 !versus/public/assets/cup-trophy.png
 .tmp-browser-*.json
 .tmp-browser-*.json.bak
@@ -90,6 +94,11 @@ Cloud_league_data/
 handoff/*.tar.gz*
 data/sources/kaggle-history-dlc2/
 *.xlsx
+!reference/china-player-pack/*.xlsx
+!reference/china-player-pack/cards/*.xlsx
+!reference/china-player-pack/sources/*.png
+reference/china-player-pack/**/*.xlsx.inspect.ndjson
+__pycache__/
 
 # S4 runtime data (never push)
 data/yellowdogs-league.json.live/
@@ -102,6 +111,11 @@ data/ydl-player-card-studio.json
 data/ydl-player-card-studio.json.backup
 offline/windows/*.exe
 
+# Local Neon review handoffs
+/.ai/
+
 # Local V4 recordings, match workers and replay queues
 /data/*.v4-schedule/
+/data/*.json.shards/
+/data/*.json.shards.pending-*/
 

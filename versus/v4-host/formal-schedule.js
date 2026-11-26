@@ -10,7 +10,8 @@ import {openLocalCupScheduler} from './local-cup-scheduler.js';
 import {openScheduledPreviewHost} from './scheduled-preview-host.js';
 import {recoverDispatchLock} from './dispatch-store.js';
 
-import {completedRounds,compactRound,expireSeasonReplays} from './goal-clips.js';
+import {completedRounds,compactFixture,retirePastRounds} from './goal-clips.js';
+import {retirePastSettlements} from './season-settlement-index.js';
 
 async function prepareKernel(root){
   const manifest=JSON.parse(await fs.readFile(new URL('../v4-rollout/scheduled-kernel.json',import.meta.url),'utf8'));
@@ -32,6 +33,8 @@ export async function openFormalSchedule({service,createService,rooms,getCatalog
   if(!Number.isFinite(releaseRate)||releaseRate<.25||releaseRate>64)throw new Error('V4公开时钟倍率须在0.25至64之间');
   // Persist constructor migrations and initialize a new league before opening
   // the durable queue against the same canonical store.
+  retirePastSettlements(service.state);
+  retirePastRounds(service.state);
   let statePath,initialized=false;
   try{statePath=await fs.realpath(service.statePath);}
   catch(error){
@@ -49,7 +52,10 @@ export async function openFormalSchedule({service,createService,rooms,getCatalog
   }
   const candidate=await prepareKernel(root);
   if(!initialized)service.save({forceFull:true,skipDailyBackup:true});
-  const preview=await openScheduledPreviewHost({root,rooms,league:service,enabled:true,scheduled:true,now});
+  service.finishSeasonReplayCleanup();
+  const failedReplays=new Set();
+  const replayUnavailable=id=>failedReplays.has(id);
+  const preview=await openScheduledPreviewHost({root,rooms,league:service,enabled:true,scheduled:true,now,replayUnavailable});
   const registered=new Map();
   function register(record){
     if(registered.has(record.key))return;
@@ -82,16 +88,30 @@ export async function openFormalSchedule({service,createService,rooms,getCatalog
     return open({...options,settlement,candidate:selected,enabled:true});
   }
   const awaitingCleanup=new Map();
-  for(const round of completedRounds(service.state)){
-    if(round.seasonId===service.state.season.id)awaitingCleanup.set(round.key,round);
+  function queueReplays(round){
+    for(const task of round.tasks)awaitingCleanup.set(task.fixture.id,{round,task,retryAt:0});
   }
-  for(const season of new Set(completedRounds(service.state).map(r=>r.seasonId))){
-    if(season!==service.state.season.id)expireSeasonReplays(service,season);
-  }
+  for(const round of completedRounds(service.state))queueReplays(round);
   async function finishArchives(){
-    for(const [key,round] of awaitingCleanup){
-      await compactRound(root,service,round);
-      awaitingCleanup.delete(key);
+    if(!awaitingCleanup.size)return;
+    const matches=new Map(service.state.matches.map(m=>[m.id,m]));
+    for(const [id,entry] of awaitingCleanup){
+      if(entry.round.seasonId!==service.state.season.id){
+        failedReplays.delete(id);
+        awaitingCleanup.delete(id);
+        continue;
+      }
+      if(entry.retryAt>now())continue;
+      try{
+        const receipt=service.state.v4LocalSettlements?.receipts?.[id];
+        await compactFixture(root,service,entry.round,entry.task,matches.get(receipt?.matchId ?? id));
+        failedReplays.delete(id);
+        awaitingCleanup.delete(id);
+      }catch(error){
+        failedReplays.add(id);
+        entry.retryAt=now()+60_000;
+        console.warn('已结算比赛的录像暂不可用，稍后重试',id,error.message);
+      }
     }
   }
   await finishArchives();
@@ -100,7 +120,12 @@ export async function openFormalSchedule({service,createService,rooms,getCatalog
     await (await scheduler(interrupted.competition??'league')).recover();
     register(active());
   }
-  let pending=null,pendingKind=null,waitingUntil=0;
+  let pending=null,pendingKind=null,waitingUntil=0,maintenance=null;
+  function retryReplays(){
+    if(pending || maintenance || ![...awaitingCleanup.values()].some(entry=>entry.retryAt<=now()))return null;
+    maintenance=finishArchives().finally(()=>{maintenance=null;});
+    return maintenance;
+  }
   async function advance(kind,record){
     if(record&&now()<waitingUntil)return false;
     const seasonId=service.state.season.id;
@@ -117,7 +142,7 @@ export async function openFormalSchedule({service,createService,rooms,getCatalog
       const completed=completedRounds(service.state).find(r=>r.key===started.key);
       if(completed){
         await preview.finishRound(completed,service.state.matches);
-        awaitingCleanup.set(completed.key,completed);
+        queueReplays(completed);
         await finishArchives();
       }
     }
@@ -125,6 +150,7 @@ export async function openFormalSchedule({service,createService,rooms,getCatalog
     return {...result,productionEnabled:true};
   }
   function run(kind,record){
+    if(maintenance)return maintenance.then(()=>run(kind,record));
     if(pending&&kind!==pendingKind)throw Object.assign(new Error('另一项赛事正在开赛'),{statusCode:409});
     if(!pending){
       pendingKind=kind;
@@ -133,8 +159,8 @@ export async function openFormalSchedule({service,createService,rooms,getCatalog
     return pending;
   }
   return {
-    engineVersion:candidate.engineVersion,handle:preview.handle,
-    get busy(){return Boolean(pending);},
+    engineVersion:candidate.engineVersion,handle:preview.handle,replayUnavailable,retryReplays,
+    get busy(){return Boolean(pending || maintenance);},
     start:kind=>run(kind,null),
     resume(){const record=active();return record?run(record.competition??'league',record):false;},
   };

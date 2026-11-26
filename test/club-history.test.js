@@ -28,6 +28,19 @@ function fixture(t) {
   return {service,team,rival,match,reopen,dir,options};
 }
 
+test('完整继承俱乐部时，队史可追溯至指定日期，账号接管时间仍保留',t=>{
+  const {service,team,match}=fixture(t);
+  team.clubHistorySince=midnight-70_000;
+  const joined=team.joinedAt;
+  service.state.matches=[match('previous-club',midnight-80_000),match('inherited',midnight-60_000),match('managed',midnight)];
+  assert.deepEqual(service.clubHistoryView(account).matches.map(m=>m.id).sort(),['inherited','managed']);
+  service.archiveSeason('completed');
+  service.state.season={...service.state.season,id:'new'};
+  service.state.matches=[];
+  assert.deepEqual(service.clubHistoryView(account).matches.map(m=>m.id).sort(),['inherited','managed']);
+  assert.equal(team.joinedAt,joined);
+});
+
 test('队史按身份、赛季与赛事汇总，接管前比赛、重放结算均不重复入账',t=>{
   const {service,team,rival,match}=fixture(t), state=service.state;
   state.matches.push(match('ai-before-join',midnight-60_000));

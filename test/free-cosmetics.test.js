@@ -42,6 +42,17 @@ test('free decorations can be switched independently without coins and invalid I
   assert.deepEqual(service.cosmeticInventory(user.id),{});
 });
 
+test('a granted club crest is visible and equippable only in its recipient’s inventory',()=>{
+  const service=createService();join(service);
+  const own='club-badge-openai',other='club-badge-google';
+  service.cosmeticInventory(user.id)[own]=1;
+  assert.equal(service.cosmeticsView(user.id).collection.club.total,CLUB_BADGES.length+1);
+  assert.ok(service.cosmeticsView(user.id).items.some(item=>item.id===own));
+  assert.ok(!service.cosmeticsView('another-manager').items.some(item=>item.id===own));
+  assert.throws(()=>service.equipCosmetic(user,other,'clubBadge'),/尚未获得/);
+  assert.equal(service.equipCosmetic(user,own,'clubBadge',{compact:true}).clubBadgeDelta.id,own);
+});
+
 test('retired badge packs cannot be bought or newly granted from admin, and player packs remain available',()=>{
   const service=createService();join(service);
   const balance=service.wallet(user.id).balance,ledgerCount=service.state.ledger.length;

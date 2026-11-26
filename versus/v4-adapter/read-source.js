@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {REAL_PLAYERS,normalizedS4LegendAttributes,S4_PLAYER_DEFAULT_ATTRIBUTE_CAP} from '../player-pool.js';
-import {YDL_TRAIT_CARDS} from '../trait-pool.js';
+import {KUNGFU_DRAFT_ID,YDL_TRAIT_CARDS} from '../trait-pool.js';
 import {migrateKnownPlayerDataPatch} from '../player-data-migrations.js';
 import {ATTRIBUTE_NAMES,playerOverallFromAttributes,roleGroup} from '../../shared/football/schema.js';
 import {createS4BondCatalog} from '../public/bond-rules.js';
@@ -39,7 +39,7 @@ export function resolveSourceCatalog({content={},studio={},basePlayers=REAL_PLAY
   if(content.players?.['legend-messi'])patchPlayer('legend-messi-rat',{...content.players['legend-messi'],name:'梅老鼠'});
   const traits=baseTraits.map(original=>{
     const trait=clone(original),draft=content.traitDrafts?.[trait.id];
-    const patch=clone(content.traits?.[trait.id]??draft??{});
+    const patch=clone(content.traits?.[trait.id]??(trait.id===KUNGFU_DRAFT_ID?null:draft)??{});
     if(draft&&!content.traits?.[trait.id]&&(!Array.isArray(patch.rules)||!patch.rules.length))delete patch.rules;
     if(Number(content.schemaVersion??1)<2)delete patch.rules;
     for(const key of ['name','summary','eligibleRoleGroups','rules'])if(Object.hasOwn(patch,key))trait[key]=patch[key];

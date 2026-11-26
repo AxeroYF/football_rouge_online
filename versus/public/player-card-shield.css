@@ -28,6 +28,13 @@
 .player-card-shield .shield-card-emblem{position:absolute;z-index:1;left:53.85%;top:51.72%;width:45.4%;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border:1px solid var(--shield-metal);border-radius:50%;background:color-mix(in srgb,var(--shield-mid) 25%,transparent);color:var(--shield-accent);opacity:.48;font:400 27.3cqw/1 Georgia,serif;box-shadow:inset 0 0 0 5px #0001}
 .player-card-shield .shield-card-emblem::before{content:"";position:absolute;inset:7%;border:1px dotted var(--shield-accent);border-radius:50%;opacity:.55}
 .player-card-shield.has-player-profile .shield-card-emblem{display:none}
+/* China series uses the same shield assets, selectors and coordinates as B/C.
+   Only the decorative layers receive the tint. Enhanced rims retain their finish. */
+.grade-b .shield-card-surface[data-card-series="china"]{--china-foil:sepia(.97) saturate(4.4) hue-rotate(313deg) brightness(.84);--china-rim:sepia(.78) saturate(2.25) hue-rotate(328deg);--shield-mid:#8a342d;--shield-accent:#ffe4bf}
+.grade-c .shield-card-surface[data-card-series="china"]{--china-foil:sepia(.95) saturate(3.8) hue-rotate(307deg) brightness(.65);--china-rim:sepia(.65) saturate(2.1) hue-rotate(313deg) brightness(.86);--shield-mid:#6f3437;--shield-accent:#f4d7c6}
+.player-card-shield [data-card-series="china"]>.shield-card-background{filter:var(--china-foil)}
+.player-card-shield [data-card-series="china"]>.shield-card-plate{filter:sepia(.46) saturate(1.25) hue-rotate(320deg)}
+.player-card-shield:not(.enhancement-9):not(.enhancement-10) [data-card-series="china"]>.shield-card-rim{filter:var(--china-rim)}
 .s4-player-card.player-card-shield .player-card-art-placeholder{position:absolute;z-index:5;inset:42% 21%;font-size:3.4cqw}
 .player-card-shield .shield-card-sheen{position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:linear-gradient(112deg,transparent 25%,#e8edff06 43%,#fff6d831 49%,transparent 60%);background-size:240% 100%;background-position:100% 0}
 .player-card-shield:hover .shield-card-sheen,.player-card-shield:focus-visible .shield-card-sheen{animation:shield-card-foil .9s ease-out}

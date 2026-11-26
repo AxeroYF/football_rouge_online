@@ -1,4 +1,4 @@
-.division-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 30px;margin-bottom:18px;background:linear-gradient(115deg,var(--panel,#10261c),color-mix(in srgb,var(--panel,#10261c) 85%,#4588c3));border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.division-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 30px;margin-bottom:18px;background:linear-gradient(115deg,var(--panel,#111827),color-mix(in srgb,var(--panel,#111827) 85%,#4588c3));border:1px solid var(--line);border-radius:12px;color:var(--ink)}
 .division-hero h1{font-size:28px;margin:8px 0}.division-hero p{color:var(--muted);margin:7px 0;font-size:13px}.division-hero small{font-size:11px;letter-spacing:.1em;color:var(--muted)}
 .division-season{display:grid;gap:6px;text-align:right}.division-season strong{font-size:32px}.division-season strong span{font-size:15px;color:var(--muted)}
 .division-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:16px}.division-panel{min-width:0;border-radius:10px;overflow:hidden}.division-panel>header{border-top:3px solid #67b7e4}.division-B>header{border-top-color:#68c7a3}
@@ -195,6 +195,8 @@
 .ko-switch-btn:hover {
   color: var(--ko-ink);
 }
+#yffm-cup-view-tree:focus-visible ~ .ko-hero .ko-switch-tree,
+#yffm-cup-view-rounds:focus-visible ~ .ko-hero .ko-switch-rounds { outline: 2px solid currentColor; outline-offset: 2px; }
 #yffm-cup-view-tree:checked ~ .ko-hero .ko-switch-tree,
 #yffm-cup-view-rounds:checked ~ .ko-hero .ko-switch-rounds {
   background: var(--ko-emerald);
@@ -772,6 +774,163 @@
   gap: 18px;
   padding: 20px;
 }
+.ko-round-group > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ko-border);
+}
+.ko-round-group h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fbbf24;
+}
+.ko-round-group > header small {
+  font-size: 11px;
+  color: var(--ko-muted);
+}
+.ko-round-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ko-round-group[data-cup-stage="final"] .ko-round-grid {
+  grid-template-columns: minmax(0, 560px);
+}
+.ko-round-card {
+  border-radius: 10px;
+  border: 1px solid var(--ko-border);
+  background: var(--ko-surface);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+.ko-round-card.is-own-tie {
+  border-color: rgba(16, 185, 129, 0.72);
+}
+.ko-round-card.is-pending {
+  border-style: dashed;
+  background: rgba(15, 23, 38, 0.56);
+}
+.ko-round-card > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(11, 15, 23, 0.5);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  font-size: 11px;
+  color: var(--ko-muted);
+}
+.ko-round-card > header span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  color: var(--ko-ink);
+}
+.ko-round-card > header strong {
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+.ko-round-empty {
+  margin: 0;
+  padding: 16px 12px;
+  font-size: 12px;
+  color: var(--ko-muted);
+}
+.ko-round-legs {
+  display: grid;
+}
+.ko-round-leg {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  background: transparent;
+  color: var(--ko-ink);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+}
+.ko-round-leg:last-child { border-bottom: 0; }
+.ko-round-leg.is-clickable {
+  cursor: pointer;
+}
+.ko-round-leg.is-clickable:hover {
+  background: rgba(16, 185, 129, 0.1);
+}
+.ko-leg-tag {
+  font-size: 10px;
+  color: var(--ko-muted);
+  white-space: nowrap;
+}
+.ko-leg-side {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.ko-leg-side.is-home { justify-content: flex-end; }
+.ko-leg-side.is-away { justify-content: flex-start; }
+.ko-leg-side .competition-team-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+}
+.ko-leg-side .competition-team-badges { min-height: 0; }
+.ko-leg-side .competition-team-badges .team-cosmetic-badge { width: 18px; height: 20px; }
+.ko-leg-side .competition-team-name {
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ko-ha {
+  flex: 0 0 auto;
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--ko-muted);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+}
+.ko-leg-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(11, 15, 23, 0.52);
+  color: #34d399;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ko-round-card > footer {
+  padding: 7px 12px;
+  background: rgba(16, 185, 129, 0.1);
+  border-top: 1px solid rgba(16, 185, 129, 0.22);
+  font-size: 11px;
+  color: var(--ko-muted);
+  text-align: right;
+}
+.ko-round-card > footer b {
+  color: #34d399;
+}
+
 /* ==========================================================================
    Light Theme Parity
    ========================================================================== */
@@ -889,6 +1048,18 @@ html[data-league-theme="light"] .ko-champion-banner {
 }
 html[data-league-theme="light"] .ko-champion-banner small { color: #b45309; }
 html[data-league-theme="light"] .ko-champion-banner b { color: #0f172a; }
+html[data-league-theme="light"] .ko-round-group h3,
+html[data-league-theme="light"] .ko-round-card > header strong { color: #b45309; }
+html[data-league-theme="light"] .ko-round-card > header { background: #f8fafc; }
+html[data-league-theme="light"] .ko-leg-score { background: #ecfdf5; color: #047857; }
+html[data-league-theme="light"] .ko-round-card > footer b { color: #047857; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .ko-round-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 700px) {
   .ko-hero {
     padding: 14px;
@@ -899,8 +1070,132 @@ html[data-league-theme="light"] .ko-champion-banner b { color: #0f172a; }
   .ko-rounds-view {
     padding: 14px;
   }
-
+  .ko-round-leg {
+    grid-template-columns: 38px minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 5px;
+    padding: 8px;
+    font-size: 11px;
+  }
 }
 
-.ko-rounds-view{min-width:0}.ko-rounds-view .knockout-scroll{min-width:0;max-width:100%}
-#yffm-cup-view-tree:focus-visible ~ .ko-hero .ko-switch-tree,#yffm-cup-view-rounds:focus-visible ~ .ko-hero .ko-switch-rounds{outline:2px solid currentColor;outline-offset:2px}
+
+/* Champions Cup Proportions & Vertical Balance Optimization */
+.ko-tree-scroll {
+  padding: 28px 22px 34px;
+}
+.ko-bracket-symmetric {
+  max-width: 1460px;
+  min-width: 1180px;
+  min-height: clamp(580px, calc(100vh - 245px), 740px);
+  margin: 0 auto;
+  grid-template-columns:
+    minmax(168px, 1.05fr)
+    minmax(164px, 1.02fr)
+    minmax(160px, 1fr)
+    minmax(196px, 1.18fr)
+    minmax(160px, 1fr)
+    minmax(164px, 1.02fr)
+    minmax(168px, 1.05fr);
+}
+.ko-col-title {
+  margin: 0 0 16px;
+  padding: 0 4px 9px;
+  font-size: 13px;
+}
+.ko-col-title small {
+  font-size: 11px;
+}
+.ko-col-tracks {
+  gap: 26px;
+}
+.ko-pair {
+  gap: 20px;
+}
+.ko-col-final {
+  gap: 16px;
+  padding: 14px 0;
+}
+.ko-trophy-stage {
+  gap: 8px;
+  padding-top: 6px;
+}
+.ko-trophy-glow {
+  width: 186px;
+  height: 186px;
+}
+.ko-trophy-img {
+  height: 172px;
+}
+.ko-trophy-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+.ko-card {
+  border-radius: 10px;
+}
+.ko-card-head {
+  padding: 7px 10px;
+}
+.ko-team-row {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+.ko-champion-banner {
+  padding: 12px 14px;
+  gap: 4px;
+}
+.ko-champion-banner small {
+  font-size: 11px;
+}
+.ko-champion-banner b {
+  font-size: 15px;
+}
+
+/* Tactical Daylight Light-Mode Parity for League Standings */
+html[data-league-theme="light"] .division-hero {
+  background: linear-gradient(115deg, #FFFFFF 0%, #EFF6FF 100%);
+  border-color: #CBD5E1;
+  color: #0F172A;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+html[data-league-theme="light"] .division-panel {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+}
+html[data-league-theme="light"] .division-panel>header {
+  border-top-color: #2563EB;
+}
+html[data-league-theme="light"] .division-B>header {
+  border-top-color: #0891B2;
+}
+html[data-league-theme="light"] .division-panel tr.zone-relegation {
+  background: rgba(220, 38, 38, 0.07);
+}
+html[data-league-theme="light"] .division-panel tr.zone-promotion {
+  background: rgba(5, 150, 105, 0.08);
+}
+html[data-league-theme="light"] .division-panel tr.zone-relegation td:first-child {
+  border-left-color: #DC2626;
+}
+html[data-league-theme="light"] .division-panel tr.zone-promotion td:first-child {
+  border-left-color: #059669;
+}
+html[data-league-theme="light"] .division-zone-label.relegation {
+  color: #B91C1C;
+  font-weight: 700;
+}
+html[data-league-theme="light"] .division-zone-label.promotion {
+  color: #047857;
+  font-weight: 700;
+}
+html[data-league-theme="light"] .division-rules {
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #475569;
+}
+html[data-league-theme="light"] .division-migration {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #F59E0B;
+}

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
+import {specialAttributesCode} from '../versus/public/s4-special-attributes.js';
 import {shieldCardContent} from '../versus/public/player-card-shield.js';
 import {cardFlagUrl,cardClubBadgeUrl} from '../versus/public/card-identities.js';
 import {REAL_PLAYER_BY_ID} from '../versus/player-pool.js';
@@ -18,7 +19,7 @@ const sample = {playerId:'fixture-player',cardInstanceId:'fixture-card',name:'�
 const app = fs.readFileSync(new URL('versus/public/app.js',root),'utf8');
 const rendererSource = app.match(/function s4PlayerCardMarkup\(player, options = \{\}\) \{[\s\S]*?\n\}/)?.[0];
 const profile = player => player.fixtureProfile ?? null;
-const render = new Function('shieldCardContent','legendaryProfileForPlayer','aPlayerProfileForPlayer','xPlayerProfileForPlayer','s4UpgradeBand','ROLE_LABELS','escapeHtml',rendererSource+';return s4PlayerCardMarkup;')(shieldCardContent,profile,profile,profile,level=>level>=8?'max':level>=5?'high':level>=1?'mid':'base',{ST:'前锋'},esc);
+const render = new Function('shieldCardContent','specialAttributesCode','legendaryProfileForPlayer','aPlayerProfileForPlayer','xPlayerProfileForPlayer','s4UpgradeBand','ROLE_LABELS','escapeHtml',rendererSource+';return s4PlayerCardMarkup;')(shieldCardContent,specialAttributesCode,profile,profile,profile,level=>level>=8?'max':level>=5?'high':level>=1?'mid':'base',{ST:'前锋'},esc);
 
 test('shield SVG layers are the pinned original Rougelite assets',()=>{
   const manifest = JSON.parse(fs.readFileSync(new URL('reference/rougelite-card-frames/SOURCE-MANIFEST.json',root)));
@@ -39,6 +40,35 @@ for(const [grade,theme] of [['S','s'],['X','s'],['A','a'],['B','b'],['C','c']]){
     assert.match(html,new RegExp('>'+grade+'</text>'));
   });
 }
+
+test('China series opts into the red finish on the existing grade shield',()=>{
+  for(const grade of ['B','C']){
+    const player={...sample,grade,nationality:'中国'};
+    const ordinary=render(player);
+    const series=render({...player,cardSeries:'china'});
+    assert.doesNotMatch(ordinary,/data-card-series=/);
+    assert.match(series,/class="shield-card-surface" data-card-series="china"/);
+    const layers=html=>[...html.matchAll(/class="shield-card-layer [^"]+" src="([^"]+)"/g)].map(m=>m[1]);
+    assert.deepEqual(layers(series),layers(ordinary));
+    assert.match(series,/world-cup-flags\/cn\.svg/);
+    assert.match(render({...player,cardSeries:'china'},{upgradeLevel:10}),/enhancement-10-frame\.svg/);
+  }
+});
+
+test('ordinary cards group the four ordered tiers below the last name line',()=>{
+  const card = {id:'instance',specialAttributes:{injury:'S',stamina:'A',growth:'B',loyalty:'C'}};
+  for (const sourceName of ['Player','']) {
+    const html = render({...sample,id:'ordinary',grade:'A',sourceName},{card});
+    const bar = html.match(/<g transform="translate\(182 (\d+)\)">(.*?)<\/g>/);
+    assert.ok(bar);
+    assert.equal(Number(bar[1]),sourceName ? 620 : 614);
+    assert.equal((bar[2].match(/<rect /g) ?? []).length,1);
+    assert.deepEqual([...bar[2].matchAll(/>([SABC])<\/text>/g)].map(m=>m[1]),['S','A','B','C']);
+  }
+  for (const grade of ['S','X']) {
+    assert.doesNotMatch(render({...sample,id:'exempt',grade},{card}),/<g transform="translate\(182 /);
+  }
+});
 
 test('card instance stats, actions, traits and awards survive the renderer change',()=>{
   const player={id:'same-player',name:'同名球员',grade:'X',role:'ST',overall:80,effectiveOverall:82,club:'测试俱乐部',nationality:'测试国家'};

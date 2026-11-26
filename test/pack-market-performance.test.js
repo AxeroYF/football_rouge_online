@@ -180,7 +180,8 @@ test("large pack and market interfaces mount bounded collections", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
   assert.match(appSource, /const LEAGUE_MARKET_PAGE_SIZE = 24/);
   assert.match(appSource, /items:entries\.slice\(start, start \+ LEAGUE_MARKET_PAGE_SIZE\)/);
-  assert.match(appSource, /同类卡包已合并显示/);
+  assert.match(appSource, /groupedInventory\.set\(item\.packType, items\)/);
+  assert.match(appSource, /backpack-pack-stack[\s\S]*?×\$\{items\.length\}/);
   assert.match(appSource, /const pageSize = 20/);
   assert.match(appSource, /function applyLeagueMutationDeltas\(nextLeague\)/);
   assert.match(appSource, /removedS4CardIds/);

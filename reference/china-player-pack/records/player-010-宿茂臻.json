@@ -1,0 +1,16 @@
+{
+  "name": "宿茂臻",
+  "page": "https://sports.sina.com.cn/chinan/200009/0465926.shtml",
+  "url": "https://sports.sina.com.cn/chinan/200009/6-12-65926_s09037.jpg",
+  "source": "sources/010-宿茂臻-v2.jpg",
+  "file": "portraits/010-宿茂臻.webp",
+  "width": 266,
+  "height": 400,
+  "transparent": true,
+  "sha256": "d77f916ff1a3c6d271e03880aea6c42d390679a352949579235eaf002089e7e2",
+  "cardPosition": {
+    "xPercent": 57.2,
+    "yPercent": 50.3,
+    "widthPercent": 66.9
+  }
+}

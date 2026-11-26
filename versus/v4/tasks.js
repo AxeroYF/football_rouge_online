@@ -1,8 +1,9 @@
 import {clamp,distance,coordinates,playerByKey,STEP} from './world.js';
 import {planCoordination,activeTransition} from './coordination.js';
-import {activePlayers,offsideSnapshot} from './rules.js';
+import {activePlayers,offsideSnapshot,inPenaltyArea} from './rules.js';
+import {aerialReach} from './aerial.js';
 import {shotOpportunity} from './opportunity.js';
-import {effectiveTactics,tacticalMode} from './tactical-plan.js';
+import {effectiveTactics,tacticalMode,usesLongBallPlan} from './tactical-plan.js';
 import {progressUrgency} from './tempo.js';
 import {dutyFor,roleTask,passIntentBonus,shotIntentBonus} from './execution.js';
 export const TASK_LABELS = Object.freeze({keeper:'守门保护',press:'上抢',screen:'封线保护',mark:'跟防',recover:'回撤',
@@ -20,7 +21,72 @@ export function planTasks(state,groups=planCoordination(state)) {
     const own=activePlayers(state).filter(p=>p.side===side), opponent=activePlayers(state).filter(p=>p.side!==side);
     const tactics=effectiveTactics(state,side), ball=localPoint(state.ball,side), attacking=side===owner;
     const group=groups[side];
+    const delivery=state.ball.flight;
+    let receiverMarker=null,markPoint=null;
+    let markedReceiver=null;
+    if(!state.legacyReceivingLanes&&holder?.side===1-side&&ball.x<53&&ball.x>13){
+      const offside=offsideSnapshot(state,holder);
+      let best=0;
+      for(const runner of opponent){
+        const at=localPoint(runner,side),gap=distance(holder,runner);
+        if(runner.key===holder.key||runner.role==='GK'||at.x>=ball.x-4||at.x<6||at.x>29||
+          Math.abs(at.y-34)>17||gap>39||offside.candidates.includes(runner.key)||runner.key===group.farPost?.runner)continue;
+        const nearest=own.filter(q=>q.role!=='GK').reduce((d,q)=>Math.min(d,distance(q,runner)),Infinity);
+        if(nearest<3.5)continue;
+        const shade={x:at.x+(ball.x-at.x)*2.8/gap,y:at.y+(ball.y-at.y)*2.8/gap};
+        const point=worldPoint(shade,side);
+        const marker=own.filter(q=>!['GK','ST','LW','RW'].includes(q.role)&&q.key!==group.press?.presser&&q.key!==group.farPost?.marker)
+          .sort((a,b)=>distance(a,point)-distance(b,point))[0];
+        const reach=marker?distance(marker,point):Infinity;
+        const value=30-at.x*.45-Math.abs(at.y-34)*.35-reach*.65;
+        if(reach<12&&value>best){best=value;receiverMarker=marker;markPoint=point;markedReceiver=runner.key;}
+      }
+    }
+    if(!state.legacyReceivingLanes&&delivery?.kind==='pass'&&delivery.side!==side&&delivery.to&&delivery.trajectory==='ground'&&!delivery.restartType){
+      const point=localPoint(delivery.receivePoint??delivery.target,side);
+      if(point.x<30&&Math.abs(point.y-34)<20){
+        // Once the pass is struck the offside line is fixed. One nearby player
+        // can meet the pass goal-side without pulling the far-post marker out.
+        markPoint=worldPoint({x:Math.max(1,point.x-2.4),y:point.y+(34-point.y)*.045},side);
+        receiverMarker=own.filter(q=>q.role!=='GK'&&q.key!==group.farPost?.marker&&distance(q,markPoint)<12)
+          .sort((a,b)=>distance(a,markPoint)-distance(b,markPoint)||a.key.localeCompare(b.key))[0];
+        markedReceiver=delivery.to;
+      }
+    }
+    let knockdownSupport=null,supportPoint=null;
+    let diagonalRunner=null,runPoint=null;
+    // In direct buildup the target must still be available to feet or in the air.
+    // Once the ball reaches the wing in the final third, a cutback can release a runner.
+    if(!state.legacyReceivingLanes&&holder?.side===side&&holder.role!=='GK'&&ball.x>59&&ball.x<94&&
+       (!usesLongBallPlan(state,side)||ball.x>81&&Math.abs(ball.y-34)>12)&&
+       opponent.every(q=>distance(q,holder)>2)){
+      const line=offsideSnapshot(state,holder).line;
+      let best=0;
+      for(const runner of own){
+        if(runner.key===holder.key||!['ST','LW','RW','CM'].includes(runner.role)||group.restDefense.includes(runner.key))continue;
+        const at=localPoint(runner,side);
+        if(at.x<70||at.x>95||at.x<ball.x-5||at.x>line||Math.abs(at.y-34)>21||distance(runner,holder)>30)continue;
+        const current=Math.min(...opponent.filter(q=>q.role!=='GK').map(q=>distance(q,runner)));
+        if(current>5.5)continue;
+        for(const sign of [-1,1]){
+          const lane={x:Math.min(line-.8,96,at.x+6),y:clamp(at.y+sign*5,15,53)};
+          const point=worldPoint(lane,side),space=Math.min(...opponent.map(q=>distance(q,point)));
+          const value=Math.min(space,10)-current-.8-Math.abs(lane.y-34)*.09;
+          if(value>best&&space>3.5){best=value;diagonalRunner=runner.key;runPoint=lane;}
+        }
+      }
+    }
+    if(!state.legacyShotSelection&&delivery?.intent==='targetBall'&&delivery.side===side){
+      const landing=localPoint(delivery.receivePoint,side);
+      supportPoint={x:clamp(landing.x-6,4,101),y:clamp(landing.y+(landing.y<34?4:-4),4,64)};
+      const at=worldPoint(supportPoint,side);
+      knockdownSupport=own.filter(p=>p.role!=='GK'&&p.key!==delivery.to&&p.key!==delivery.from&&!group.restDefense.includes(p.key)&&distance(p,at)<20)
+        .sort((a,b)=>distance(a,at)-distance(b,at)||a.key.localeCompare(b.key))[0];
+    }
     const marks=new Set();
+    if(group.farPost)marks.add(group.farPost.runner);
+    const linePlayers=!state.legacyTacticalDecisions&&!attacking&&holder&&ball.x<50
+      ?own.map(p=>({key:p.key,x:localPoint(p,side).x})).sort((a,b)=>a.x-b.x).slice(0,3):[];
     for (const p of own) {
       if(state.shootout?.current){
         const keeper=p.key===state.shootout.current.keeper;
@@ -77,7 +143,12 @@ export function planTasks(state,groups=planCoordination(state)) {
         if(tactics.defenseDirection==='left')target.y=Math.max(4,target.y-3);if(tactics.defenseDirection==='right')target.y=Math.min(64,target.y+3);
         if(tactics.defenseDirection==='center')target.y=34+(target.y-34)*.85;
         if(group.transition==='regroup'){target.x=Math.min(target.x,p.anchor.x,ball.x-5);target.x=clamp(target.x,4,95);reason='丢球转换：先回到球门侧恢复结构';}
-        if ((p.role==='CB'&&tactics.marking!=='zonal')||tactics.marking==='man'&&['DM','CM'].includes(p.role)) {
+        if(group.farPost?.marker===p.key){
+          const runner=playerByKey(state,group.farPost.runner),q=localPoint(runner,side);
+          type='mark';targetPlayer=runner.key;
+          target={x:clamp(q.x-1.5,2,28),y:q.y+Math.sign(ball.y-q.y)*(tactics.marking==='zonal'?2.5:1.2)};
+          reason='球侧队友压迫，远侧后卫留在后点接应人与球门之间';
+        }else if ((p.role==='CB'&&tactics.marking!=='zonal')||tactics.marking==='man'&&['DM','CM'].includes(p.role)) {
           const threat=opponent.filter(q=>q.role!=='GK'&&!marks.has(q.key)).sort((a,b)=>distance(a,p)-distance(b,p)||a.key.localeCompare(b.key))[0];
           if(threat){const q=localPoint(threat,side);
             if(q.x<(tactics.marking==='man'?50:35)){type='mark';target={x:clamp(q.x-(2+(75-p.attributes.marking)*.015),5,tactics.marking==='man'?49:34),y:clamp(q.y,6,62)};targetPlayer=threat.key;marks.add(threat.key);reason='分担不同进攻人，保持球门侧跟防';}
@@ -103,13 +174,49 @@ export function planTasks(state,groups=planCoordination(state)) {
         else if(group.secondBall.backup===p.key&&p.role!=='GK'){type='secondSupport';const landing=localPoint(group.secondBall.landing,side);target={x:clamp(landing.x-5,3,102),y:clamp(landing.y+(p.anchor.y<34?-5:5),3,65)};partners=[group.secondBall.primary];reason='第一人争球，第二人保护后方与下一落点';}
       }
       ({type,target,reason}=roleTask(state,p,{type,target,reason},ball,attacking));
+      if(type==='mark'&&targetPlayer&&linePlayers.length===3&&target.x<15){
+        const runner=localPoint(playerByKey(state,targetPlayer),side);
+        const peerLine=linePlayers.filter(q=>q.key!==p.key)[1].x;
+        // Once the pass is struck the offside line is frozen. Dropping teams
+        // also keep a deeper cushion while the passer still controls the ball.
+        const cushion=tactics.lineStrategy==='drop'?3:tactics.lineStrategy==='offside'?.6:1.5;
+        if(runner.x<14&&ball.x>runner.x+4&&peerLine>runner.x+cushion){
+          target.x=Math.max(target.x,Math.min(peerLine-cushion,ball.x-2,22));
+          reason='无球队员跑向底线，按其余防守队员的实际纵深收住，继续封住横向线路';
+        }
+      }
+      if(!attacking&&holder?.control?.keeperHands){
+        // Screen the next pass while the keeper is holding the ball in their hands.
+        target.x=Math.min(target.x,ball.x-5);
+        if(type==='press'||type==='counterPress')type='screen';
+      }
+      if(p.key===diagonalRunner){
+        type='run';target=runPoint;partners=[holder.key];reason='脚下接球点被盯住，斜向离开防守人，为持球者提供空当';
+      }
       if(attacking&&p.role!=='GK'&&p.key!==holder?.key&&state.ball.mode==='held'){
         const line=offsideSnapshot(state,holder).line;
         target.x=Math.min(target.x,Math.max(50,line-.8));
       }
-      if(p.key===holder?.key&&p.role!=='GK'){type='carry';target={x:clamp(ball.x+8,5,101),y:clamp(ball.y+(34-ball.y)*.16,4,64)};reason='持球向前，等待可用出球窗口';}
+      if(p.key===holder?.key&&p.role!=='GK'){
+        type='carry';target={x:clamp(ball.x+8,5,101),y:clamp(ball.y+(34-ball.y)*.16,4,64)};reason='持球向前，等待可用出球窗口';
+        if(!state.legacyReceivingLanes&&ball.x>59&&ball.x<96){
+          const blocked=opponent.some(q=>{const r=localPoint(q,side);return q.role!=='GK'&&r.x>ball.x+1.8&&r.x<ball.x+6&&Math.abs(r.y-ball.y)<2.5;});
+          if(blocked){
+            const step=3.6+(p.attributes.dribbling-70)*.04;
+            const lanes=[-1,1].map(sign=>({x:target.x,y:clamp(ball.y+sign*step,3,65)}));
+            const room=lane=>{
+              const middle=worldPoint({x:(ball.x+lane.x)/2,y:(ball.y+lane.y)/2},side),end=worldPoint(lane,side);
+              return Math.min(...opponent.map(q=>Math.min(distance(q,middle),distance(q,end))))-Math.abs(lane.y-34)*.055;
+            };
+            target=room(lanes[0])>room(lanes[1])?lanes[0]:lanes[1];
+            reason='正面有防守人挡路，向空间较大的一侧带球';
+          }
+        }
+      }
       if(p.key===holder?.key&&p.control&&state.time<p.control.until){type='secure';target=localPoint(p.control.target,side);reason='先控制来球并观察接应，受压时可提前出球';}
       if(state.ball.flight?.to===p.key){type='receive';target=localPoint(state.ball.flight.receivePoint??state.ball.flight.target,side);reason=state.ball.flight.trajectory==='loft'?'移动到已经发出的高球接应点，按实际高度争顶':'根据已经发出的球路移动接球';partners=[state.ball.flight.from];}
+      if(knockdownSupport?.key===p.key){type='secondSupport';target=supportPoint;partners=[delivery.to];reason='支点准备争顶，一人移动到其侧后方接应摆渡';}
+      if(receiverMarker?.key===p.key){type='mark';target=localPoint(markPoint,side);targetPlayer=markedReceiver;reason=delivery?'危险区域地面球已发出，从球门侧接近落点':'中路接应人无人照看，提前封住其脚下接球线路';}
       tasks.set(p.key,{type,target:worldPoint(target,side),reason,source:state.input.teams[side].preset,plan:tacticalMode(state,side),partners,targetPlayer,
         transitionId:transition?.id??null});
     }
@@ -133,7 +240,14 @@ export function movePlayers(state, tasks) {
     const response=task.type==='carry'?1+(p.attributes.dribbling-75)*.0015:
       ['run','support','width','overlap','outlet'].includes(task.type)?1+(p.attributes.offBall-75)*.0015:
       ['mark','screen','pressCover','recover','keeper'].includes(task.type)?1+(p.attributes.positioning-75)*.0015:1;
-    const speed=(3.4+p.attributes.pace*.043)*(.65+.35*p.fitness/100)*(task.type==='carry'?.79:1)*response;
+    let paceFactor=task.type==='carry'?.79:1;
+    if(task.type==='carry'&&!state.legacyShotSelection){
+      const dir=coordinates(state).direction(p.side);
+      const gap=Math.min(...active.filter(q=>q.side!==p.side&&(q.x-p.x)*dir>=-1&&Math.abs(q.y-p.y)<5).map(q=>distance(p,q)));
+      // Control the ball in shorter strides as a goal-side opponent closes.
+      paceFactor*=1-clamp((10-gap)/9,0,1)*clamp(.46-(p.attributes.dribbling-75)*.004,.30,.62);
+    }
+    const speed=(3.4+p.attributes.pace*.043)*(.65+.35*p.fitness/100)*paceFactor*response;
     const acceleration=(2+p.attributes.acceleration*.045)*(1+(p.attributes.agility-75)*.003);
     const approach=task.type==='receive'?Math.sqrt(2*acceleration*Math.max(0,d-.15)):Infinity;
     let vx=d>.15?dx/d*Math.min(speed,d/STEP,approach):0,vy=d>.15?dy/d*Math.min(speed,d/STEP,approach):0;
@@ -151,24 +265,54 @@ export function movePlayers(state, tasks) {
     const moving=Math.hypot(vx,vy),load=moving*STEP*(['press','counterPress'].includes(task.type)?.0025:.0014)*(1.25-p.attributes.stamina/200);
     const watchesBall=['keeper','receive','screen','mark'].includes(task.type);
     const facing=watchesBall?Math.atan2(state.ball.y-y,state.ball.x-x):moving>.05?Math.atan2(vy,vx):p.facing;
-    return {...p,x,y,vx,vy,facing,fitness:p.fixedFitness??Math.max(0,p.fitness-load*(state.input.environment?.fatigue??1)),task};
+    return {...p,x,y,vx,vy,facing,fitness:p.fixedFitness??Math.max(0,p.fitness-load*(state.input.environment?.fatigue??1)*(state.input.teams[p.side].headCoach?.staminaDrainMultiplier??1)),task};
   });
   state.players=next;
 }
 
-export function actionCandidates(state,carrier) {
+// Estimate the contest at the receiving point before the kick. Physical contact
+// and the eventual winner are resolved by the flight simulation.
+function targetBallMatchup(state,receiver,target,travel,opponents) {
+  let marker=null,threat=-Infinity;
+  for(const rival of opponents){
+    const horizon=Math.min(.65,travel);
+    const gap=Math.hypot(target.x-rival.x-rival.vx*horizon,target.y-rival.y-rival.vy*horizon);
+    const radius=2.5+travel*(3.4+rival.attributes.pace*.043)*.55;
+    const pressure=clamp(1-gap/radius,0,1);
+    if(!pressure)continue;
+    const keeper=rival.role==='GK'&&inPenaltyArea(target,rival.side,state);
+    const reachGap=aerialReach(receiver)-aerialReach(rival,keeper);
+    const headingGap=receiver.attributes.heading-(keeper?rival.attributes.goalkeeping:rival.attributes.heading);
+    const edge=clamp(reachGap*2.6+headingGap*.025,-1.5,1.5);
+    const cost=pressure*(1.65-edge);
+    if(cost>threat){
+      threat=cost;
+      marker={rival:rival.key,pressure,reachGap,headingGap,edge};
+    }
+  }
+  if(!marker)return {rival:null,band:'free',adjustment:0};
+  return {...marker,band:marker.edge>.25?'favorable':marker.edge<-.25?'unfavorable':'even',adjustment:-threat};
+}
+
+export function actionCandidates(state,carrier,{allowTargetBall=true}={}) {
   const {localPoint,worldPoint,direction}=coordinates(state);
   const tactics=effectiveTactics(state,carrier.side),local=localPoint(carrier,carrier.side);
   const opponents=activePlayers(state).filter(p=>p.side!==carrier.side),goal=worldPoint({x:105,y:34},carrier.side);
   const nearest=Math.min(...opponents.map(p=>distance(p,carrier)));
   const urgency=progressUrgency(state,carrier.side);
+  const directPlan=usesLongBallPlan(state,carrier.side);
+  const lookLong=allowTargetBall&&!state.legacyTargetBalls&&(directPlan||tactics.buildUpOutlet==='target')
+    &&local.x<=65&&!(local.x>60&&Math.abs(local.y-34)>12);
   const candidates=[{type:'carry',utility:carrier.role==='GK'?-5:1.2+Math.min(10,nearest)*.29*clamp((102-local.x)/12,.1,1)+urgency*clamp((nearest-3)/5,0,1),progressUrgency:urgency,
     reason:urgency>.1?'本轮控球尚未向前推进，有空间时争取推进；靠近底线降低继续带球收益':'比较可用推进空间，接近底线时继续带球的收益下降'}];
   const offside=offsideSnapshot(state,carrier);
   for(const receiver of activePlayers(state).filter(p=>p.side===carrier.side&&p.key!==carrier.key)) {
     const d=distance(carrier,receiver);
     const receiverLocal=localPoint(receiver,carrier.side),weakSide=local.y<24&&receiverLocal.y>42||local.y>44&&receiverLocal.y<26;
-    if(d<4||d>(weakSide?56:46)+(carrier.attributes.vision-75)*.12)continue;
+    const inGroundRange=d<=(weakSide?56:46)+(carrier.attributes.vision-75)*.12;
+    const longOutlet=lookLong&&d>=25&&d<=60+(carrier.attributes.vision-75)*.12
+      &&(receiver.role==='ST'||['LW','RW','AM'].includes(receiver.sourceRole??receiver.role)||dutyFor(state,receiver)==='targetForward');
+    if(d<4||(!inGroundRange&&!longOutlet))continue;
     // Solve the moving-target intercept: a receiver running towards the passer
     // shortens the flight, while one running away lengthens it. Using d/s alone
     // overleads a fast approaching receiver beyond the reachable arrival point.
@@ -178,38 +322,79 @@ export function actionCandidates(state,carrier) {
     const leadSeconds=clamp(2*d*d/(Math.sqrt(b*b-4*a*d*d)-b),0,2.5);
     const target={x:clamp(receiver.x+receiver.vx*leadSeconds,.5,104.5),y:clamp(receiver.y+receiver.vy*leadSeconds,.5,67.5)};
     const delta=(target.x-carrier.x)*direction(carrier.side);
-    let margin=9,blockedNow=0;
+    let margin=9,blockedNow=0,closingRisk=0;
+    const targetLocal=localPoint(target,carrier.side);
+    let screen=0;
     for(const defender of opponents) {
       const dx=target.x-carrier.x,dy=target.y-carrier.y;
       const lengthSquared=dx*dx+dy*dy;
       const u=clamp(((defender.x-carrier.x)*dx+(defender.y-carrier.y)*dy)/lengthSquared,0,1);
       const crossing={x:carrier.x+dx*u,y:carrier.y+dy*u};
       const gap=distance(defender,crossing),arrival=gap/(3.4+defender.attributes.pace*.043);
+      if(longOutlet&&u>.12&&u<.78)screen=Math.max(screen,clamp(1-gap/3.5,0,1));
       if(u>0&&u<1&&gap<.9)blockedNow++;
+      if(!state.legacyTacticalDecisions&&targetLocal.x>65&&u>.12&&u<.98&&gap<8){
+        const horizon=Math.min(.8,Math.sqrt(lengthSquared)*u/passSpeed);
+        const movingGap=Math.hypot(defender.x+defender.vx*horizon-crossing.x,defender.y+defender.vy*horizon-crossing.y);
+        if(movingGap<gap-.75)closingRisk=Math.max(closingRisk,clamp((2.5-movingGap)*.32,0,.8));
+      }
       margin=Math.min(margin,arrival-(Math.sqrt(lengthSquared)*u/(22+carrier.attributes.passing*.035)));
     }
+    if(longOutlet&&(screen>.25||nearest<4||d>46)&&delta>=18&&targetLocal.x>=52.5&&Math.abs(targetLocal.y-34)<=19&&!offside.candidates.includes(receiver.key)){
+      const matchup=targetBallMatchup(state,receiver,target,Math.max(1.3,distance(carrier,target)/passSpeed),opponents);
+      const quality=(carrier.attributes.passing-75)*.012+(receiver.attributes.heading-75)*.009;
+      const support=Math.min(...state.players.filter(p=>p.active!==false&&p.side===carrier.side&&p.key!==receiver.key&&p.key!==carrier.key).map(p=>distance(p,target)));
+      // A knockdown needs support. From the edge of the final third an isolated
+      // receiver also has little prospect of heading directly at goal.
+      const isolated=clamp((support-7)/13,0,1);
+      const speculativeHeader=clamp((targetLocal.x-70)/8,0,1)*clamp((distance(target,goal)-12)/14,0,1);
+      const holdUp=(1-speculativeHeader)*(1-isolated*.5);
+      const utility=.88+screen*.38+clamp(delta/50,0,1)*.8+(directPlan?.32:0)+(receiver.role==='ST'&&tactics.buildUpOutlet==='target'?.24:0)
+        +clamp((5-nearest)/5,0,1)*.4+quality+matchup.adjustment-isolated*.55-speculativeHeader*.7+holdUp*.55;
+      candidates.push({type:'pass',to:receiver.key,target,leadSeconds,intent:'targetBall',trajectory:'loft',onside:true,utility,matchup,
+        reason:matchup.rival?'比较前场接应者与落点防守人的争顶高度、头球能力和到位距离':'前场接应点无人能及时争顶，比较越过中场的高球与脚下接应'});
+    }
+    if(!inGroundRange)continue;
     const open=Math.min(...opponents.map(p=>distance(p,target)));
-    const targetLocal=localPoint(target,carrier.side);
     const preferred=tactics.route==='left'&&targetLocal.y<28||tactics.route==='right'&&targetLocal.y>40;
     const transition=activeTransition(state),counterBonus=transition?.to===carrier.side&&delta>5?.35*tactics.directness:0;
     const switchBonus=weakSide&&opponents.filter(p=>distance(p,carrier)<16).length>=3?clamp((open-nearest)*.09,0,.65):0;
     const cutback=local.x>75&&(local.y<22||local.y>46)&&targetLocal.x>78&&Math.abs(targetLocal.y-34)<12&&delta<6;
     const cutbackBonus=cutback?.7*clamp(open/8,0,1)*clamp(margin+.2,0,1):0;
     const tacticalBias=passIntentBonus(tactics,carrier,receiver,targetLocal,local,nearest,dutyFor(state,carrier));
-    const utility=1.15+delta*(.018+tactics.directness*.012)+Math.min(open,10)*.115+clamp(margin,-2,2)*1.1+counterBonus+switchBonus+cutbackBonus+urgency*clamp(delta/10,0,1)
+    const recycle=!state.legacyShotSelection&&local.x>76&&delta<3&&delta>-20&&d<23?
+      clamp((4-nearest)/4,0,1)*clamp((open-2)/4,0,1)*clamp(margin+.15,0,1)*.95:0;
+    const utility=1.15+delta*(.018+tactics.directness*.012)+Math.min(open,10)*.115+clamp(margin,-2,2)*1.1+counterBonus+switchBonus+cutbackBonus+recycle+urgency*clamp(delta/10,0,1)
       -(offside.candidates.includes(receiver.key)?5:0)
-      +tacticalBias+(receiver.task?.type==='overlap'?.25:0)-(d>32?.3:0)-blockedNow*.8;
+      +tacticalBias+(receiver.task?.type==='overlap'?.25:0)-(d>32?.3:0)-blockedNow*.8-closingRisk;
     const intent=cutbackBonus>0?'cutback':switchBonus>0?'switch':delta< -3?'layoff':Math.abs(delta)<=3?'square':'forward';
-    candidates.push({type:'pass',to:receiver.key,target,utility,margin,leadSeconds,intent,tacticalBias,onside:!offside.candidates.includes(receiver.key),reason:cutbackBonus?'边路进入前场，寻找中路已有接应点的地面倒三角':switchBonus?'球侧受压且对侧接应更空，比较弱侧转移线路':counterBonus?'夺回球权后的向前出口，仍需比较封线风险':preferred?'按预设侧组织，结合线路与接应空间':intent==='layoff'?'回做给身后接应点，保留重新组织机会':intent==='square'?'横向转移到另一个接球角度':'比较向前收益、线路到达时间和接应空间'});
+    candidates.push({type:'pass',to:receiver.key,target,utility,margin,leadSeconds,intent,tacticalBias,...(closingRisk?{closingRisk}:{}),onside:!offside.candidates.includes(receiver.key),reason:cutbackBonus?'边路进入前场，寻找中路已有接应点的地面倒三角':switchBonus?'球侧受压且对侧接应更空，比较弱侧转移线路':counterBonus?'夺回球权后的向前出口，仍需比较封线风险':preferred?'按预设侧组织，结合线路与接应空间':intent==='layoff'?'回做给身后接应点，保留重新组织机会':intent==='square'?'横向转移到另一个接球角度':'比较向前收益、线路到达时间和接应空间'});
   }
   const goalDistance=distance(carrier,goal);
   if(local.x>72 && goalDistance<33){const shot=shotOpportunity(state,carrier),tacticalBias=shotIntentBonus(tactics,goalDistance,dutyFor(state,carrier));candidates.push({type:'shot',target:shot.target,utility:shot.utility+tacticalBias,tacticalBias,reason:shot.reason,opportunity:shot.evidence});}
-  if(local.x>60&&(local.y<22||local.y>46))for(const ground of candidates.filter(c=>c.type==='pass')){
+  if(local.x>60&&(local.y<22||local.y>46))for(const ground of candidates.filter(c=>c.type==='pass'&&!c.trajectory)){
     const receiver=playerByKey(state,ground.to),at=localPoint(receiver,carrier.side),d=distance(carrier,receiver);
     if(at.x<75||Math.abs(at.y-34)>17||d<14||d>46)continue;
     const aerialSpace=Math.min(...opponents.map(p=>distance(p,receiver)));
-    const utility=ground.utility-Math.max(0,-ground.margin)*.1-.45+clamp(-ground.margin,0,2)*.9+(receiver.attributes.heading-65)*.008-Math.max(0,4-aerialSpace)*.08+(tactics.crossing==='increase'?.4:tactics.crossing==='reduce'?-.6:0);
-    candidates.push({...ground,trajectory:'loft',intent:'cross',utility,reason:'边路比较高球传中：越过地面封线，接应者仍须实际到达落点并争顶'});
+    let utility=ground.utility-Math.max(0,-ground.margin)*.1-.45+clamp(-ground.margin,0,2)*.9+(receiver.attributes.heading-65)*.008-Math.max(0,4-aerialSpace)*.08+(tactics.crossing==='increase'?.4:tactics.crossing==='reduce'?-.6:0);
+    let reason='边路比较高球传中：越过地面封线，接应者仍须实际到达落点并争顶';
+    if(!state.legacyTacticalDecisions){
+      // Only players close enough to challenge the landing point affect the aerial matchup.
+      let contestCost=0;
+      for(const rival of opponents){
+        const projected={x:rival.x+rival.vx*.6,y:rival.y+rival.vy*.6};
+        const gap=Math.min(distance(rival,receiver),distance(projected,ground.target));
+        const pressure=clamp(1-gap/7,0,1);
+        if(!pressure)continue;
+        const keeper=rival.role==='GK'&&inPenaltyArea(ground.target,rival.side,state);
+        const heightGap=aerialReach(rival,keeper)-aerialReach(receiver);
+        const skillGap=(keeper?rival.attributes.goalkeeping:rival.attributes.heading)-receiver.attributes.heading;
+        contestCost=Math.max(contestCost,pressure*clamp(.22+heightGap*2.8+skillGap*.012,0,1.6));
+      }
+      utility-=Math.max(0,75-carrier.attributes.crossing)*.008+contestCost;
+      reason='比较传中脚法、落点附近对手的争顶高度和接应者头球能力，兼顾地面出球';
+    }
+    candidates.push({...ground,trajectory:'loft',intent:'cross',utility,reason});
   }
   return candidates.sort((a,b)=>b.utility-a.utility||String(a.to??a.type).localeCompare(String(b.to??b.type))||String(a.trajectory??'ground').localeCompare(String(b.trajectory??'ground')));
 }

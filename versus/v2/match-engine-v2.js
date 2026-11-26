@@ -1190,7 +1190,7 @@ export function calibrateV2ShotXg(value, type = "throughBall", scale = 1) {
   return round(xg * lowQualityFactor);
 }
 
-export function v2ShotOutcomeProfile(xg, finishing, keeperValue, type = "throughBall") {
+export function v2ShotOutcomeProfile(xg, finishing, keeperValue, type = "throughBall", warmupKing = false) {
   const chanceXg = clamp(Number(xg) || 0, 0.001, type === "penalty" ? 0.82 : 0.58);
   const shooter = Math.max(1, Number(finishing) || 50);
   const keeper = Math.max(1, Number(keeperValue) || 18);
@@ -1199,9 +1199,10 @@ export function v2ShotOutcomeProfile(xg, finishing, keeperValue, type = "through
     : clamp(0.1 + shooter / 330, Math.min(0.76, chanceXg + 0.08), 0.58);
   const finishingMultiplier = clamp(0.82 + shooter / 390, 0.82, 1.08);
   const keeperMultiplier = clamp(1.12 - keeper / 600, 0.955, 1.12);
-  const goalProbability = type === "penalty"
+  const baseGoalProbability = type === "penalty"
     ? clamp(chanceXg + (shooter - keeper) / 400, 0.58, 0.9)
     : clamp(chanceXg * finishingMultiplier * keeperMultiplier, 0.001, Math.min(chanceXg * 1.2, onTargetProbability * 0.94));
+  const goalProbability = warmupKing ? Math.min(onTargetProbability*.98,baseGoalProbability*1.5) : baseGoalProbability;
   const saveProbabilityGivenOnTarget = clamp(1 - goalProbability / onTargetProbability, 0.02, 0.98);
   return {
     xg:round(chanceXg),
@@ -1457,7 +1458,7 @@ function resolveShot(match, teamIndex, chain, options = {}) {
   const breakawayProfile = v2HighLineBreakawayProfile(calibratedXg, chain, type, match.parameters, options.xg != null);
   const xg = round(breakawayProfile.xg * scoreStateXgMultiplier);
   const possessionType = options.possessionType ?? chain.possessionType ?? "normal";
-  const outcomeProfile = v2ShotOutcomeProfile(xg, finishing, keeperValue, type);
+  const outcomeProfile = v2ShotOutcomeProfile(xg, finishing, keeperValue, type, shooter.warmupKing);
   const bodyPartProfile = v2ShotBodyPartProfile(snapshotPlayer(match, teamIndex, shooter.id) ?? shooter, type, seededEventRoll(match, "shotBodyPart", teamIndex, chain.context?.chainIndex ?? match.nextChainIndex, shooter.id));
   attacking.stats.shots += 1;
   attacking.stats.xg = round(attacking.stats.xg + xg);

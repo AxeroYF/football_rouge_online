@@ -7,7 +7,7 @@ import {createBroadcastSummary} from '../versus/v4-host/broadcast-summary.js';
 import {createMatch,advanceMatch,awardRestart,injurePlayer} from '../versus/v4/engine.js';
 import {demoInput} from '../versus/v4/fixtures.js';
 import {publicEvent,publicFrame,encodeFrames} from '../versus/v4-stream/codec.js';
-import {broadcastShotSeries,broadcastDataMarkup} from '../versus/public/broadcast-data.js';
+import {broadcastCommentaryRows,broadcastShotSeries,broadcastDataMarkup} from '../versus/public/broadcast-data.js';
 import {keyPlayEntries,sampleKeyPlay} from '../versus/public/broadcast-key-plays.js';
 import {createStreamService} from '../versus/v4-stream/http-service.js';
 const event=(id,time,type,side=0,extra={})=>({id,time,type,side,actor:`${side}:p1`,position:{x:90,y:34},clock:{baseSeconds:0,elapsed:time,attackDirections:[1,-1]},...extra});
@@ -99,19 +99,55 @@ test('broadcast summary endpoint requires authorization and rejects caller relea
 
 test('commentary describes released phases, a turnover, a corner and the scorer without repeating routine touches',()=>{
   const input=[event(1,0,'kickoff',0,{text:'主队开球'}),event(2,40,'interception',1,{text:'后腰完成拦截'}),
-    event(3,41,'tackle',0,{text:'连续争抢'}),event(4,75,'restart',0,{text:'主队执行角球',restartType:'corner'}),
-    event(5,82,'pass',0,{text:'边锋传给中锋'}),event(6,85,'shot',0,{text:'中锋射门'}),
-    event(7,86,'goal',0,{text:'进球',scoringSide:0,score:[1,0]})];
+    event(3,41,'tackle',0,{text:'连续争抢'}),event(4,130,'restart',0,{text:'主队执行角球',restartType:'corner'}),
+    event(5,132,'pass',0,{text:'边锋传给中锋'}),event(6,135,'shot',0,{text:'中锋射门'}),
+    event(7,136,'goal',0,{text:'进球',scoringSide:0,score:[1,0]})];
   const commentary=createMatchCommentary(),teams=[{name:'主队',players:[{id:'p1',name:'中锋'}]},{name:'客队',players:[]}];
   commentary.consume(input.slice(0,4),teams);
   const resumed=createMatchCommentary(structuredClone(commentary.state));
   resumed.consume(input.slice(4),teams);
   const metrics=createMatchMetrics();metrics.consume(input);
-  const feed=resumed.feed(metrics.view(86).events);
-  assert.deepEqual(feed.map(e=>e.type),['kickoff','interception','corner','shot','goal']);
+  const feed=resumed.feed(metrics.view(136).events);
+  assert.deepEqual(feed.map(e=>e.type),['kickoff','interception','corner','goal']);
+  assert.equal(broadcastShotSeries({teams:metrics.view().stats.map(stats=>({stats})),events:feed,shotEvents:metrics.view().events.filter(e=>e.type==='shot')}).complete,true);
   assert.match(feed.at(-1).text,/中锋抓住机会冷静施射洞穿球门.*主队取得领先.*1 : 0/);
-  assert.match(feed.at(-2).detail,/边锋传给中锋/);
-  assert.ok(Number.isFinite(feed.at(-2).xg));
+  assert.match(feed.at(-1).detail,/边锋传给中锋/);
+});
+
+test('常规解说共用九十秒冷却，点球和牌不受影响，越位不会被统计流回灌',()=>{
+  const events=[
+    event(1,0,'restart',0,{restartType:'throwIn'}),event(2,1,'restart',1,{restartType:'goalKick'}),
+    event(3,2,'secondBall'),event(4,3,'carry'),event(5,4,'pass'),
+    event(6,5,'offside'),event(7,15,'offside'),event(8,16,'yellowCard'),
+    event(9,17,'restart',1,{restartType:'penalty'}),event(10,94,'block'),event(11,95,'foul')
+  ].map(e=>({text:e.type,...e}));
+  const teams=[{name:'主队',players:[{id:'p1',name:'梅西',number:10}]},
+    {name:'客队',players:[{id:'p1',name:'普斯卡什',number:10}]}];
+  const c=createMatchCommentary(),m=createMatchMetrics();c.consume(events,teams);m.consume(events);
+  const rows=c.feed(m.view().events);
+  assert.deepEqual(rows.map(r=>r.type),['offside','yellow','penalty','foul']);
+  assert.equal(rows[0].importance,'normal');
+  assert.equal(rows[2].importance,'major');
+  assert.match(rows[0].text,/梅西/);
+  assert.match(rows[2].text,/普斯卡什.*主罚/);
+});
+
+test('同一脚射门跨检查点合并，补射、反击及重开后的结果独立，原始 xG 完整',()=>{
+  const c=createMatchCommentary(),metrics=createMatchMetrics();
+  const events=[
+    event(1,0,'shot'),event(2,1,'shot'),event(3,3,'save',1),
+    event(4,10,'shot'),event(5,12,'goal',1,{scoringSide:1,score:[0,1]}),
+    event(6,20,'shot'),event(7,21,'restart',0,{restartType:'throwIn'}),event(8,22,'woodwork'),
+    event(9,30,'shot',0,{position:{x:45,y:4}}),event(10,40,'shot',0,{position:{x:45,y:4}}),
+    event(11,46,'save',1),event(12,50,'shot'),event(13,55,'keeperSpill',1)
+  ].map(e=>({text:e.type,...e}));
+  c.consume(events.slice(0,2),[]);const resumed=createMatchCommentary(structuredClone(c.state));
+  resumed.consume(events.slice(2),[]);metrics.consume(events);
+  const data=metrics.view(),feed=resumed.feed(data.events);
+  const report=resumed.feed(data.events,{includeStatShots:true});
+  assert.deepEqual(report.filter(e=>e.commentaryHidden).map(e=>e.id),['v4-2','v4-9','v4-12']);
+  assert.deepEqual(report.filter(e=>!e.commentaryHidden),feed);
+  assert.equal(broadcastShotSeries({teams:data.stats.map(stats=>({stats})),events:feed,shotEvents:report.filter(e=>e.type==='shot')}).complete,true);
 });
 
 test('伤退替补连续接替原站位，可从旧版公开包重建，球队间同 ID 独立', async()=>{
@@ -162,7 +198,7 @@ test('绝杀只在终场确认，恢复检查点及直播窗口滚动后仍保�
   const c=createMatchCommentary();
   c.consume([event(1,5110,'goal',0,{scoringSide:0,score:[1,0],bodyPart:'head'})],teams);
   assert.match(c.feed()[0].text,/比赛尾声.*甩头攻门/);
-  for(let id=2;id<116;id++)c.consume([event(id,5110+id,'offside')],teams);
+  for(let id=2;id<116;id++)c.consume([event(id,5110+id,'shot',0,{text:'射门'})],teams);
   const saved=JSON.stringify(c.state);
   const resumed=createMatchCommentary(JSON.parse(saved));
   resumed.consume([event(116,5400,'fulltime',null,{score:[1,0]})],teams);
@@ -211,9 +247,60 @@ test('同一个进球在公开直播、完场战报与回看入口具有相同�
   assert.ok(goal.text.includes('1 : 0'));
   const packet={events:sim.events.map(e=>publicEvent(e)).filter(Boolean),frames:encodeFrames(sim.frames.map(f=>publicFrame(f)))};
   const live=await createBroadcastSummary(s.input)({read:async()=>packet},{segments:[{index:0}],complete:true});
+  assert.equal(broadcastShotSeries(live.match).complete,true);
   const row=live.match.events.find(e=>e.id===goal.id);
   assert.deepEqual([row.text,row.replayTime,row.assistId],[goal.text,goal.replayTime,goal.assistId]);
   const replay=keyPlayEntries(live.match).find(entry=>entry.event.id===goal.id);
   assert.equal(replay.event.text,goal.text);
   assert.ok(replay.clip.frames.length>=2);
+});
+
+test('连续补射按封堵和二点证据合并，跨分段同步，完场保留每脚 xG',()=>{
+  const teams=[{name:'主队',players:[{id:'p1',name:'埃托奥'}]},{name:'客队',players:[]}];
+  const events=[event(1,0,'shot'),event(2,.04,'deflection',1),event(3,1.23,'secondBall'),
+    event(4,2.4,'shot'),event(5,2.43,'parry',1),event(6,2.44,'secondBall'),
+    event(7,3.4,'shot'),event(8,3.41,'deflection',1),event(9,3.42,'secondBall'),
+    event(10,4.2,'shot'),event(11,4.4,'out'),event(12,4.4,'stoppage',1,{restartType:'goalKick'})];
+  const metrics=createMatchMetrics();metrics.consume(events);
+  let c=createMatchCommentary();
+  for(const e of events){c.consume([e],teams);c=createMatchCommentary(JSON.parse(JSON.stringify(c.state)));}
+  const feed=c.feed(metrics.view().events);
+  assert.equal(feed.filter(e=>e.type==='shot').length,1);
+  assert.match(feed.find(e=>e.type==='shot').text,/埃托奥.*2 次被封堵、1 次被门将扑出.*第 4 脚打出底线/);
+  const shots=c.feed(metrics.view().events,{includeStatShots:true}).filter(e=>e.type==='shot');
+  assert.equal(shots.length,4);
+  assert.equal(shots.filter(e=>!e.commentaryHidden).length,1);
+  assert.deepEqual(shots.map(e=>e.xg),metrics.view().events.filter(e=>e.type==='shot').map(e=>e.xg));
+  for(const reset of [event(3,.5,'pass'),event(3,.5,'secondBall',1),event(3,.5,'restart')]){
+    const other=createMatchCommentary();
+    other.consume([events[0],events[1],reset,event(4,1,'shot')],teams);
+    assert.ok(other.feed().every(e=>!e.shotSequence));
+  }
+});
+
+test('历史纯射门记录只汇总时间和次数，保留不同球员、不同回合和已经解释的射门',()=>{
+  const shot=(id,time,more={})=>({id,time,type:'shot',actorId:'eto',teamIndex:0,text:'埃托奥起脚射门',...more});
+  const shots=[shot('a',0),shot('b',2.4),shot('c',3.4),shot('d',4.2)];
+  const rows=broadcastCommentaryRows([...shots,shot('e',4.5,{actorId:'other'}),shot('f',7,{shotContextKnown:true})]);
+  assert.equal(rows[0].text,'埃托奥在 4.2 秒内完成 4 次射门。');
+  assert.deepEqual(rows.map(e=>e.id),['d','e','f']);
+  assert.equal(shots[3].text,'埃托奥起脚射门');
+  assert.equal(broadcastCommentaryRows([shots[0],{type:'restart'},shots[1]]).length,3);
+});
+
+test('calibrated xG uses pre-shot pressure identically in public streams and reports',()=>{
+  const attempt={...event(3,3,'shot'),position:{x:101,y:34},shotContext:{keeperInReach:false,defenderInReach:false},
+    opportunity:{keeperCoverage:.7,pressureDistance:1.3,blockers:[]}};
+  const smothered={...attempt,shotContext:{...attempt.shotContext,keeperInReach:true}};
+  assert.ok(estimateShotXg(smothered)<estimateShotXg(attempt));
+  for(const shot of [smothered,{...attempt,bodyPart:'head'}, {...smothered,restartType:'penalty'}]){
+    const publicShot=publicEvent(shot);
+    assert.equal(estimateShotXg(publicShot),estimateShotXg(shot));
+    assert.equal(estimateShotXg(publicEvent(publicShot)),estimateShotXg(shot));
+  }
+  assert.equal(estimateShotXg({...smothered,restartType:'penalty'}),.76);
+  const metrics=createMatchMetrics();metrics.consume([smothered]);
+  assert.equal(createMatchMetrics(metrics.checkpoint()).view().metricDefinitions.model,'v4-playtest-xg-2');
+  const legacy=createMatchMetrics();legacy.consume([event(3,3,'shot')]);
+  assert.equal(legacy.view().metricDefinitions.model,'v4-geometric-xg-1');
 });

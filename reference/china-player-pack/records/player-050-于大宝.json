@@ -1,0 +1,16 @@
+{
+  "name": "于大宝",
+  "page": "https://sofifa.com/player/183997",
+  "url": "https://ratings-images-prod.pulse.ea.com/FC25/full/player-portraits/p183997.png",
+  "source": "sources/050-于大宝-v2.png",
+  "file": "portraits/050-于大宝.webp",
+  "width": 512,
+  "height": 512,
+  "transparent": true,
+  "sha256": "adc8d0d0ef6a629d44f76606f3a8e60a87827f0591d63ef8301cc6456321d9b5",
+  "cardPosition": {
+    "xPercent": 55.3,
+    "yPercent": 46.8,
+    "widthPercent": 84.2
+  }
+}

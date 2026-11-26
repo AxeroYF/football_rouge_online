@@ -1,0 +1,19 @@
+{
+  "name": "邵佳一",
+  "page": "https://commons.wikimedia.org/wiki/File:Jiayi_Shao_2011_1.jpg",
+  "url": "https://live.staticflickr.com/6014/5887597908_f6c8bba8dd_b.jpg",
+  "author": "xtranews.de",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+  "source": "sources/009-邵佳一-v2.jpg",
+  "file": "portraits/009-邵佳一.webp",
+  "width": 1024,
+  "height": 683,
+  "transparent": true,
+  "sha256": "a50028a16b6679fd0e5caf86a472dfaa7ca2ece6140f6ec33540aad3184d9f42",
+  "cardPosition": {
+    "xPercent": 50.6,
+    "yPercent": 55.8,
+    "widthPercent": 85.9
+  }
+}

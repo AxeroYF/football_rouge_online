@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {AI_CLUBS} from '../versus/public/ai-club-config.js';
 import {installAiClub,planAiClub} from '../versus/ai-clubs.js';
+import {scoutAiOpponent} from '../versus/ai-match-tactics.js';
+import {inferElevenBoardRoles} from '../versus/public/formation-rules.js';
+import {applyPrinciplePreset} from '../versus/public/tactical-principles.js';
 import {REAL_PLAYERS,REAL_PLAYER_BY_ID} from '../versus/player-pool.js';
 import {YellowDogsLeagueService} from '../versus/league-service.js';
 import {resolveV2PlayerDuty} from '../versus/v2/player-duties-v2.js';
@@ -28,9 +31,42 @@ test('ten clubs have stable 23-player rosters, 3 goalkeepers, two valid tactical
     const value=phase.playerDuties[player.id];assert.equal(resolveV2PlayerDuty(player.assignedRole,value),value);
     assert.ok(player.role===player.assignedRole||player.secondaryRole===player.assignedRole);
    }
+   for(const key of ['position1','position2','position3']){
+    const board=plan.configuration.positionPresets[key],lines=plan.configuration.formationLinePresets[key];
+    const roles=inferElevenBoardRoles(plan.lineup.map(p=>({id:p.id,position:board[p.id]})),lines);
+    for(const player of plan.lineup)assert.equal(roles[player.id],player.assignedRole);
+   }
   }
   const before=JSON.stringify(team);assert.equal(installAiClub(team,index,REAL_PLAYERS),false);assert.equal(JSON.stringify(team),before);
  }
+});
+
+test('AI scouts the competition opening plan and changes duties, outlets and defensive cover',()=>{
+ const team={id:'ai',rosterIds:[]};installAiClub(team,7,REAL_PLAYERS);
+ const opponent={style:'lowBlock',lineupSchemeAssignments:{league:'fast',cup:'wing'},lineupSchemes:[
+  {id:'fast',tacticalPlans:{opening:applyPrinciplePreset({},'vertical')}},
+  {id:'wing',tacticalPlans:{opening:{...applyPrinciplePreset({},'wing'),inPossessionDetails:{attackDirection:'left'}}}},
+ ]};
+ const plan=(scout)=>planAiClub(team,REAL_PLAYERS,{scout,schemeIndex:0}).configuration;
+ const direct=plan(scoutAiOpponent(opponent,'league'));
+ assert.equal(direct.tacticalPlans.opening.defensiveFocus,'striker');
+ assert.equal(direct.tacticalPlans.opening.restDefense,'conservative');
+ const wide=plan(scoutAiOpponent(opponent,'cup'));
+ assert.equal(wide.tacticalPlans.opening.outOfPossessionDetails.defenseDirection,'right');
+ const rightBack=Object.keys(wide.positions).find(id=>wide.positions[id].x>74&&wide.positions[id].y>60);
+ assert.equal(wide.tacticalPlans.opening.playerDuties[rightBack],'holdingFullback');
+ const pressure=plan(scoutAiOpponent({style:'highPress'},'league'));
+ assert.equal(pressure.tacticalPlans.opening.buildUpOutlet,'target');
+ assert.ok(Object.values(pressure.tacticalPlans.opening.playerDuties).includes('targetForward'));
+ assert.ok(Object.values(pressure.tacticalPlans.opening.playerDuties).includes('deepLyingForward'));
+ assert.equal(pressure.tacticalPlans.leading.planAfter,'60');
+ assert.equal(pressure.tacticalPlans.trailing.clockManagement,'quick');
+ const fast={preferredStarterIds:['a','b'],roster:['a','b'].map(id=>({id,role:'ST',attributes:{pace:96,finishing:94}}))};
+ assert.equal(scoutAiOpponent(fast,'league').threat,'fastFront');
+ fast.playerState={b:{suspension:1}};
+ assert.equal(scoutAiOpponent(fast,'league').threat,'balanced');
+ assert.equal(scoutAiOpponent(fast,'cup').threat,'fastFront');
+ assert.deepEqual(plan(scoutAiOpponent(opponent,'league')),direct);
 });
 
 test('club training supports both boards, enhancement and deterministic repeat without changing league assets',()=>{

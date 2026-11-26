@@ -22,6 +22,21 @@ test('card choice matches the formal representative-card policy and captures hoo
   assert.equal(snapshot.teams[0].roster[0].card.id,expected.id);assert.equal(sourceCoverage(snapshot).hooks.attribute,1);
   input.league.s4Assets.cards.b.traitIds=['unknown'];assert.throws(()=>createSourceSnapshot(input),/未知特性/);
 });
+test('V4 snapshots use the highest upgrade, then the sum of all four card ratings', () => {
+  const input = fixture();
+  const { a, b } = input.league.s4Assets.cards;
+  a.specialAttributes = { injury:'S', stamina:'C', growth:'C', loyalty:'C' };
+  a.growthBonus = 3;
+  b.specialAttributes = { injury:'B', stamina:'B', growth:'B', loyalty:'B' };
+  const selected = () => createSourceSnapshot(input).teams[0].roster[0].card.id;
+
+  a.upgradeLevel = b.upgradeLevel + 1;
+  assert.equal(selected(), a.id);
+  a.upgradeLevel = b.upgradeLevel;
+  assert.equal(selected(), b.id);
+  a.specialAttributes.loyalty = 'B';
+  assert.equal(selected(), a.id); // Equal totals, existing growth bonus wins.
+});
 test('unresolved players and duplicate roster slots fail without silently inventing inputs',()=>{
   const input=fixture();input.league.teams[0].rosterIds=['missing'];assert.throws(()=>createSourceSnapshot(input),/缺少球员/);
   input.league.teams[0].rosterIds=['p','p'];assert.throws(()=>createSourceSnapshot(input),/重复/);

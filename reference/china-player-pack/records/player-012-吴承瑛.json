@@ -1,0 +1,23 @@
+{
+  "name": "吴承瑛",
+  "page": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "url": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "sourceNote": "Panini 2002 FIFA World Cup Korea/Japan, PDF page 26, named portrait.",
+  "sourceCropPixels": [
+    1306,
+    2118,
+    1745,
+    2727
+  ],
+  "source": "sources/012-吴承瑛-v2.jpg",
+  "file": "portraits/012-吴承瑛.webp",
+  "width": 439,
+  "height": 609,
+  "transparent": true,
+  "sha256": "1048efd46d9b2d329c30d4732560f2503b9d69a96c7c60b3c572463ebeb3d253",
+  "cardPosition": {
+    "xPercent": 47.5,
+    "yPercent": 63.5,
+    "widthPercent": 91.9
+  }
+}

@@ -4,7 +4,7 @@ import {createMatch,advanceMatch,exportCheckpoint,restoreCheckpoint,simulateMatc
 import {demoInput} from '../versus/v4/fixtures.js';
 import {createScenario} from '../versus/v4/scenarios.js';
 import {planCoordination,changePossession} from '../versus/v4/coordination.js';
-import {planTasks,commitTasks} from '../versus/v4/tasks.js';
+import {planTasks,commitTasks,actionCandidates} from '../versus/v4/tasks.js';
 import {controlProfile} from '../versus/v4/ball-control.js';
 import {playerByKey,distance,worldPoint,assertWorld} from '../versus/v4/world.js';
 import {sampleReplay,eventsAt,playbackRate} from '../versus/v4/replay.js';
@@ -14,6 +14,121 @@ function setHolder(s,key,x,y) {
   s.ball={mode:'held',holder:key,x,y,z:0,vx:0,vy:0,flight:null};s.lastOwner=p.side;
 }
 function until(match,predicate,limit=200){for(let i=0;i<limit&&!predicate(match);i++)advanceMatch(match);assert.ok(predicate(match),'expected event/state reached');return match;}
+
+for(const period of [1,2])test('a central ground delivery attracts one goal-side marker, period '+period,()=>{
+  const s=createMatch(demoInput()).state;s.clock.period=period;
+  const at=(x,y)=>worldPoint({x,y},0,s);
+  for(const p of s.players)Object.assign(p,at(55,53));
+  const runner=playerByKey(s,'1:p10'),back=playerByKey(s,'0:p4'),receivePoint=at(17,33);
+  Object.assign(runner,receivePoint);Object.assign(back,at(20,32));
+  s.ball={mode:'flight',holder:null,...at(32,32),vx:0,vy:0,z:0,flight:{kind:'pass',trajectory:'ground',side:1,from:'1:p7',to:runner.key,receivePoint,target:receivePoint}};
+  const tasks=planTasks(s);
+  assert.equal(tasks.get(back.key).targetPlayer,runner.key);
+  assert.ok(distance(tasks.get(back.key).target,at(14.6,33.045))<.01);
+  assert.equal([...tasks.values()].filter(t=>t.reason===tasks.get(back.key).reason).length,1);
+  s.legacyReceivingLanes=true;
+  assert.notDeepEqual(planTasks(s).get(back.key).target,tasks.get(back.key).target);
+});
+test('a carrier steers to the unoccupied shoulder of a defender',()=>{
+  const s=createMatch(demoInput()).state,p=playerByKey(s,'0:p10');
+  for(const rival of s.players.filter(q=>q.side===1))Object.assign(rival,{x:49,y:49});
+  setHolder(s,p.key,78,34);
+  Object.assign(playerByKey(s,'1:p3'),{x:81,y:34});
+  Object.assign(playerByKey(s,'1:p4'),{x:85,y:30});
+  assert.ok(planTasks(s).get(p.key).target.y>p.y);
+  Object.assign(playerByKey(s,'1:p4'),{x:85,y:38});
+  assert.ok(planTasks(s).get(p.key).target.y<p.y);
+});
+test('before a pass, shade a reachable unmarked runner and release an offside one',()=>{
+  const s=createMatch(demoInput()).state;
+  for(const p of s.players)Object.assign(p,{x:50,y:53});
+  Object.assign(playerByKey(s,'0:p1'),{x:4,y:34});
+  Object.assign(playerByKey(s,'0:p4'),{x:18,y:39});
+  Object.assign(playerByKey(s,'0:p8'),{x:35,y:33});
+  const carrier=playerByKey(s,'1:p7'),runner=playerByKey(s,'1:p10');
+  setHolder(s,carrier.key,36,34);Object.assign(runner,{x:24,y:33});
+  const marks=()=>[...planTasks(s).values()].filter(t=>t.reason.includes('脚下接球线路'));
+  assert.equal(marks().length,1);assert.equal(marks()[0].targetPlayer,runner.key);
+  assert.ok(marks()[0].target.x>runner.x&&marks()[0].target.x<carrier.x);
+  runner.x=10;assert.equal(marks().length,0);
+});
+test('one marked forward moves off the passing lane while staying onside',()=>{
+  const s=createMatch(demoInput()).state;
+  for(const p of s.players)Object.assign(p,{x:53,y:55});
+  const playmaker=playerByKey(s,'0:p7'),striker=playerByKey(s,'0:p10');
+  setHolder(s,playmaker.key,73,34);Object.assign(striker,{x:83,y:33});
+  Object.assign(playerByKey(s,'1:p4'),{x:85,y:33});
+  Object.assign(playerByKey(s,'1:p1'),{x:101,y:34});
+  const tasks=planTasks(s),run=tasks.get(striker.key);
+  assert.equal(run.type,'run');assert.ok(run.reason.includes('斜向'));
+  assert.ok(run.target.x<85&&Math.abs(run.target.y-striker.y)>3);
+  assert.equal([...tasks.values()].filter(t=>t.reason===run.reason).length,1);
+  s.input=structuredClone(s.input);s.input.teams[0].sourcePlans={normal:{possessionStyle:'longBall'}};
+  assert.ok(!planTasks(s).get(striker.key).reason.includes('斜向'),'the direct central outlet remains available');
+});
+
+test('wide midfield trigger hands a central shooting threat to the nearest available defender',()=>{
+  const input=demoInput({home:'balanced'});input.teams[0].instructions={pressTrigger:'wide'};
+  const s=createMatch(input).state,carrier=playerByKey(s,'1:p10'),back=playerByKey(s,'0:p4');
+  for(const p of s.players.filter(p=>p.side===0))Object.assign(p,{x:41,y:45});
+  Object.assign(back,{x:17,y:34});
+  setHolder(s,carrier.key,54,34);assert.equal(planCoordination(s)[0].press,null);
+  setHolder(s,carrier.key,35,34);carrier.vx=-3;
+  assert.ok(planCoordination(s)[0].press);
+  const screen=playerByKey(s,'0:p8');Object.assign(screen,{x:30,y:34});
+  assert.equal(planCoordination(s)[0].press,null);
+  s.input=structuredClone(s.input);
+  s.input.teams[1].sourcePlans={normal:{possessionStyle:'longBall'}};
+  assert.ok(planCoordination(s)[0].press);
+  s.input.teams[1].sourcePlans.normal.possessionStyle='balanced';
+  Object.assign(screen,{x:41,y:45});
+  setHolder(s,carrier.key,29,34);carrier.vx=-3;
+  assert.equal(planCoordination(s)[0].press.presser,back.key);
+  setHolder(s,carrier.key,19,34);assert.equal(planCoordination(s)[0].press.presser,back.key);
+  s.legacyShotSelection=true;assert.equal(planCoordination(s)[0].press,null);
+});
+
+for(const period of [1,2])test('far-post runner, defensive line and cutback after changing ends, period '+period,()=>{
+  const s=createMatch(demoInput({home:'balanced'})).state;
+  s.clock.period=period;s.coordination=[{},{}];
+  const place=(p,x,y)=>Object.assign(p,worldPoint({x,y},0,s));
+  for(const p of s.players)place(p,p.side?55:19,30);
+  const runner=playerByKey(s,'1:p10'),marker=playerByKey(s,'0:p4'),carrier=playerByKey(s,'1:p9');
+  place(runner,6,43);place(marker,8,44);place(playerByKey(s,'0:p1'),3,34);
+  function possession(x){
+    place(carrier,x,10);setHolder(s,carrier.key,carrier.x,carrier.y);
+    const groups=planCoordination(s),g=groups[0];
+    assert.deepEqual(g.farPost,{marker:marker.key,runner:runner.key});
+    assert.ok(![g.press?.screen,g.press?.presser,g.press?.cover].includes(marker.key));
+    return planTasks(s,groups).get(marker.key);
+  }
+  const line=possession(25);
+  assert.equal(line.targetPlayer,runner.key);
+  assert.ok(worldPoint(line.target,0,s).x>15);
+  assert.ok(worldPoint(possession(4).target,0,s).x<6,'stay goal-side when a cutback is on');
+  possession(25);
+  s.ball={...s.ball,mode:'flight',holder:null,flight:{side:1,kind:'pass',from:carrier.key,to:runner.key,target:{x:runner.x,y:runner.y}}};
+  assert.ok(worldPoint(planTasks(s).get(marker.key).target,0,s).x<6,'cover an already released pass');
+  place(runner,18,43);place(marker,29,43);
+  s.coordination[0]={recoverers:[marker.key],farPost:{marker:marker.key,runner:runner.key}};
+  possession(23);
+  assert.ok(!planCoordination(s)[0].recoverers.includes(marker.key),'keep the far-side runner when handing off ball-side recovery');
+});
+
+test('the passer weighs aerial matchups at the receiving spot and opponents moving into a ground lane',()=>{
+  const s=createMatch(demoInput()).state,carrier=playerByKey(s,'0:p9'),receiver=playerByKey(s,'0:p10'),rival=playerByKey(s,'1:p4');
+  for(const p of s.players)Object.assign(p,{x:45,y:58,vx:0,vy:0});
+  setHolder(s,carrier.key,80,12);Object.assign(receiver,{x:90,y:32,heightCm:165});
+  Object.assign(rival,{x:90,y:33,heightCm:195});
+  const options=()=>actionCandidates(s,carrier).filter(c=>c.to===receiver.key);
+  const score=()=>options().find(c=>c.trajectory==='loft').utility;
+  const short=score();receiver.heightCm=195;rival.heightCm=165;assert.ok(score()>short);
+  Object.assign(rival,{x:88,y:20,vx:-4,vy:4});
+  const closing=options().find(c=>!c.trajectory);
+  Object.assign(rival,{vx:4,vy:-4});
+  const leaving=options().find(c=>!c.trajectory);
+  assert.ok(closing.closingRisk>0&&leaving.utility>closing.utility);
+});
 
 test('support players form distinct angles, reserve overlap cover and retain assignments under small movement',()=>{
   const m=createMatch(demoInput()),s=m.state;setHolder(s,'0:p9',62,16);

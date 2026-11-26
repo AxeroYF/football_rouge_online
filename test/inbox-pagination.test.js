@@ -123,3 +123,32 @@ test('older list response cannot roll back a read receipt; changing category can
   calls[2].resolve({message:{id:'old',readAt:10}});await open;assert.equal(pager.state.detail,null);
   calls[3].resolve({messages:[],meta:{revision:2,unreadCount:0}});await new Promise(r=>setTimeout(r,0));
 });
+
+test('new mail already on the server reaches an open first page while older pages retain their snapshot', async () => {
+  const {service, team, advance} = fixture();
+  seed(service, team, 55);
+  const filter = {category:'all', unreadOnly:false};
+  const pager = createInboxPager({getScope:() => team.id, request:async (_path, body) => service.inboxList(user, body)});
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  function deliver(id) {
+    advance(100);
+    service.pushInbox(team,{id,type:'notice',title:id});
+    service.save();
+    assert.equal(service.inboxList(user).messages[0].id,id);
+    pager.sync(service.leagueHead(user).inboxMeta);
+    pager.ensureLoaded(filter);
+  }
+  await pager.load();
+  deliver('arrival-one');
+  await settle();
+  assert.equal(pager.state.page.messages[0].id,'arrival-one');
+  pager.next();
+  await settle();
+  const olderIds = pager.state.page.messages.map(m => m.id);
+  deliver('arrival-two');
+  await settle();
+  assert.deepEqual(pager.state.page.messages.map(m => m.id),olderIds);
+  pager.previous();
+  await settle();
+  assert.equal(pager.state.page.messages[0].id,'arrival-two');
+});

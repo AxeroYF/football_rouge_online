@@ -12,7 +12,7 @@ export function createInboxPager({getScope,request,onChange=()=>{},onError=()=>{
     const started=ensure();if(reset){state.cursors=[null];state.index=0;state.anchor=null;}
     const seq=++sequence;state.loading=true;state.error=null;state.attemptedRevision=state.meta?.revision;emit();
     try {
-      const result=await request('/inbox/list',{...state.filter,cursor:state.cursors[state.index],anchor:state.anchor});
+      const result=await request('/inbox/list',{...state.filter,cursor:state.cursors[state.index],anchor:state.index ? state.anchor : null});
       if(!current(started,seq))return;
       if(Number(result.meta?.revision)<Number(state.meta?.revision))return await load();
       state.page=result;state.anchor=result.anchor;meta(result.meta);state.attemptedRevision=state.meta?.revision;
@@ -46,12 +46,28 @@ export function createInboxPager({getScope,request,onChange=()=>{},onError=()=>{
   return {
     get state(){ensure();return state;},
     sync(value){ensure();meta(value);},
-    ensureLoaded(filter){ensure();if(JSON.stringify(filter)!==JSON.stringify(state.filter)){state.filter={...filter};state.page=null;state.error=null;state.selectedId=null;state.detail=null;state.detailLoading=false;state.detailError=null;detailSequence++;return void load({reset:true});}
-      if(!state.loading && (!state.page || state.attemptedRevision!==state.meta?.revision) && !state.error)void load();},
+    ensureLoaded(filter,{retryError=false}={}){ensure();if(JSON.stringify(filter)!==JSON.stringify(state.filter)){state.filter={...filter};state.page=null;state.error=null;state.selectedId=null;state.detail=null;state.detailLoading=false;state.detailError=null;detailSequence++;return void load({reset:true});}
+      if(!state.loading && (!state.page || state.attemptedRevision!==state.meta?.revision || state.error) && (!state.error || retryError))void load();},
     load,open,
+    beginVisit(){
+      ensure();detailSequence++;state.selectedId=null;state.detail=null;state.detailLoading=false;state.detailError=null;
+      sequence++;state.loading=false;state.error=null;state.page=null;state.anchor=null;state.cursors=[null];state.index=0;
+    },
+    async openFirst(isVisible){
+      const started=ensure(),seq=detailSequence, page=state.page;
+      if(!page?.messages?.length)return;
+      let first=page.messages.find(message=>!message.readAt);
+      try {
+        if(!first && page.hasNext && state.meta?.unread?.[state.filter.category]>0){
+          const unread=await request('/inbox/list',{...state.filter,unreadOnly:true,anchor:page.anchor});
+          first=unread.messages[0];
+        }
+        if(current(started,seq,true) && state.page===page && !state.selectedId && isVisible())await open((first??page.messages[0]).id);
+      }catch(error){if(current(started,seq,true)&&isVisible())onError(error);}
+    },
     next(){ensure();if(state.loading||!state.page?.hasNext)return;state.cursors=state.cursors.slice(0,state.index+1);state.cursors.push(state.page.nextCursor);state.index++;void load();},
     previous(){ensure();if(state.loading||!state.index)return;state.index--;void load();},
-    async select(operation){ensure();return request('/inbox/selection',{...state.filter,operation});},
+    async select(operation,filter){ensure();return request('/inbox/selection',{...(filter ?? state.filter),operation});},
     async mutate(path,body){const started=ensure();if(state.busy)return;state.busy=true;emit();
       try {const result=await request(path,body);if(started!==ensure())return;meta(result.meta);detailSequence++;state.selectedId=null;state.detail=null;state.detailLoading=false;state.detailError=null;await load({reset:true});return result;}
       finally {if(started===ensure()){state.busy=false;emit();}}},

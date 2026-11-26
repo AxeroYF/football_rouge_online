@@ -37,18 +37,17 @@ export async function runShadowJob({directory,bundleDirectory,sourceDigest,envel
     const archiveDirectory=path.join(root,'archive');
     const writer=await createArchive(archiveDirectory,{matchId:input.fixtureId,engineVersion,sourceDigest,inputFingerprint:fingerprint,teams:input.teams,replayExisting:true});
     const ledger=createPlayerReportLedger(input,engineVersion),highWater={frames:0,events:0};
-    const review=tacticalReview?createMatchTacticalReview(input,engine):null;
+    const review=tacticalReview && !match.state.preKickoffForfeit?createMatchTacticalReview(input,engine):null;
     // Older pinned jobs must reproduce their original archive bytes on resume.
     const publishAssist=input.publishGoalAssists ? (goal,assistId)=>{goal.assistId=assistId;} : undefined;
-    while(match.state.phase!=='finished'){
+    do {
       engine.advanceMatch(match,job.stepsPerChunk);
       highWater.frames=Math.max(highWater.frames,match.frames.length);highWater.events=Math.max(highWater.events,match.events.length);
       ledger.consume(match.events.filter(event=>event.id>ledger.cursor),publishAssist);
       review?.consume(match.frames,match.events);
-      await writer.appendMatch(match);
-      await onCommitted({time:match.state.time,segments:writer.manifest.segments.length});
+      if(await writer.appendMatch(match))await onCommitted({time:match.state.time,segments:writer.segmentCount});
       if(match.state.time>input.duration*3+1800)throw new Error('影子比赛超时');
-    }
+    } while(match.state.phase!=='finished');
     const report=ledger.finish(match.state);
     if(review){
       const file=path.join(root,'tactical-review.json');
@@ -56,9 +55,9 @@ export async function runShadowJob({directory,bundleDirectory,sourceDigest,envel
         inputFingerprint:fingerprint,sourceDigest,lineupSchemeIds:envelope.lineupSchemeIds,teams:review.finish()}));
       await replaceCommittedFile(file+'.pending',file);
     }
-    const result={fixtureId:input.fixtureId,engineVersion,sourceDigest,inputFingerprint:fingerprint,score:[...match.state.score],report,settlementAllowed:false};
+    const result={fixtureId:input.fixtureId,engineVersion,sourceDigest,inputFingerprint:fingerprint,score:[...report.score],report,settlementAllowed:false};
     await journal.complete(input.fixtureId,result);
-    return {result,highWater,segments:writer.manifest.segments.length,directory:root};
+    return {result,highWater,segments:writer.segmentCount,directory:root};
   }finally{await lock.close();await fs.unlink(lockPath);}
 }
 

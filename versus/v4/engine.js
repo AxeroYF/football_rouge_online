@@ -1,4 +1,7 @@
+import {rollInjuryRounds,medicalInjuryDelta,finalInjuryRounds} from './injury.js';
 import {possessionAnnouncement} from '../public/spirit-form.js';
+import {planChinaTraits,runKungfu} from './china-traits.js';
+import {chinaTraitLine} from './china-trait-commentary.js';
 import {planMatchIncidents,runMatchIncidents} from './match-incidents.js';
 import {superWorldieProbability,butterFingersProbability,ownGoalCandidateWeight} from './special-goal-rules.js';
 import {VERSION,FIELD,STEP,clamp,distance,round,worldPoint,coordinates,scoringSideAt,clockSnapshot,playerByKey,seedState,random,sweptContact,snapshot,assertWorld} from './world.js';
@@ -17,7 +20,7 @@ import {compileInput} from './fixtures.js';
 import {planTasks,movePlayers,actionCandidates,commitTasks} from './tasks.js';
 import {planCoordination,coordinationChanges,changePossession} from './coordination.js';
 import {controlProfile,looseVelocity,boundaryCrossing,keeperContactRadius} from './ball-control.js';
-import {activePlayers,offsideSnapshot,offsideInvolvement,opponentDeliberatePlay,outRestart,freeKickSpot,foulProfile,foulSanction,challengeIntent as tackleIntent,arrangeRestart,RESTART_NAMES,inPenaltyArea} from './rules.js';
+import {activePlayers,offsideSnapshot,offsideInvolvement,opponentDeliberatePlay,outRestart,freeKickSpot,foulProfile,foulSanction,challengeIntent as tackleIntent,penaltyChallengeFactor,arrangeRestart,RESTART_NAMES,inPenaltyArea} from './rules.js';
 
 function freeze(value) {
   if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;
@@ -31,18 +34,24 @@ export function createMatch(input,{recording=true,frameInterval=input.format==='
     stats:[0,1].map(()=>({passes:0,completed:0,shots:0,interceptions:0,tackles:0,distance:0,pressSeconds:0,
       miscontrols:0,parries:0,deflections:0,secondBalls:0,transitions:0,counterPressRecoveries:0,fouls:0,offsides:0,yellowCards:0,redCards:0,headers:0,crosses:0,woodwork:0,injuries:0,substitutions:0})),
     players:locked.teams.flatMap((team,side)=>[...team.players,...team.bench].map((p,index)=>({...structuredClone(p),key:`${side}:${p.id}`,side,
-      ...worldPoint(p.anchor,side),active:index<11,status:index<11?'playing':'bench',yellowCards:0,vx:0,vy:0,facing:side===0?0:Math.PI,task:null,control:null,nextDecision:0,nextTackle:0,nextTouch:0}))),
+      ...worldPoint(p.anchor,side),active:index<team.players.length,status:index<team.players.length?'playing':'bench',yellowCards:0,vx:0,vy:0,facing:side===0?0:Math.PI,task:null,control:null,nextDecision:0,nextTackle:0,nextTouch:0}))),
     ball:{mode:'dead',x:52.5,y:34,z:0,vx:0,vy:0,holder:null,flight:null}};
   if(!Number.isFinite(frameInterval)||frameInterval<STEP)throw new Error('录制间隔无效');
   const match={state,recording:Boolean(recording),frameInterval,events:[],frames:[]};
+  if(locked.teams.some(team=>team.staffForfeit || team.players.length<7)){
+    state.phase='finished';state.abandoned=true;state.preKickoffForfeit=true;
+    emit(match,'abandoned',null,{text:locked.teams.some(t=>t.staffForfeit)?'球队受到纪律处罚，本场未开球。':'首发不足七人，比赛未开球。'});
+    record(match);assertWorld(state);return match;
+  }
   if(locked.matchIncidents)state.incidents=planMatchIncidents(state);
   if (locked.playerEffects) state.players = state.players.map(p =>
     applyKickoffTraits(p, p.traitDefinitions ?? [], locked.seed, p.side, locked.competitionMode, p.active));
+  if (locked.playerEffects) planChinaTraits(match,emit);
   refreshEffectsWithBroadcast(match,0);
-  const carrier=state.players.find(p=>p.side===0&&p.role==='DM')??state.players.find(p=>p.side===0&&p.active&&p.role!=='GK');
+  const carrier=state.players.find(p=>p.side===0&&p.active&&p.role==='DM')??state.players.find(p=>p.side===0&&p.active&&p.role!=='GK');
   carrier.x=52.5;carrier.y=34;hold(state,carrier);carrier.nextDecision=.6;
   for (const player of state.players) {
-    if (player.active && (player.allInMultiplier || player.sponsorEntry)) {
+    if (player.active && (player.allInMultiplier || player.sponsorEntry || player.loyaltyTrigger || player.redemption || player.warmupKing)) {
       for (const line of kickoffTraitAnnouncements(player,locked.teams[player.side].name,locked.seed,player.side))
         emit(match,'traitActivated',player,{...line,traitOpening:true});
     }
@@ -69,7 +78,13 @@ function takeControl(match,p,time,cause) {
     emit(match,'transition',p,{time:round(time),text:`${s.input.teams[p.side].name}获得控制，攻守转换`,
       reason:transition.lossMode==='counterPress'?'丢球方附近有协同人数，先进行3秒反抢；得球方寻找出口':'丢球方先回撤恢复结构，得球方寻找向前出口',transition:structuredClone(transition)});
   }
-  hold(s,p);p.control=controlPlan(s,p,time);p.nextDecision=p.control.until;
+  hold(s,p);p.control=controlPlan(s,p,time);
+  if(cause==='save'&&!s.legacyKeeperHandling){
+    p.control.keeperHands=true;
+    p.control.target={x:p.x,y:p.y};
+    p.control.until=round(time+Math.max(2.4,p.control.duration));
+  }
+  p.nextDecision=p.control.until;
 }
 function emit(match,type,actor,details={}) {
   const s=match.state;
@@ -119,7 +134,7 @@ function beginRestart(match) {
   s.rules.restartTouch={type:r.type,kicker:carrier.key,side:r.side};
   emit(match,'restart',carrier,{text:`${s.input.teams[carrier.side].name}执行${RESTART_NAMES[r.type]}`,reason:r.reason,restartType:r.type,spot:r.spot,lostSeconds:r.lossAccrued??0});
   if(r.type==='penalty')s.pendingPenalty={side:r.side,kicker:carrier.key,kicked:true};
-  const candidates=actionCandidates(s,carrier);
+  const candidates=actionCandidates(s,carrier,{allowTargetBall:false});
   const shot=r.type==='penalty'||r.type==='directFreeKick'&&candidates[0].type==='shot';
   const opportunity=shot?shotOpportunity(s,carrier):null;
   let choice=shot?{type:'shot',utility:opportunity.utility,target:opportunity.target,opportunity:opportunity.evidence,reason:`${RESTART_NAMES[r.type]}直接射门：${opportunity.reason}`}:
@@ -131,6 +146,15 @@ function beginRestart(match) {
   record(match);
 }
 
+// Pre-kick context for the report. No outcome, random draw or simulated trajectory is used.
+function shotContext(state,shooter,point,time){
+  const opponents=activePlayers(state).filter(p=>p.side!==shooter.side);
+  const keeper=opponents.find(p=>p.role==='GK');
+  const reachable=opponents.filter(p=>p.nextTouch<=time);
+  const keeperInReach=Boolean(keeper&&keeper.nextTouch<=time&&inPenaltyArea(keeper,keeper.side,state)&&
+    distance(keeper,point)<=keeperContactRadius(keeper));
+  return {keeperInReach, defenderInReach:reachable.some(p=>p!==keeper&&distance(p,point)<=.72)};
+}
 function release(match,carrier,choice,candidates,restartType=null) {
   const {worldPoint}=coordinates(match.state);
   const s=match.state,goal=worldPoint({x:105,y:34},carrier.side);
@@ -138,7 +162,7 @@ function release(match,carrier,choice,candidates,restartType=null) {
   let target={...(choice.target??goal)};
   const attributes=carrier.attributes;
   let skill=choice.type==='shot'?distance(carrier,target)>22?attributes.finishing*.4+attributes.longShots*.6:attributes.finishing:
-    choice.trajectory==='loft'?attributes.passing*.3+attributes.crossing*.7:attributes.passing;
+    choice.trajectory==='loft'&&choice.intent!=='targetBall'?attributes.passing*.3+attributes.crossing*.7:attributes.passing;
   if(['corner','directFreeKick','indirectFreeKick'].includes(restartType))skill=clamp(skill+(attributes.setPieces-75)*.25,1,100);
   skill=clamp(skill*positionExecution(carrier)*(s.input.environment?.execution??1),1,100);
   const pressure=Math.min(...activePlayers(s).filter(p=>p.side!==carrier.side).map(p=>distance(p,carrier)));
@@ -148,7 +172,13 @@ function release(match,carrier,choice,candidates,restartType=null) {
   // additive: upgrading finishing must not erase the physical error floor.
   const skillError=choice.type==='shot'?.18+(100-skill)/100*.25:(100-skill)/100;
   const error=(skillError*(choice.type==='shot'?(restartType==='penalty'?4+distance(carrier,target)*.1:12+distance(carrier,target)*.4):distance(carrier,target)*.17)+(pressure<3?.7:0)+fatigueError)*(1+(75-attributes.composure)*.003)*(1-leadershipEffect);
-  const deviation=(random(s,'execution')*2-1)*error;
+  const shotWindow=choice.opportunity;
+  const rushed=!s.legacyShotSelection&&choice.type==='shot'&&!restartType&&shotWindow?
+    clamp((4-pressure)/4,0,1)*.40+clamp((32-shotWindow.angleDegrees)/28,0,1)*.48:0;
+  const cleanFinish=!restartType&&!s.legacyReceivingLanes?(shotWindow?.factors?.quickFinish??0):0;
+  const accuracyFactor=choice.type==="shot" && carrier.warmupKing ? .60 : 1;
+  const kickError=error*(1+rushed)*(1-.38*cleanFinish)*accuracyFactor;
+  const deviation=(random(s,'execution')*2-1)*kickError;
   if(choice.type==='shot'){const aimed=coordinates(s).localPoint(target,carrier.side);target=worldPoint({x:105,y:aimed.y+(random(s,'execution')*2-1)*.6+deviation},carrier.side);}
   else {const dx=target.x-carrier.x,dy=target.y-carrier.y,d=Math.hypot(dx,dy);target={x:clamp(target.x-dy/d*deviation,.2,104.8),y:clamp(target.y+dx/d*deviation,.2,67.8)};}
   // The trait steers this one kick into the keeper's reach. Flight, contact,
@@ -166,12 +196,20 @@ function release(match,carrier,choice,candidates,restartType=null) {
   }
   const d=distance(carrier,target),speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:22+skill*.035;
   const travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):d/speed;
-  const vertical=choice.trajectory==='loft'&&!special?launchVertical(0,1.8,travel):null;
-  const landing=vertical?2*vertical.vz/9.81:travel;
-  const landingTarget=vertical?{x:carrier.x+(target.x-carrier.x)*landing/travel,y:carrier.y+(target.y-carrier.y)*landing/travel}:target;
+  const loft=choice.trajectory==='loft'&&!special;
+  const openShot=!s.legacyShotSelection&&choice.type==='shot'&&!restartType&&!special&&shotWindow;
+  if(openShot){
+    const liftError=(.82+(100-skill)*.019+d*.034)*(1+rushed);
+    target.z=Math.max(0,1.05+(random(s,'execution')*2-1)*liftError*accuracyFactor);
+  }
+  const vertical=loft?launchVertical(0,1.8,travel):openShot?launchVertical(0,target.z,travel):null;
+  const landing=loft?2*vertical.vz/9.81:travel;
+  const landingTarget=loft?{x:carrier.x+(target.x-carrier.x)*landing/travel,y:carrier.y+(target.y-carrier.y)*landing/travel}:target;
   const flight={kind:choice.type,side:carrier.side,from:carrier.key,to:choice.to??null,
+    ...(!s.legacyShotSelection&&choice.intent==='targetBall'?{intent:choice.intent}:{}),
     start:{x:carrier.x,y:carrier.y},target:landingTarget,receivePoint:target,startedAt:s.time,endsAt:s.time+landing,trajectory:choice.trajectory??'ground',restartType,decisionId:s.nextEventId,...(special?{special}:{}),...(guaranteedKeeper?{guaranteedKeeper:guaranteedKeeper.key}:{})};
   if(choice.type==='pass')s.lastPass={side:carrier.side,at:s.time,backward:(target.x-carrier.x)*coordinates(s).direction(carrier.side)<-3};
+  if(choice.type==='shot'&&!s.legacyShotContacts)carrier.nextTouch=Math.max(carrier.nextTouch,round(s.time+.45));
   s.ball={mode:'flight',holder:null,x:carrier.x,y:carrier.y,z:0,vx:(target.x-carrier.x)/travel,vy:(target.y-carrier.y)/travel,flight,
     ...(vertical??{})};
   s.rules.offside=offsideSnapshot(s,carrier,s.time,restartType);
@@ -179,7 +217,7 @@ function release(match,carrier,choice,candidates,restartType=null) {
   if(choice.intent==='cross')s.stats[carrier.side].crosses++;
   emit(match,s.shootout?.active?'shootoutShot':choice.type,carrier,{to:choice.to??null,target:{...target},text:special==='backpass'?carrier.name+'回传失误，球直奔自家球门！':choice.type==='shot'?`${carrier.name}起脚射门`:`${carrier.name}传给${playerByKey(s,choice.to)?.name}`,
     reason:choice.reason,task:carrier.task?.type,actorRole:carrier.role,intent:choice.intent??null,trajectory:choice.trajectory??'ground',opportunity:choice.opportunity??null,decision:decisionTrace(choice,candidates),
-    restartType,offside:structuredClone(s.rules.offside),execution:{skill,leadershipEffect,attributeContext:{passing:attributes.passing,crossing:attributes.crossing,finishing:attributes.finishing,longShots:attributes.longShots,setPieces:attributes.setPieces,composure:attributes.composure},fitness:round(carrier.fitness),fatigueError:round(fatigueError),pressureDistance:round(pressure),deviation:round(deviation),errorRange:round(error),distance:round(d)}});
+    ...(choice.type==='shot'&&!s.legacyKeeperHandling?{shotContext:shotContext(s,carrier,carrier,s.time)}:{}),restartType,offside:structuredClone(s.rules.offside),execution:{skill,leadershipEffect,attributeContext:{passing:attributes.passing,crossing:attributes.crossing,finishing:attributes.finishing,longShots:attributes.longShots,setPieces:attributes.setPieces,composure:attributes.composure},fitness:round(carrier.fitness),fatigueError:round(fatigueError),pressureDistance:round(pressure),deviation:round(deviation),errorRange:round(kickError),distance:round(d)}});
 }
 
 function decide(match) {
@@ -210,20 +248,45 @@ function contactRecord(match,oldPlayers,alpha,point,event) {
 }
 
 function headBall(match,player,actual,point,time,flight,contact,duel,world){
-  const s=match.state,{localPoint,worldPoint}=coordinates(s),local=localPoint(point,player.side),shot=local.x>75&&Math.abs(local.y-34)<22;
-  const skill=player.attributes.heading,roll=random(s,'execution'),error=(100-skill)/100*(4+(105-local.x)*.16);
-  const target=worldPoint(shot?{x:105,y:34+(roll*2-1)*error}:{x:clamp(local.x+30,5,103),y:clamp(local.y+(local.y<34?-1:1)*10,1,67)},player.side);
-  const distanceTo=Math.hypot(target.x-point.x,target.y-point.y),travel=Math.max(.2,distanceTo/(shot?18+skill*.04:16));
-  const height=shot?clamp(1+(random(s,'execution')*2-1)*(100-skill)*.025,0,4):0;
+  const s=match.state,{localPoint,worldPoint}=coordinates(s),local=localPoint(point,player.side);
+  let shot=local.x>75&&Math.abs(local.y-34)<22,receiver=null,headerPressure=Infinity;
+  if(!s.legacyShotSelection){
+    const depth=105-local.x,width=local.y-34,d=Math.hypot(depth,width);
+    const angle=Math.atan2(7.32*depth,d*d-3.66**2);
+    const opponents=activePlayers(world).filter(q=>q.side!==player.side);
+    const pressure=Math.min(...opponents.map(q=>distance(q,point)));headerPressure=pressure;
+    shot=shot&&angle>.35&&d<12+(player.attributes.heading-65)*.055+clamp(pressure-1,0,3);
+    if(!shot&&flight?.side===player.side&&flight.kind==='pass'){
+      let best=-Infinity;
+      const offside=offsideSnapshot({...world,ball:point},actual,time).candidates;
+      for(const q of activePlayers(world)){
+        const gap=distance(q,point);
+        if(q.side!==player.side||q.key===player.key||q.role==='GK'||gap<2||gap>14||offside.includes(q.key))continue;
+        const space=Math.min(...opponents.map(r=>distance(r,q)));
+        const value=Math.min(space,6)-gap*.23+(q.task?.type==='secondSupport'?1:0);
+        if(space>1.6&&value>best){receiver=q;best=value;}
+      }
+    }
+  }
+  const skill=player.attributes.heading,roll=random(s,'execution');
+  const contested=clamp((3-headerPressure)/3,0,1);
+  const error=(100-skill)/100*(4+(105-local.x)*.16)+(shot&&!s.legacyShotSelection?.85+contested*1.25:0);
+  const headerAim=shot&&!s.legacyShotSelection?shotOpportunity(world,actual):null;
+  const aimY=headerAim?localPoint(headerAim.target,player.side).y:34;
+  const target=receiver?{x:clamp(receiver.x+receiver.vx*.3,.3,104.7),y:clamp(receiver.y+receiver.vy*.3+(roll*2-1)*error*.45,.3,67.7)}:worldPoint(shot?{x:105,y:aimY+(roll*2-1)*error}:{x:clamp(local.x+30,5,103),y:clamp(local.y+(local.y<34?-1:1)*10,1,67)},player.side);
+  const distanceTo=Math.hypot(target.x-point.x,target.y-point.y),travel=Math.max(.2,distanceTo/(shot?18+skill*.04:receiver?11:16));
+  const liftRoll=shot?random(s,'execution')*2-1:0;
+  const height=shot?clamp(1+liftRoll*(100-skill)*.025+(s.legacyShotSelection?0:liftRoll*(.6+contested*.85)),0,4):0;
   const source=flight?.decisionId??s.ball.decisionId??null;
   if(flight?.kind==='pass'){if(flight.side===player.side)s.stats[player.side].completed++;else s.stats[player.side].interceptions++;}
   s.stats[player.side].headers++;s.stats[player.side][shot?'shots':'passes']++;
-  const event=emit(match,shot?'shot':'pass',player,{time,text:`${player.name}${shot?'头球攻门':'头球解围'}`,bodyPart:'head',actorRole:player.role,
-    reason:shot?'实际进入高球触球范围后，用头球把来球送向球门':'实际争到高球后向前场边侧解围，下一次触球仍须争夺',
-    target:{...target,z:height},decisionId:source,from:flight?.from??null,contact,duel,intent:shot?'headerShot':'clearance',
-    aerial:{height:point.z,reach:aerialReach(player),heading:skill,jumping:player.attributes.jumping,roll},execution:{skill,distance:distanceTo,deviation:(roll*2-1)*error}});
+  const event=emit(match,shot?'shot':'pass',player,{time,text:`${player.name}${shot?'头球攻门':receiver?'头球摆渡':'头球解围'}`,bodyPart:'head',actorRole:player.role,
+    reason:shot?'实际进入高球触球范围后，用头球把来球送向球门':receiver?'攻门角度或距离欠佳，将球顶向能接应的队友':'实际争到高球后向前场边侧解围，下一次触球仍须争夺',
+    target:{...target,z:height},decisionId:source,from:flight?.from??null,...(receiver?{to:receiver.key}:{}),contact,duel,intent:shot?'headerShot':receiver?'knockdown':'clearance',
+    ...(shot&&!s.legacyKeeperHandling?{shotContext:shotContext(world,actual,point,time)}:{}),
+    ...(headerAim?{opportunity:headerAim.evidence}:{}),aerial:{height:point.z,reach:aerialReach(player),heading:skill,jumping:player.attributes.jumping,roll},execution:{skill,distance:distanceTo,deviation:(roll*2-1)*error}});
   s.ball={mode:'flight',holder:null,x:point.x,y:point.y,...launchVertical(point.z,height,travel),vx:(target.x-point.x)/travel,vy:(target.y-point.y)/travel,
-    flight:{kind:shot?'shot':'pass',side:player.side,from:player.key,to:null,start:{x:point.x,y:point.y},target,startedAt:time,endsAt:time+travel,decisionId:event.id,trajectory:'header'}};
+    flight:{kind:shot?'shot':'pass',side:player.side,from:player.key,to:receiver?.key??null,start:{x:point.x,y:point.y},target,startedAt:time,endsAt:time+travel,decisionId:event.id,trajectory:'header'}};
   s.rules.offside=offsideSnapshot({...world,ball:s.ball},actual,time);
   player.nextTouch=time+.45;return event;
 }
@@ -255,8 +318,16 @@ function ballStep(match,oldPlayers) {
       const ballFrom={x:start.x+(end.x-start.x)*skip,y:start.y+(end.y-start.y)*skip};
       const from=positionAt(p,validFrom),to=positionAt(p,offset+duration),ownBox=inPenaltyArea(from,p.side,s);
       const penaltyKeeper=f?.restartType==='penalty'||s.shootout?.current?.keeper===p.key;
-      const radius=p.role==='GK'&&ownBox?keeperContactRadius(p,penaltyKeeper):.72;
-      const vertical=verticalAt(b,duration*skip),contactBall={...b,...vertical};
+      let radius=p.role==='GK'&&ownBox?keeperContactRadius(p,penaltyKeeper):.72;
+      if(!s.legacyShotSelection&&p.role==='GK'&&ownBox&&f?.kind==='shot'&&!penaltyKeeper&&!f.special){
+        // Full lateral extension and maximum vertical reach cannot be used at once.
+        const closest=clamp(((from.x-start.x)*b.vx+(from.y-start.y)*b.vy)/(b.vx*b.vx+b.vy*b.vy||1),duration*skip,duration);
+        const height=verticalAt(b,closest).z;
+        const react=clamp((s.time+offset+closest-f.startedAt-.12)/.38,0,1);
+        const high=clamp((height-1.15)/1.3,0,1);
+        radius*=(.84+.16*react)*(1-.16*high);
+      }
+      const contactBall=skip===0&&!s.legacyShotSelection?b:{...b,...verticalAt(b,duration*skip)};
       const local=sweptAerialContact(ballFrom,end,from,to,radius,contactBall,duration*(1-skip),aerialReach(p,p.role==='GK'&&ownBox));
       if(local!==null)contacts.push({alpha:skip+(1-skip)*local,p,radius});
     }
@@ -330,6 +401,13 @@ function ballStep(match,oldPlayers) {
       // A teammate's new touch sets a new line. Opponent deflections/saves retain the old line.
       if(s.rules.offside?.side===p.side)s.rules.offside=offsideSnapshot({...world,ball:s.ball},actual,time);
       const rebound=looseVelocity(b,actual,profile,random(s,'execution'),s);
+      // Interactive matches already underway on prototype.10 keep its point-blank recovery rule.
+      if(s.legacyShotContacts&&!s.legacyKeeperHandling&&f?.kind==='shot'&&(type==='parry'||type==='deflection')){
+        const shooter=playerByKey(s,f.from);
+        if(shooter&&time-f.startedAt<.25&&distance(positionAt(shooter,offset),point)<1.45){
+          shooter.nextTouch=Math.max(shooter.nextTouch,round(f.startedAt+.45));
+        }
+      }
       if(butter){
         const net=coordinates(s).worldPoint({x:0,y:34},p.side),d=Math.max(.01,distance(point,net));
         rebound.vx=(net.x-point.x)/d*22;rebound.vy=(net.y-point.y)/d*22;
@@ -390,6 +468,7 @@ function ballStep(match,oldPlayers) {
 
 function heldStep(match) {
   const s=match.state,carrier=playerByKey(s,s.ball.holder);hold(s,carrier);
+  if(carrier.control?.keeperHands)return;
   const opponents=activePlayers(s).filter(p=>p.side!==carrier.side&&distance(p,carrier)<1.45&&p.nextTackle<=s.time)
     .sort((a,b)=>distance(a,carrier)-distance(b,carrier)||a.key.localeCompare(b.key));
   const defender=opponents[0];if(!defender)return;
@@ -401,7 +480,7 @@ function heldStep(match) {
   foul.cardMultiplier=leadership.cardMultiplier;foul.directRedMultiplier=leadership.directRedMultiplier;
   if(carrier.penaltyDraw){foul.drawTraitMultiplier=foul.penalty?carrier.penaltyDraw.penaltyMultiplier:carrier.penaltyDraw.foulMultiplier;foul.probability=clamp(foul.probability*foul.drawTraitMultiplier,.02,.5);}
   if(intensity==='roughPlay')foul.probability=clamp(foul.probability*1.25,.02,.4);
-  const challengeIntent=tackleIntent(defender,foul)*(intensity==='cautious'?.65:1);
+  const challengeIntent=tackleIntent(defender,foul)*(intensity==='cautious'?.65:1)*penaltyChallengeFactor(s,defender,carrier,foul);
   if(challengeIntent<1&&random(s,'decision')>challengeIntent){
     emit(match,'contain',defender,{text:`${defender.name}在禁区内保持压迫`,reason:'近身不等于必须出脚；结合抢断能力、身后接近和相对速度避免高风险争抢',contactDistance:distance(defender,carrier),challengeIntent});return;
   }
@@ -473,29 +552,48 @@ function resolvePassiveExit(match,departed,cause,time){
   refreshMatchPlayerEffects(match,time);
   return result;
 }
-export function injurePlayer(match,player,{time=match.state.time,cause='contact',injuryRounds=1}={}){
+export function injurePlayer(match,player,{time=match.state.time,cause='contact',injuryRounds=null,impactSpeed=0,deferAbandonment=false}={}){
   const s=match.state;
   if(!['restart','halftime'].includes(s.phase))throw new Error('伤退须先进入死球处理');
   if(!player?.active||player.injury)return {status:'ignored'};
-  if(player.injuryImmune){emit(match,'traitActivated',player,{time,text:`${player.name}免于本次伤退`,reason:'已生效的伤病免疫特性'});return {status:'immune'};}
-  const protector=activePlayers(s).find(p=>p.side===player.side&&p.key!==player.key&&p.injuryTransfer);
+  const forcedSelf = cause === "kungfuSelf";
+  if(!forcedSelf && player.injuryImmune){emit(match,'traitActivated',player,{time,text:`${player.name}免于本次伤退`,reason:'已生效的伤病免疫特性'});return {status:'immune'};}
+  const originalCause=cause;
+  const protector=!forcedSelf && activePlayers(s).find(p=>p.side===player.side&&p.key!==player.key&&p.injuryTransfer);
   if(protector){emit(match,'traitActivated',protector,{time,text:`${protector.name}承担队友的伤情`,reason:'已生效的团队伤情转移特性',protectedPlayer:player.key});player=protector;cause='traitTransfer';
     if(player.injuryImmune)return {status:'immune'};}
-  player.active=false;player.status='injured';player.vx=0;player.vy=0;player.injury={time:round(time),cause,injuryRounds,unableToContinue:true};s.stats[player.side].injuries++;
-  emit(match,'injury',player,{time,text:`${player.name}受伤，无法继续比赛`,reason:'实际对抗后触发伤退，按被动换人规则处理',injury:structuredClone(player.injury)});
+  const rawInjuryRounds = Number.isFinite(injuryRounds) && injuryRounds > 0
+    ? Math.max(1, Math.round(injuryRounds))
+    : rollInjuryRounds(player, originalCause, impactSpeed, random(s, 'availability'));
+  const coachDelta = medicalInjuryDelta(s.input.teams[player.side].headCoach);
+  const rounds = forcedSelf ? 2 : finalInjuryRounds(rawInjuryRounds, coachDelta, player.injuryMaxRounds);
+  const severity = rounds === 1 ? 'minor' : rounds === 2 ? 'moderate' : 'severe';
+  const severityLabel = {minor:'轻度伤停', moderate:'中度伤停', severe:'重度伤停'}[severity];
+  const reducedByMedical = rounds < rawInjuryRounds;
+  player.active=false;player.status='injured';player.vx=0;player.vy=0;
+  player.injury={time:round(time),cause,injuryRounds:rounds,rawInjuryRounds,severity,severityLabel,
+    coachDeltaApplied:coachDelta < 0,reducedByMedical,unableToContinue:true};
+  s.stats[player.side].injuries++;
+  const medicalNote = reducedByMedical ? '（医疗/耐受伤减免）' : '';
+  emit(match,'injury',player,{time,text:`${player.name}遭遇${severityLabel}，预计缺阵 ${rounds} 轮${medicalNote}，无法继续比赛`,
+    reason:'伤退后按被动换人规则处理',injury:structuredClone(player.injury)});
   const result=resolvePassiveExit(match,player,'injury',time);
   if(s.restart){s.restart.until+=45;s.restart.lossCause='injuryAndRestart';}
-  if(activePlayers(s).filter(p=>p.side===player.side).length<7){s.phase='finished';s.abandoned=true;emit(match,'abandoned',null,{time,text:'人数不足，比赛终止',reason:'伤退后不足7人，不自动写入正式赛果'});}
+  if (!deferAbandonment) checkInjuryAbandonment(match,time);
   return result;
 }
-function dismiss(match,player,reason,time=match.state.time){
+function checkInjuryAbandonment(match,time=match.state.time){
+  const s=match.state;
+  if([0,1].some(side=>activePlayers(s).filter(p=>p.side===side).length<7)){s.phase='finished';s.abandoned=true;emit(match,'abandoned',null,{time,text:'人数不足，比赛终止',reason:'伤退后不足7人，不自动写入正式赛果'});}
+}
+function dismiss(match,player,reason,time=match.state.time,bookingLine=''){
   const s=match.state;player.active=false;player.status='sentOff';player.vx=0;player.vy=0;s.stats[player.side].redCards++;
-  emit(match,'redCard',player,{time:round(time),text:player.name+(player.yellowCards>=2?'两黄变红':'被红牌罚下'),reason});
+  emit(match,'redCard',player,{time:round(time),text:player.name+(player.yellowCards>=2?'两黄变红':'被红牌罚下')+bookingLine,reason,...(bookingLine?{traitNarration:true}:{})});
   resolvePassiveExit(match,player,'red',time);
 }
-function caution(match,player,reason,time,text){
+function caution(match,player,reason,time,text,bookingLine=''){
   player.yellowCards++;match.state.stats[player.side].yellowCards++;
-  emit(match,'yellowCard',player,{time:round(time),text:text??`${player.name}被出示黄牌`,reason,yellowCards:player.yellowCards});
+  emit(match,'yellowCard',player,{time:round(time),text:(text??`${player.name}被出示黄牌`)+bookingLine,reason,yellowCards:player.yellowCards,...(bookingLine?{traitNarration:true}:{})});
   if(player.yellowCards<2)return;
   if(player.redCardImmune)emit(match,'traitActivated',player,{time,text:`${player.name}累计黄牌后仍留场`,reason:'既有红牌免疫特性阻止两黄升级，黄牌统计保留'});
   else dismiss(match,player,'累计两张黄牌',time);
@@ -506,17 +604,28 @@ function checkMinimumPlayers(match,time){
 }
 export function penalizeFoul(match,defender,carrier,profile,sanction,time=match.state.time) {
   const s=match.state;s.stats[defender.side].fouls++;
+  const coach=s.input.teams[defender.side].headCoach;
+  const cardRate=coach?.tacticEnabled ? coach.cardToleranceMultiplier ?? 1 : 1;
+  if(cardRate<1 && ['yellow','red'].includes(sanction.card) && random(s,'decision')>=cardRate){
+    sanction={...sanction,originalCard:sanction.card,card:sanction.card==='red'?'yellow':null};
+  }
   if(defender.redCardImmune&&sanction.card==='red'){sanction={...sanction,card:'yellow',originalCard:'red'};emit(match,'traitActivated',defender,{time,text:`${defender.name}的红牌免疫生效`,reason:'既有游戏特性将本次直接红牌降为黄牌；此为特性规则例外'});}
   emit(match,'foul',defender,{time:round(time),text:`${defender.name}对${carrier.name}犯规`,reason:`近身争抢：${profile.behind?'从身后接近，':''}${sanction.severity==='careless'?'疏忽动作':sanction.severity==='reckless'?'鲁莽动作':'过度力量'}`,
     victim:carrier.key,foul:profile,sanction,position:{x:carrier.x,y:carrier.y}});
-  if(sanction.card==='yellow')caution(match,defender,profile.dogso?'禁区内试图争球但破坏明显进球机会':'鲁莽争抢',time);
+  const bookingLine = defender.redemption && ['yellow','red'].includes(sanction.card)
+    ? '。'+chinaTraitLine('booking',s.input.seed,defender.side,defender.id,{player:defender.name}) : '';
+  if(sanction.card==='yellow')caution(match,defender,profile.dogso?'禁区内试图争球但破坏明显进球机会':'鲁莽争抢',time,undefined,bookingLine);
   if(sanction.card==='red'){
-    dismiss(match,defender,profile.dogso?'破坏明显进球机会':'严重犯规或累计两张黄牌',time);
+    dismiss(match,defender,profile.dogso?'破坏明显进球机会':'严重犯规或累计两张黄牌',time,bookingLine);
   }
   const type=profile.penalty?'penalty':'directFreeKick';
   awardRestart(match,type,carrier.side,carrier,profile.penalty?'防守方在本方禁区内接触犯规':'接触犯规，原地直接任意球',time,defender.active===false?'red':sanction.card);
-  const injuryChance=clamp(.003+Math.max(0,profile.speed-4)*.0015+(100-carrier.fitness)*.0001,0,.035);
-  if(!carrier.injuryImmune&&random(s,'availability')<injuryChance)injurePlayer(match,carrier,{time});
+  const baseInjuryChance=clamp(.003+Math.max(0,profile.speed-4)*.0015+(100-carrier.fitness)*.0001,0,.035);
+  const injuryMultiplier=Number(carrier.injuryRateMultiplier ?? 1);
+  const injuryChance=clamp(baseInjuryChance*injuryMultiplier,0,.055);
+  const injuryRoll=carrier.injuryImmune ? 1 : random(s,'availability');
+  if(!carrier.injuryImmune&&injuryRoll<injuryChance)injurePlayer(match,carrier,{time,impactSpeed:profile.speed});
+  else if(!carrier.injuryImmune&&injuryMultiplier<1&&injuryRoll<baseInjuryChance)emit(match,'traitActivated',carrier,{time,text:`${carrier.name}凭借高耐受伤属性硬扛对抗，免于本次伤退`,reason:'耐受伤属性减免伤病'});
   checkMinimumPlayers(match,time);
   if(match.recording){const frame=snapshot(s);frame.time=round(time);frame.clock=clockSnapshot(s,time);match.frames.push(frame);}
 }
@@ -587,7 +696,7 @@ function startSecondHalf(match){
   if(c.period===3)refreshMatchPlayerEffects(match);
   s.restart={type:'kickoff',side,spot:{x:52.5,y:34},reason:c.period===2?'下半场开球':'加时赛开球',until:s.time};beginRestart(match);
 }
-const incidentActions={emit,awardRestart,injurePlayer,dismiss,finishWeather:match=>finishPeriod(match,true)};
+const incidentActions={emit,awardRestart,injurePlayer,checkInjuryAbandonment,dismiss,finishWeather:match=>finishPeriod(match,true)};
 export function advanceMatch(match,steps=1) {
   if(!Number.isSafeInteger(steps)||steps<0||steps>100000)throw new Error('推进步数无效');
   const s=match.state;
@@ -621,6 +730,7 @@ export function advanceMatch(match,steps=1) {
     advanceClock(s,STEP,inPlay,loss,r?.lossCause);
     s.tick++;s.time=round(s.tick*STEP);
     if(s.incidents)runMatchIncidents(match,incidentActions);
+    if(s.kungfu)runKungfu(match,incidentActions);
     if(s.phase!=='finished'&&!s.shootout&&s.clock.mode==='full'&&s.phase!=='halftime'){
       const allowance=announceAllowance(s.clock);
       if(allowance)emit(match,'addedTime',null,{text:`${['上半场','下半场','加时上半场','加时下半场'][s.clock.period-1]}至少补时${allowance.seconds/60}分钟`,reason:'按本半场已经发生的庆祝、判罚等额外损失时间计算；常规重启不全部补回',allowance});

@@ -33,12 +33,30 @@ export function compileTacticalPlans(team,preset){
     chanceCreation:'balanced',longShots:'balanced',crossing:'balanced',defensiveWidth:'balanced',defenseDirection:'balanced',marking:'mixed',lineStrategy:'hold',duelIntensity:'balanced',...preset,...team.instructions};
   team.tactics=base;
   team.compiledPlans={leading:{...base,...team.scorePlans.leading},trailing:{...base,...team.scorePlans.trailing}};
+  const lateDelta = team.headCoach?.lateMentalityDelta;
+  if (lateDelta) {
+    const latePlan = plan => ({...plan, mentality:Math.min(1,plan.mentality + lateDelta)});
+    team.lateCoachPlans = {normal:latePlan(base), trailing:latePlan(team.compiledPlans.trailing)};
+  }
+}
+function matchMinute(clock) {
+  const prior = clock.periodLengths?.slice(0,clock.period-1).reduce((sum,n)=>sum+n,0) ?? (clock.period-1)*clock.halfLength;
+  return (prior + clock.elapsed)/60;
 }
 export function tacticalMode(state,side){
   const gap=state.score[side]-state.score[1-side],mode=gap>0?'leading':gap<0?'trailing':'normal';
   if(mode==='normal')return mode;
   const team=state.input.teams[side],trigger=team.scoreTriggers?.[mode]??{goalDifference:1,afterMinute:0};
-  const minute=((state.clock.periodLengths?.slice(0,state.clock.period-1).reduce((a,b)=>a+b,0)??0)+state.clock.elapsed)/60;
+  const minute=matchMinute(state.clock);
   return Math.abs(gap)>=trigger.goalDifference&&minute>=trigger.afterMinute&&(Object.keys(team.scorePlans?.[mode]??{}).length||team.players.some(p=>p.anchorPlans?.[mode]))?mode:'normal';
 }
-export function effectiveTactics(state,side){const team=state.input.teams[side],mode=tacticalMode(state,side);return mode==='normal'?team.tactics:team.compiledPlans[mode];}
+export function usesLongBallPlan(state,side){
+  const plan=state.input.teams[side].sourcePlans?.[tacticalMode(state,side)];
+  return (plan?.possessionStyle??plan?.style)==='longBall'||(!plan?.tacticalModelVersion&&plan?.inPossession==='longBall');
+}
+export function effectiveTactics(state,side){
+  const team=state.input.teams[side],mode=tacticalMode(state,side);
+  if (team.lateCoachPlans && state.score[side] <= state.score[1-side] &&
+      matchMinute(state.clock) >= 75) return team.lateCoachPlans[mode];
+  return mode==='normal'?team.tactics:team.compiledPlans[mode];
+}

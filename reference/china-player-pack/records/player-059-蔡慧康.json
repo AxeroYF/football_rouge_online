@@ -1,0 +1,16 @@
+{
+  "name": "蔡慧康",
+  "page": "https://sofifa.com/player/224608",
+  "url": "https://ratings-images-prod.pulse.ea.com/FC25/full/player-portraits/p224608.png",
+  "source": "sources/059-蔡慧康-v2.png",
+  "file": "portraits/059-蔡慧康.webp",
+  "width": 512,
+  "height": 512,
+  "transparent": true,
+  "sha256": "1d23f33dc4c0ed024dc4f431972110dce0bfd00a098700a5ac85744a5acc7693",
+  "cardPosition": {
+    "xPercent": 55.3,
+    "yPercent": 48.5,
+    "widthPercent": 84.2
+  }
+}

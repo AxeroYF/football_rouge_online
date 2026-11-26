@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {ROUND_INTERVAL_MS,CUP_OFFSET_MS} from '../versus/league-format.js';
 import {unwrapTracked} from '../versus/league-shard-store.js';
 import {resolveSourceCatalog} from '../versus/v4-adapter/read-source.js';
 import {createS4BondCatalog} from '../versus/public/bond-rules.js';
@@ -74,7 +75,7 @@ for(const storage of ['shards','json']){
     fs.writeFileSync(path.join(root,'progress.json'),JSON.stringify({storage,events:summaries.length,matches:summaries.reduce((sum,entry)=>sum+entry.matches,0),leagueRound:kind==='league'?number:service.state.season.currentRound,cupStage:service.state.cup.stage,elapsedMs:performance.now()-started,rss:process.memoryUsage().rss},null,2));
   }
   const cupOrder=['cup-roundOf16-leg1','cup-roundOf16-leg2','cup-quarterfinals-leg1','cup-quarterfinals-leg2','cup-semifinals-leg1','cup-semifinals-leg2','cup-final-leg1'];
-  for(let round=1;round<=14;round++){time=baseAt+(round-1)*20*60000;await run('league',round);if(round<=7){time=baseAt+(round-1)*20*60000+10*60000;await run('cup',cupOrder[round-1]);}}
+  for(let round=1;round<=14;round++){time=baseAt+(round-1)*ROUND_INTERVAL_MS;await run('league',round);if(round<=7){time=baseAt+(round-1)*ROUND_INTERVAL_MS+CUP_OFFSET_MS;await run('cup',cupOrder[round-1]);}}
   const beforeFile=path.join(directory,'before-boundary.json');if(!fs.existsSync(beforeFile))fs.writeFileSync(beforeFile,JSON.stringify(snapshot(service)));
   const before=JSON.parse(fs.readFileSync(beforeFile,'utf8'));assert.equal(before.season.currentRound,14);assert.equal(before.season.status,'completed');assert.equal(before.cup.status,'completed');assert.equal(before.matches.length,141);assert.equal(before.matches.filter(match=>match.competition==='league').length,112);assert.equal(before.matches.filter(match=>match.competition==='cup').length,29);assert.equal(before.seasonFinalTournament,null);
   assert.ok(before.teams.every(team=>team.table.played===14));assert.equal(before.teams.reduce((n,team)=>n+team.table.goalsFor,0),before.matches.filter(match=>match.competition==='league').reduce((n,match)=>n+match.score[0]+match.score[1],0));
@@ -85,7 +86,7 @@ for(const storage of ['shards','json']){
     service=createService(options);const reopened=await openCanonicalLocalStorageSettlement({root:directory,service,createService,sourceCatalog,now});
     const prior=snapshot(service);for(const artifact of artifacts)for(const [index,task] of artifact.record.tasks.entries())assert.equal((await reopened.settleJob(artifact.jobs[index],task.context)).duplicate,true);assert.equal(hash(snapshot(service)),hash(prior));
   }
-  const boundary=await openCanonicalLocalStorageSettlement({root:directory,service,createService,now});time=Math.max(baseAt+13*20*60000+5*60000,summaries.at(-1).finishedAt+1000);
+  const boundary=await openCanonicalLocalStorageSettlement({root:directory,service,createService,now});time=Math.max(baseAt+13*ROUND_INTERVAL_MS+5*60000,summaries.at(-1).finishedAt+1000);
   await boundary.finishSeasonBoundary({seasonId,phase:'rewards'});assert.equal((await boundary.finishSeasonBoundary({seasonId,phase:'rewards'})).duplicate,true);
   time=baseAt+86400000-10*60000;await boundary.finishSeasonBoundary({seasonId,phase:'reset'});assert.equal((await boundary.finishSeasonBoundary({seasonId,phase:'reset'})).duplicate,true);
   const after=snapshot(service),archiveSummary=after.archives.find(archive=>archive.season.id===seasonId),archive=service.shardStore?service.shardStore.readFullArchive(archiveSummary):archiveSummary;

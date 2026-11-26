@@ -3,7 +3,7 @@ import { JsonAccountRepository } from "./infrastructure/json-account-repository.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { REAL_PLAYER_BY_ID, REAL_PLAYERS } from "./player-pool.js";
-import { VERSUS_TRAIT_BY_ID, VERSUS_TRAIT_CARDS } from "./trait-pool.js";
+import { traitAllowsSeries, VERSUS_TRAIT_BY_ID, VERSUS_TRAIT_CARDS } from "./trait-pool.js";
 import { createLineupSeed, parseLineupSeed } from "./lineup-seed.js";
 import { hydrateHistoricalMatchDetail } from "./history-detail.js";
 import {createLiveV4Match,advanceLiveV4Match,publicLiveV4Match,adjustLiveV4Tactics} from "./v4-adapter/live-match.js";
@@ -185,7 +185,7 @@ function draftLineState(room, seat) {
 
 function traitFitsPlayer(trait, player) {
   const eligible = trait.eligibleRoleGroups ?? [];
-  return eligible.includes("ANY") || eligible.includes(player.pool) || eligible.includes(player.role);
+  return traitAllowsSeries(trait,player) && (eligible.includes("ANY") || eligible.includes(player.pool) || eligible.includes(player.role));
 }
 
 function drawTraits(player, excludedIds = [], rng = Math.random) {

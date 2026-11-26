@@ -152,7 +152,11 @@ export const CLUB_BADGES = Object.freeze([
 
 export const CLUB_BADGE_BY_ID = Object.freeze(Object.fromEntries(CLUB_BADGES.map((item) => [item.id, item])));
 export const COSMETIC_BADGES = Object.freeze([...COUNTRY_BADGES, ...CLUB_BADGES]);
-export const COSMETIC_BADGE_BY_ID = Object.freeze(Object.fromEntries(COSMETIC_BADGES.map((item) => [item.id, item])));
+export const GRANTED_CLUB_BADGES = Object.freeze([
+  clubBadge("openai", "OpenAI", "S"),
+  clubBadge("google", "Google", "S"),
+]);
+export const COSMETIC_BADGE_BY_ID = Object.freeze(Object.fromEntries([...COSMETIC_BADGES, ...GRANTED_CLUB_BADGES].map((item) => [item.id, item])));
 
 function weightedGrade(rng, available, gradeRates = BADGE_GRADE_RATES) {
   const active = Object.entries(gradeRates).filter(([grade]) => available.some((item) => item.grade === grade));

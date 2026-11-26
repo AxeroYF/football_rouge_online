@@ -36,7 +36,6 @@ function memoryService(createService,league,at,key){
 export function beginScheduledCupEvent({league:original,seasonId,eventId,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null}){
   instant(at);
   if(typeof seasonId!=='string'||!seasonId||typeof eventId!=='string'||!eventId||eventId.length>200||!Number.isFinite(releaseRate)||releaseRate<.25||releaseRate>64)throw new Error('隔离杯赛请求无效');
-  if(enginePin&&(enginePin.engineVersion!==VERSION||!/^[a-f0-9]{64}$/.test(enginePin.sourceDigest)))throw new Error('杯赛内核锁定与适配器不兼容');
   const league=copy(original),key=eventKey(seasonId,eventId),prior=metadata(league)?.events[key],event=league.cup?.events.find(entry=>entry.id===eventId);
   if(league.season.id!==seasonId||!event)throw new Error('杯赛赛季或赛事不存在');
   if(prior){
@@ -44,6 +43,7 @@ export function beginScheduledCupEvent({league:original,seasonId,eventId,at,crea
     if(hash(scheduleIdentity(league,event))!==prior.scheduleDigest||event.status!==prior.status)throw new Error('已锁定杯赛的赛程或状态已改变');
     return {league,event:copy(prior),duplicate:true};
   }
+  if(enginePin&&(enginePin.engineVersion!==VERSION||!/^[a-f0-9]{64}$/.test(enginePin.sourceDigest)))throw new Error('杯赛内核锁定与适配器不兼容');
   noOverlap(league);if(metadata(league)?.active)throw new Error('已有未完成的V4杯赛');
   if(league.cup.status!=='active'||event.status!=='pending'||event!==league.cup.events.find(entry=>entry.status!=='complete')||event.transitionedAt)throw new Error('只能启动当前待赛杯赛');
   if(!['league','swiss','roundOf16','quarterfinals','semifinals','final'].includes(event.stage)||!Number.isSafeInteger(event.round)||event.round<1||![1,2].includes(event.leg)||['league','swiss','final'].includes(event.stage)&&event.leg!==1)throw new Error('杯赛阶段配置无效');

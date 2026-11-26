@@ -1,0 +1,16 @@
+{
+  "name": "阿兰",
+  "page": "https://sofifa.com/player/188044",
+  "url": "https://ratings-images-prod.pulse.ea.com/FC25/full/player-portraits/p188044.png",
+  "source": "sources/056-阿兰-v2.png",
+  "file": "portraits/056-阿兰.webp",
+  "width": 512,
+  "height": 512,
+  "transparent": true,
+  "sha256": "882d291511c2aaf25c80250876cc0324c431bac5ca3e532e9eb96c37ed8afbd5",
+  "cardPosition": {
+    "xPercent": 52.6,
+    "yPercent": 45.4,
+    "widthPercent": 73.3
+  }
+}

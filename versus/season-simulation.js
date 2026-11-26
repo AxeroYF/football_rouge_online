@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { YellowDogsLeagueService } from "./league-service.js";
+import { ROUND_INTERVAL_MS } from "./league-format.js";
 import { REAL_PLAYER_BY_ID } from "./player-pool.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -156,7 +157,7 @@ function buildService(config, iteration) {
   service.updateDailyReports = () => {};
   service.createCupMatchInbox = () => {};
   service.grantCupReward = () => null;
-  return { service, advanceClock:() => { now += 20 * 60 * 1000; } };
+  return { service, advanceClock:() => { now += ROUND_INTERVAL_MS; } };
 }
 
 function knockoutParticipants(ties = []) {

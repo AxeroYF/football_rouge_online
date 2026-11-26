@@ -6,6 +6,7 @@ import {resolvePositionPresetLinks} from '../public/position-preset-links.js';
 import {normalizeCaptainStyle} from '../public/captain-rules.js';
 import {applyS4Enhancement,s4EffectiveOverall} from '../s4-balance.js';
 import {evaluateTacticalBonds,applyTacticalBondBonuses} from '../public/tactical-bonds.js';
+import {scoutAiOpponent} from '../ai-match-tactics.js';
 import {planAiClub} from '../ai-clubs.js';
 import {roleGroup,playerOverallFromAttributes} from '../../shared/football/schema.js';
 
@@ -39,7 +40,7 @@ function chemistryPlayers(team,players,positions,roles){
   });
 }
 
-export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPlayerIds=[],opponentStyle=null,seed,side}={}){
+export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPlayerIds=[],opponentStyle=null,opponentTeamId=null,seed,side}={}){
   if(!['league','cup','season-final','friendly'].includes(competition))throw new Error('未知赛事');
   const source=snapshot.teams.find(t=>t.id===teamId);if(!source)throw new Error('来源球队不存在');
   const team=competitionTeam(source,competition),bans=new Set(bannedPlayerIds);
@@ -48,11 +49,15 @@ export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPl
     if(p.xPlayer){if(!p.xConfig?.attributes||!p.xConfig.role)throw new Error('X球员配置缺失');p={...p,...clone(p.xConfig)};p.overall=playerOverallFromAttributes(p.attributes,p.role);}
     const fixed=(p.traitDefinitions??[]).flatMap(t=>t.rules??[]).filter(r=>r.hook==='fixedFitness').reduce((n,r)=>Math.max(n,Number(r.value)||0),0)||null;
     const state=clone(team.playerState?.[p.id]??{});
-    return {...p,traits:[...(p.card?.traitIds??[])],blockedReason:bans.has(p.id)?'赛事禁用':state.rosterOverlimitLocked?'名单超限锁定':null,
+    return {...p,traits:[...(p.card?.traitIds??[])],blockedReason:bans.has(p.id)?'赛事禁用':p.loanedOut?'已外租':p.loanParentTeamId && p.loanParentTeamId===opponentTeamId?'租借回避条款':state.rosterOverlimitLocked?'名单超限锁定':null,
       state:{...state,fitness:effectivePrematchFitness(state,competition,fixed)}};
   });
   let selection;
-  if(!team.humanOwned&&team.aiClub){selection=planAiClub(team,roster,{competition,bannedPlayerIds,opponentStyle});Object.assign(team,selection.configuration);}
+  if(!team.humanOwned&&team.aiClub){
+    const opponent=snapshot.teams.find(t=>t.id===opponentTeamId)??{style:opponentStyle};
+    selection=planAiClub(team,roster,{competition,bannedPlayerIds,scout:scoutAiOpponent(opponent,competition)});
+    Object.assign(team,selection.configuration);
+  }
   else if(team.humanOwned){
     const desired=team.preferredStarterIds.slice(0,11),preset=team.tacticalPlans?.opening?.positionPreset??'position1';
     const board=team.positionPresets?.[preset]??team.positions;
@@ -61,7 +66,6 @@ export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPl
       quality:p=>s4EffectiveOverall(p,p.card)*(.55+.45*p.state.fitness/100)});
     selection={lineup:chosen.assignments.map(({player,slot,emergency})=>({...player,assignedRole:slot.role,lineupSlotId:slot.playerId,emergencyGoalkeeper:Boolean(emergency)})),substitutes:chosen.substitutes,rotations:chosen.rotations,rotationNotes:chosen.notes};
   }else throw new Error('未配置的旧式AI球队不能静默生成替代名单');
-  if(selection.lineup.length!==11)throw new Error('可用球员不足十一人，不能恢复伤停球员补齐');
   const positionPresets=Object.fromEntries(['position1','position2','position3'].map(key=>{
     const saved=team.positionPresets?.[key]??team.positions;
     return [key,Object.fromEntries(selection.lineup.map(p=>{
@@ -79,7 +83,7 @@ export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPl
   const bonds=evaluateTacticalBonds(starters,snapshot.bondCatalog,team.tacticalPlans?.opening??team,roles).filter(b=>b.active);
   const plans=clone(team.tacticalPlans);
   for(const plan of Object.values(plans??{}))for(const rotation of selection.rotations??[])if(plan.playerDuties?.[rotation.outId]&&!plan.playerDuties?.[rotation.inId])plan.playerDuties[rotation.inId]=plan.playerDuties[rotation.outId];
-  return {schema:'yffm-v4-prepared-team-1',sourceFingerprint:snapshot.fingerprint,id:team.id,name:team.name,competition,
+  return {schema:'yffm-v4-prepared-team-1',sourceFingerprint:snapshot.fingerprint,id:team.id,name:team.name,competition,...(team.staffBans?.includes(competition)?{staffForfeit:true}:{}),...(team.headCoach?{headCoach:team.headCoach}:{}),
     lineupSchemeId:team.humanOwned?team.activeLineupSchemeId??null:null,
     players:applyTacticalBondBonuses(starters,bonds),substitutes:selection.substitutes.map(enhance),positions,positionPresets,formationLinePresets:clone(team.formationLinePresets),
     tactic:team.tactic,style:team.style,attackFocus:team.attackFocus,defenseFocus:team.defenseFocus,tacticalPlans:plans,captainId:starters.some(p=>p.id===team.captainId)?team.captainId:null,captainStyle:team.captainStyle,

@@ -59,7 +59,7 @@
   transform: translate(-50%, -50%);
   border: 2px solid rgba(255, 255, 255, .75);
   border-radius: 4px;
-  color: #092018;
+  color: var(--admin-on-accent, #092018);
   background: var(--lime);
   box-shadow: 0 5px 0 rgba(0, 0, 0, .3);
 }

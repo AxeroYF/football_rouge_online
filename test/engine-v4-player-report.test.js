@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPlayerReportLedger,legacyScaleRating} from '../versus/v4-host/player-report.js';
-import {createMatch,advanceMatch,awardRestart,injurePlayer} from '../versus/v4/engine.js';
+import {createMatch,advanceMatch,awardRestart,injurePlayer,penalizeFoul} from '../versus/v4/engine.js';
+import {clockSnapshot} from '../versus/v4/world.js';
 import {demoInput} from '../versus/v4/fixtures.js';
 
 function run(input,chunk=50,setup=()=>{}){
@@ -12,6 +13,66 @@ function run(input,chunk=50,setup=()=>{}){
   }
   ledger.consume(m.events);return {report:ledger.finish(m.state),state:m.state};
 }
+
+test('unplayed cup ties use the aggregate, then available players, then a reproducible draw',()=>{
+  function decide(counts,available,aggregate,seed){
+    const input=demoInput({seed,duration:60,format:'full'});
+    input.competitionMode='cup';
+    input.competition={resolution:'extraTimeAndPenalties',aggregate};
+    input.teams.forEach((t,i)=>{
+      t.shortHanded=true;t.players=t.players.slice(0,counts[i]);t.availableCount=available[i];
+      t.bench=Array.from({length:available[i]-counts[i]},(_,n)=>({...t.players[0],role:'GK',id:'bench-'+n}));
+    });
+    const match=createMatch(input),s=match.state;
+    assert.equal(s.phase,'finished');assert.equal(s.time,0);
+    assert.equal(match.events.some(e=>e.type==='kickoff'),false);
+    const ledger=createPlayerReportLedger(s.input,s.version);ledger.consume(match.events);
+    const report=ledger.finish(s);
+    assert.deepEqual(report.teams.map(t=>t.players.length),[0,0]);
+    return [report.winnerIndex,report.decision];
+  }
+  assert.deepEqual(decide([5,6],[5,6],[2,1],'tie'),[0,'aggregate']);
+  assert.deepEqual(decide([5,5],[5,6],[2,2],'tie'),[1,'availability']);
+  const first=decide([0,0],[0,0],[1,1],'tie');
+  assert.ok([0,1].includes(first[0]));assert.equal(first[1],'drawLots');
+  assert.deepEqual(decide([0,0],[0,0],[1,1],'tie'),first);
+});
+
+test('forfeits keep real scorers, the existing three-goal margin and the two-leg aggregate',()=>{
+  for(const [played,base,official,winner] of [
+    [[0,0],[0,0],[0,3],1],
+    [[3,1],[3,0],[0,3],1], // The aggregate is tied; the side still fielding seven advances.
+    [[0,0],[4,0],[0,3],0],
+    [[1,4],[0,0],[1,4],1],
+    [[2,7],[0,0],[2,7],1],
+  ]){
+    const input=demoInput({duration:60,format:'full'});
+    input.competition={resolution:'extraTimeAndPenalties',aggregate:base};
+    const match=createMatch(input),s=match.state;
+    for(const [side,goals] of played.entries()){
+      const scorer=s.players.find(p=>p.side===side);
+      for(let i=0;i<goals;i++){
+        s.score[side]++;
+        match.events.push({id:s.nextEventId++,type:'goal',clock:clockSnapshot(s),time:s.time,actor:scorer.key,
+          side,scoringSide:side,score:[...s.score],text:'进球'});
+      }
+    }
+    const victim=s.players.find(p=>p.side===1);
+    for(const p of s.players.filter(p=>p.side===0 && p.active).slice(0,5)){
+      penalizeFoul(match,p,victim,{penalty:false,dogso:false},{severity:'excessive',card:'red'});
+    }
+    const ledger=createPlayerReportLedger(s.input,s.version);
+    ledger.consume(match.events);
+    const report=ledger.finish(s);
+    assert.deepEqual(report.playedScore,played);
+    assert.deepEqual(report.teams.map(t=>t.players.reduce((n,p)=>n+p.stats.goals,0)),played);
+    assert.equal(report.teams[0].stats.redCards,5);
+    assert.deepEqual(report.score,official);
+    assert.deepEqual(report.aggregateScore,official.map((n,i)=>n+base[i]));
+    assert.equal(report.winnerIndex,winner);
+    assert.equal(report.penalties,null);
+  }
+});
 
 test('bounded player ledger is identical across chunk boundaries and checkpoint restoration',()=>{
   const input=demoInput({duration:600,format:'full',seed:'player-ledger-boundaries'});

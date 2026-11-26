@@ -8,6 +8,7 @@
 export const RATING_MIN_APPEARANCES = 5;
 
 export function getOwnResult(match) {
+  if (match.doubleForfeit) return "L";
   const own = match.venue === "home" ? match.homeGoals : match.awayGoals;
   const opp = match.venue === "home" ? match.awayGoals : match.homeGoals;
   if (own > opp) return "W";
@@ -35,8 +36,8 @@ export function competitionScopeLabel(competition) {
   return (
     {
       official: "正式比赛",
-      league_A: "甲级联赛 (A)",
-      league_B: "乙级联赛 (B)",
+      league_A: "黄超联赛",
+      league_B: "黄冠联赛",
       cup: "冠军杯",
       "season-final": "赛季总决赛",
       worldcup: "黄狗世界杯",

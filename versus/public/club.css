@@ -5,7 +5,171 @@
 html[data-league-theme="light"] .club-sponsor-gallery img,html[data-league-theme="light"] .active-sponsor-contract img{filter:none}@media(max-width:1100px){.club-construction-hero{align-items:flex-start;flex-direction:column}.club-construction-hero dl{width:100%;min-width:0}.club-management-grid{grid-template-columns:1fr}.stadium-management,.sponsor-management{grid-column:auto}.stadium-management form{grid-template-columns:repeat(2,minmax(0,1fr))}.stadium-management .club-wide-field{grid-column:1/-1}}@media(max-width:700px){.league-club-header{align-items:stretch;flex-direction:column}.league-club-header nav button{min-width:0;flex:1}.club-construction-hero dl{grid-template-columns:1fr}.club-construction-hero dl div{border-left:0;border-top:1px solid var(--line)}.club-management-card form,.stadium-management form{grid-template-columns:1fr}.club-wide-field,.stadium-management .club-wide-field{grid-column:auto}.club-sponsor-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Stadium controls: reliable native menus in both themes. */
-html:not([data-league-theme="light"]) .stadium-management select{color-scheme:dark;color:#eef8f3;background-color:#071713;border-color:rgba(113,217,208,.24)}
-html:not([data-league-theme="light"]) .stadium-management select option{color:#eef8f3;background:#071713}
+html:not([data-league-theme="light"]) .stadium-management select{color-scheme:dark;color:#F8FAFC;background-color:#0B0F17;border-color:rgba(148,163,184,.28)}
+html:not([data-league-theme="light"]) .stadium-management select option{color:#F8FAFC;background:#0B0F17}
 html[data-league-theme="light"] .stadium-management select{color-scheme:light;color:#18212b;background:#fff;border-color:#cfd8e3}
 html[data-league-theme="light"] .stadium-management select option{color:#18212b;background:#fff}
+
+/* Upgraded 5-Slot Club Sponsor Showcase */
+.sponsor-slots-wrap { display: grid; gap: 10px; margin-bottom: 14px; }
+.sponsor-slots-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.sponsor-slots-normal { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 10px; }
+.sponsor-slot-card {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: var(--panel2, #182234);
+  display: grid;
+  gap: 8px;
+}
+.sponsor-slot-card.is-team {
+  border-color: rgba(245, 158, 11, 0.48);
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.12), var(--panel2, #182234) 68%);
+}
+.sponsor-slot-card.is-stadium {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.11), var(--panel2, #182234) 68%);
+}
+.sponsor-slot-card.is-empty {
+  border-style: dashed;
+  background: transparent;
+  place-items: center;
+  text-align: center;
+  min-height: 98px;
+  color: var(--muted, #94a3b8);
+}
+.sponsor-slot-card.is-empty small { font-size: 11px; font-weight: 700; }
+.sponsor-slot-card.is-empty span { font-size: 11px; opacity: 0.8; }
+.sponsor-slot-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sponsor-slot-top small { font-size: 11px; font-weight: 700; color: var(--muted, #94a3b8); }
+.sponsor-slot-top b { font-size: 12px; font-weight: 800; color: #F59E0B; }
+.sponsor-slot-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sponsor-logo-tile {
+  width: 38px; height: 38px; border-radius: 8px; padding: 4px;
+  background: #FFFFFF; border: 1px solid rgba(15, 23, 42, 0.12);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.sponsor-logo-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.sponsor-slot-brand h3 { margin: 0; font-size: 14px; color: var(--ink, #f8fafc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sponsor-slot-brand small { display: block; font-size: 11px; color: var(--muted, #94a3b8); }
+.sponsor-slot-bar { height: 4px; border-radius: 99px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+.sponsor-slot-bar i { display: block; height: 100%; background: #10B981; border-radius: 99px; }
+.sponsor-slot-card.is-team .sponsor-slot-bar i { background: #F59E0B; }
+html[data-league-theme="light"] .sponsor-slot-card { background: #F8FAFC; border-color: #CBD5E1; }
+html[data-league-theme="light"] .sponsor-slot-card.is-team:not(.is-empty) { background:linear-gradient(145deg,#fef3c7,#fff 68%);border-color:#d6ad53; }
+html[data-league-theme="light"] .sponsor-slot-card.is-stadium:not(.is-empty) { background:linear-gradient(145deg,#d1fae5,#fff 68%);border-color:#65ac94; }
+html[data-league-theme="light"] .sponsor-slot-card.is-empty { background: #FFFFFF; }
+html[data-league-theme="light"] .sponsor-slot-top b { color: #B45309; }
+@media (max-width: 820px) {
+  .sponsor-slots-top, .sponsor-slots-normal { grid-template-columns: 1fr; }
+}
+
+
+/* Commercial System V2: Tier Pills, KPI Progress, Pitch Bar & Contract Actions */
+.sponsor-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+.sponsor-tier-pill.is-t1 { background: rgba(100, 116, 139, 0.22); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+.sponsor-tier-pill.is-t2 { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+.sponsor-tier-pill.is-t3 { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.42); }
+.sponsor-tier-pill.is-t4 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.48); }
+html[data-league-theme="light"] .sponsor-tier-pill.is-t1 { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+html[data-league-theme="light"] .sponsor-tier-pill.is-t2 { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+html[data-league-theme="light"] .sponsor-tier-pill.is-t3 { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+html[data-league-theme="light"] .sponsor-tier-pill.is-t4 { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+.sponsor-ttl-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  vertical-align: middle;
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+.sponsor-ttl-pill.is-urgent {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+html[data-league-theme="light"] .sponsor-ttl-pill {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
+}
+html[data-league-theme="light"] .sponsor-ttl-pill.is-urgent {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.sponsor-pitch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+.sponsor-pitch-bar strong { display: block; font-size: 13px; }
+.sponsor-pitch-bar small { display: block; font-size: 11px; opacity: 0.8; margin-top: 2px; }
+html[data-league-theme="light"] .sponsor-pitch-bar { background: #f0fdf4; border-color: #bbf7d0; }
+
+.sponsor-slot-kpi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: rgba(148, 163, 184, 0.1);
+}
+.sponsor-slot-kpi.is-done {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
+html[data-league-theme="light"] .sponsor-slot-kpi.is-done { background: #ecfdf5; color: #047857; }
+
+.sponsor-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.sponsor-mini-btn {
+  padding: 5px 10px !important;
+  font-size: 11px !important;
+  min-height: 28px !important;
+  white-space: nowrap;
+}
+.sponsor-mini-btn.is-danger {
+  color: #f87171;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+html[data-league-theme="light"] .sponsor-mini-btn.is-danger {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.3);
+}
+
+@media (max-width: 480px) {
+  .sponsor-pitch-bar { flex-direction:column;align-items:flex-start; }
+  .sponsor-slot-kpi { flex-wrap:wrap; }
+}

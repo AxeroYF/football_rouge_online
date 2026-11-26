@@ -3,6 +3,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { versusRooms } from "./room-service.js";
 import { hydrateHistoricalMatchDetail } from "./history-detail.js";
 import { yellowDogsLeague } from "./league-service.js";
+import {submitAdminGrant} from "./infrastructure/admin-grant.js";
 import { createYdlTraitDraft, updateYdlPlayer, updateYdlTrait, ydlContentSection, ydlContentView } from "./ydl-content-store.js";
 import {
   createPlayerCardBatch,
@@ -195,6 +196,7 @@ function matchDetail(matchId) {
   return hydrateHistoricalMatchDetail(match);
 }
 
+
 export async function handleAdminApi(request, response, pathname, readJson, sendJson, readBuffer = null) {
   try {
     if (request.method === "POST" && pathname === "/api/admin/login") {
@@ -221,7 +223,17 @@ export async function handleAdminApi(request, response, pathname, readJson, send
       return sendJson(response, 200, { ok: true });
     }
     if (request.method === "GET" && pathname === "/api/admin/dashboard") return sendJson(response, 200, { ok: true, dashboard: buildDashboard() });
-    if (request.method === "GET" && pathname === "/api/admin/league") return sendJson(response, 200, { ok:true, league:yellowDogsLeague.adminView() });
+    if (request.method === "GET" && pathname === "/api/admin/league") {
+      const economySummary = new URL(request.url, "http://localhost").searchParams.get("economy") === "summary";
+      return sendJson(response, 200, { ok:true, league:yellowDogsLeague.adminView({economySummary}) });
+    }
+    if (request.method === "POST" && pathname === "/api/admin/league/economy/page") {
+      const {accountId, page = 1} = await readJson(request);
+      if (!accountId || !Number.isSafeInteger(page) || page < 1) throw new Error("请选择球队及有效页码");
+      const [economy] = yellowDogsLeague.adminEconomyView({accountId, page});
+      if (!economy) throw new Error("没有找到该球队");
+      return sendJson(response, 200, {ok:true, economy});
+    }
     if (request.method === "GET" && pathname === "/api/admin/league/season-controls/preview") return sendJson(response, 200, { ok:true, preview:yellowDogsLeague.adminSeasonControlsPreview() });
     if (request.method === "POST" && pathname === "/api/admin/league/season-controls") {
       const body = await readJson(request);
@@ -372,10 +384,12 @@ export async function handleAdminApi(request, response, pathname, readJson, send
     }
     if (request.method === "POST" && pathname === "/api/admin/league/s4-packs/grant") {
       const body = await readJson(request);
+      if (body.requestId !== undefined) return sendJson(response, 200, {ok:true, receipt:submitAdminGrant(yellowDogsLeague,"pack",body)});
       return sendJson(response, 200, { ok:true, league:yellowDogsLeague.grantS4PacksFromAdmin(body) });
     }
     if (request.method === "POST" && pathname === "/api/admin/league/coins/grant") {
       const body = await readJson(request);
+      if (body.requestId !== undefined) return sendJson(response, 200, {ok:true, receipt:submitAdminGrant(yellowDogsLeague,"coin",body)});
       return sendJson(response, 200, { ok:true, league:yellowDogsLeague.grantCoinsFromAdmin(body) });
     }
     if (request.method === "POST" && pathname === "/api/admin/league/x-growth/grant") {
@@ -388,6 +402,7 @@ export async function handleAdminApi(request, response, pathname, readJson, send
     }
     if (request.method === "POST" && pathname === "/api/admin/league/s4-cards/grant") {
       const body = await readJson(request);
+      if (body.requestId !== undefined) return sendJson(response, 200, {ok:true, receipt:submitAdminGrant(yellowDogsLeague,"card",body)});
       return sendJson(response, 200, { ok:true, cardGrant:yellowDogsLeague.grantS4PlayerCardsFromAdmin(body, { compact:true }) });
     }
     if (request.method === "POST" && pathname === "/api/admin/league/reward-pack") throw new Error("旧赛季礼包发放逻辑已经下架");

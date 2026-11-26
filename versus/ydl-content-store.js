@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { ATTRIBUTE_NAMES, playerOverallFromAttributes, POSITION_GROUPS, roleGroup } from "../shared/football/schema.js";
 import { isS4Legend, isXPlayer, moveRealPlayerToPool, normalizedS4LegendAttributes, REAL_PLAYER_BY_ID, REAL_PLAYERS, S4_PLAYER_DEFAULT_ATTRIBUTE_CAP } from "./player-pool.js";
 import { playerCardStudioView } from "./player-card-studio-store.js";
-import { YDL_TRAIT_BY_ID, YDL_TRAIT_CARDS } from "./trait-pool.js";
+import { KUNGFU_DRAFT_ID, YDL_TRAIT_BY_ID, YDL_TRAIT_CARDS } from "./trait-pool.js";
 import {migrateKnownPlayerDataPatch} from './player-data-migrations.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -213,6 +213,7 @@ function loadOverridesSync() {
       const draftTraits = parsed.traitDrafts && typeof parsed.traitDrafts === "object" ? parsed.traitDrafts : {};
       const migratedTraitPatches = { ...traitPatches };
       for (const [id, draft] of Object.entries(draftTraits)) {
+        if (id === KUNGFU_DRAFT_ID) continue; // The published name and rules replace the original draft.
         if (YDL_TRAIT_BY_ID[id] && !migratedTraitPatches[id]) {
           const migratedDraft = clone(draft);
           if (!Array.isArray(migratedDraft.rules) || migratedDraft.rules.length === 0) delete migratedDraft.rules;

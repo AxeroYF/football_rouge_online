@@ -4,12 +4,12 @@ import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-const require=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1112-611-0_26.1112.611.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const require=createRequire(import.meta.url);
 const {chromium}=require('playwright');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'yffm-inbox-ui-'));
 const paths={VERSUS_ACCOUNTS_PATH:path.join(dir,'accounts.json'),YELLOWDOGS_LEAGUE_PATH:path.join(dir,'league.json'),YDL_CONTENT_OVERRIDES_PATH:path.join(dir,'content.json'),YDL_PLAYER_CARD_STUDIO_PATH:path.join(dir,'studio.json')};
 Object.assign(process.env,paths);
-const out='outputs/inbox-content-ui-20261117';fs.mkdirSync(out,{recursive:true});
+const out=path.join('outputs','inbox-content-ui',String(Date.now()));fs.mkdirSync(out,{recursive:true});
 let server,browser;
 async function start(){
   const child=spawn(process.execPath,['server.mjs'],{windowsHide:true,env:{...process.env,...paths,APP_ENV:'test',VERSUS_HOST:'127.0.0.1',DEVTOOL_PORT:'0',VERSUS_PUBLIC_ONLY:'0',YFFM_ADMIN_PASSWORD:'isolated-test-password-only'}});
@@ -43,6 +43,10 @@ try{
   const digest=service.inbox(team).find(m=>m.type==='activity-digest');
   service.pushInbox(team,{id:'card-ui',type:'reward',title:'球员卡已到账',summary:'1张球员卡',body:'球员卡已放入背包。',payload:{cardIds:['ui-card']}});
   service.pushInbox(team,{id:'admin-ui',type:'admin-update',title:'管理员公告',summary:'规则调整',body:'第一条规则。\n第二条规则。'});
+  const winner={playerName:'金球候选人一',teamName:team.name,score:92,appearances:14,goals:9,assists:4,averageRating:8.2,breakdown:{goals:36,assists:12,rating:40.5,appearances:3.5}};
+  const podium=[winner,{...winner,playerName:'金球候选人二',score:85},{...winner,playerName:'金球候选人三',score:80}];
+  service.pushInbox(team,{id:'ballon-dor:ui',type:'reward',title:'当日金球奖',body:'评选规则说明',payload:{winner,podium,rewarded:true,rewardAmount:10000}});
+  service.pushInbox(team,{id:'daily-season-settlement:ui',type:'reward',title:'联赛结算',body:'赛季排名奖励已到账',payload:{division:'B',rank:2,points:29,coins:8000,packQuantity:2,packType:'legend-random'}});
   service.save({skipDailyBackup:true});
   await start();
   browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
@@ -56,7 +60,10 @@ try{
   await mail(settlement.id);
   const reader=page.locator('.league-mail-reader');
   assert.match(await reader.innerText(),/已自动到账/);assert.match(await reader.innerText(),/杯赛停赛1场/);
-  assert.equal(await reader.locator('details[open]').count(),0);
+  assert.equal(await reader.locator('.mail-score-hero.is-win').count(),1);
+  assert.equal(await reader.locator('.mail-score-row .mail-team-crest').count(),2);
+  assert.equal(await reader.locator('.mail-next-card .mail-team-crest').count(),1);
+  assert.equal(await reader.locator('details').filter({hasText:'赛前轮换'}).getAttribute('open'),null);
   await reader.locator('summary').filter({hasText:'赛前轮换'}).click();
   assert.match(await reader.innerText(),/轮休队员 → 替补队员/);
   await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(350);
@@ -65,8 +72,9 @@ try{
   assert.ok(await page.locator('[data-backpack-page="packs"]').count());
   assert.equal(await page.locator('.league-mail-reader').count(),0);
   await inbox();await mail('card-ui');
+  assert.equal(await reader.locator('.mail-banner.is-gold').count(),1);
   await page.locator('[data-inbox-nav="cards"]').click();
-  assert.match(await page.locator('[data-backpack-page="cards"]').getAttribute('class'),/active/);
+  assert.match(await page.locator('.league-nav [data-league-tab="cards"]').getAttribute('class'),/active/);
   await inbox();await mail(daily.id);
   assert.match(await reader.innerText(),/今日战绩/);await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(350);await page.screenshot({path:out+'/daily-desktop.png'});
   await mail(digest.id);assert.equal(await reader.locator('.mail-activity-list li').count(),4);
@@ -86,8 +94,33 @@ try{
   await page.setViewportSize({width:1500,height:1000});await mail(digest.id);
   await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(350);
   await page.screenshot({path:out+'/digest-desktop.png'});
+  for (const width of [1500,390]) {
+    await page.setViewportSize({width,height:width===390?844:1000});
+    for (const [id,selector] of [['ballon-dor:ui','.mail-ballon-hero'],['daily-season-settlement:ui','.mail-ceremony-hero']]) {
+      await mail(id);
+      const hero=reader.locator(selector);
+      await hero.scrollIntoViewIfNeeded();
+      await hero.locator('img').evaluate(img=>img.decode());
+      if (id.startsWith('ballon-dor')) {
+        assert.equal(await reader.locator('.mail-ballon-table tbody tr').count(),3);
+        const table=reader.locator('.mail-ballon-table-wrap');
+        assert.equal(await table.locator('thead th').count(),9);
+        await table.screenshot({path:path.join(out,'ballon-table-'+width+'.png')});
+        if(width===390) {
+          assert.ok(await table.evaluate(el=>{el.scrollLeft=el.scrollWidth;return el.scrollLeft>0;}));
+          assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        }
+        assert.equal(await reader.locator('.mail-bd-chip').count(),4);
+      } else {
+        assert.match(await hero.innerText(),/黄冠联赛第 2 名/);
+        assert.ok(await reader.locator('[data-inbox-nav="packs"]').isVisible());
+      }
+      assert.ok(await hero.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await hero.screenshot({path:path.join(out,id.split(':')[0]+'-'+width+'.png')});
+    }
+  }
   assert.deepEqual(errors,[]);
-  const result={functionalOnly:true,oneSettlement:true,automaticRewardVisible:true,cupAvailability:true,rotationExpand:true,packAndCardRoutes:true,tacticsAndScheduleRoutes:true,dailySummary:true,digest:true,mobileNoOverflow:true,pageErrors:errors};
+  const result={functionalOnly:true,oneSettlement:true,automaticRewardVisible:true,cupAvailability:true,rotationExpand:true,packAndCardRoutes:true,tacticsAndScheduleRoutes:true,dailySummary:true,digest:true,ballonDorPodium:true,seasonCeremony:true,mobileNoOverflow:true,pageErrors:errors};
   fs.writeFileSync(out+'/result.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));
 }finally{
   await browser?.close();await server?.stop();

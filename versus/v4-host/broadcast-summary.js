@@ -10,8 +10,8 @@ import {broadcastCardArt} from '../broadcast-card-art.js';
 
 // Only consumes released PUBLIC packets. Never reads the producer's final result.
 // One incremental accumulator per registered match; requests share the same work.
-export function createBroadcastSummary(input){
-  const metrics=createMatchMetrics(),commentary=createMatchCommentary();let next=0,frame=null,pending=null;
+export function createBroadcastSummary(input, stadium){
+  const commentary=createMatchCommentary();let metrics,next=0,frame=null,pending=null;
   const goals=[],building=new Set();
   const boardSlots = new Map(input.teams.flatMap((team, side) => team.players.map(p => [side+':'+p.id,p])));
   const replaced = new Set();
@@ -30,6 +30,7 @@ export function createBroadcastSummary(input){
   }
   let recent=[];
   async function read(reader,head){
+    metrics??=createMatchMetrics(null,head.engineVersion);
     while(next<head.segments.length){
       const packet=await reader.read(next,null);if(!packet)break;
       packet.events.forEach(updateBoard);
@@ -73,14 +74,15 @@ export function createBroadcastSummary(input){
           position:{x:anchor.y/68*100,y:(1-anchor.x/105)*100},stats:credits.get(side+':'+p.id)??{goals:0,assists:0}};
       });
       const positions=Object.fromEntries(players.map(p=>[p.id,p.position]));
-      return {id:team.id,name:team.name,formation:analyzeElevenBoardFormation(players.filter(p=>p.active),positions).name,players,positions,
+      return {id:team.id,name:team.name,...(team.headCoach?{headCoach:{...team.headCoach}}:{}),formation:analyzeElevenBoardFormation(players.filter(p=>p.active),positions).name,players,positions,
         activeCount:players.filter(p=>p.active).length,stats:data.stats[side],tactic:null,style:null};
     });
     return {code:head.matchId,live:!head.complete,spectators:[],spectatorCount:0,scheduled:true,
       match:{version:4,engineVersion:head.engineVersion,engineProfile:'v4-spatial',phase:frame?.phase??'playing',
+        ...(stadium ? {stadium} : {}),
         segment:frame?.shootout?'penalties':frame?.clock.period>2?'extra':'regular',
         minute:frame?Math.floor((frame.clock.baseSeconds+frame.clock.elapsed)/60):0,score:frame?.score??[0,0],teams,
-        weather:publicMatchWeather(input.environment),referee:publicMatchReferee(input.environment),events:commentary.feed(data.events),metricDefinitions:data.metricDefinitions,
+        weather:publicMatchWeather(input.environment),referee:publicMatchReferee(input.environment),events:commentary.feed(data.events),shotEvents:data.events.filter(e=>e.type==='shot'),metricDefinitions:data.metricDefinitions,
         aggregateBaseScore:head.competition?.aggregate??null,
         penalties:frame?.shootout?{score:frame.shootout.score}:null,
         v4Replay:{matchId:head.matchId},keyPlays:goals.filter(c=>c.frames.length>=2&&(!building.has(c)||head.complete))}};

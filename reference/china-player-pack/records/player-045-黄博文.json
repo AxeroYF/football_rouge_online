@@ -1,0 +1,16 @@
+{
+  "name": "黄博文",
+  "page": "https://www.kleague.com/record/playerDetail.do?playerId=20110049",
+  "url": "https://d2tfp74nsbbrkr.cloudfront.net/v1/player/player_20110049.jpg",
+  "source": "sources/045-黄博文-v2.jpg",
+  "file": "portraits/045-黄博文.webp",
+  "width": 373,
+  "height": 472,
+  "transparent": true,
+  "sha256": "5a35b70aaf97cce55ec146ba96922200abc01cdf6ae1c16de2a6873897d20487",
+  "cardPosition": {
+    "xPercent": 52.9,
+    "yPercent": 51.8,
+    "widthPercent": 87.9
+  }
+}

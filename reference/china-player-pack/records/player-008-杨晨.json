@@ -1,0 +1,23 @@
+{
+  "name": "杨晨",
+  "page": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "url": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "sourceNote": "Panini 2002 FIFA World Cup Korea/Japan, PDF page 27, named portrait.",
+  "sourceCropPixels": [
+    1310,
+    2112,
+    1750,
+    2723
+  ],
+  "source": "sources/008-杨晨-v2.jpg",
+  "file": "portraits/008-杨晨.webp",
+  "width": 440,
+  "height": 611,
+  "transparent": true,
+  "sha256": "e1380be34eeb1c7b44272dbc5d31b7025c359de5a233a5a604ce50a3b665c9a0",
+  "cardPosition": {
+    "xPercent": 51,
+    "yPercent": 79.4,
+    "widthPercent": 103.9
+  }
+}

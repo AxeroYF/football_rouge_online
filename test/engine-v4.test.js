@@ -142,3 +142,36 @@ test('lab server exposes only standalone source and static assets, with no leagu
   for(const path of ['/data/yellowdogs-league.json','/.env','/api/versus/league','/..%2f..%2f.env'])assert.equal((await fetch(lab.url+path)).status,404);
   assert.equal((await fetch(lab.url,{method:'POST'})).status,405);
 });
+
+test('a kick starts the shooter recovery window even before any opponent touches the ball',()=>{
+  const m=createScenario('penalty',{seed:'v4-scene-0',duration:60});
+  for(let i=0;i<300&&!m.events.some(e=>e.type==='shot');i++)advanceMatch(m);
+  const shot=m.events.find(e=>e.type==='shot');
+  assert.ok(shot);
+  assert.ok(m.state.players.find(p=>p.key===shot.actor).nextTouch>=shot.time+.45-1e-8);
+});
+
+test('a caught shot gives the keeper time to distribute and a parry leaves a contestable rebound',()=>{
+  function shoot(seed){
+    const m=createScenario('parry',{seed,duration:15}),s=m.state;
+    Object.assign(s.players.find(p=>p.key==='0:p10'),{x:99,y:34});
+    Object.assign(s.ball,{x:99,y:34});
+    Object.assign(s.ball.flight,{start:{x:99,y:34},endsAt:6/34});
+    advanceMatch(m,1);
+    return m;
+  }
+  const catchMatch=shoot('keeper-contact-1');
+  assert.ok(catchMatch.events.some(e=>e.type==='save'));
+  const restored=restoreCheckpoint(exportCheckpoint(catchMatch));
+  advanceMatch(restored,10);
+  assert.equal(restored.state.ball.holder,'1:p1');
+  assert.ok(restored.state.players.find(p=>p.key==='1:p1').control.keeperHands);
+  advanceMatch(restored,12);
+  assert.ok(restored.events.some(e=>e.type==='pass'&&e.actor==='1:p1'));
+
+  const rebound=shoot('keeper-contact-0');
+  assert.ok(rebound.events.some(e=>e.type==='parry'));
+  advanceMatch(rebound,12);
+  const recovery=rebound.events.find(e=>e.type==='secondBall');
+  assert.ok(recovery && (recovery.actor!=='0:p10'||recovery.time>=.45));
+});

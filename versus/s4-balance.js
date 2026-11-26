@@ -1,4 +1,5 @@
 import { offlineDisplayAttributeValue } from "./offline-attribute-settings.js";
+import { growthCapForPlayer, isSpecialAttributeEligible, normalizeSpecialAttributes } from "./public/s4-special-attributes.js";
 
 export const S4_ECONOMY = Object.freeze({
   initialWalletBalance:100000,
@@ -41,6 +42,7 @@ export function s4OwnershipReferenceValue(player) {
 }
 
 export const S4_PACK_PRICES = Object.freeze({
+  "china-random":1500,
   "legend-random":10000,
   "private-mixed":1000,
   "private-att":1300,
@@ -70,12 +72,18 @@ export function s4EnhancementAbilityBonus(levelValue) {
 }
 
 function cardWear(player,card) {
-  const maximum = Math.max(0,Number(player?.overall ?? 0)-50);
+  const maximum = Math.max(0,Number(player?.overall ?? 0)+cardGrowthBonus(player,card)-50);
   return Math.min(maximum,Math.max(0,Math.trunc(Number(card?.permanentOverallPenalty) || 0)));
 }
 
+export function cardGrowthBonus(player, card) {
+  if (!player || !card || typeof card !== "object" || !isSpecialAttributeEligible(player)) return 0;
+  const cap = growthCapForPlayer(player);
+  return Math.max(0, Math.min(cap, Math.floor(Number(card.growthBonus) || 0)));
+}
+
 export function s4CardBaseOverall(player, card) {
-  return Number(player?.overall ?? 0) - cardWear(player,card);
+  return Number(player?.overall ?? 0) - cardWear(player,card) + cardGrowthBonus(player,card);
 }
 
 export function s4EffectiveOverall(player, levelValue) {
@@ -84,15 +92,20 @@ export function s4EffectiveOverall(player, levelValue) {
 
 export function applyS4Enhancement(player, levelValue, options = {}) {
   const wear = cardWear(player,levelValue);
+  const growthBonus = cardGrowthBonus(player,levelValue);
   const upgradeLevel = Math.max(0, Math.min(S4_ENHANCEMENT.maxLevel, Math.floor(Number(levelValue?.upgradeLevel ?? levelValue) || 0)));
   const upgradeBonus = s4EnhancementAbilityBonus(upgradeLevel);
   const attributes = Object.fromEntries(Object.entries(player?.attributes ?? {}).map(([key, value]) => [
     key,
-    Number.isFinite(value) ? offlineDisplayAttributeValue(Math.max(1,Number(value) - wear) + upgradeBonus, options.attributeSettings) : value,
+    Number.isFinite(value) ? offlineDisplayAttributeValue(Math.max(1,Number(value) - wear + growthBonus) + upgradeBonus, options.attributeSettings) : value,
   ]));
+  const specialAttributes = isSpecialAttributeEligible(player) ? normalizeSpecialAttributes(levelValue?.specialAttributes ?? player?.specialAttributes) : null;
   return {
     ...player,
-    baseOverall:Number(player?.overall ?? 0) - wear,
+    baseOverall:Number(player?.overall ?? 0) - wear + growthBonus,
+    growthBonus,
+    specialAttributes,
+    ...(levelValue?.lastOfficialAppearance ? {lastOfficialAppearance:levelValue.lastOfficialAppearance} : {}),
     ...(levelValue?.id ? {matchCardId:levelValue.id} : {}),
     overall:s4EffectiveOverall(player, levelValue),
     attributes,

@@ -123,7 +123,7 @@ function startingPositionFit(player, assignedRole) {
 }
 
 function traitIdsFor(player, count, rng) {
-  const compatible = YDL_TRAIT_CARDS.filter((trait) => (trait.eligibleRoleGroups ?? []).some((group) => group === "ANY" || group === roleGroup(player.role) || group === player.role));
+  const compatible = YDL_TRAIT_CARDS.filter((trait) => (!trait.exclusiveSeries || trait.exclusiveSeries === player.cardSeries) && (trait.eligibleRoleGroups ?? []).some((group) => group === "ANY" || group === roleGroup(player.role) || group === player.role));
   const available = [...compatible];
   const ids = [];
   while (ids.length < count && available.length) ids.push(available.splice(Math.floor(rng() * available.length), 1)[0].id);

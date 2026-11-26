@@ -165,8 +165,12 @@ test("current cup page renders all 29 match reports, two-legged ties and a singl
   assert.equal(new Set(ids).size, 29);
   assert.equal(rounds.match(/首回合/g)?.length, 14);
   assert.equal(rounds.match(/次回合/g)?.length, 14);
-  assert.equal(rounds.match(/总比分 1 : 1/g)?.length, 14);
-  assert.ok(rounds.includes("冠军：" + cup.championName));
+  const roundText = rounds.replace(/<[^>]*>/g, "");
+  const twoLeggedTies = [...cup.knockout.roundOf16, ...cup.knockout.quarterfinals, ...cup.knockout.semifinals];
+  for (const {teams:[first, second]} of twoLeggedTies) {
+    assert.ok(roundText.includes(`总比分 ${first.name} 1 : 1 ${second.name}`));
+  }
+  assert.ok(roundText.includes("冠军：" + cup.championName));
 });
 
 test("current competition navigation exposes the cup on desktop and mobile", () => {

@@ -1,0 +1,7070 @@
+[
+  {
+    "id": "cn-003",
+    "name": "范志毅",
+    "role": "CB",
+    "secondaryRole": "ST",
+    "club": "上海申花",
+    "overall": 83,
+    "grade": "B",
+    "attributes": {
+      "passing": 64,
+      "firstTouch": 62,
+      "dribbling": 54,
+      "crossing": 47,
+      "finishing": 76,
+      "longShots": 48,
+      "heading": 91,
+      "setPieces": 42,
+      "tackling": 84,
+      "marking": 84,
+      "positioning": 83,
+      "vision": 59,
+      "decisions": 73,
+      "composure": 70,
+      "offBall": 75,
+      "discipline": 58,
+      "pace": 74,
+      "acceleration": 66,
+      "strength": 90,
+      "stamina": 75,
+      "agility": 59,
+      "jumping": 86,
+      "workRate": 77,
+      "aggression": 88,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "stamina": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      }
+    },
+    "style": "争顶型双位置",
+    "cardProfile": {
+      "playerId": "cn-003",
+      "imageUrl": "/versus/player_profiles/webp/cn-003-f2c4e2d3032a.webp?v=f2c4e2d3032a",
+      "optimizedFileName": "cn-003-f2c4e2d3032a.webp",
+      "contentHash": "f2c4e2d3032a",
+      "sourceFileName": "范志毅.webp",
+      "pixelWidth": 409,
+      "pixelHeight": 537,
+      "xPercent": 51.8,
+      "yPercent": 50.3,
+      "widthPercent": 71
+    }
+  },
+  {
+    "id": "cn-004",
+    "name": "孙继海",
+    "role": "RB",
+    "secondaryRole": "DM",
+    "club": "曼城",
+    "overall": 83,
+    "grade": "B",
+    "attributes": {
+      "passing": 78,
+      "firstTouch": 67,
+      "dribbling": 68,
+      "crossing": 79,
+      "finishing": 48,
+      "longShots": 57,
+      "heading": 63,
+      "setPieces": 58,
+      "tackling": 85,
+      "marking": 84,
+      "positioning": 81,
+      "vision": 65,
+      "decisions": 82,
+      "composure": 67,
+      "offBall": 69,
+      "discipline": 70,
+      "pace": 90,
+      "acceleration": 83,
+      "strength": 75,
+      "stamina": 91,
+      "agility": 77,
+      "jumping": 66,
+      "workRate": 90,
+      "aggression": 75,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "stamina": {
+        "S": 21,
+        "A": 35,
+        "B": 32,
+        "C": 12
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      }
+    },
+    "style": "往返边卫",
+    "cardProfile": {
+      "playerId": "cn-004",
+      "imageUrl": "/versus/player_profiles/webp/cn-004-eaa03436849b.webp?v=eaa03436849b",
+      "optimizedFileName": "cn-004-eaa03436849b.webp",
+      "contentHash": "eaa03436849b",
+      "sourceFileName": "孙继海.webp",
+      "pixelWidth": 800,
+      "pixelHeight": 721,
+      "xPercent": 48,
+      "yPercent": 46.087049844979724,
+      "widthPercent": 100
+    }
+  },
+  {
+    "id": "cn-008",
+    "name": "杨晨",
+    "role": "ST",
+    "secondaryRole": "LW",
+    "club": "法兰克福",
+    "overall": 80,
+    "grade": "B",
+    "attributes": {
+      "passing": 60,
+      "firstTouch": 69,
+      "dribbling": 70,
+      "crossing": 55,
+      "finishing": 82,
+      "longShots": 58,
+      "heading": 76,
+      "setPieces": 56,
+      "tackling": 37,
+      "marking": 36,
+      "positioning": 46,
+      "vision": 57,
+      "decisions": 68,
+      "composure": 75,
+      "offBall": 84,
+      "discipline": 68,
+      "pace": 89,
+      "acceleration": 91,
+      "strength": 79,
+      "stamina": 70,
+      "agility": 68,
+      "jumping": 77,
+      "workRate": 70,
+      "aggression": 65,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "stamina": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      }
+    },
+    "style": "高速反击",
+    "cardProfile": {
+      "playerId": "cn-008",
+      "imageUrl": "/versus/player_profiles/webp/cn-008-69c00f0e349d.webp?v=69c00f0e349d",
+      "optimizedFileName": "cn-008-69c00f0e349d.webp",
+      "contentHash": "69c00f0e349d",
+      "sourceFileName": "杨晨.webp",
+      "pixelWidth": 545,
+      "pixelHeight": 900,
+      "xPercent": 51,
+      "yPercent": 79.4,
+      "widthPercent": 103.9
+    }
+  },
+  {
+    "id": "cn-009",
+    "name": "邵佳一",
+    "role": "AM",
+    "secondaryRole": "LM",
+    "club": "科特布斯",
+    "overall": 79,
+    "grade": "C",
+    "attributes": {
+      "passing": 85,
+      "firstTouch": 80,
+      "dribbling": 80,
+      "crossing": 67,
+      "finishing": 68,
+      "longShots": 87,
+      "heading": 49,
+      "setPieces": 93,
+      "tackling": 43,
+      "marking": 43,
+      "positioning": 57,
+      "vision": 83,
+      "decisions": 78,
+      "composure": 77,
+      "offBall": 79,
+      "discipline": 69,
+      "pace": 61,
+      "acceleration": 58,
+      "strength": 57,
+      "stamina": 69,
+      "agility": 80,
+      "jumping": 55,
+      "workRate": 68,
+      "aggression": 56,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左脚定位球",
+    "cardProfile": {
+      "playerId": "cn-009",
+      "imageUrl": "/versus/player_profiles/webp/cn-009-78822e81a2d0.webp?v=78822e81a2d0",
+      "optimizedFileName": "cn-009-78822e81a2d0.webp",
+      "contentHash": "78822e81a2d0",
+      "sourceFileName": "邵佳一.webp",
+      "pixelWidth": 609,
+      "pixelHeight": 779,
+      "xPercent": 50.6,
+      "yPercent": 55.8,
+      "widthPercent": 85.9
+    }
+  },
+  {
+    "id": "cn-010",
+    "name": "宿茂臻",
+    "role": "ST",
+    "secondaryRole": null,
+    "club": "山东鲁能",
+    "overall": 80,
+    "grade": "B",
+    "attributes": {
+      "passing": 60,
+      "firstTouch": 75,
+      "dribbling": 65,
+      "crossing": 55,
+      "finishing": 88,
+      "longShots": 66,
+      "heading": 93,
+      "setPieces": 56,
+      "tackling": 37,
+      "marking": 36,
+      "positioning": 46,
+      "vision": 57,
+      "decisions": 68,
+      "composure": 89,
+      "offBall": 88,
+      "discipline": 68,
+      "pace": 70,
+      "acceleration": 75,
+      "strength": 88,
+      "stamina": 70,
+      "agility": 52,
+      "jumping": 89,
+      "workRate": 70,
+      "aggression": 65,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "stamina": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 21,
+        "A": 35,
+        "B": 32,
+        "C": 12
+      }
+    },
+    "style": "禁区空霸",
+    "cardProfile": {
+      "playerId": "cn-010",
+      "imageUrl": "/versus/player_profiles/webp/cn-010-b54c07da1819.webp?v=b54c07da1819",
+      "optimizedFileName": "cn-010-b54c07da1819.webp",
+      "contentHash": "b54c07da1819",
+      "sourceFileName": "宿茂臻.webp",
+      "pixelWidth": 482,
+      "pixelHeight": 900,
+      "xPercent": 57.2,
+      "yPercent": 50.3,
+      "widthPercent": 66.9
+    }
+  },
+  {
+    "id": "cn-011",
+    "name": "李玮锋",
+    "role": "CB",
+    "secondaryRole": null,
+    "club": "深圳健力宝",
+    "overall": 80,
+    "grade": "B",
+    "attributes": {
+      "passing": 63,
+      "firstTouch": 61,
+      "dribbling": 47,
+      "crossing": 46,
+      "finishing": 40,
+      "longShots": 47,
+      "heading": 89,
+      "setPieces": 41,
+      "tackling": 86,
+      "marking": 80,
+      "positioning": 79,
+      "vision": 58,
+      "decisions": 72,
+      "composure": 69,
+      "offBall": 46,
+      "discipline": 48,
+      "pace": 67,
+      "acceleration": 65,
+      "strength": 88,
+      "stamina": 74,
+      "agility": 58,
+      "jumping": 85,
+      "workRate": 76,
+      "aggression": 91,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "stamina": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      }
+    },
+    "style": "正面防空",
+    "cardProfile": {
+      "playerId": "cn-011",
+      "imageUrl": "/versus/player_profiles/webp/cn-011-f394d6915ffa.webp?v=f394d6915ffa",
+      "optimizedFileName": "cn-011-f394d6915ffa.webp",
+      "contentHash": "f394d6915ffa",
+      "sourceFileName": "李玮锋.webp",
+      "pixelWidth": 387,
+      "pixelHeight": 505,
+      "xPercent": 46,
+      "yPercent": 47.5,
+      "widthPercent": 67.6
+    }
+  },
+  {
+    "id": "cn-012",
+    "name": "吴承瑛",
+    "role": "LB",
+    "secondaryRole": "LM",
+    "club": "上海申花",
+    "overall": 78,
+    "grade": "C",
+    "attributes": {
+      "passing": 66,
+      "firstTouch": 64,
+      "dribbling": 65,
+      "crossing": 81,
+      "finishing": 46,
+      "longShots": 54,
+      "heading": 56,
+      "setPieces": 55,
+      "tackling": 82,
+      "marking": 78,
+      "positioning": 77,
+      "vision": 62,
+      "decisions": 66,
+      "composure": 64,
+      "offBall": 66,
+      "discipline": 67,
+      "pace": 87,
+      "acceleration": 85,
+      "strength": 66,
+      "stamina": 91,
+      "agility": 74,
+      "jumping": 63,
+      "workRate": 89,
+      "aggression": 72,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "强侧套边",
+    "cardProfile": {
+      "playerId": "cn-012",
+      "imageUrl": "/versus/player_profiles/webp/cn-012-999f8a470f68.webp?v=999f8a470f68",
+      "optimizedFileName": "cn-012-999f8a470f68.webp",
+      "contentHash": "999f8a470f68",
+      "sourceFileName": "吴承瑛.webp",
+      "pixelWidth": 529,
+      "pixelHeight": 741,
+      "xPercent": 47.5,
+      "yPercent": 63.5,
+      "widthPercent": 91.9
+    }
+  },
+  {
+    "id": "cn-013",
+    "name": "蒿俊闵",
+    "role": "RM",
+    "secondaryRole": "DM",
+    "club": "沙尔克04",
+    "overall": 79,
+    "grade": "C",
+    "attributes": {
+      "passing": 85,
+      "firstTouch": 88,
+      "dribbling": 77,
+      "crossing": 89,
+      "finishing": 64,
+      "longShots": 67,
+      "heading": 51,
+      "setPieces": 67,
+      "tackling": 57,
+      "marking": 53,
+      "positioning": 61,
+      "vision": 73,
+      "decisions": 70,
+      "composure": 83,
+      "offBall": 74,
+      "discipline": 68,
+      "pace": 80,
+      "acceleration": 82,
+      "strength": 56,
+      "stamina": 79,
+      "agility": 78,
+      "jumping": 54,
+      "workRate": 76,
+      "aggression": 59,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "接应调度",
+    "cardProfile": {
+      "playerId": "cn-013",
+      "imageUrl": "/versus/player_profiles/webp/cn-013-872e7ef37a2d.webp?v=872e7ef37a2d",
+      "optimizedFileName": "cn-013-872e7ef37a2d.webp",
+      "contentHash": "872e7ef37a2d",
+      "sourceFileName": "蒿俊闵.webp",
+      "pixelWidth": 537,
+      "pixelHeight": 504,
+      "xPercent": 58,
+      "yPercent": 50.20830007980846,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-014",
+    "name": "冯潇霆",
+    "role": "CB",
+    "secondaryRole": null,
+    "club": "广州恒大",
+    "overall": 78,
+    "grade": "C",
+    "attributes": {
+      "passing": 82,
+      "firstTouch": 59,
+      "dribbling": 45,
+      "crossing": 44,
+      "finishing": 38,
+      "longShots": 45,
+      "heading": 79,
+      "setPieces": 39,
+      "tackling": 78,
+      "marking": 80,
+      "positioning": 85,
+      "vision": 56,
+      "decisions": 83,
+      "composure": 67,
+      "offBall": 44,
+      "discipline": 69,
+      "pace": 68,
+      "acceleration": 58,
+      "strength": 79,
+      "stamina": 72,
+      "agility": 56,
+      "jumping": 75,
+      "workRate": 74,
+      "aggression": 61,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "出球中卫",
+    "cardProfile": {
+      "playerId": "cn-014",
+      "imageUrl": "/versus/player_profiles/webp/cn-014-e747bbeb8344.webp?v=e747bbeb8344",
+      "optimizedFileName": "cn-014-e747bbeb8344.webp",
+      "contentHash": "e747bbeb8344",
+      "sourceFileName": "冯潇霆.webp",
+      "pixelWidth": 480,
+      "pixelHeight": 495,
+      "xPercent": 58,
+      "yPercent": 47.308035714285715,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-019",
+    "name": "马明宇",
+    "role": "LM",
+    "secondaryRole": "AM",
+    "club": "四川全兴",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 84,
+      "firstTouch": 67,
+      "dribbling": 76,
+      "crossing": 78,
+      "finishing": 64,
+      "longShots": 89,
+      "heading": 50,
+      "setPieces": 66,
+      "tackling": 56,
+      "marking": 53,
+      "positioning": 60,
+      "vision": 83,
+      "decisions": 80,
+      "composure": 68,
+      "offBall": 73,
+      "discipline": 67,
+      "pace": 79,
+      "acceleration": 59,
+      "strength": 57,
+      "stamina": 71,
+      "agility": 77,
+      "jumping": 53,
+      "workRate": 75,
+      "aggression": 58,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      }
+    },
+    "style": "斜长传调度",
+    "cardProfile": {
+      "playerId": "cn-019",
+      "imageUrl": "/versus/player_profiles/webp/cn-019-1267a57683d4.webp?v=1267a57683d4",
+      "optimizedFileName": "cn-019-1267a57683d4.webp",
+      "contentHash": "1267a57683d4",
+      "sourceFileName": "马明宇.webp",
+      "pixelWidth": 489,
+      "pixelHeight": 625,
+      "xPercent": 49.5,
+      "yPercent": 56.4,
+      "widthPercent": 85.7
+    }
+  },
+  {
+    "id": "cn-020",
+    "name": "黎兵",
+    "role": "ST",
+    "secondaryRole": "CB",
+    "club": "四川全兴",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 58,
+      "firstTouch": 73,
+      "dribbling": 62,
+      "crossing": 53,
+      "finishing": 81,
+      "longShots": 64,
+      "heading": 91,
+      "setPieces": 54,
+      "tackling": 70,
+      "marking": 72,
+      "positioning": 44,
+      "vision": 55,
+      "decisions": 66,
+      "composure": 78,
+      "offBall": 87,
+      "discipline": 66,
+      "pace": 77,
+      "acceleration": 73,
+      "strength": 86,
+      "stamina": 68,
+      "agility": 66,
+      "jumping": 86,
+      "workRate": 68,
+      "aggression": 63,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "锋卫争顶",
+    "cardProfile": {
+      "playerId": "cn-020",
+      "imageUrl": "/versus/player_profiles/webp/cn-020-65da296aa533.webp?v=65da296aa533",
+      "optimizedFileName": "cn-020-65da296aa533.webp",
+      "contentHash": "65da296aa533",
+      "sourceFileName": "黎兵.webp",
+      "pixelWidth": 642,
+      "pixelHeight": 900,
+      "xPercent": 42.8,
+      "yPercent": 64.8,
+      "widthPercent": 95.9
+    }
+  },
+  {
+    "id": "cn-023",
+    "name": "谢晖",
+    "role": "ST",
+    "secondaryRole": null,
+    "club": "亚琛",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 58,
+      "firstTouch": 73,
+      "dribbling": 64,
+      "crossing": 53,
+      "finishing": 83,
+      "longShots": 52,
+      "heading": 88,
+      "setPieces": 54,
+      "tackling": 35,
+      "marking": 34,
+      "positioning": 44,
+      "vision": 55,
+      "decisions": 66,
+      "composure": 75,
+      "offBall": 88,
+      "discipline": 66,
+      "pace": 75,
+      "acceleration": 73,
+      "strength": 76,
+      "stamina": 68,
+      "agility": 66,
+      "jumping": 82,
+      "workRate": 68,
+      "aggression": 63,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "后点终结",
+    "cardProfile": {
+      "playerId": "cn-023",
+      "imageUrl": "/versus/player_profiles/webp/cn-023-3f4856113e66.webp?v=3f4856113e66",
+      "optimizedFileName": "cn-023-3f4856113e66.webp",
+      "contentHash": "3f4856113e66",
+      "sourceFileName": "谢晖.webp",
+      "pixelWidth": 454,
+      "pixelHeight": 842,
+      "xPercent": 54.9,
+      "yPercent": 70.7,
+      "widthPercent": 79.8
+    }
+  },
+  {
+    "id": "cn-024",
+    "name": "祁宏",
+    "role": "AM",
+    "secondaryRole": "ST",
+    "club": "上海申花",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 79,
+      "firstTouch": 81,
+      "dribbling": 79,
+      "crossing": 66,
+      "finishing": 84,
+      "longShots": 74,
+      "heading": 76,
+      "setPieces": 70,
+      "tackling": 45,
+      "marking": 42,
+      "positioning": 56,
+      "vision": 81,
+      "decisions": 76,
+      "composure": 76,
+      "offBall": 91,
+      "discipline": 68,
+      "pace": 69,
+      "acceleration": 75,
+      "strength": 58,
+      "stamina": 68,
+      "agility": 79,
+      "jumping": 54,
+      "workRate": 67,
+      "aggression": 55,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "后插影锋",
+    "cardProfile": {
+      "playerId": "cn-024",
+      "imageUrl": "/versus/player_profiles/webp/cn-024-7aa7f1518478.webp?v=7aa7f1518478",
+      "optimizedFileName": "cn-024-7aa7f1518478.webp",
+      "contentHash": "7aa7f1518478",
+      "sourceFileName": "祁宏.webp",
+      "pixelWidth": 502,
+      "pixelHeight": 505,
+      "xPercent": 49.5,
+      "yPercent": 48.7,
+      "widthPercent": 88.2
+    }
+  },
+  {
+    "id": "cn-025",
+    "name": "肇俊哲",
+    "role": "DM",
+    "secondaryRole": "AM",
+    "club": "辽足",
+    "overall": 76,
+    "grade": "C",
+    "attributes": {
+      "passing": 76,
+      "firstTouch": 70,
+      "dribbling": 58,
+      "crossing": 55,
+      "finishing": 49,
+      "longShots": 86,
+      "heading": 64,
+      "setPieces": 55,
+      "tackling": 81,
+      "marking": 74,
+      "positioning": 76,
+      "vision": 72,
+      "decisions": 74,
+      "composure": 69,
+      "offBall": 54,
+      "discipline": 75,
+      "pace": 64,
+      "acceleration": 64,
+      "strength": 73,
+      "stamina": 88,
+      "agility": 62,
+      "jumping": 62,
+      "workRate": 93,
+      "aggression": 73,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      }
+    },
+    "style": "后腰远射",
+    "cardProfile": {
+      "playerId": "cn-025",
+      "imageUrl": "/versus/player_profiles/webp/cn-025-875430fc8ccb.webp?v=875430fc8ccb",
+      "optimizedFileName": "cn-025-875430fc8ccb.webp",
+      "contentHash": "875430fc8ccb",
+      "sourceFileName": "肇俊哲.webp",
+      "pixelWidth": 432,
+      "pixelHeight": 479,
+      "xPercent": 47.5,
+      "yPercent": 50.3,
+      "widthPercent": 82.4
+    }
+  },
+  {
+    "id": "cn-026",
+    "name": "曲波",
+    "role": "RW",
+    "secondaryRole": "ST",
+    "club": "青岛中能",
+    "overall": 76,
+    "grade": "C",
+    "attributes": {
+      "passing": 64,
+      "firstTouch": 73,
+      "dribbling": 70,
+      "crossing": 71,
+      "finishing": 74,
+      "longShots": 65,
+      "heading": 49,
+      "setPieces": 56,
+      "tackling": 36,
+      "marking": 34,
+      "positioning": 46,
+      "vision": 64,
+      "decisions": 63,
+      "composure": 65,
+      "offBall": 79,
+      "discipline": 64,
+      "pace": 92,
+      "acceleration": 94,
+      "strength": 56,
+      "stamina": 70,
+      "agility": 79,
+      "jumping": 54,
+      "workRate": 68,
+      "aggression": 56,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "纵向冲刺",
+    "cardProfile": {
+      "playerId": "cn-026",
+      "imageUrl": "/versus/player_profiles/webp/cn-026-30fa8e444025.webp?v=30fa8e444025",
+      "optimizedFileName": "cn-026-30fa8e444025.webp",
+      "contentHash": "30fa8e444025",
+      "sourceFileName": "曲波.webp",
+      "pixelWidth": 497,
+      "pixelHeight": 549,
+      "xPercent": 50.2,
+      "yPercent": 44.3,
+      "widthPercent": 87.6
+    }
+  },
+  {
+    "id": "cn-027",
+    "name": "杜威",
+    "role": "CB",
+    "secondaryRole": null,
+    "club": "上海申花",
+    "overall": 76,
+    "grade": "C",
+    "attributes": {
+      "passing": 60,
+      "firstTouch": 58,
+      "dribbling": 44,
+      "crossing": 43,
+      "finishing": 37,
+      "longShots": 44,
+      "heading": 90,
+      "setPieces": 38,
+      "tackling": 78,
+      "marking": 81,
+      "positioning": 77,
+      "vision": 55,
+      "decisions": 69,
+      "composure": 66,
+      "offBall": 43,
+      "discipline": 68,
+      "pace": 62,
+      "acceleration": 62,
+      "strength": 82,
+      "stamina": 71,
+      "agility": 50,
+      "jumping": 87,
+      "workRate": 73,
+      "aggression": 76,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "定位球争顶",
+    "cardProfile": {
+      "playerId": "cn-027",
+      "imageUrl": "/versus/player_profiles/webp/cn-027-a579132d89ff.webp?v=a579132d89ff",
+      "optimizedFileName": "cn-027-a579132d89ff.webp",
+      "contentHash": "a579132d89ff",
+      "sourceFileName": "杜威.webp",
+      "pixelWidth": 534,
+      "pixelHeight": 477,
+      "xPercent": 58,
+      "yPercent": 51.62520064205457,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-028",
+    "name": "区楚良",
+    "role": "GK",
+    "secondaryRole": null,
+    "club": "广东宏远",
+    "overall": 78,
+    "grade": "C",
+    "attributes": {
+      "passing": 55,
+      "firstTouch": 48,
+      "dribbling": 34,
+      "crossing": 25,
+      "finishing": 20,
+      "longShots": 25,
+      "heading": 37,
+      "setPieces": 44,
+      "tackling": 32,
+      "marking": 27,
+      "positioning": 74,
+      "vision": 50,
+      "decisions": 69,
+      "composure": 72,
+      "offBall": 25,
+      "discipline": 74,
+      "pace": 46,
+      "acceleration": 77,
+      "strength": 56,
+      "stamina": 61,
+      "agility": 90,
+      "jumping": 74,
+      "workRate": 70,
+      "aggression": 52,
+      "goalkeeping": 74,
+      "reflexes": 92
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "近身扑救",
+    "cardProfile": {
+      "playerId": "cn-028",
+      "imageUrl": "/versus/player_profiles/webp/cn-028-4db5284abdbe.webp?v=4db5284abdbe",
+      "optimizedFileName": "cn-028-4db5284abdbe.webp",
+      "contentHash": "4db5284abdbe",
+      "sourceFileName": "区楚良.webp",
+      "pixelWidth": 420,
+      "pixelHeight": 447,
+      "xPercent": 49,
+      "yPercent": 48.9,
+      "widthPercent": 80.7
+    }
+  },
+  {
+    "id": "cn-029",
+    "name": "陈涛",
+    "role": "AM",
+    "secondaryRole": "LM",
+    "club": "沈阳金德",
+    "overall": 76,
+    "grade": "C",
+    "attributes": {
+      "passing": 76,
+      "firstTouch": 84,
+      "dribbling": 88,
+      "crossing": 65,
+      "finishing": 66,
+      "longShots": 73,
+      "heading": 47,
+      "setPieces": 87,
+      "tackling": 42,
+      "marking": 40,
+      "positioning": 55,
+      "vision": 85,
+      "decisions": 73,
+      "composure": 75,
+      "offBall": 77,
+      "discipline": 67,
+      "pace": 68,
+      "acceleration": 74,
+      "strength": 55,
+      "stamina": 62,
+      "agility": 78,
+      "jumping": 53,
+      "workRate": 66,
+      "aggression": 54,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      }
+    },
+    "style": "盘带直塞",
+    "cardProfile": {
+      "playerId": "cn-029",
+      "imageUrl": "/versus/player_profiles/webp/cn-029-cb090f91a248.webp?v=cb090f91a248",
+      "optimizedFileName": "cn-029-cb090f91a248.webp",
+      "contentHash": "cb090f91a248",
+      "sourceFileName": "陈涛.webp",
+      "pixelWidth": 692,
+      "pixelHeight": 900,
+      "xPercent": 49.5,
+      "yPercent": 42.3,
+      "widthPercent": 78.7
+    }
+  },
+  {
+    "id": "cn-030",
+    "name": "郜林",
+    "role": "ST",
+    "secondaryRole": "LW",
+    "club": "广州恒大",
+    "overall": 78,
+    "grade": "C",
+    "attributes": {
+      "passing": 84,
+      "firstTouch": 88,
+      "dribbling": 74,
+      "crossing": 53,
+      "finishing": 72,
+      "longShots": 60,
+      "heading": 82,
+      "setPieces": 54,
+      "tackling": 35,
+      "marking": 34,
+      "positioning": 44,
+      "vision": 55,
+      "decisions": 66,
+      "composure": 79,
+      "offBall": 87,
+      "discipline": 66,
+      "pace": 78,
+      "acceleration": 73,
+      "strength": 83,
+      "stamina": 68,
+      "agility": 66,
+      "jumping": 75,
+      "workRate": 68,
+      "aggression": 63,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "背身做球",
+    "cardProfile": {
+      "playerId": "cn-030",
+      "imageUrl": "/versus/player_profiles/webp/cn-030-8f1b59702a3f.webp?v=8f1b59702a3f",
+      "optimizedFileName": "cn-030-8f1b59702a3f.webp",
+      "contentHash": "8f1b59702a3f",
+      "sourceFileName": "郜林.webp",
+      "pixelWidth": 444,
+      "pixelHeight": 438,
+      "xPercent": 58,
+      "yPercent": 48.70849420849421,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-031",
+    "name": "董方卓",
+    "role": "ST",
+    "secondaryRole": "RW",
+    "club": "曼联",
+    "overall": 72,
+    "grade": "C",
+    "attributes": {
+      "passing": 55,
+      "firstTouch": 70,
+      "dribbling": 70,
+      "crossing": 50,
+      "finishing": 82,
+      "longShots": 61,
+      "heading": 71,
+      "setPieces": 51,
+      "tackling": 32,
+      "marking": 31,
+      "positioning": 41,
+      "vision": 52,
+      "decisions": 63,
+      "composure": 50,
+      "offBall": 68,
+      "discipline": 48,
+      "pace": 90,
+      "acceleration": 90,
+      "strength": 85,
+      "stamina": 65,
+      "agility": 63,
+      "jumping": 81,
+      "workRate": 65,
+      "aggression": 60,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      }
+    },
+    "style": "冲刺对抗",
+    "cardProfile": {
+      "playerId": "cn-031",
+      "imageUrl": "/versus/player_profiles/webp/cn-031-244f843e22c1.webp?v=244f843e22c1",
+      "optimizedFileName": "cn-031-244f843e22c1.webp",
+      "contentHash": "244f843e22c1",
+      "sourceFileName": "董方卓.webp",
+      "pixelWidth": 660,
+      "pixelHeight": 900,
+      "xPercent": 43.7,
+      "yPercent": 67.6,
+      "widthPercent": 101.9
+    }
+  },
+  {
+    "id": "cn-032",
+    "name": "周海滨",
+    "role": "DM",
+    "secondaryRole": "AM",
+    "club": "山东鲁能",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 75,
+      "firstTouch": 70,
+      "dribbling": 62,
+      "crossing": 55,
+      "finishing": 49,
+      "longShots": 83,
+      "heading": 64,
+      "setPieces": 55,
+      "tackling": 77,
+      "marking": 74,
+      "positioning": 76,
+      "vision": 71,
+      "decisions": 74,
+      "composure": 69,
+      "offBall": 84,
+      "discipline": 75,
+      "pace": 64,
+      "acceleration": 59,
+      "strength": 73,
+      "stamina": 85,
+      "agility": 62,
+      "jumping": 62,
+      "workRate": 81,
+      "aggression": 73,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "后排跟进",
+    "cardProfile": {
+      "playerId": "cn-032",
+      "imageUrl": "/versus/player_profiles/webp/cn-032-1a8c973e7503.webp?v=1a8c973e7503",
+      "optimizedFileName": "cn-032-1a8c973e7503.webp",
+      "contentHash": "1a8c973e7503",
+      "sourceFileName": "周海滨.webp",
+      "pixelWidth": 441,
+      "pixelHeight": 507,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 80.62585343650431
+    }
+  },
+  {
+    "id": "cn-033",
+    "name": "赵旭日",
+    "role": "DM",
+    "secondaryRole": null,
+    "club": "大连实德",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 78,
+      "firstTouch": 66,
+      "dribbling": 62,
+      "crossing": 55,
+      "finishing": 49,
+      "longShots": 91,
+      "heading": 64,
+      "setPieces": 55,
+      "tackling": 85,
+      "marking": 74,
+      "positioning": 76,
+      "vision": 74,
+      "decisions": 76,
+      "composure": 69,
+      "offBall": 54,
+      "discipline": 75,
+      "pace": 64,
+      "acceleration": 62,
+      "strength": 86,
+      "stamina": 81,
+      "agility": 54,
+      "jumping": 62,
+      "workRate": 79,
+      "aggression": 88,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "拦截后远射",
+    "cardProfile": {
+      "playerId": "cn-033",
+      "imageUrl": "/versus/player_profiles/webp/cn-033-8f5742dead48.webp?v=8f5742dead48",
+      "optimizedFileName": "cn-033-8f5742dead48.webp",
+      "contentHash": "8f5742dead48",
+      "sourceFileName": "赵旭日.webp",
+      "pixelWidth": 480,
+      "pixelHeight": 516,
+      "xPercent": 58,
+      "yPercent": 45.93928571428571,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-034",
+    "name": "于海",
+    "role": "LM",
+    "secondaryRole": "LB",
+    "club": "贵州人和",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 75,
+      "firstTouch": 68,
+      "dribbling": 75,
+      "crossing": 77,
+      "finishing": 61,
+      "longShots": 65,
+      "heading": 49,
+      "setPieces": 65,
+      "tackling": 78,
+      "marking": 74,
+      "positioning": 59,
+      "vision": 73,
+      "decisions": 71,
+      "composure": 67,
+      "offBall": 72,
+      "discipline": 66,
+      "pace": 78,
+      "acceleration": 80,
+      "strength": 56,
+      "stamina": 88,
+      "agility": 76,
+      "jumping": 52,
+      "workRate": 90,
+      "aggression": 57,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "回防边前卫",
+    "cardProfile": {
+      "playerId": "cn-034",
+      "imageUrl": "/versus/player_profiles/webp/cn-034-e853a140ec8b.webp?v=e853a140ec8b",
+      "optimizedFileName": "cn-034-e853a140ec8b.webp",
+      "contentHash": "e853a140ec8b",
+      "sourceFileName": "于海.webp",
+      "pixelWidth": 417,
+      "pixelHeight": 444,
+      "xPercent": 58,
+      "yPercent": 46.260020554984585,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-035",
+    "name": "朱挺",
+    "role": "RB",
+    "secondaryRole": "ST",
+    "club": "大连实德",
+    "overall": 72,
+    "grade": "C",
+    "attributes": {
+      "passing": 63,
+      "firstTouch": 61,
+      "dribbling": 62,
+      "crossing": 73,
+      "finishing": 70,
+      "longShots": 51,
+      "heading": 57,
+      "setPieces": 41,
+      "tackling": 75,
+      "marking": 71,
+      "positioning": 70,
+      "vision": 53,
+      "decisions": 63,
+      "composure": 61,
+      "offBall": 74,
+      "discipline": 64,
+      "pace": 80,
+      "acceleration": 82,
+      "strength": 64,
+      "stamina": 89,
+      "agility": 71,
+      "jumping": 60,
+      "workRate": 88,
+      "aggression": 69,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "纵向冲击",
+    "cardProfile": {
+      "playerId": "cn-035",
+      "imageUrl": "/versus/player_profiles/webp/cn-035-7934c7c8e8a0.webp?v=7934c7c8e8a0",
+      "optimizedFileName": "cn-035-7934c7c8e8a0.webp",
+      "contentHash": "7934c7c8e8a0",
+      "sourceFileName": "朱挺.webp",
+      "pixelWidth": 363,
+      "pixelHeight": 525,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 64.09010989010989
+    }
+  },
+  {
+    "id": "cn-036",
+    "name": "郑智",
+    "role": "DM",
+    "secondaryRole": "AM",
+    "club": "广州恒大",
+    "overall": 83,
+    "grade": "B",
+    "attributes": {
+      "passing": 87,
+      "firstTouch": 73,
+      "dribbling": 66,
+      "crossing": 59,
+      "finishing": 53,
+      "longShots": 63,
+      "heading": 68,
+      "setPieces": 59,
+      "tackling": 83,
+      "marking": 78,
+      "positioning": 84,
+      "vision": 83,
+      "decisions": 90,
+      "composure": 89,
+      "offBall": 79,
+      "discipline": 79,
+      "pace": 68,
+      "acceleration": 66,
+      "strength": 77,
+      "stamina": 82,
+      "agility": 66,
+      "jumping": 66,
+      "workRate": 83,
+      "aggression": 77,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 21,
+        "A": 35,
+        "B": 32,
+        "C": 12
+      },
+      "stamina": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 21,
+        "A": 35,
+        "B": 32,
+        "C": 12
+      }
+    },
+    "style": "中场节拍器",
+    "cardProfile": {
+      "playerId": "cn-036",
+      "imageUrl": "/versus/player_profiles/webp/cn-036-ea211c2a351a.webp?v=ea211c2a351a",
+      "optimizedFileName": "cn-036-ea211c2a351a.webp",
+      "contentHash": "ea211c2a351a",
+      "sourceFileName": "郑智.webp",
+      "pixelWidth": 396,
+      "pixelHeight": 513,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 71.5519568151147
+    }
+  },
+  {
+    "id": "cn-037",
+    "name": "武磊",
+    "role": "RW",
+    "secondaryRole": "ST",
+    "club": "上海海港",
+    "overall": 82,
+    "grade": "B",
+    "attributes": {
+      "passing": 68,
+      "firstTouch": 77,
+      "dribbling": 78,
+      "crossing": 75,
+      "finishing": 80,
+      "longShots": 69,
+      "heading": 61,
+      "setPieces": 60,
+      "tackling": 40,
+      "marking": 38,
+      "positioning": 50,
+      "vision": 68,
+      "decisions": 67,
+      "composure": 68,
+      "offBall": 94,
+      "discipline": 68,
+      "pace": 90,
+      "acceleration": 91,
+      "strength": 56,
+      "stamina": 74,
+      "agility": 83,
+      "jumping": 58,
+      "workRate": 72,
+      "aggression": 60,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "stamina": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "growth": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "loyalty": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      }
+    },
+    "style": "反越位斜插",
+    "cardProfile": {
+      "playerId": "cn-037",
+      "imageUrl": "/versus/player_profiles/webp/cn-037-ead3b2767c8b.webp?v=ead3b2767c8b",
+      "optimizedFileName": "cn-037-ead3b2767c8b.webp",
+      "contentHash": "ead3b2767c8b",
+      "sourceFileName": "武磊.webp",
+      "pixelWidth": 416,
+      "pixelHeight": 481,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 80.16632016632016
+    }
+  },
+  {
+    "id": "cn-038",
+    "name": "张琳芃",
+    "role": "RB",
+    "secondaryRole": "CB",
+    "club": "广州恒大",
+    "overall": 80,
+    "grade": "B",
+    "attributes": {
+      "passing": 68,
+      "firstTouch": 66,
+      "dribbling": 67,
+      "crossing": 78,
+      "finishing": 48,
+      "longShots": 56,
+      "heading": 82,
+      "setPieces": 57,
+      "tackling": 84,
+      "marking": 72,
+      "positioning": 71,
+      "vision": 58,
+      "decisions": 68,
+      "composure": 66,
+      "offBall": 68,
+      "discipline": 56,
+      "pace": 85,
+      "acceleration": 82,
+      "strength": 88,
+      "stamina": 82,
+      "agility": 76,
+      "jumping": 65,
+      "workRate": 81,
+      "aggression": 74,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "stamina": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      }
+    },
+    "style": "强力边后卫",
+    "cardProfile": {
+      "playerId": "cn-038",
+      "imageUrl": "/versus/player_profiles/webp/cn-038-e9d0cef081aa.webp?v=e9d0cef081aa",
+      "optimizedFileName": "cn-038-e9d0cef081aa.webp",
+      "contentHash": "e9d0cef081aa",
+      "sourceFileName": "张琳芃.webp",
+      "pixelWidth": 342,
+      "pixelHeight": 474,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 66.8792599805258
+    }
+  },
+  {
+    "id": "cn-039",
+    "name": "曾诚",
+    "role": "GK",
+    "secondaryRole": null,
+    "club": "广州恒大",
+    "overall": 78,
+    "grade": "C",
+    "attributes": {
+      "passing": 47,
+      "firstTouch": 48,
+      "dribbling": 34,
+      "crossing": 25,
+      "finishing": 20,
+      "longShots": 25,
+      "heading": 37,
+      "setPieces": 44,
+      "tackling": 32,
+      "marking": 27,
+      "positioning": 86,
+      "vision": 50,
+      "decisions": 69,
+      "composure": 79,
+      "offBall": 25,
+      "discipline": 74,
+      "pace": 46,
+      "acceleration": 44,
+      "strength": 72,
+      "stamina": 61,
+      "agility": 78,
+      "jumping": 79,
+      "workRate": 70,
+      "aggression": 52,
+      "goalkeeping": 83,
+      "reflexes": 64
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "小禁区站位",
+    "cardProfile": {
+      "playerId": "cn-039",
+      "imageUrl": "/versus/player_profiles/webp/cn-039-d831529ca377.webp?v=d831529ca377",
+      "optimizedFileName": "cn-039-d831529ca377.webp",
+      "contentHash": "d831529ca377",
+      "sourceFileName": "曾诚.webp",
+      "pixelWidth": 393,
+      "pixelHeight": 522,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 69.78558797524315
+    }
+  },
+  {
+    "id": "cn-040",
+    "name": "王大雷",
+    "role": "GK",
+    "secondaryRole": null,
+    "club": "山东泰山",
+    "overall": 79,
+    "grade": "C",
+    "attributes": {
+      "passing": 83,
+      "firstTouch": 49,
+      "dribbling": 35,
+      "crossing": 26,
+      "finishing": 21,
+      "longShots": 26,
+      "heading": 38,
+      "setPieces": 45,
+      "tackling": 33,
+      "marking": 28,
+      "positioning": 80,
+      "vision": 81,
+      "decisions": 70,
+      "composure": 65,
+      "offBall": 26,
+      "discipline": 56,
+      "pace": 47,
+      "acceleration": 54,
+      "strength": 80,
+      "stamina": 62,
+      "agility": 79,
+      "jumping": 80,
+      "workRate": 71,
+      "aggression": 53,
+      "goalkeeping": 81,
+      "reflexes": 90
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      }
+    },
+    "style": "快发反击",
+    "cardProfile": {
+      "playerId": "cn-040",
+      "imageUrl": "/versus/player_profiles/webp/cn-040-731ea7339372.webp?v=731ea7339372",
+      "optimizedFileName": "cn-040-731ea7339372.webp",
+      "contentHash": "731ea7339372",
+      "sourceFileName": "王大雷.webp",
+      "pixelWidth": 424,
+      "pixelHeight": 470,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 83.62029459901801
+    }
+  },
+  {
+    "id": "cn-041",
+    "name": "吴曦",
+    "role": "AM",
+    "secondaryRole": "DM",
+    "club": "江苏苏宁",
+    "overall": 78,
+    "grade": "C",
+    "attributes": {
+      "passing": 73,
+      "firstTouch": 74,
+      "dribbling": 68,
+      "crossing": 66,
+      "finishing": 81,
+      "longShots": 74,
+      "heading": 48,
+      "setPieces": 55,
+      "tackling": 43,
+      "marking": 42,
+      "positioning": 56,
+      "vision": 75,
+      "decisions": 80,
+      "composure": 76,
+      "offBall": 88,
+      "discipline": 68,
+      "pace": 69,
+      "acceleration": 75,
+      "strength": 56,
+      "stamina": 88,
+      "agility": 79,
+      "jumping": 54,
+      "workRate": 86,
+      "aggression": 55,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "禁区后插",
+    "cardProfile": {
+      "playerId": "cn-041",
+      "imageUrl": "/versus/player_profiles/webp/cn-041-f960d60fc9cd.webp?v=f960d60fc9cd",
+      "optimizedFileName": "cn-041-f960d60fc9cd.webp",
+      "contentHash": "f960d60fc9cd",
+      "sourceFileName": "吴曦.webp",
+      "pixelWidth": 435,
+      "pixelHeight": 463,
+      "xPercent": 58,
+      "yPercent": 46.271921182266006,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-042",
+    "name": "艾克森",
+    "role": "ST",
+    "secondaryRole": "LW",
+    "club": "广州恒大",
+    "overall": 82,
+    "grade": "B",
+    "attributes": {
+      "passing": 61,
+      "firstTouch": 84,
+      "dribbling": 77,
+      "crossing": 56,
+      "finishing": 89,
+      "longShots": 85,
+      "heading": 82,
+      "setPieces": 57,
+      "tackling": 39,
+      "marking": 37,
+      "positioning": 47,
+      "vision": 58,
+      "decisions": 69,
+      "composure": 81,
+      "offBall": 90,
+      "discipline": 69,
+      "pace": 73,
+      "acceleration": 76,
+      "strength": 91,
+      "stamina": 71,
+      "agility": 69,
+      "jumping": 78,
+      "workRate": 71,
+      "aggression": 66,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "stamina": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      }
+    },
+    "style": "背身强射",
+    "cardProfile": {
+      "playerId": "cn-042",
+      "imageUrl": "/versus/player_profiles/webp/cn-042-dd7c730bb3f0.webp?v=dd7c730bb3f0",
+      "optimizedFileName": "cn-042-dd7c730bb3f0.webp",
+      "contentHash": "dd7c730bb3f0",
+      "sourceFileName": "艾克森.webp",
+      "pixelWidth": 498,
+      "pixelHeight": 477,
+      "xPercent": 54.9,
+      "yPercent": 50.1,
+      "widthPercent": 84.2
+    }
+  },
+  {
+    "id": "cn-043",
+    "name": "蒋光太",
+    "role": "CB",
+    "secondaryRole": null,
+    "club": "上海海港",
+    "overall": 79,
+    "grade": "C",
+    "attributes": {
+      "passing": 57,
+      "firstTouch": 60,
+      "dribbling": 46,
+      "crossing": 45,
+      "finishing": 39,
+      "longShots": 46,
+      "heading": 80,
+      "setPieces": 40,
+      "tackling": 84,
+      "marking": 68,
+      "positioning": 68,
+      "vision": 53,
+      "decisions": 71,
+      "composure": 68,
+      "offBall": 45,
+      "discipline": 70,
+      "pace": 86,
+      "acceleration": 81,
+      "strength": 89,
+      "stamina": 73,
+      "agility": 57,
+      "jumping": 76,
+      "workRate": 75,
+      "aggression": 78,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "回追单防",
+    "cardProfile": {
+      "playerId": "cn-043",
+      "imageUrl": "/versus/player_profiles/webp/cn-043-6e9e6d4d4dd9.webp?v=6e9e6d4d4dd9",
+      "optimizedFileName": "cn-043-6e9e6d4d4dd9.webp",
+      "contentHash": "6e9e6d4d4dd9",
+      "sourceFileName": "蒋光太.webp",
+      "pixelWidth": 429,
+      "pixelHeight": 454,
+      "xPercent": 58,
+      "yPercent": 46.46253746253746,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-044",
+    "name": "于汉超",
+    "role": "LW",
+    "secondaryRole": "RW",
+    "club": "广州恒大",
+    "overall": 76,
+    "grade": "C",
+    "attributes": {
+      "passing": 64,
+      "firstTouch": 73,
+      "dribbling": 83,
+      "crossing": 71,
+      "finishing": 76,
+      "longShots": 65,
+      "heading": 50,
+      "setPieces": 56,
+      "tackling": 36,
+      "marking": 42,
+      "positioning": 46,
+      "vision": 64,
+      "decisions": 63,
+      "composure": 63,
+      "offBall": 84,
+      "discipline": 64,
+      "pace": 74,
+      "acceleration": 89,
+      "strength": 56,
+      "stamina": 66,
+      "agility": 79,
+      "jumping": 54,
+      "workRate": 68,
+      "aggression": 56,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "换边突击",
+    "cardProfile": {
+      "playerId": "cn-044",
+      "imageUrl": "/versus/player_profiles/webp/cn-044-b128e25157a5.webp?v=b128e25157a5",
+      "optimizedFileName": "cn-044-b128e25157a5.webp",
+      "contentHash": "b128e25157a5",
+      "sourceFileName": "于汉超.webp",
+      "pixelWidth": 490,
+      "pixelHeight": 477,
+      "xPercent": 58,
+      "yPercent": 49.11574344023324,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-045",
+    "name": "黄博文",
+    "role": "DM",
+    "secondaryRole": "AM",
+    "club": "广州恒大",
+    "overall": 76,
+    "grade": "C",
+    "attributes": {
+      "passing": 86,
+      "firstTouch": 66,
+      "dribbling": 62,
+      "crossing": 55,
+      "finishing": 49,
+      "longShots": 90,
+      "heading": 61,
+      "setPieces": 83,
+      "tackling": 77,
+      "marking": 74,
+      "positioning": 76,
+      "vision": 82,
+      "decisions": 70,
+      "composure": 69,
+      "offBall": 54,
+      "discipline": 75,
+      "pace": 64,
+      "acceleration": 58,
+      "strength": 73,
+      "stamina": 76,
+      "agility": 62,
+      "jumping": 62,
+      "workRate": 79,
+      "aggression": 73,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "转移远射",
+    "cardProfile": {
+      "playerId": "cn-045",
+      "imageUrl": "/versus/player_profiles/webp/cn-045-672cb566b517.webp?v=672cb566b517",
+      "optimizedFileName": "cn-045-672cb566b517.webp",
+      "contentHash": "672cb566b517",
+      "sourceFileName": "黄博文.webp",
+      "pixelWidth": 457,
+      "pixelHeight": 506,
+      "xPercent": 52.9,
+      "yPercent": 51.8,
+      "widthPercent": 87.9
+    }
+  },
+  {
+    "id": "cn-046",
+    "name": "孙祥",
+    "role": "LB",
+    "secondaryRole": "LM",
+    "club": "广州恒大",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 66,
+      "firstTouch": 64,
+      "dribbling": 65,
+      "crossing": 90,
+      "finishing": 55,
+      "longShots": 54,
+      "heading": 60,
+      "setPieces": 80,
+      "tackling": 80,
+      "marking": 77,
+      "positioning": 76,
+      "vision": 62,
+      "decisions": 80,
+      "composure": 64,
+      "offBall": 66,
+      "discipline": 67,
+      "pace": 85,
+      "acceleration": 80,
+      "strength": 67,
+      "stamina": 80,
+      "agility": 74,
+      "jumping": 63,
+      "workRate": 85,
+      "aggression": 72,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "套边传中",
+    "cardProfile": {
+      "playerId": "cn-046",
+      "imageUrl": "/versus/player_profiles/webp/cn-046-8cd96f194857.webp?v=8cd96f194857",
+      "optimizedFileName": "cn-046-8cd96f194857.webp",
+      "contentHash": "8cd96f194857",
+      "sourceFileName": "孙祥.webp",
+      "pixelWidth": 437,
+      "pixelHeight": 600,
+      "xPercent": 58,
+      "yPercent": 45.4,
+      "widthPercent": 68.4
+    }
+  },
+  {
+    "id": "cn-047",
+    "name": "颜骏凌",
+    "role": "GK",
+    "secondaryRole": null,
+    "club": "上海海港",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 51,
+      "firstTouch": 48,
+      "dribbling": 34,
+      "crossing": 25,
+      "finishing": 20,
+      "longShots": 25,
+      "heading": 37,
+      "setPieces": 44,
+      "tackling": 32,
+      "marking": 27,
+      "positioning": 82,
+      "vision": 50,
+      "decisions": 69,
+      "composure": 68,
+      "offBall": 25,
+      "discipline": 74,
+      "pace": 46,
+      "acceleration": 45,
+      "strength": 72,
+      "stamina": 61,
+      "agility": 78,
+      "jumping": 84,
+      "workRate": 70,
+      "aggression": 52,
+      "goalkeeping": 85,
+      "reflexes": 73
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "稳健门线",
+    "cardProfile": {
+      "playerId": "cn-047",
+      "imageUrl": "/versus/player_profiles/webp/cn-047-46d29bc938ab.webp?v=46d29bc938ab",
+      "optimizedFileName": "cn-047-46d29bc938ab.webp",
+      "contentHash": "46d29bc938ab",
+      "sourceFileName": "颜骏凌.webp",
+      "pixelWidth": 415,
+      "pixelHeight": 465,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 82.72539288668321
+    }
+  },
+  {
+    "id": "cn-048",
+    "name": "荣昊",
+    "role": "LB",
+    "secondaryRole": "RB",
+    "club": "广州恒大",
+    "overall": 73,
+    "grade": "C",
+    "attributes": {
+      "passing": 63,
+      "firstTouch": 61,
+      "dribbling": 62,
+      "crossing": 82,
+      "finishing": 43,
+      "longShots": 51,
+      "heading": 51,
+      "setPieces": 52,
+      "tackling": 77,
+      "marking": 74,
+      "positioning": 72,
+      "vision": 59,
+      "decisions": 63,
+      "composure": 61,
+      "offBall": 63,
+      "discipline": 64,
+      "pace": 83,
+      "acceleration": 85,
+      "strength": 59,
+      "stamina": 81,
+      "agility": 71,
+      "jumping": 60,
+      "workRate": 76,
+      "aggression": 69,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "双侧套上",
+    "cardProfile": {
+      "playerId": "cn-048",
+      "imageUrl": "/versus/player_profiles/webp/cn-048-1d8ab58de5a3.webp?v=1d8ab58de5a3",
+      "optimizedFileName": "cn-048-1d8ab58de5a3.webp",
+      "contentHash": "1d8ab58de5a3",
+      "sourceFileName": "荣昊.webp",
+      "pixelWidth": 429,
+      "pixelHeight": 462,
+      "xPercent": 58,
+      "yPercent": 45.87912087912088,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-049",
+    "name": "郑龙",
+    "role": "LM",
+    "secondaryRole": "AM",
+    "club": "广州恒大",
+    "overall": 74,
+    "grade": "C",
+    "attributes": {
+      "passing": 73,
+      "firstTouch": 76,
+      "dribbling": 74,
+      "crossing": 82,
+      "finishing": 62,
+      "longShots": 82,
+      "heading": 46,
+      "setPieces": 88,
+      "tackling": 54,
+      "marking": 50,
+      "positioning": 58,
+      "vision": 72,
+      "decisions": 70,
+      "composure": 66,
+      "offBall": 71,
+      "discipline": 65,
+      "pace": 77,
+      "acceleration": 79,
+      "strength": 55,
+      "stamina": 79,
+      "agility": 80,
+      "jumping": 51,
+      "workRate": 73,
+      "aggression": 56,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左脚弧线",
+    "cardProfile": {
+      "playerId": "cn-049",
+      "imageUrl": "/versus/player_profiles/webp/cn-049-0e3987beeb5b.webp?v=0e3987beeb5b",
+      "optimizedFileName": "cn-049-0e3987beeb5b.webp",
+      "contentHash": "0e3987beeb5b",
+      "sourceFileName": "郑龙.webp",
+      "pixelWidth": 436,
+      "pixelHeight": 455,
+      "xPercent": 58,
+      "yPercent": 46.92234600262123,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-050",
+    "name": "于大宝",
+    "role": "ST",
+    "secondaryRole": "CB",
+    "club": "北京国安",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 57,
+      "firstTouch": 72,
+      "dribbling": 60,
+      "crossing": 52,
+      "finishing": 80,
+      "longShots": 63,
+      "heading": 86,
+      "setPieces": 53,
+      "tackling": 71,
+      "marking": 74,
+      "positioning": 76,
+      "vision": 54,
+      "decisions": 65,
+      "composure": 75,
+      "offBall": 85,
+      "discipline": 65,
+      "pace": 75,
+      "acceleration": 72,
+      "strength": 75,
+      "stamina": 67,
+      "agility": 65,
+      "jumping": 74,
+      "workRate": 67,
+      "aggression": 62,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "锋卫抢点",
+    "cardProfile": {
+      "playerId": "cn-050",
+      "imageUrl": "/versus/player_profiles/webp/cn-050-360174ae994b.webp?v=360174ae994b",
+      "optimizedFileName": "cn-050-360174ae994b.webp",
+      "contentHash": "360174ae994b",
+      "sourceFileName": "于大宝.webp",
+      "pixelWidth": 456,
+      "pixelHeight": 479,
+      "xPercent": 55.3,
+      "yPercent": 46.8,
+      "widthPercent": 84.2
+    }
+  },
+  {
+    "id": "cn-051",
+    "name": "张稀哲",
+    "role": "AM",
+    "secondaryRole": "LM",
+    "club": "北京国安",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 86,
+      "firstTouch": 78,
+      "dribbling": 79,
+      "crossing": 66,
+      "finishing": 67,
+      "longShots": 74,
+      "heading": 48,
+      "setPieces": 70,
+      "tackling": 44,
+      "marking": 42,
+      "positioning": 56,
+      "vision": 89,
+      "decisions": 73,
+      "composure": 76,
+      "offBall": 78,
+      "discipline": 68,
+      "pace": 69,
+      "acceleration": 75,
+      "strength": 50,
+      "stamina": 59,
+      "agility": 79,
+      "jumping": 54,
+      "workRate": 67,
+      "aggression": 55,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "中路直塞",
+    "cardProfile": {
+      "playerId": "cn-051",
+      "imageUrl": "/versus/player_profiles/webp/cn-051-f4d34b0a230c.webp?v=f4d34b0a230c",
+      "optimizedFileName": "cn-051-f4d34b0a230c.webp",
+      "contentHash": "f4d34b0a230c",
+      "sourceFileName": "张稀哲.webp",
+      "pixelWidth": 401,
+      "pixelHeight": 458,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 81.15636546859254
+    }
+  },
+  {
+    "id": "cn-052",
+    "name": "池忠国",
+    "role": "DM",
+    "secondaryRole": null,
+    "club": "北京国安",
+    "overall": 74,
+    "grade": "C",
+    "attributes": {
+      "passing": 72,
+      "firstTouch": 68,
+      "dribbling": 61,
+      "crossing": 54,
+      "finishing": 48,
+      "longShots": 46,
+      "heading": 51,
+      "setPieces": 54,
+      "tackling": 86,
+      "marking": 73,
+      "positioning": 75,
+      "vision": 68,
+      "decisions": 72,
+      "composure": 68,
+      "offBall": 53,
+      "discipline": 74,
+      "pace": 63,
+      "acceleration": 61,
+      "strength": 72,
+      "stamina": 90,
+      "agility": 61,
+      "jumping": 61,
+      "workRate": 92,
+      "aggression": 83,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "高位扫荡",
+    "cardProfile": {
+      "playerId": "cn-052",
+      "imageUrl": "/versus/player_profiles/webp/cn-052-d27fdf09b36a.webp?v=d27fdf09b36a",
+      "optimizedFileName": "cn-052-d27fdf09b36a.webp",
+      "contentHash": "d27fdf09b36a",
+      "sourceFileName": "池忠国.webp",
+      "pixelWidth": 389,
+      "pixelHeight": 467,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 77.21050897710427
+    }
+  },
+  {
+    "id": "cn-053",
+    "name": "姜至鹏",
+    "role": "LB",
+    "secondaryRole": "LM",
+    "club": "广州富力",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 65,
+      "firstTouch": 63,
+      "dribbling": 64,
+      "crossing": 91,
+      "finishing": 45,
+      "longShots": 53,
+      "heading": 59,
+      "setPieces": 79,
+      "tackling": 81,
+      "marking": 68,
+      "positioning": 77,
+      "vision": 61,
+      "decisions": 65,
+      "composure": 63,
+      "offBall": 65,
+      "discipline": 66,
+      "pace": 86,
+      "acceleration": 81,
+      "strength": 63,
+      "stamina": 79,
+      "agility": 73,
+      "jumping": 62,
+      "workRate": 86,
+      "aggression": 71,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左路传中",
+    "cardProfile": {
+      "playerId": "cn-053",
+      "imageUrl": "/versus/player_profiles/webp/cn-053-4fe46df37004.webp?v=4fe46df37004",
+      "optimizedFileName": "cn-053-4fe46df37004.webp",
+      "contentHash": "4fe46df37004",
+      "sourceFileName": "姜至鹏.webp",
+      "pixelWidth": 363,
+      "pixelHeight": 465,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 72.35980148883374
+    }
+  },
+  {
+    "id": "cn-054",
+    "name": "杨旭",
+    "role": "ST",
+    "secondaryRole": null,
+    "club": "山东鲁能",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 57,
+      "firstTouch": 72,
+      "dribbling": 60,
+      "crossing": 52,
+      "finishing": 80,
+      "longShots": 63,
+      "heading": 91,
+      "setPieces": 53,
+      "tackling": 34,
+      "marking": 33,
+      "positioning": 43,
+      "vision": 54,
+      "decisions": 65,
+      "composure": 75,
+      "offBall": 85,
+      "discipline": 65,
+      "pace": 75,
+      "acceleration": 72,
+      "strength": 83,
+      "stamina": 67,
+      "agility": 54,
+      "jumping": 74,
+      "workRate": 67,
+      "aggression": 62,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "禁区高点",
+    "cardProfile": {
+      "playerId": "cn-054",
+      "imageUrl": "/versus/player_profiles/webp/cn-054-76b12762f80a.webp?v=76b12762f80a",
+      "optimizedFileName": "cn-054-76b12762f80a.webp",
+      "contentHash": "76b12762f80a",
+      "sourceFileName": "杨旭.webp",
+      "pixelWidth": 390,
+      "pixelHeight": 519,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 69.65317919075144
+    }
+  },
+  {
+    "id": "cn-055",
+    "name": "洛国富",
+    "role": "LW",
+    "secondaryRole": "ST",
+    "club": "广州恒大",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 65,
+      "firstTouch": 74,
+      "dribbling": 79,
+      "crossing": 58,
+      "finishing": 82,
+      "longShots": 66,
+      "heading": 51,
+      "setPieces": 57,
+      "tackling": 37,
+      "marking": 35,
+      "positioning": 47,
+      "vision": 65,
+      "decisions": 64,
+      "composure": 69,
+      "offBall": 74,
+      "discipline": 52,
+      "pace": 81,
+      "acceleration": 84,
+      "strength": 93,
+      "stamina": 71,
+      "agility": 80,
+      "jumping": 55,
+      "workRate": 88,
+      "aggression": 92,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "强攻内切",
+    "cardProfile": {
+      "playerId": "cn-055",
+      "imageUrl": "/versus/player_profiles/webp/cn-055-dd448cacbe8e.webp?v=dd448cacbe8e",
+      "optimizedFileName": "cn-055-dd448cacbe8e.webp",
+      "contentHash": "dd448cacbe8e",
+      "sourceFileName": "洛国富.webp",
+      "pixelWidth": 540,
+      "pixelHeight": 495,
+      "xPercent": 58,
+      "yPercent": 50.892857142857146,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-056",
+    "name": "阿兰",
+    "role": "LW",
+    "secondaryRole": "ST",
+    "club": "广州恒大",
+    "overall": 79,
+    "grade": "C",
+    "attributes": {
+      "passing": 66,
+      "firstTouch": 75,
+      "dribbling": 88,
+      "crossing": 73,
+      "finishing": 84,
+      "longShots": 67,
+      "heading": 53,
+      "setPieces": 58,
+      "tackling": 38,
+      "marking": 36,
+      "positioning": 48,
+      "vision": 66,
+      "decisions": 65,
+      "composure": 84,
+      "offBall": 66,
+      "discipline": 66,
+      "pace": 73,
+      "acceleration": 85,
+      "strength": 60,
+      "stamina": 72,
+      "agility": 89,
+      "jumping": 56,
+      "workRate": 70,
+      "aggression": 58,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "小空间终结",
+    "cardProfile": {
+      "playerId": "cn-056",
+      "imageUrl": "/versus/player_profiles/webp/cn-056-95ec20151c35.webp?v=95ec20151c35",
+      "optimizedFileName": "cn-056-95ec20151c35.webp",
+      "contentHash": "95ec20151c35",
+      "sourceFileName": "阿兰.webp",
+      "pixelWidth": 360,
+      "pixelHeight": 460,
+      "xPercent": 52.6,
+      "yPercent": 45.4,
+      "widthPercent": 73.3
+    }
+  },
+  {
+    "id": "cn-057",
+    "name": "费南多",
+    "role": "RW",
+    "secondaryRole": "RM",
+    "club": "重庆力帆",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 65,
+      "firstTouch": 74,
+      "dribbling": 85,
+      "crossing": 72,
+      "finishing": 71,
+      "longShots": 66,
+      "heading": 44,
+      "setPieces": 57,
+      "tackling": 37,
+      "marking": 35,
+      "positioning": 47,
+      "vision": 65,
+      "decisions": 64,
+      "composure": 64,
+      "offBall": 74,
+      "discipline": 65,
+      "pace": 91,
+      "acceleration": 94,
+      "strength": 57,
+      "stamina": 71,
+      "agility": 80,
+      "jumping": 55,
+      "workRate": 69,
+      "aggression": 57,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "反击持球",
+    "cardProfile": {
+      "playerId": "cn-057",
+      "imageUrl": "/versus/player_profiles/webp/cn-057-f73ec778767b.webp?v=f73ec778767b",
+      "optimizedFileName": "cn-057-f73ec778767b.webp",
+      "contentHash": "f73ec778767b",
+      "sourceFileName": "费南多.webp",
+      "pixelWidth": 436,
+      "pixelHeight": 482,
+      "xPercent": 56.1,
+      "yPercent": 51.7,
+      "widthPercent": 84.2
+    }
+  },
+  {
+    "id": "cn-058",
+    "name": "李可",
+    "role": "DM",
+    "secondaryRole": "RB",
+    "club": "北京国安",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 74,
+      "firstTouch": 70,
+      "dribbling": 62,
+      "crossing": 55,
+      "finishing": 49,
+      "longShots": 50,
+      "heading": 64,
+      "setPieces": 55,
+      "tackling": 83,
+      "marking": 74,
+      "positioning": 84,
+      "vision": 71,
+      "decisions": 81,
+      "composure": 69,
+      "offBall": 54,
+      "discipline": 87,
+      "pace": 64,
+      "acceleration": 62,
+      "strength": 73,
+      "stamina": 79,
+      "agility": 62,
+      "jumping": 62,
+      "workRate": 79,
+      "aggression": 73,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "屏障后腰",
+    "cardProfile": {
+      "playerId": "cn-058",
+      "imageUrl": "/versus/player_profiles/webp/cn-058-0b8a8c8f9bee.webp?v=0b8a8c8f9bee",
+      "optimizedFileName": "cn-058-0b8a8c8f9bee.webp",
+      "contentHash": "0b8a8c8f9bee",
+      "sourceFileName": "李可.webp",
+      "pixelWidth": 395,
+      "pixelHeight": 455,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 80.46914623837701
+    }
+  },
+  {
+    "id": "cn-059",
+    "name": "蔡慧康",
+    "role": "DM",
+    "secondaryRole": null,
+    "club": "上海海港",
+    "overall": 74,
+    "grade": "C",
+    "attributes": {
+      "passing": 76,
+      "firstTouch": 70,
+      "dribbling": 61,
+      "crossing": 54,
+      "finishing": 48,
+      "longShots": 58,
+      "heading": 63,
+      "setPieces": 54,
+      "tackling": 84,
+      "marking": 82,
+      "positioning": 75,
+      "vision": 71,
+      "decisions": 74,
+      "composure": 68,
+      "offBall": 53,
+      "discipline": 74,
+      "pace": 53,
+      "acceleration": 49,
+      "strength": 92,
+      "stamina": 79,
+      "agility": 50,
+      "jumping": 61,
+      "workRate": 78,
+      "aggression": 72,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "重型后腰",
+    "cardProfile": {
+      "playerId": "cn-059",
+      "imageUrl": "/versus/player_profiles/webp/cn-059-618049e941b5.webp?v=618049e941b5",
+      "optimizedFileName": "cn-059-618049e941b5.webp",
+      "contentHash": "618049e941b5",
+      "sourceFileName": "蔡慧康.webp",
+      "pixelWidth": 447,
+      "pixelHeight": 470,
+      "xPercent": 55.3,
+      "yPercent": 48.5,
+      "widthPercent": 84.2
+    }
+  },
+  {
+    "id": "cn-060",
+    "name": "梅方",
+    "role": "CB",
+    "secondaryRole": "RB",
+    "club": "广州恒大",
+    "overall": 72,
+    "grade": "C",
+    "attributes": {
+      "passing": 58,
+      "firstTouch": 56,
+      "dribbling": 42,
+      "crossing": 50,
+      "finishing": 35,
+      "longShots": 38,
+      "heading": 76,
+      "setPieces": 36,
+      "tackling": 69,
+      "marking": 77,
+      "positioning": 83,
+      "vision": 53,
+      "decisions": 78,
+      "composure": 64,
+      "offBall": 41,
+      "discipline": 66,
+      "pace": 60,
+      "acceleration": 60,
+      "strength": 71,
+      "stamina": 69,
+      "agility": 53,
+      "jumping": 72,
+      "workRate": 71,
+      "aggression": 74,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "协防补位",
+    "cardProfile": {
+      "playerId": "cn-060",
+      "imageUrl": "/versus/player_profiles/webp/cn-060-adc1f7b21abd.webp?v=adc1f7b21abd",
+      "optimizedFileName": "cn-060-adc1f7b21abd.webp",
+      "contentHash": "adc1f7b21abd",
+      "sourceFileName": "梅方.webp",
+      "pixelWidth": 438,
+      "pixelHeight": 516,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 78.68067978533095
+    }
+  },
+  {
+    "id": "cn-061",
+    "name": "张玉宁",
+    "role": "ST",
+    "secondaryRole": null,
+    "club": "北京国安",
+    "overall": 76,
+    "grade": "C",
+    "attributes": {
+      "passing": 78,
+      "firstTouch": 85,
+      "dribbling": 73,
+      "crossing": 52,
+      "finishing": 84,
+      "longShots": 63,
+      "heading": 86,
+      "setPieces": 53,
+      "tackling": 34,
+      "marking": 33,
+      "positioning": 43,
+      "vision": 54,
+      "decisions": 65,
+      "composure": 78,
+      "offBall": 80,
+      "discipline": 65,
+      "pace": 65,
+      "acceleration": 58,
+      "strength": 88,
+      "stamina": 67,
+      "agility": 65,
+      "jumping": 74,
+      "workRate": 67,
+      "aggression": 62,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "支点串联",
+    "cardProfile": {
+      "playerId": "cn-061",
+      "imageUrl": "/versus/player_profiles/webp/cn-061-483f2aa1f20f.webp?v=483f2aa1f20f",
+      "optimizedFileName": "cn-061-483f2aa1f20f.webp",
+      "contentHash": "483f2aa1f20f",
+      "sourceFileName": "张玉宁.webp",
+      "pixelWidth": 368,
+      "pixelHeight": 461,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 73.99299182379443
+    }
+  },
+  {
+    "id": "cn-062",
+    "name": "朱辰杰",
+    "role": "CB",
+    "secondaryRole": null,
+    "club": "上海申花",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 60,
+      "firstTouch": 58,
+      "dribbling": 47,
+      "crossing": 43,
+      "finishing": 37,
+      "longShots": 44,
+      "heading": 83,
+      "setPieces": 38,
+      "tackling": 72,
+      "marking": 80,
+      "positioning": 84,
+      "vision": 55,
+      "decisions": 69,
+      "composure": 86,
+      "offBall": 43,
+      "discipline": 68,
+      "pace": 64,
+      "acceleration": 61,
+      "strength": 75,
+      "stamina": 71,
+      "agility": 55,
+      "jumping": 74,
+      "workRate": 73,
+      "aggression": 76,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "禁区指挥",
+    "cardProfile": {
+      "playerId": "cn-062",
+      "imageUrl": "/versus/player_profiles/webp/cn-062-b1d9eedcd759.webp?v=b1d9eedcd759",
+      "optimizedFileName": "cn-062-b1d9eedcd759.webp",
+      "contentHash": "b1d9eedcd759",
+      "sourceFileName": "朱辰杰.webp",
+      "pixelWidth": 454,
+      "pixelHeight": 477,
+      "xPercent": 58,
+      "yPercent": 46.70075519194462,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-063",
+    "name": "塞尔吉尼奥",
+    "role": "AM",
+    "secondaryRole": "ST",
+    "club": "北京国安",
+    "overall": 77,
+    "grade": "C",
+    "attributes": {
+      "passing": 86,
+      "firstTouch": 81,
+      "dribbling": 79,
+      "crossing": 66,
+      "finishing": 67,
+      "longShots": 84,
+      "heading": 48,
+      "setPieces": 70,
+      "tackling": 43,
+      "marking": 42,
+      "positioning": 56,
+      "vision": 88,
+      "decisions": 69,
+      "composure": 76,
+      "offBall": 78,
+      "discipline": 68,
+      "pace": 62,
+      "acceleration": 75,
+      "strength": 56,
+      "stamina": 61,
+      "agility": 79,
+      "jumping": 54,
+      "workRate": 67,
+      "aggression": 55,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "前腰分球",
+    "cardProfile": {
+      "playerId": "cn-063",
+      "imageUrl": "/versus/player_profiles/webp/cn-063-780b9075f7ac.webp?v=780b9075f7ac",
+      "optimizedFileName": "cn-063-780b9075f7ac.webp",
+      "contentHash": "780b9075f7ac",
+      "sourceFileName": "塞尔吉尼奥.webp",
+      "pixelWidth": 418,
+      "pixelHeight": 473,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 81.91413237924866
+    }
+  },
+  {
+    "id": "cn-064",
+    "name": "韦世豪",
+    "role": "LW",
+    "secondaryRole": "AM",
+    "club": "成都蓉城",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 64,
+      "firstTouch": 73,
+      "dribbling": 89,
+      "crossing": 71,
+      "finishing": 71,
+      "longShots": 85,
+      "heading": 50,
+      "setPieces": 56,
+      "tackling": 36,
+      "marking": 34,
+      "positioning": 46,
+      "vision": 64,
+      "decisions": 63,
+      "composure": 62,
+      "offBall": 73,
+      "discipline": 43,
+      "pace": 80,
+      "acceleration": 86,
+      "strength": 56,
+      "stamina": 70,
+      "agility": 86,
+      "jumping": 54,
+      "workRate": 68,
+      "aggression": 56,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      }
+    },
+    "style": "单对单内切",
+    "cardProfile": {
+      "playerId": "cn-064",
+      "imageUrl": "/versus/player_profiles/webp/cn-064-95fd5526d100.webp?v=95fd5526d100",
+      "optimizedFileName": "cn-064-95fd5526d100.webp",
+      "contentHash": "95fd5526d100",
+      "sourceFileName": "韦世豪.webp",
+      "pixelWidth": 332,
+      "pixelHeight": 478,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 64.38043128419697
+    }
+  },
+  {
+    "id": "cn-065",
+    "name": "蒋圣龙",
+    "role": "CB",
+    "secondaryRole": "DM",
+    "club": "上海申花",
+    "overall": 75,
+    "grade": "C",
+    "attributes": {
+      "passing": 60,
+      "firstTouch": 58,
+      "dribbling": 44,
+      "crossing": 43,
+      "finishing": 37,
+      "longShots": 44,
+      "heading": 91,
+      "setPieces": 38,
+      "tackling": 76,
+      "marking": 78,
+      "positioning": 76,
+      "vision": 55,
+      "decisions": 69,
+      "composure": 66,
+      "offBall": 43,
+      "discipline": 68,
+      "pace": 61,
+      "acceleration": 62,
+      "strength": 84,
+      "stamina": 71,
+      "agility": 50,
+      "jumping": 87,
+      "workRate": 73,
+      "aggression": 76,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "高点中卫",
+    "cardProfile": {
+      "playerId": "cn-065",
+      "imageUrl": "/versus/player_profiles/webp/cn-065-c80c47a06d63.webp?v=c80c47a06d63",
+      "optimizedFileName": "cn-065-c80c47a06d63.webp",
+      "contentHash": "c80c47a06d63",
+      "sourceFileName": "蒋圣龙.webp",
+      "pixelWidth": 431,
+      "pixelHeight": 475,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 84.10607287449392
+    }
+  },
+  {
+    "id": "cn-066",
+    "name": "王上源",
+    "role": "DM",
+    "secondaryRole": "CB",
+    "club": "河南队",
+    "overall": 73,
+    "grade": "C",
+    "attributes": {
+      "passing": 85,
+      "firstTouch": 64,
+      "dribbling": 60,
+      "crossing": 53,
+      "finishing": 47,
+      "longShots": 57,
+      "heading": 62,
+      "setPieces": 53,
+      "tackling": 75,
+      "marking": 72,
+      "positioning": 83,
+      "vision": 64,
+      "decisions": 79,
+      "composure": 67,
+      "offBall": 52,
+      "discipline": 80,
+      "pace": 57,
+      "acceleration": 56,
+      "strength": 71,
+      "stamina": 73,
+      "agility": 60,
+      "jumping": 60,
+      "workRate": 77,
+      "aggression": 71,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "拖后转移",
+    "cardProfile": {
+      "playerId": "cn-066",
+      "imageUrl": "/versus/player_profiles/webp/cn-066-e1ee09a1a93a.webp?v=e1ee09a1a93a",
+      "optimizedFileName": "cn-066-e1ee09a1a93a.webp",
+      "contentHash": "e1ee09a1a93a",
+      "sourceFileName": "王上源.webp",
+      "pixelWidth": 323,
+      "pixelHeight": 472,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 63.4313885267275
+    }
+  },
+  {
+    "id": "cn-067",
+    "name": "李源一",
+    "role": "DM",
+    "secondaryRole": "LM",
+    "club": "山东泰山",
+    "overall": 73,
+    "grade": "C",
+    "attributes": {
+      "passing": 71,
+      "firstTouch": 66,
+      "dribbling": 60,
+      "crossing": 80,
+      "finishing": 55,
+      "longShots": 57,
+      "heading": 62,
+      "setPieces": 53,
+      "tackling": 82,
+      "marking": 72,
+      "positioning": 74,
+      "vision": 68,
+      "decisions": 71,
+      "composure": 67,
+      "offBall": 52,
+      "discipline": 73,
+      "pace": 62,
+      "acceleration": 60,
+      "strength": 71,
+      "stamina": 89,
+      "agility": 60,
+      "jumping": 60,
+      "workRate": 90,
+      "aggression": 71,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左侧覆盖",
+    "cardProfile": {
+      "playerId": "cn-067",
+      "imageUrl": "/versus/player_profiles/webp/cn-067-c9cec8e9c810.webp?v=c9cec8e9c810",
+      "optimizedFileName": "cn-067-c9cec8e9c810.webp",
+      "contentHash": "c9cec8e9c810",
+      "sourceFileName": "李源一.webp",
+      "pixelWidth": 447,
+      "pixelHeight": 471,
+      "xPercent": 58,
+      "yPercent": 46.605944391179285,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-068",
+    "name": "谢文能",
+    "role": "RM",
+    "secondaryRole": "RW",
+    "club": "山东泰山",
+    "overall": 72,
+    "grade": "C",
+    "attributes": {
+      "passing": 70,
+      "firstTouch": 72,
+      "dribbling": 73,
+      "crossing": 75,
+      "finishing": 77,
+      "longShots": 63,
+      "heading": 47,
+      "setPieces": 63,
+      "tackling": 53,
+      "marking": 49,
+      "positioning": 57,
+      "vision": 64,
+      "decisions": 66,
+      "composure": 61,
+      "offBall": 70,
+      "discipline": 64,
+      "pace": 85,
+      "acceleration": 86,
+      "strength": 54,
+      "stamina": 88,
+      "agility": 74,
+      "jumping": 50,
+      "workRate": 72,
+      "aggression": 55,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "快速跟进",
+    "cardProfile": {
+      "playerId": "cn-068",
+      "imageUrl": "/versus/player_profiles/webp/cn-068-f256a81b6bc4.webp?v=f256a81b6bc4",
+      "optimizedFileName": "cn-068-f256a81b6bc4.webp",
+      "contentHash": "f256a81b6bc4",
+      "sourceFileName": "谢文能.webp",
+      "pixelWidth": 410,
+      "pixelHeight": 493,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 77.0869090341707
+    }
+  },
+  {
+    "id": "cn-069",
+    "name": "林良铭",
+    "role": "LW",
+    "secondaryRole": "ST",
+    "club": "北京国安",
+    "overall": 73,
+    "grade": "C",
+    "attributes": {
+      "passing": 62,
+      "firstTouch": 74,
+      "dribbling": 69,
+      "crossing": 59,
+      "finishing": 79,
+      "longShots": 63,
+      "heading": 48,
+      "setPieces": 54,
+      "tackling": 34,
+      "marking": 32,
+      "positioning": 44,
+      "vision": 62,
+      "decisions": 61,
+      "composure": 59,
+      "offBall": 88,
+      "discipline": 62,
+      "pace": 70,
+      "acceleration": 81,
+      "strength": 61,
+      "stamina": 68,
+      "agility": 77,
+      "jumping": 52,
+      "workRate": 66,
+      "aggression": 54,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "弱侧包抄",
+    "cardProfile": {
+      "playerId": "cn-069",
+      "imageUrl": "/versus/player_profiles/webp/cn-069-71a7c6534662.webp?v=71a7c6534662",
+      "optimizedFileName": "cn-069-71a7c6534662.webp",
+      "contentHash": "71a7c6534662",
+      "sourceFileName": "林良铭.webp",
+      "pixelWidth": 391,
+      "pixelHeight": 483,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 75.03663003663004
+    }
+  },
+  {
+    "id": "cn-070",
+    "name": "谢鹏飞",
+    "role": "RM",
+    "secondaryRole": "AM",
+    "club": "上海申花",
+    "overall": 73,
+    "grade": "C",
+    "attributes": {
+      "passing": 71,
+      "firstTouch": 80,
+      "dribbling": 73,
+      "crossing": 88,
+      "finishing": 61,
+      "longShots": 77,
+      "heading": 47,
+      "setPieces": 86,
+      "tackling": 53,
+      "marking": 49,
+      "positioning": 57,
+      "vision": 70,
+      "decisions": 68,
+      "composure": 65,
+      "offBall": 70,
+      "discipline": 64,
+      "pace": 67,
+      "acceleration": 78,
+      "strength": 53,
+      "stamina": 76,
+      "agility": 74,
+      "jumping": 50,
+      "workRate": 72,
+      "aggression": 55,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左脚传中",
+    "cardProfile": {
+      "playerId": "cn-070",
+      "imageUrl": "/versus/player_profiles/webp/cn-070-952d5a10c098.webp?v=952d5a10c098",
+      "optimizedFileName": "cn-070-952d5a10c098.webp",
+      "contentHash": "952d5a10c098",
+      "sourceFileName": "谢鹏飞.webp",
+      "pixelWidth": 437,
+      "pixelHeight": 470,
+      "xPercent": 58,
+      "yPercent": 45.923177508989866,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-071",
+    "name": "高准翼",
+    "role": "RB",
+    "secondaryRole": "LB",
+    "club": "山东泰山",
+    "overall": 74,
+    "grade": "C",
+    "attributes": {
+      "passing": 64,
+      "firstTouch": 62,
+      "dribbling": 63,
+      "crossing": 74,
+      "finishing": 45,
+      "longShots": 52,
+      "heading": 58,
+      "setPieces": 53,
+      "tackling": 83,
+      "marking": 81,
+      "positioning": 66,
+      "vision": 60,
+      "decisions": 78,
+      "composure": 62,
+      "offBall": 64,
+      "discipline": 65,
+      "pace": 77,
+      "acceleration": 79,
+      "strength": 63,
+      "stamina": 78,
+      "agility": 72,
+      "jumping": 61,
+      "workRate": 77,
+      "aggression": 70,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "双侧单防",
+    "cardProfile": {
+      "playerId": "cn-071",
+      "imageUrl": "/versus/player_profiles/webp/cn-071-369d1e8444cd.webp?v=369d1e8444cd",
+      "optimizedFileName": "cn-071-369d1e8444cd.webp",
+      "contentHash": "369d1e8444cd",
+      "sourceFileName": "高准翼.webp",
+      "pixelWidth": 394,
+      "pixelHeight": 480,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 76.0849358974359
+    }
+  },
+  {
+    "id": "cn-072",
+    "name": "刘洋",
+    "role": "LB",
+    "secondaryRole": "LM",
+    "club": "山东泰山",
+    "overall": 73,
+    "grade": "C",
+    "attributes": {
+      "passing": 63,
+      "firstTouch": 61,
+      "dribbling": 62,
+      "crossing": 83,
+      "finishing": 43,
+      "longShots": 51,
+      "heading": 57,
+      "setPieces": 52,
+      "tackling": 79,
+      "marking": 68,
+      "positioning": 74,
+      "vision": 59,
+      "decisions": 63,
+      "composure": 61,
+      "offBall": 63,
+      "discipline": 64,
+      "pace": 82,
+      "acceleration": 77,
+      "strength": 62,
+      "stamina": 91,
+      "agility": 71,
+      "jumping": 60,
+      "workRate": 86,
+      "aggression": 69,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左路往返",
+    "cardProfile": {
+      "playerId": "cn-072",
+      "imageUrl": "/versus/player_profiles/webp/cn-072-c2af3f6dfda3.webp?v=c2af3f6dfda3",
+      "optimizedFileName": "cn-072-c2af3f6dfda3.webp",
+      "contentHash": "c2af3f6dfda3",
+      "sourceFileName": "刘洋.webp",
+      "pixelWidth": 346,
+      "pixelHeight": 481,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 66.6767951383336
+    }
+  },
+  {
+    "id": "cn-073",
+    "name": "刘殿座",
+    "role": "GK",
+    "secondaryRole": null,
+    "club": "成都蓉城",
+    "overall": 73,
+    "grade": "C",
+    "attributes": {
+      "passing": 77,
+      "firstTouch": 45,
+      "dribbling": 38,
+      "crossing": 22,
+      "finishing": 17,
+      "longShots": 22,
+      "heading": 34,
+      "setPieces": 41,
+      "tackling": 29,
+      "marking": 24,
+      "positioning": 65,
+      "vision": 47,
+      "decisions": 66,
+      "composure": 80,
+      "offBall": 22,
+      "discipline": 71,
+      "pace": 43,
+      "acceleration": 43,
+      "strength": 69,
+      "stamina": 58,
+      "agility": 75,
+      "jumping": 76,
+      "workRate": 67,
+      "aggression": 49,
+      "goalkeeping": 65,
+      "reflexes": 82
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "门线出球",
+    "cardProfile": {
+      "playerId": "cn-073",
+      "imageUrl": "/versus/player_profiles/webp/cn-073-278c9e194e22.webp?v=278c9e194e22",
+      "optimizedFileName": "cn-073-278c9e194e22.webp",
+      "contentHash": "278c9e194e22",
+      "sourceFileName": "刘殿座.webp",
+      "pixelWidth": 403,
+      "pixelHeight": 468,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 79.81837606837607
+    }
+  },
+  {
+    "id": "cn-074",
+    "name": "李磊",
+    "role": "LB",
+    "secondaryRole": null,
+    "club": "北京国安",
+    "overall": 73,
+    "grade": "C",
+    "attributes": {
+      "passing": 63,
+      "firstTouch": 61,
+      "dribbling": 62,
+      "crossing": 73,
+      "finishing": 43,
+      "longShots": 51,
+      "heading": 57,
+      "setPieces": 52,
+      "tackling": 84,
+      "marking": 69,
+      "positioning": 68,
+      "vision": 59,
+      "decisions": 63,
+      "composure": 61,
+      "offBall": 63,
+      "discipline": 57,
+      "pace": 78,
+      "acceleration": 80,
+      "strength": 66,
+      "stamina": 77,
+      "agility": 71,
+      "jumping": 60,
+      "workRate": 85,
+      "aggression": 88,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "边线压迫",
+    "cardProfile": {
+      "playerId": "cn-074",
+      "imageUrl": "/versus/player_profiles/webp/cn-074-237d4e7fb96f.webp?v=237d4e7fb96f",
+      "optimizedFileName": "cn-074-237d4e7fb96f.webp",
+      "contentHash": "237d4e7fb96f",
+      "sourceFileName": "李磊.webp",
+      "pixelWidth": 364,
+      "pixelHeight": 465,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 72.55913978494624
+    }
+  },
+  {
+    "id": "cn-075",
+    "name": "高天意",
+    "role": "AM",
+    "secondaryRole": "DM",
+    "club": "上海申花",
+    "overall": 72,
+    "grade": "C",
+    "attributes": {
+      "passing": 83,
+      "firstTouch": 70,
+      "dribbling": 76,
+      "crossing": 63,
+      "finishing": 64,
+      "longShots": 82,
+      "heading": 45,
+      "setPieces": 85,
+      "tackling": 57,
+      "marking": 39,
+      "positioning": 53,
+      "vision": 80,
+      "decisions": 67,
+      "composure": 73,
+      "offBall": 75,
+      "discipline": 65,
+      "pace": 66,
+      "acceleration": 72,
+      "strength": 54,
+      "stamina": 60,
+      "agility": 76,
+      "jumping": 51,
+      "workRate": 64,
+      "aggression": 52,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "中圈发牌",
+    "cardProfile": {
+      "playerId": "cn-075",
+      "imageUrl": "/versus/player_profiles/webp/cn-075-c9e3c1e9250d.webp?v=c9e3c1e9250d",
+      "optimizedFileName": "cn-075-c9e3c1e9250d.webp",
+      "contentHash": "c9e3c1e9250d",
+      "sourceFileName": "高天意.webp",
+      "pixelWidth": 456,
+      "pixelHeight": 463,
+      "xPercent": 58,
+      "yPercent": 47.80545112781955,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-076",
+    "name": "徐皓阳",
+    "role": "LM",
+    "secondaryRole": "AM",
+    "club": "上海申花",
+    "overall": 71,
+    "grade": "C",
+    "attributes": {
+      "passing": 66,
+      "firstTouch": 76,
+      "dribbling": 72,
+      "crossing": 84,
+      "finishing": 57,
+      "longShots": 62,
+      "heading": 45,
+      "setPieces": 62,
+      "tackling": 52,
+      "marking": 48,
+      "positioning": 56,
+      "vision": 65,
+      "decisions": 63,
+      "composure": 64,
+      "offBall": 69,
+      "discipline": 63,
+      "pace": 75,
+      "acceleration": 77,
+      "strength": 53,
+      "stamina": 85,
+      "agility": 73,
+      "jumping": 49,
+      "workRate": 86,
+      "aggression": 54,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左路接应",
+    "cardProfile": {
+      "playerId": "cn-076",
+      "imageUrl": "/versus/player_profiles/webp/cn-076-25ef0778f1d5.webp?v=25ef0778f1d5",
+      "optimizedFileName": "cn-076-25ef0778f1d5.webp",
+      "contentHash": "25ef0778f1d5",
+      "sourceFileName": "徐皓阳.webp",
+      "pixelWidth": 426,
+      "pixelHeight": 510,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 77.42533936651584
+    }
+  },
+  {
+    "id": "cn-077",
+    "name": "巴顿",
+    "role": "RW",
+    "secondaryRole": "RM",
+    "club": "天津津门虎",
+    "overall": 71,
+    "grade": "C",
+    "attributes": {
+      "passing": 61,
+      "firstTouch": 70,
+      "dribbling": 68,
+      "crossing": 68,
+      "finishing": 57,
+      "longShots": 62,
+      "heading": 45,
+      "setPieces": 53,
+      "tackling": 33,
+      "marking": 31,
+      "positioning": 43,
+      "vision": 61,
+      "decisions": 60,
+      "composure": 61,
+      "offBall": 82,
+      "discipline": 61,
+      "pace": 87,
+      "acceleration": 86,
+      "strength": 53,
+      "stamina": 67,
+      "agility": 76,
+      "jumping": 51,
+      "workRate": 65,
+      "aggression": 53,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "拉开纵深",
+    "cardProfile": {
+      "playerId": "cn-077",
+      "imageUrl": "/versus/player_profiles/webp/cn-077-3539250306f3.webp?v=3539250306f3",
+      "optimizedFileName": "cn-077-3539250306f3.webp",
+      "contentHash": "3539250306f3",
+      "sourceFileName": "巴顿.webp",
+      "pixelWidth": 345,
+      "pixelHeight": 458,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 69.82280819617064
+    }
+  },
+  {
+    "id": "cn-078",
+    "name": "曹永竞",
+    "role": "AM",
+    "secondaryRole": "RW",
+    "club": "北京国安",
+    "overall": 71,
+    "grade": "C",
+    "attributes": {
+      "passing": 71,
+      "firstTouch": 81,
+      "dribbling": 82,
+      "crossing": 62,
+      "finishing": 76,
+      "longShots": 70,
+      "heading": 43,
+      "setPieces": 66,
+      "tackling": 39,
+      "marking": 38,
+      "positioning": 52,
+      "vision": 73,
+      "decisions": 69,
+      "composure": 72,
+      "offBall": 74,
+      "discipline": 64,
+      "pace": 65,
+      "acceleration": 71,
+      "strength": 49,
+      "stamina": 61,
+      "agility": 87,
+      "jumping": 50,
+      "workRate": 63,
+      "aggression": 51,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "短配内切",
+    "cardProfile": {
+      "playerId": "cn-078",
+      "imageUrl": "/versus/player_profiles/webp/cn-078-6513d2e00604.webp?v=6513d2e00604",
+      "optimizedFileName": "cn-078-6513d2e00604.webp",
+      "contentHash": "6513d2e00604",
+      "sourceFileName": "曹永竞.webp",
+      "pixelWidth": 348,
+      "pixelHeight": 466,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 69.22086497193793
+    }
+  },
+  {
+    "id": "cn-079",
+    "name": "侯永永",
+    "role": "AM",
+    "secondaryRole": "LW",
+    "club": "云南玉昆",
+    "overall": 72,
+    "grade": "C",
+    "attributes": {
+      "passing": 74,
+      "firstTouch": 75,
+      "dribbling": 76,
+      "crossing": 63,
+      "finishing": 81,
+      "longShots": 71,
+      "heading": 45,
+      "setPieces": 67,
+      "tackling": 46,
+      "marking": 39,
+      "positioning": 53,
+      "vision": 76,
+      "decisions": 71,
+      "composure": 78,
+      "offBall": 85,
+      "discipline": 65,
+      "pace": 66,
+      "acceleration": 72,
+      "strength": 55,
+      "stamina": 64,
+      "agility": 80,
+      "jumping": 51,
+      "workRate": 64,
+      "aggression": 52,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "后排终结",
+    "cardProfile": {
+      "playerId": "cn-079",
+      "imageUrl": "/versus/player_profiles/webp/cn-079-90f3874a8a5d.webp?v=90f3874a8a5d",
+      "optimizedFileName": "cn-079-90f3874a8a5d.webp",
+      "contentHash": "90f3874a8a5d",
+      "sourceFileName": "侯永永.webp",
+      "pixelWidth": 417,
+      "pixelHeight": 480,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 80.5264423076923
+    }
+  },
+  {
+    "id": "cn-080",
+    "name": "鲍亚雄",
+    "role": "GK",
+    "secondaryRole": null,
+    "club": "上海申花",
+    "overall": 70,
+    "grade": "C",
+    "attributes": {
+      "passing": 46,
+      "firstTouch": 44,
+      "dribbling": 30,
+      "crossing": 21,
+      "finishing": 16,
+      "longShots": 21,
+      "heading": 33,
+      "setPieces": 40,
+      "tackling": 28,
+      "marking": 23,
+      "positioning": 61,
+      "vision": 46,
+      "decisions": 65,
+      "composure": 61,
+      "offBall": 21,
+      "discipline": 70,
+      "pace": 42,
+      "acceleration": 46,
+      "strength": 68,
+      "stamina": 57,
+      "agility": 74,
+      "jumping": 75,
+      "workRate": 66,
+      "aggression": 48,
+      "goalkeeping": 75,
+      "reflexes": 83
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "门线扑救",
+    "cardProfile": {
+      "playerId": "cn-080",
+      "imageUrl": "/versus/player_profiles/webp/cn-080-01fdfee52906.webp?v=01fdfee52906",
+      "optimizedFileName": "cn-080-01fdfee52906.webp",
+      "contentHash": "01fdfee52906",
+      "sourceFileName": "鲍亚雄.webp",
+      "pixelWidth": 292,
+      "pixelHeight": 470,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 57.58756137479541
+    }
+  },
+  {
+    "id": "cn-081",
+    "name": "王钰栋",
+    "role": "LW",
+    "secondaryRole": "ST",
+    "club": "浙江队",
+    "overall": 72,
+    "grade": "C",
+    "attributes": {
+      "passing": 62,
+      "firstTouch": 71,
+      "dribbling": 82,
+      "crossing": 69,
+      "finishing": 76,
+      "longShots": 63,
+      "heading": 48,
+      "setPieces": 54,
+      "tackling": 34,
+      "marking": 32,
+      "positioning": 44,
+      "vision": 62,
+      "decisions": 61,
+      "composure": 57,
+      "offBall": 65,
+      "discipline": 62,
+      "pace": 80,
+      "acceleration": 91,
+      "strength": 53,
+      "stamina": 68,
+      "agility": 77,
+      "jumping": 52,
+      "workRate": 66,
+      "aggression": 54,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "内切突破",
+    "cardProfile": {
+      "playerId": "cn-081",
+      "imageUrl": "/versus/player_profiles/webp/cn-081-bd5f8ec66d54.webp?v=bd5f8ec66d54",
+      "optimizedFileName": "cn-081-bd5f8ec66d54.webp",
+      "contentHash": "bd5f8ec66d54",
+      "sourceFileName": "王钰栋.webp",
+      "pixelWidth": 345,
+      "pixelHeight": 492,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 64.99765478424015
+    }
+  },
+  {
+    "id": "cn-082",
+    "name": "蒯纪闻",
+    "role": "AM",
+    "secondaryRole": "LW",
+    "club": "上海海港",
+    "overall": 68,
+    "grade": "C",
+    "attributes": {
+      "passing": 65,
+      "firstTouch": 76,
+      "dribbling": 81,
+      "crossing": 60,
+      "finishing": 61,
+      "longShots": 68,
+      "heading": 42,
+      "setPieces": 64,
+      "tackling": 37,
+      "marking": 36,
+      "positioning": 50,
+      "vision": 81,
+      "decisions": 63,
+      "composure": 70,
+      "offBall": 72,
+      "discipline": 62,
+      "pace": 63,
+      "acceleration": 69,
+      "strength": 46,
+      "stamina": 55,
+      "agility": 86,
+      "jumping": 48,
+      "workRate": 61,
+      "aggression": 49,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "摆脱直塞",
+    "cardProfile": {
+      "playerId": "cn-082",
+      "imageUrl": "/versus/player_profiles/webp/cn-082-d52f0fce5003.webp?v=d52f0fce5003",
+      "optimizedFileName": "cn-082-d52f0fce5003.webp",
+      "contentHash": "d52f0fce5003",
+      "sourceFileName": "蒯纪闻.webp",
+      "pixelWidth": 327,
+      "pixelHeight": 450,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 67.35641025641026
+    }
+  },
+  {
+    "id": "cn-083",
+    "name": "胡荷韬",
+    "role": "LB",
+    "secondaryRole": "RB",
+    "club": "成都蓉城",
+    "overall": 70,
+    "grade": "C",
+    "attributes": {
+      "passing": 62,
+      "firstTouch": 60,
+      "dribbling": 61,
+      "crossing": 72,
+      "finishing": 42,
+      "longShots": 50,
+      "heading": 49,
+      "setPieces": 51,
+      "tackling": 73,
+      "marking": 70,
+      "positioning": 68,
+      "vision": 58,
+      "decisions": 62,
+      "composure": 60,
+      "offBall": 62,
+      "discipline": 63,
+      "pace": 81,
+      "acceleration": 85,
+      "strength": 58,
+      "stamina": 89,
+      "agility": 70,
+      "jumping": 59,
+      "workRate": 87,
+      "aggression": 68,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "双侧回追",
+    "cardProfile": {
+      "playerId": "cn-083",
+      "imageUrl": "/versus/player_profiles/webp/cn-083-cd66c4bbf7fe.webp?v=cd66c4bbf7fe",
+      "optimizedFileName": "cn-083-cd66c4bbf7fe.webp",
+      "contentHash": "cd66c4bbf7fe",
+      "sourceFileName": "胡荷韬.webp",
+      "pixelWidth": 393,
+      "pixelHeight": 489,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 74.49504483246814
+    }
+  },
+  {
+    "id": "cn-084",
+    "name": "拜合拉木",
+    "role": "ST",
+    "secondaryRole": "RW",
+    "club": "深圳新鹏城",
+    "overall": 69,
+    "grade": "C",
+    "attributes": {
+      "passing": 53,
+      "firstTouch": 68,
+      "dribbling": 57,
+      "crossing": 48,
+      "finishing": 79,
+      "longShots": 59,
+      "heading": 83,
+      "setPieces": 49,
+      "tackling": 30,
+      "marking": 29,
+      "positioning": 39,
+      "vision": 50,
+      "decisions": 61,
+      "composure": 57,
+      "offBall": 81,
+      "discipline": 61,
+      "pace": 71,
+      "acceleration": 68,
+      "strength": 86,
+      "stamina": 88,
+      "agility": 61,
+      "jumping": 70,
+      "workRate": 92,
+      "aggression": 58,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "前场逼抢",
+    "cardProfile": {
+      "playerId": "cn-084",
+      "imageUrl": "/versus/player_profiles/webp/cn-084-b0887f5948ef.webp?v=b0887f5948ef",
+      "optimizedFileName": "cn-084-b0887f5948ef.webp",
+      "contentHash": "b0887f5948ef",
+      "sourceFileName": "拜合拉木.webp",
+      "pixelWidth": 388,
+      "pixelHeight": 465,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 77.34325889164599
+    }
+  },
+  {
+    "id": "cn-085",
+    "name": "刘诚宇",
+    "role": "ST",
+    "secondaryRole": null,
+    "club": "上海申花",
+    "overall": 68,
+    "grade": "C",
+    "attributes": {
+      "passing": 52,
+      "firstTouch": 79,
+      "dribbling": 57,
+      "crossing": 47,
+      "finishing": 74,
+      "longShots": 45,
+      "heading": 68,
+      "setPieces": 48,
+      "tackling": 29,
+      "marking": 28,
+      "positioning": 38,
+      "vision": 49,
+      "decisions": 60,
+      "composure": 65,
+      "offBall": 81,
+      "discipline": 60,
+      "pace": 63,
+      "acceleration": 67,
+      "strength": 78,
+      "stamina": 62,
+      "agility": 60,
+      "jumping": 69,
+      "workRate": 62,
+      "aggression": 57,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "门前接应",
+    "cardProfile": {
+      "playerId": "cn-085",
+      "imageUrl": "/versus/player_profiles/webp/cn-085-5d54414aab67.webp?v=5d54414aab67",
+      "optimizedFileName": "cn-085-5d54414aab67.webp",
+      "contentHash": "5d54414aab67",
+      "sourceFileName": "刘诚宇.webp",
+      "pixelWidth": 342,
+      "pixelHeight": 450,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 70.44615384615385
+    }
+  },
+  {
+    "id": "cn-086",
+    "name": "依木兰·买买提",
+    "role": "DM",
+    "secondaryRole": null,
+    "club": "山东泰山",
+    "overall": 68,
+    "grade": "C",
+    "attributes": {
+      "passing": 75,
+      "firstTouch": 72,
+      "dribbling": 78,
+      "crossing": 50,
+      "finishing": 44,
+      "longShots": 54,
+      "heading": 59,
+      "setPieces": 50,
+      "tackling": 72,
+      "marking": 69,
+      "positioning": 71,
+      "vision": 78,
+      "decisions": 61,
+      "composure": 83,
+      "offBall": 49,
+      "discipline": 70,
+      "pace": 57,
+      "acceleration": 57,
+      "strength": 52,
+      "stamina": 54,
+      "agility": 57,
+      "jumping": 57,
+      "workRate": 74,
+      "aggression": 68,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "拖后控球",
+    "cardProfile": {
+      "playerId": "cn-086",
+      "imageUrl": "/versus/player_profiles/webp/cn-086-d50c3d51d696.webp?v=d50c3d51d696",
+      "optimizedFileName": "cn-086-d50c3d51d696.webp",
+      "contentHash": "d50c3d51d696",
+      "sourceFileName": "依木兰·买买提.webp",
+      "pixelWidth": 333,
+      "pixelHeight": 438,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 70.47154899894626
+    }
+  },
+  {
+    "id": "cn-087",
+    "name": "毛伟杰",
+    "role": "RM",
+    "secondaryRole": "RW",
+    "club": "大连英博",
+    "overall": 67,
+    "grade": "C",
+    "attributes": {
+      "passing": 66,
+      "firstTouch": 69,
+      "dribbling": 81,
+      "crossing": 80,
+      "finishing": 58,
+      "longShots": 60,
+      "heading": 44,
+      "setPieces": 60,
+      "tackling": 47,
+      "marking": 46,
+      "positioning": 54,
+      "vision": 65,
+      "decisions": 63,
+      "composure": 62,
+      "offBall": 67,
+      "discipline": 61,
+      "pace": 73,
+      "acceleration": 85,
+      "strength": 49,
+      "stamina": 72,
+      "agility": 82,
+      "jumping": 47,
+      "workRate": 69,
+      "aggression": 52,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "下底过人",
+    "cardProfile": {
+      "playerId": "cn-087",
+      "imageUrl": "/versus/player_profiles/webp/cn-087-41800d7e37f9.webp?v=41800d7e37f9",
+      "optimizedFileName": "cn-087-41800d7e37f9.webp",
+      "contentHash": "41800d7e37f9",
+      "sourceFileName": "毛伟杰.webp",
+      "pixelWidth": 306,
+      "pixelHeight": 444,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 63.88253638253637
+    }
+  },
+  {
+    "id": "cn-088",
+    "name": "吾米提江",
+    "role": "CB",
+    "secondaryRole": null,
+    "club": "上海海港",
+    "overall": 69,
+    "grade": "C",
+    "attributes": {
+      "passing": 56,
+      "firstTouch": 54,
+      "dribbling": 40,
+      "crossing": 39,
+      "finishing": 33,
+      "longShots": 40,
+      "heading": 60,
+      "setPieces": 34,
+      "tackling": 77,
+      "marking": 54,
+      "positioning": 55,
+      "vision": 47,
+      "decisions": 65,
+      "composure": 62,
+      "offBall": 39,
+      "discipline": 64,
+      "pace": 84,
+      "acceleration": 82,
+      "strength": 75,
+      "stamina": 67,
+      "agility": 51,
+      "jumping": 70,
+      "workRate": 69,
+      "aggression": 72,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "回追拦截",
+    "cardProfile": {
+      "playerId": "cn-088",
+      "imageUrl": "/versus/player_profiles/webp/cn-088-f442502eb24e.webp?v=f442502eb24e",
+      "optimizedFileName": "cn-088-f442502eb24e.webp",
+      "contentHash": "f442502eb24e",
+      "sourceFileName": "吾米提江.webp",
+      "pixelWidth": 437,
+      "pixelHeight": 479,
+      "xPercent": 58,
+      "yPercent": 45.27884929715593,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-089",
+    "name": "刘浩帆",
+    "role": "CB",
+    "secondaryRole": null,
+    "club": "浙江队",
+    "overall": 69,
+    "grade": "C",
+    "attributes": {
+      "passing": 77,
+      "firstTouch": 54,
+      "dribbling": 47,
+      "crossing": 39,
+      "finishing": 33,
+      "longShots": 40,
+      "heading": 80,
+      "setPieces": 34,
+      "tackling": 68,
+      "marking": 69,
+      "positioning": 77,
+      "vision": 51,
+      "decisions": 65,
+      "composure": 76,
+      "offBall": 39,
+      "discipline": 64,
+      "pace": 60,
+      "acceleration": 55,
+      "strength": 71,
+      "stamina": 67,
+      "agility": 51,
+      "jumping": 70,
+      "workRate": 69,
+      "aggression": 72,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "后场出球",
+    "cardProfile": {
+      "playerId": "cn-089",
+      "imageUrl": "/versus/player_profiles/webp/cn-089-68d15e238cf7.webp?v=68d15e238cf7",
+      "optimizedFileName": "cn-089-68d15e238cf7.webp",
+      "contentHash": "68d15e238cf7",
+      "sourceFileName": "刘浩帆.webp",
+      "pixelWidth": 348,
+      "pixelHeight": 464,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 69.51923076923077
+    }
+  },
+  {
+    "id": "cn-090",
+    "name": "汪士钦",
+    "role": "LB",
+    "secondaryRole": "CB",
+    "club": "浙江队",
+    "overall": 67,
+    "grade": "C",
+    "attributes": {
+      "passing": 68,
+      "firstTouch": 58,
+      "dribbling": 59,
+      "crossing": 57,
+      "finishing": 40,
+      "longShots": 48,
+      "heading": 54,
+      "setPieces": 49,
+      "tackling": 65,
+      "marking": 63,
+      "positioning": 62,
+      "vision": 56,
+      "decisions": 60,
+      "composure": 58,
+      "offBall": 60,
+      "discipline": 61,
+      "pace": 64,
+      "acceleration": 74,
+      "strength": 81,
+      "stamina": 74,
+      "agility": 68,
+      "jumping": 57,
+      "workRate": 77,
+      "aggression": 79,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左侧对抗",
+    "cardProfile": {
+      "playerId": "cn-090",
+      "imageUrl": "/versus/player_profiles/webp/cn-090-f3cc6021e855.webp?v=f3cc6021e855",
+      "optimizedFileName": "cn-090-f3cc6021e855.webp",
+      "contentHash": "f3cc6021e855",
+      "sourceFileName": "汪士钦.webp",
+      "pixelWidth": 375,
+      "pixelHeight": 501,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 69.38046982957162
+    }
+  },
+  {
+    "id": "cn-091",
+    "name": "徐彬",
+    "role": "DM",
+    "secondaryRole": null,
+    "club": "青岛西海岸",
+    "overall": 68,
+    "grade": "C",
+    "attributes": {
+      "passing": 66,
+      "firstTouch": 62,
+      "dribbling": 54,
+      "crossing": 50,
+      "finishing": 44,
+      "longShots": 54,
+      "heading": 59,
+      "setPieces": 50,
+      "tackling": 83,
+      "marking": 77,
+      "positioning": 71,
+      "vision": 62,
+      "decisions": 66,
+      "composure": 64,
+      "offBall": 49,
+      "discipline": 70,
+      "pace": 59,
+      "acceleration": 57,
+      "strength": 68,
+      "stamina": 84,
+      "agility": 57,
+      "jumping": 57,
+      "workRate": 86,
+      "aggression": 68,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "中路扫荡",
+    "cardProfile": {
+      "playerId": "cn-091",
+      "imageUrl": "/versus/player_profiles/webp/cn-091-e7e9190ee1f4.webp?v=e7e9190ee1f4",
+      "optimizedFileName": "cn-091-e7e9190ee1f4.webp",
+      "contentHash": "e7e9190ee1f4",
+      "sourceFileName": "徐彬.webp",
+      "pixelWidth": 507,
+      "pixelHeight": 486,
+      "xPercent": 58,
+      "yPercent": 49.581572273879964,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-092",
+    "name": "李昊",
+    "role": "GK",
+    "secondaryRole": null,
+    "club": "青岛西海岸",
+    "overall": 69,
+    "grade": "C",
+    "attributes": {
+      "passing": 55,
+      "firstTouch": 43,
+      "dribbling": 29,
+      "crossing": 20,
+      "finishing": 15,
+      "longShots": 20,
+      "heading": 32,
+      "setPieces": 39,
+      "tackling": 27,
+      "marking": 22,
+      "positioning": 62,
+      "vision": 45,
+      "decisions": 64,
+      "composure": 62,
+      "offBall": 20,
+      "discipline": 69,
+      "pace": 41,
+      "acceleration": 70,
+      "strength": 67,
+      "stamina": 56,
+      "agility": 83,
+      "jumping": 74,
+      "workRate": 65,
+      "aggression": 47,
+      "goalkeeping": 65,
+      "reflexes": 87
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "快反门将",
+    "cardProfile": {
+      "playerId": "cn-092",
+      "imageUrl": "/versus/player_profiles/webp/cn-092-33664957d0c6.webp?v=33664957d0c6",
+      "optimizedFileName": "cn-092-33664957d0c6.webp",
+      "contentHash": "33664957d0c6",
+      "sourceFileName": "李昊.webp",
+      "pixelWidth": 492,
+      "pixelHeight": 495,
+      "xPercent": 58,
+      "yPercent": 48.09494773519163,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-093",
+    "name": "史松宸",
+    "role": "CB",
+    "secondaryRole": "RB",
+    "club": "山东泰山",
+    "overall": 66,
+    "grade": "C",
+    "attributes": {
+      "passing": 54,
+      "firstTouch": 52,
+      "dribbling": 41,
+      "crossing": 37,
+      "finishing": 31,
+      "longShots": 38,
+      "heading": 82,
+      "setPieces": 32,
+      "tackling": 65,
+      "marking": 65,
+      "positioning": 77,
+      "vision": 49,
+      "decisions": 72,
+      "composure": 60,
+      "offBall": 37,
+      "discipline": 62,
+      "pace": 55,
+      "acceleration": 56,
+      "strength": 68,
+      "stamina": 65,
+      "agility": 49,
+      "jumping": 79,
+      "workRate": 67,
+      "aggression": 70,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      }
+    },
+    "style": "防空指挥",
+    "cardProfile": {
+      "playerId": "cn-093",
+      "imageUrl": "/versus/player_profiles/webp/cn-093-8c3c1b4d2675.webp?v=8c3c1b4d2675",
+      "optimizedFileName": "cn-093-8c3c1b4d2675.webp",
+      "contentHash": "8c3c1b4d2675",
+      "sourceFileName": "史松宸.webp",
+      "pixelWidth": 411,
+      "pixelHeight": 486,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 78.38793922127255
+    }
+  },
+  {
+    "id": "cn-094",
+    "name": "彭啸",
+    "role": "CB",
+    "secondaryRole": null,
+    "club": "山东泰山",
+    "overall": 67,
+    "grade": "C",
+    "attributes": {
+      "passing": 51,
+      "firstTouch": 53,
+      "dribbling": 39,
+      "crossing": 38,
+      "finishing": 32,
+      "longShots": 39,
+      "heading": 86,
+      "setPieces": 33,
+      "tackling": 76,
+      "marking": 61,
+      "positioning": 61,
+      "vision": 50,
+      "decisions": 64,
+      "composure": 61,
+      "offBall": 38,
+      "discipline": 63,
+      "pace": 57,
+      "acceleration": 57,
+      "strength": 80,
+      "stamina": 66,
+      "agility": 50,
+      "jumping": 69,
+      "workRate": 68,
+      "aggression": 71,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "正面解围",
+    "cardProfile": {
+      "playerId": "cn-094",
+      "imageUrl": "/versus/player_profiles/webp/cn-094-fa887095da2a.webp?v=fa887095da2a",
+      "optimizedFileName": "cn-094-fa887095da2a.webp",
+      "contentHash": "fa887095da2a",
+      "sourceFileName": "彭啸.webp",
+      "pixelWidth": 324,
+      "pixelHeight": 489,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 61.41576215195847
+    }
+  },
+  {
+    "id": "cn-095",
+    "name": "陈泽仕",
+    "role": "AM",
+    "secondaryRole": "DM",
+    "club": "山东泰山",
+    "overall": 66,
+    "grade": "C",
+    "attributes": {
+      "passing": 75,
+      "firstTouch": 64,
+      "dribbling": 72,
+      "crossing": 59,
+      "finishing": 60,
+      "longShots": 67,
+      "heading": 41,
+      "setPieces": 63,
+      "tackling": 36,
+      "marking": 45,
+      "positioning": 49,
+      "vision": 78,
+      "decisions": 60,
+      "composure": 69,
+      "offBall": 80,
+      "discipline": 61,
+      "pace": 62,
+      "acceleration": 68,
+      "strength": 50,
+      "stamina": 53,
+      "agility": 72,
+      "jumping": 47,
+      "workRate": 80,
+      "aggression": 48,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "接应前插",
+    "cardProfile": {
+      "playerId": "cn-095",
+      "imageUrl": "/versus/player_profiles/webp/cn-095-3a5a42f56359.webp?v=3a5a42f56359",
+      "optimizedFileName": "cn-095-3a5a42f56359.webp",
+      "contentHash": "3a5a42f56359",
+      "sourceFileName": "陈泽仕.webp",
+      "pixelWidth": 441,
+      "pixelHeight": 513,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 79.68286099865047
+    }
+  },
+  {
+    "id": "cn-096",
+    "name": "朱鹏宇",
+    "role": "ST",
+    "secondaryRole": null,
+    "club": "大连英博",
+    "overall": 67,
+    "grade": "C",
+    "attributes": {
+      "passing": 52,
+      "firstTouch": 67,
+      "dribbling": 52,
+      "crossing": 47,
+      "finishing": 74,
+      "longShots": 58,
+      "heading": 86,
+      "setPieces": 48,
+      "tackling": 29,
+      "marking": 28,
+      "positioning": 38,
+      "vision": 49,
+      "decisions": 60,
+      "composure": 67,
+      "offBall": 76,
+      "discipline": 60,
+      "pace": 66,
+      "acceleration": 67,
+      "strength": 80,
+      "stamina": 62,
+      "agility": 50,
+      "jumping": 81,
+      "workRate": 62,
+      "aggression": 57,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "高点支撑",
+    "cardProfile": {
+      "playerId": "cn-096",
+      "imageUrl": "/versus/player_profiles/webp/cn-096-779433cae89c.webp?v=779433cae89c",
+      "optimizedFileName": "cn-096-779433cae89c.webp",
+      "contentHash": "779433cae89c",
+      "sourceFileName": "朱鹏宇.webp",
+      "pixelWidth": 405,
+      "pixelHeight": 492,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 76.30159474671669
+    }
+  },
+  {
+    "id": "cn-097",
+    "name": "杨希",
+    "role": "RB",
+    "secondaryRole": null,
+    "club": "青岛西海岸",
+    "overall": 67,
+    "grade": "C",
+    "attributes": {
+      "passing": 60,
+      "firstTouch": 58,
+      "dribbling": 59,
+      "crossing": 70,
+      "finishing": 40,
+      "longShots": 48,
+      "heading": 54,
+      "setPieces": 49,
+      "tackling": 54,
+      "marking": 74,
+      "positioning": 77,
+      "vision": 56,
+      "decisions": 60,
+      "composure": 58,
+      "offBall": 60,
+      "discipline": 61,
+      "pace": 76,
+      "acceleration": 82,
+      "strength": 54,
+      "stamina": 74,
+      "agility": 68,
+      "jumping": 57,
+      "workRate": 73,
+      "aggression": 66,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "预判回追",
+    "cardProfile": {
+      "playerId": "cn-097",
+      "imageUrl": "/versus/player_profiles/webp/cn-097-113ee59f8988.webp?v=113ee59f8988",
+      "optimizedFileName": "cn-097-113ee59f8988.webp",
+      "contentHash": "113ee59f8988",
+      "sourceFileName": "杨希.webp",
+      "pixelWidth": 501,
+      "pixelHeight": 492,
+      "xPercent": 58,
+      "yPercent": 48.84773310521814,
+      "widthPercent": 84.23076923076923
+    }
+  },
+  {
+    "id": "cn-098",
+    "name": "艾比布拉",
+    "role": "RW",
+    "secondaryRole": "AM",
+    "club": "成都蓉城",
+    "overall": 64,
+    "grade": "C",
+    "attributes": {
+      "passing": 57,
+      "firstTouch": 66,
+      "dribbling": 84,
+      "crossing": 64,
+      "finishing": 57,
+      "longShots": 58,
+      "heading": 43,
+      "setPieces": 49,
+      "tackling": 29,
+      "marking": 27,
+      "positioning": 39,
+      "vision": 57,
+      "decisions": 56,
+      "composure": 48,
+      "offBall": 60,
+      "discipline": 57,
+      "pace": 71,
+      "acceleration": 84,
+      "strength": 42,
+      "stamina": 63,
+      "agility": 90,
+      "jumping": 47,
+      "workRate": 61,
+      "aggression": 49,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左脚变向",
+    "cardProfile": {
+      "playerId": "cn-098",
+      "imageUrl": "/versus/player_profiles/webp/cn-098-681b4192795b.webp?v=681b4192795b",
+      "optimizedFileName": "cn-098-681b4192795b.webp",
+      "contentHash": "681b4192795b",
+      "sourceFileName": "艾比布拉.webp",
+      "pixelWidth": 519,
+      "pixelHeight": 900,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 53.487102021845224
+    }
+  },
+  {
+    "id": "cn-099",
+    "name": "魏祥鑫",
+    "role": "ST",
+    "secondaryRole": "LW",
+    "club": "梅州客家",
+    "overall": 69,
+    "grade": "C",
+    "attributes": {
+      "passing": 53,
+      "firstTouch": 68,
+      "dribbling": 54,
+      "crossing": 48,
+      "finishing": 70,
+      "longShots": 59,
+      "heading": 47,
+      "setPieces": 49,
+      "tackling": 30,
+      "marking": 29,
+      "positioning": 39,
+      "vision": 50,
+      "decisions": 61,
+      "composure": 74,
+      "offBall": 67,
+      "discipline": 61,
+      "pace": 80,
+      "acceleration": 84,
+      "strength": 71,
+      "stamina": 63,
+      "agility": 61,
+      "jumping": 70,
+      "workRate": 63,
+      "aggression": 58,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "反击终结",
+    "cardProfile": {
+      "playerId": "cn-099",
+      "imageUrl": "/versus/player_profiles/webp/cn-099-cd99b4b5f03d.webp?v=cd99b4b5f03d",
+      "optimizedFileName": "cn-099-cd99b4b5f03d.webp",
+      "contentHash": "cd99b4b5f03d",
+      "sourceFileName": "魏祥鑫.webp",
+      "pixelWidth": 333,
+      "pixelHeight": 432,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 71.45032051282051
+    }
+  },
+  {
+    "id": "cn-100",
+    "name": "贺一然",
+    "role": "CB",
+    "secondaryRole": "LB",
+    "club": "长春亚泰",
+    "overall": 66,
+    "grade": "C",
+    "attributes": {
+      "passing": 76,
+      "firstTouch": 52,
+      "dribbling": 44,
+      "crossing": 37,
+      "finishing": 31,
+      "longShots": 38,
+      "heading": 81,
+      "setPieces": 32,
+      "tackling": 66,
+      "marking": 66,
+      "positioning": 66,
+      "vision": 49,
+      "decisions": 63,
+      "composure": 60,
+      "offBall": 37,
+      "discipline": 62,
+      "pace": 58,
+      "acceleration": 56,
+      "strength": 74,
+      "stamina": 65,
+      "agility": 49,
+      "jumping": 76,
+      "workRate": 67,
+      "aggression": 70,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "growth": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "左侧出球",
+    "cardProfile": {
+      "playerId": "cn-100",
+      "imageUrl": "/versus/player_profiles/webp/cn-100-3aa06242f616.webp?v=3aa06242f616",
+      "optimizedFileName": "cn-100-3aa06242f616.webp",
+      "contentHash": "3aa06242f616",
+      "sourceFileName": "贺一然.webp",
+      "pixelWidth": 364,
+      "pixelHeight": 473,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 71.33192389006342
+    }
+  },
+  {
+    "id": "cn-101",
+    "name": "赵松源",
+    "role": "ST",
+    "secondaryRole": null,
+    "club": "清华附中",
+    "overall": 66,
+    "grade": "C",
+    "attributes": {
+      "passing": 51,
+      "firstTouch": 66,
+      "dribbling": 51,
+      "crossing": 46,
+      "finishing": 72,
+      "longShots": 57,
+      "heading": 84,
+      "setPieces": 47,
+      "tackling": 28,
+      "marking": 27,
+      "positioning": 37,
+      "vision": 48,
+      "decisions": 59,
+      "composure": 66,
+      "offBall": 77,
+      "discipline": 59,
+      "pace": 64,
+      "acceleration": 66,
+      "strength": 81,
+      "stamina": 61,
+      "agility": 48,
+      "jumping": 68,
+      "workRate": 61,
+      "aggression": 56,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "中路高点",
+    "cardProfile": {
+      "playerId": "cn-101",
+      "imageUrl": "/versus/player_profiles/webp/cn-101-f9290eab0d7e.webp?v=f9290eab0d7e",
+      "optimizedFileName": "cn-101-f9290eab0d7e.webp",
+      "contentHash": "f9290eab0d7e",
+      "sourceFileName": "赵松源.webp",
+      "pixelWidth": 480,
+      "pixelHeight": 600,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 74.15384615384616
+    }
+  },
+  {
+    "id": "cn-102",
+    "name": "万项",
+    "role": "CM",
+    "secondaryRole": null,
+    "club": "贝尔格莱德红星青训",
+    "overall": 67,
+    "grade": "C",
+    "attributes": {
+      "passing": 73,
+      "firstTouch": 79,
+      "dribbling": 78,
+      "crossing": 58,
+      "finishing": 49,
+      "longShots": 59,
+      "heading": 46,
+      "setPieces": 56,
+      "tackling": 48,
+      "marking": 56,
+      "positioning": 60,
+      "vision": 76,
+      "decisions": 52,
+      "composure": 67,
+      "offBall": 63,
+      "discipline": 67,
+      "pace": 62,
+      "acceleration": 63,
+      "strength": 45,
+      "stamina": 55,
+      "agility": 80,
+      "jumping": 50,
+      "workRate": 68,
+      "aggression": 53,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "stamina": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "growth": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "接球转身",
+    "cardProfile": {
+      "playerId": "cn-102",
+      "imageUrl": "/versus/player_profiles/webp/cn-102-96f62850dd2d.webp?v=96f62850dd2d",
+      "optimizedFileName": "cn-102-96f62850dd2d.webp",
+      "contentHash": "96f62850dd2d",
+      "sourceFileName": "万项.webp",
+      "pixelWidth": 451,
+      "pixelHeight": 900,
+      "xPercent": 58,
+      "yPercent": 71,
+      "widthPercent": 81.87024153321082
+    }
+  },
+  {
+    "id": "cn-103",
+    "name": "郝海东",
+    "role": "ST",
+    "secondaryRole": null,
+    "club": "大连实德",
+    "overall": 83,
+    "grade": "B",
+    "attributes": {
+      "passing": 61,
+      "firstTouch": 76,
+      "dribbling": 73,
+      "crossing": 56,
+      "finishing": 88,
+      "longShots": 67,
+      "heading": 79,
+      "setPieces": 57,
+      "tackling": 38,
+      "marking": 37,
+      "positioning": 47,
+      "vision": 58,
+      "decisions": 69,
+      "composure": 85,
+      "offBall": 93,
+      "discipline": 69,
+      "pace": 76,
+      "acceleration": 90,
+      "strength": 66,
+      "stamina": 71,
+      "agility": 69,
+      "jumping": 78,
+      "workRate": 71,
+      "aggression": 66,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "stamina": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      },
+      "growth": {
+        "S": 19,
+        "A": 33,
+        "B": 34,
+        "C": 14
+      },
+      "loyalty": {
+        "S": 20,
+        "A": 34,
+        "B": 33,
+        "C": 13
+      }
+    },
+    "style": "禁区抢点",
+    "cardProfile": {
+      "playerId": "cn-103",
+      "imageUrl": "/versus/player_profiles/webp/cn-103-1458c1fcdd9d.webp?v=1458c1fcdd9d",
+      "optimizedFileName": "cn-103-1458c1fcdd9d.webp",
+      "contentHash": "1458c1fcdd9d",
+      "sourceFileName": "郝海东.webp",
+      "pixelWidth": 762,
+      "pixelHeight": 900,
+      "xPercent": 58,
+      "yPercent": 45.142857142857146,
+      "widthPercent": 78.52470293933708
+    }
+  },
+  {
+    "id": "cn-104",
+    "name": "李铁",
+    "role": "DM",
+    "secondaryRole": null,
+    "club": "埃弗顿",
+    "overall": 79,
+    "grade": "C",
+    "attributes": {
+      "passing": 78,
+      "firstTouch": 72,
+      "dribbling": 57,
+      "crossing": 57,
+      "finishing": 40,
+      "longShots": 48,
+      "heading": 66,
+      "setPieces": 57,
+      "tackling": 88,
+      "marking": 81,
+      "positioning": 83,
+      "vision": 74,
+      "decisions": 77,
+      "composure": 71,
+      "offBall": 56,
+      "discipline": 77,
+      "pace": 66,
+      "acceleration": 64,
+      "strength": 75,
+      "stamina": 94,
+      "agility": 64,
+      "jumping": 64,
+      "workRate": 93,
+      "aggression": 75,
+      "goalkeeping": 10,
+      "reflexes": 13
+    },
+    "specialWeights": {
+      "injury": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      },
+      "stamina": {
+        "S": 33,
+        "A": 38,
+        "B": 22,
+        "C": 7
+      },
+      "growth": {
+        "S": 31,
+        "A": 36,
+        "B": 24,
+        "C": 9
+      },
+      "loyalty": {
+        "S": 32,
+        "A": 37,
+        "B": 23,
+        "C": 8
+      }
+    },
+    "style": "中场扫荡",
+    "cardProfile": {
+      "playerId": "cn-104",
+      "imageUrl": "/versus/player_profiles/webp/cn-104-cd7a4add9a85.webp?v=cd7a4add9a85",
+      "optimizedFileName": "cn-104-cd7a4add9a85.webp",
+      "contentHash": "cd7a4add9a85",
+      "sourceFileName": "李铁.webp",
+      "pixelWidth": 497,
+      "pixelHeight": 542,
+      "xPercent": 53.8,
+      "yPercent": 51.2,
+      "widthPercent": 87.5
+    }
+  }
+]

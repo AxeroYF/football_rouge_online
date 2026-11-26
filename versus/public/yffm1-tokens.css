@@ -58,7 +58,9 @@
 }
 
 /* Light Theme Override (Tactical Daylight) */
-.theme-light {
+.theme-light,
+html[data-league-theme="light"] {
+  color-scheme: light;
   --yffm-bg-canvas: #F1F5F9;
   --yffm-bg-surface-1: #FFFFFF;
   --yffm-bg-surface-2: #F8FAFC;
@@ -67,7 +69,17 @@
   --yffm-text-primary: #0F172A;
   --yffm-text-secondary: #475569;
   --yffm-text-muted: #64748B;
-  --yffm-border-subtle: rgba(15, 23, 42, 0.1);
+  --yffm-brand-pitch: #059669;
+  --yffm-brand-pitch-hover: #047857;
+  --yffm-brand-pitch-tint: rgba(5, 150, 105, 0.12);
+  --yffm-comp-cup: #D97706;
+  --yffm-status-win: #16A34A;
+  --yffm-status-draw: #D97706;
+  --yffm-status-loss: #DC2626;
+  --yffm-border-subtle: rgba(15, 23, 42, 0.12);
+  --yffm-border-focus: rgba(5, 150, 105, 0.45);
+  --yffm-shadow-panel: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --yffm-shadow-modal: 0 12px 32px rgba(15, 23, 42, 0.16);
 }
 
 /* Mandatory Tabular Numerals for Scores, Standings, Prices, Timers */
@@ -78,9 +90,9 @@
 
 /* Accessibility: Reduced Motion Support */
 @media (prefers-reduced-motion: reduce) {
-  :where(:not(html[data-ui-motion="on"] .fusion-workspace *)),
-  :where(:not(html[data-ui-motion="on"] .fusion-workspace *))::before,
-  :where(:not(html[data-ui-motion="on"] .fusion-workspace *))::after {
+  :where(:not(html[data-ui-motion="on"] :is(.fusion-workspace,.league-enhancement.phase-scanning) *)),
+  :where(:not(html[data-ui-motion="on"] :is(.fusion-workspace,.league-enhancement.phase-scanning) *))::before,
+  :where(:not(html[data-ui-motion="on"] :is(.fusion-workspace,.league-enhancement.phase-scanning) *))::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;

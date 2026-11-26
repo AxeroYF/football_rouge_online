@@ -9,7 +9,7 @@ class Classes extends Set {
   toggle(name, enabled) { if (enabled) this.add(name); else this.delete(name); }
 }
 
-function fixture({reduced = true, stored = null, storageFails = false, central = false} = {}) {
+function fixture({reduced = true, stored = null, storageFails = false, size = 3, observe = false} = {}) {
   const media = new EventTarget();
   media.matches = reduced;
   const doc = new EventTarget();
@@ -29,7 +29,7 @@ function fixture({reduced = true, stored = null, storageFails = false, central =
     clearTimeout: id => timers.delete(id),
   };
   doc.defaultView = env;
-  const cards = Array.from({length:3}, (_, index) => {
+  const cards = Array.from({length:size}, (_, index) => {
     const button = {disabled:false, attributes:new Map(), setAttribute(key, value) { this.attributes.set(key, value); }, removeAttribute(key) { this.attributes.delete(key); }};
     const status = {textContent:'请选择'};
     const player = {id:`player-${index}`};
@@ -40,34 +40,36 @@ function fixture({reduced = true, stored = null, storageFails = false, central =
       querySelectorAll: () => [],
     };
   });
-  const select = {value:'system'}, status = {textContent:''};
+  const observed = new Set();
+  let intersect;
+  if (observe) env.IntersectionObserver = class {
+    constructor(callback) { intersect = card => callback([{target:card, isIntersecting:true}]); }
+    observe(card) { observed.add(card); }
+    unobserve(card) { observed.delete(card); }
+    disconnect() { observed.clear(); }
+  };
   const root = new EventTarget();
   Object.assign(root, {
     ownerDocument:doc, isConnected:true, classList:new Classes(), dataset:{},
     setAttribute() {},
-    querySelector: selector => selector === '[data-pack-opening-motion]' ? select : selector === '[data-pack-opening-motion-status]' ? status : null,
+    querySelector: selector => selector === '.inventory-choice-grid' ? {} : null,
     querySelectorAll: selector => selector.endsWith('.is-revealing') ? cards.filter(card => card.classList.has('is-revealing')) : cards,
   });
-  const settings = central ? createGameSettings(env) : null;
+  const settings = createGameSettings(env);
   const effects = createPackOpeningEffects(root, env, settings);
-  const change = value => {
-    const event = new Event('change');
-    Object.defineProperty(event, 'target', {value:{value, matches: selector => selector === '[data-pack-opening-motion]'}});
-    root.dispatchEvent(event);
-  };
+  const change = packMotion => settings.update({packMotion});
   const animate = async () => {
     await new Promise(resolve => setImmediate(resolve));
     for (const [id, callback] of [...frames]) { frames.delete(id); callback(); }
   };
-  return {root, media, doc, cards, effects, change, animate, frames, timers, storage, select, status, settings};
+  return {root, media, doc, cards, effects, change, animate, frames, timers, storage, intersect:card => intersect(card), observed, settings};
 }
 
-test('system preference explains reduced motion and leaves cards usable', () => {
+test('system preference respects reduced motion and leaves cards usable', () => {
   const f = fixture();
   f.effects.reveal();
   assert.equal(f.effects.motionPreference, 'system');
   assert.equal(f.root.dataset.packMotionActive, 'false');
-  assert.equal(f.status.textContent, '系统已关闭动画');
   assert.ok(f.cards.every(card => card.classList.has('is-revealed')));
   assert.equal(f.effects.select('0'), true);
   assert.ok(f.cards.every(card => card.button.disabled));
@@ -83,7 +85,6 @@ test('explicit on overrides reduced motion, starts card reveals and persists loc
   assert.equal(f.root.classList.has('is-motion-paused'), false);
   assert.ok(f.cards.every(card => card.classList.has('is-revealing')));
   assert.equal(f.storage.get('yffm1_pack_opening_motion_v1'), 'on');
-  assert.match(f.effects.motionControlMarkup(), /value="on" selected/);
   const next = fixture({stored:f.storage.get('yffm1_pack_opening_motion_v1')});
   assert.equal(next.root.dataset.packMotionActive, 'true');
   f.effects.destroy(); next.effects.destroy();
@@ -93,7 +94,6 @@ test('explicit off remains off when the system enables animations', () => {
   const f = fixture({reduced:false, stored:'off'});
   f.media.dispatchEvent(new Event('change'));
   assert.equal(f.root.dataset.packMotionActive, 'false');
-  assert.equal(f.status.textContent, '动画已关闭');
   f.change('system');
   assert.equal(f.root.dataset.packMotionActive, 'true');
   f.media.matches = true;
@@ -154,12 +154,11 @@ test('blocked storage, invalid stored values and destroyed scenes remain safe', 
   }
 });
 
-test('the unified settings and the opening shortcut stay in sync without leaking scene listeners', async () => {
-  const f = fixture({central:true});
+test('the opening scene tracks unified settings and releases its listener on teardown', async () => {
+  const f = fixture();
   f.effects.reveal();
   f.settings.update({packMotion:'on'});
   await f.animate();
-  assert.equal(f.select.value, 'on');
   assert.equal(f.root.dataset.packMotionActive, 'true');
   assert.ok(f.cards.every(card => card.classList.has('is-revealing')));
   f.change('off');
@@ -169,4 +168,21 @@ test('the unified settings and the opening shortcut stay in sync without leaking
   f.settings.update({packMotion:'on'});
   assert.equal(f.root.dataset.packMotionActive, 'false');
   f.settings.destroy();
+});
+
+test('offscreen candidates beyond the sixth flip when they enter the grid and stop observing after selection', async () => {
+  const f = fixture({size:20, reduced:false, observe:true});
+  f.effects.reveal();
+  await f.animate();
+  assert.equal(f.observed.size, 20);
+  f.intersect(f.cards[0]);
+  assert.ok(f.cards[0].classList.has('is-revealing'));
+  assert.ok(f.cards[16].classList.has('is-awaiting-reveal'));
+  f.intersect(f.cards[16]);
+  assert.ok(f.cards[16].classList.has('is-revealing'));
+  assert.equal(f.observed.has(f.cards[16]), false);
+  f.effects.select('16');
+  assert.equal(f.observed.size, 0);
+  assert.ok(f.cards.every(card => !card.classList.has('is-awaiting-reveal')));
+  f.effects.destroy();
 });

@@ -1,3 +1,7 @@
+export function matchesEnhancementMaterial(main, player) {
+  return !player.xPlayer && (main.xPlayer ? player.role === main.role : player.id === main.id);
+}
+
 // Both layouts use the same authoritative cards, controls and request handlers.
 export function modernEnhancementMarkup(classicMarkup, {result, pendingTrait, hint, skipped = false}, doc = document) {
   const template = doc.createElement('template');
@@ -15,6 +19,7 @@ export function modernEnhancementMarkup(classicMarkup, {result, pendingTrait, hi
     slot.querySelector(':scope > b')?.remove();
     if (slot.classList.contains('empty')) slot.innerHTML = `<button type="button" class="fusion-empty-pick" data-fusion-open-warehouse aria-label="${label}"><span aria-hidden="true">＋</span></button>`;
   }
+  source.querySelector('.enhancement-warehouse > header').remove();
   const html = selector => source.querySelector(selector).outerHTML;
   const hasResult = Boolean(result || pendingTrait);
   const outcome = result ? result.success ? 'success' : 'failure' : 'pending';

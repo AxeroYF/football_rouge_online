@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {scoreTeamTactics} from '../versus/v4-adapter/team-tactical-radar.js';
 import {buildV4TacticalOutlook} from '../versus/v4-adapter/tactical-outlook.js';
 
 test('diagnoses measured lanes, paired cover and goal-side recovery independently of instruction strength',()=>{
@@ -33,4 +34,33 @@ test('diagnoses measured lanes, paired cover and goal-side recovery independentl
 
   home[1].task=0;
   assert.equal(assess().overlap.status,'unobserved');
+});
+
+test('unobserved tactical characteristics have no score and preserve their denominators',()=>{
+  const axes=scoreTeamTactics(()=>({roster:[],tasks:[],frames:[]}));
+  assert.equal(axes.length,6);
+  assert.ok(axes.every(a=>a.value===null && a.criteria.every(c=>c.hits===0 && c.samples===0)));
+});
+
+test('radar evidence counts separate starts and weights each admitted start equally',()=>{
+  const point=(key,x,y)=>({key,x,y,active:true,target:{x,y}});
+  const pass={type:'pass',side:0,id:8,actor:'h',position:{x:27,y:34},time:0.4};
+  const receive={type:'receive',side:0,actor:'a',from:'h',decisionId:8,contact:{point:{x:32,y:34}},time:0.8};
+  function assess(count) {
+    let seen=0;
+    return scoreTeamTactics((scenario,trial)=>{
+      if(scenario!=='build' || ++seen>count) return {roster:[],frames:[]};
+      const players=[point('h',50,65),point('a',trial.y===18?40:0,65)];
+      const frames=Array.from({length:seen===1?30:3},(_,i)=>({time:i*0.4,owner:0,ball:{holder:'h'},players}));
+      const events=seen===1?[pass,receive]:seen===2?[pass,{...receive,decisionId:9}]:[pass,{type:'transition',side:1,time:0.6},receive];
+      return {roster:players.map(p=>({...p,side:0,role:'CM'})),tasks:[],frames,events};
+    }).find(a=>a.id==='build');
+  }
+  const one=assess(1), two=assess(2), three=assess(3);
+  assert.deepEqual([one.value,one.coverage,one.maturity],[null,1,'待观察']);
+  assert.deepEqual([two.coverage,two.maturity],[2,'初步观察']);
+  assert.deepEqual([three.coverage,three.maturity],[3,'随场景变化']);
+  assert.deepEqual(three.criteria.map(c=>c.percent),[33,0,33]);
+  assert.equal(three.value,22);
+  assert.deepEqual([three.outcome.hits,three.outcome.trials,three.outcome.example],[1,3,{name:'左路出球',time:0.8}]);
 });

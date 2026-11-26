@@ -21,6 +21,27 @@ function fixture(t,options={}) {
 }
 const read=(root,ref)=>JSON.parse(fs.readFileSync(path.join(root,ref),'utf8'));
 
+test('schema 2 inline V4 schedules migrate on a narrow save and remain recoverable',t=>{
+  const {root,store,state}=fixture(t);
+  store.save(state);
+  const manifest=structuredClone(store.manifest);
+  const core=read(root,manifest.shards.core);
+  const rounds={rounds:{first:{state:'completed'}}};
+  core.v4LocalLeagueRounds=rounds;
+  manifest.schemaVersion=2;
+  fs.writeFileSync(path.join(root,manifest.shards.core),JSON.stringify(core));
+  fs.writeFileSync(store.manifestPath,JSON.stringify(manifest));
+  const reader=new LeagueShardStore(root);
+  const tracked=createTrackedState(reader.load(),()=>{});
+  tracked.inbox.one.push({id:'after-upgrade'});
+  reader.save(tracked,{scopes:['inbox']});
+  assert.equal(reader.manifest.schemaVersion,3);
+  assert.equal(read(root,reader.manifest.shards.core).v4LocalLeagueRounds,undefined);
+  assert.deepEqual(new LeagueShardStore(root).load().v4LocalLeagueRounds,rounds);
+  const rollback=read(reader.backupDir,`before-storage-v3-${manifest.revision}.manifest.json`);
+  assert.deepEqual(reader.loadManifest(rollback).v4LocalLeagueRounds,rounds);
+});
+
 test('compressed league, finals and archive retain every field and finals never enter core',t=>{
   const {root,store,state,report}=fixture(t);store.save(state,{scopes:['core']});
   assert.equal(typeof Object.getOwnPropertyDescriptor(state.matches[0],'report').get,'function');
@@ -118,7 +139,7 @@ test('v1 reads, migration rollback and repeated compaction protect both report f
   manifest.shards.archives.entries[0].path=archivePlain;fs.writeFileSync(path.join(root,manifest.shards.archives.index),JSON.stringify({entries:manifest.shards.archives.entries}));
   delete manifest.shards.seasonFinal;manifest.schemaVersion=1;fs.writeFileSync(store.manifestPath,JSON.stringify(manifest));
   const reader=new LeagueShardStore(root),loaded=reader.load();assert.equal(reader.coldCache.reads,0);assert.equal(loaded.seasonFinalTournament.matches[0].report.score[1],1);
-  assert.equal(optimizeLeagueStorage(root,{apply:true,offline:true,expectedRevision:1}).verified,true);reader.load();assert.equal(reader.manifest.schemaVersion,2);
+  assert.equal(optimizeLeagueStorage(root,{apply:true,offline:true,expectedRevision:1}).verified,true);reader.load();assert.equal(reader.manifest.schemaVersion,3);
   const backups=fs.readdirSync(reader.backupDir);assert.equal(backups.some(n=>n.startsWith('before-storage-v2-')),true);
   const rollback=JSON.parse(fs.readFileSync(path.join(reader.backupDir,backups[0])));assert.equal(rollback.schemaVersion,1);
   assert.deepEqual(unwrapTracked(reader.loadManifest(rollback).matches[0].report),report);collectShardReferences(root,rollback);
@@ -147,7 +168,7 @@ test('offline migration is read-only by default and verifies complete data befor
   assert.throws(()=>optimizeLeagueStorage(root,{apply:true,expectedRevision:1}),/offline/);
   assert.throws(()=>optimizeLeagueStorage(root,{apply:true,offline:true,expectedRevision:9}),/expected-revision/);
   const result=optimizeLeagueStorage(root,{apply:true,offline:true,expectedRevision:1});
-  assert.equal(result.verified,true);assert.equal(result.schemaVersion,2);assert.ok(fs.existsSync(result.rollback));
+  assert.equal(result.verified,true);assert.equal(result.schemaVersion,3);assert.ok(fs.existsSync(result.rollback));
   assert.equal(fs.existsSync(path.join(root,'.storage-maintenance.lock')),false);
 });
 

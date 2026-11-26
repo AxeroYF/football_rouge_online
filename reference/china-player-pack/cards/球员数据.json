@@ -1,0 +1,7015 @@
+{
+  "stage": "design-draft",
+  "attributeBasis": "game-final",
+  "specialAttributeOrder": [
+    "injury",
+    "stamina",
+    "growth",
+    "loyalty"
+  ],
+  "attributeLabels": {
+    "passing": "传球",
+    "firstTouch": "停球",
+    "dribbling": "盘带",
+    "crossing": "传中",
+    "finishing": "射门",
+    "longShots": "远射",
+    "heading": "头球",
+    "setPieces": "定位球",
+    "tackling": "抢断",
+    "marking": "盯人",
+    "positioning": "站位",
+    "vision": "视野",
+    "decisions": "决策",
+    "composure": "冷静",
+    "offBall": "无球",
+    "discipline": "纪律",
+    "pace": "速度",
+    "acceleration": "加速",
+    "strength": "力量",
+    "stamina": "耐力",
+    "agility": "灵活",
+    "jumping": "弹跳",
+    "workRate": "投入",
+    "aggression": "侵略性",
+    "goalkeeping": "守门",
+    "reflexes": "反应"
+  },
+  "players": [
+    {
+      "id": "cn-003",
+      "rosterId": 3,
+      "cardSeries": "china",
+      "name": "范志毅",
+      "role": "CB",
+      "secondaryRole": "ST",
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 83,
+      "grade": "B",
+      "style": "争顶型双位置",
+      "attributes": {
+        "passing": 64,
+        "firstTouch": 62,
+        "dribbling": 54,
+        "crossing": 47,
+        "finishing": 76,
+        "longShots": 48,
+        "heading": 91,
+        "setPieces": 42,
+        "tackling": 84,
+        "marking": 84,
+        "positioning": 83,
+        "vision": 59,
+        "decisions": 73,
+        "composure": 70,
+        "offBall": 75,
+        "discipline": 58,
+        "pace": 74,
+        "acceleration": 66,
+        "strength": 90,
+        "stamina": 75,
+        "agility": 59,
+        "jumping": 86,
+        "workRate": 77,
+        "aggression": 88,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "strength"
+      ],
+      "weakness": "discipline",
+      "specialWeights": {
+        "injury": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "stamina": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        }
+      },
+      "card": "卡面/003-范志毅.webp",
+      "portrait": "card-art/003-范志毅.webp"
+    },
+    {
+      "id": "cn-004",
+      "rosterId": 4,
+      "cardSeries": "china",
+      "name": "孙继海",
+      "role": "RB",
+      "secondaryRole": "DM",
+      "club": "曼城",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 83,
+      "grade": "B",
+      "style": "往返边卫",
+      "attributes": {
+        "passing": 78,
+        "firstTouch": 67,
+        "dribbling": 68,
+        "crossing": 79,
+        "finishing": 48,
+        "longShots": 57,
+        "heading": 63,
+        "setPieces": 58,
+        "tackling": 85,
+        "marking": 84,
+        "positioning": 81,
+        "vision": 65,
+        "decisions": 82,
+        "composure": 67,
+        "offBall": 69,
+        "discipline": 70,
+        "pace": 90,
+        "acceleration": 83,
+        "strength": 75,
+        "stamina": 91,
+        "agility": 77,
+        "jumping": 66,
+        "workRate": 90,
+        "aggression": 75,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "stamina",
+        "workRate"
+      ],
+      "weakness": "heading",
+      "specialWeights": {
+        "injury": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "stamina": {
+          "S": 21,
+          "A": 35,
+          "B": 32,
+          "C": 12
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        }
+      },
+      "card": "卡面/004-孙继海.webp",
+      "portrait": "card-art/004-孙继海.webp"
+    },
+    {
+      "id": "cn-008",
+      "rosterId": 8,
+      "cardSeries": "china",
+      "name": "杨晨",
+      "role": "ST",
+      "secondaryRole": "LW",
+      "club": "法兰克福",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 80,
+      "grade": "B",
+      "style": "高速反击",
+      "attributes": {
+        "passing": 60,
+        "firstTouch": 69,
+        "dribbling": 70,
+        "crossing": 55,
+        "finishing": 82,
+        "longShots": 58,
+        "heading": 76,
+        "setPieces": 56,
+        "tackling": 37,
+        "marking": 36,
+        "positioning": 46,
+        "vision": 57,
+        "decisions": 68,
+        "composure": 75,
+        "offBall": 84,
+        "discipline": 68,
+        "pace": 89,
+        "acceleration": 91,
+        "strength": 79,
+        "stamina": 70,
+        "agility": 68,
+        "jumping": 77,
+        "workRate": 70,
+        "aggression": 65,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "pace"
+      ],
+      "weakness": "firstTouch",
+      "specialWeights": {
+        "injury": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "stamina": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        }
+      },
+      "card": "卡面/008-杨晨.webp",
+      "portrait": "card-art/008-杨晨.webp"
+    },
+    {
+      "id": "cn-009",
+      "rosterId": 9,
+      "cardSeries": "china",
+      "name": "邵佳一",
+      "role": "AM",
+      "secondaryRole": "LM",
+      "club": "科特布斯",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 79,
+      "grade": "C",
+      "style": "左脚定位球",
+      "attributes": {
+        "passing": 85,
+        "firstTouch": 80,
+        "dribbling": 80,
+        "crossing": 67,
+        "finishing": 68,
+        "longShots": 87,
+        "heading": 49,
+        "setPieces": 93,
+        "tackling": 43,
+        "marking": 43,
+        "positioning": 57,
+        "vision": 83,
+        "decisions": 78,
+        "composure": 77,
+        "offBall": 79,
+        "discipline": 69,
+        "pace": 61,
+        "acceleration": 58,
+        "strength": 57,
+        "stamina": 69,
+        "agility": 80,
+        "jumping": 55,
+        "workRate": 68,
+        "aggression": 56,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "setPieces",
+        "longShots"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/009-邵佳一.webp",
+      "portrait": "card-art/009-邵佳一.webp"
+    },
+    {
+      "id": "cn-010",
+      "rosterId": 10,
+      "cardSeries": "china",
+      "name": "宿茂臻",
+      "role": "ST",
+      "secondaryRole": null,
+      "club": "山东鲁能",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 80,
+      "grade": "B",
+      "style": "禁区空霸",
+      "attributes": {
+        "passing": 60,
+        "firstTouch": 75,
+        "dribbling": 65,
+        "crossing": 55,
+        "finishing": 88,
+        "longShots": 66,
+        "heading": 93,
+        "setPieces": 56,
+        "tackling": 37,
+        "marking": 36,
+        "positioning": 46,
+        "vision": 57,
+        "decisions": 68,
+        "composure": 89,
+        "offBall": 88,
+        "discipline": 68,
+        "pace": 70,
+        "acceleration": 75,
+        "strength": 88,
+        "stamina": 70,
+        "agility": 52,
+        "jumping": 89,
+        "workRate": 70,
+        "aggression": 65,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "jumping"
+      ],
+      "weakness": "agility",
+      "specialWeights": {
+        "injury": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "stamina": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 21,
+          "A": 35,
+          "B": 32,
+          "C": 12
+        }
+      },
+      "card": "卡面/010-宿茂臻.webp",
+      "portrait": "card-art/010-宿茂臻.webp"
+    },
+    {
+      "id": "cn-011",
+      "rosterId": 11,
+      "cardSeries": "china",
+      "name": "李玮锋",
+      "role": "CB",
+      "secondaryRole": null,
+      "club": "深圳健力宝",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 80,
+      "grade": "B",
+      "style": "正面防空",
+      "attributes": {
+        "passing": 63,
+        "firstTouch": 61,
+        "dribbling": 47,
+        "crossing": 46,
+        "finishing": 40,
+        "longShots": 47,
+        "heading": 89,
+        "setPieces": 41,
+        "tackling": 86,
+        "marking": 80,
+        "positioning": 79,
+        "vision": 58,
+        "decisions": 72,
+        "composure": 69,
+        "offBall": 46,
+        "discipline": 48,
+        "pace": 67,
+        "acceleration": 65,
+        "strength": 88,
+        "stamina": 74,
+        "agility": 58,
+        "jumping": 85,
+        "workRate": 76,
+        "aggression": 91,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "aggression",
+        "heading"
+      ],
+      "weakness": "discipline",
+      "specialWeights": {
+        "injury": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "stamina": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        }
+      },
+      "card": "卡面/011-李玮锋.webp",
+      "portrait": "card-art/011-李玮锋.webp"
+    },
+    {
+      "id": "cn-012",
+      "rosterId": 12,
+      "cardSeries": "china",
+      "name": "吴承瑛",
+      "role": "LB",
+      "secondaryRole": "LM",
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 78,
+      "grade": "C",
+      "style": "强侧套边",
+      "attributes": {
+        "passing": 66,
+        "firstTouch": 64,
+        "dribbling": 65,
+        "crossing": 81,
+        "finishing": 46,
+        "longShots": 54,
+        "heading": 56,
+        "setPieces": 55,
+        "tackling": 82,
+        "marking": 78,
+        "positioning": 77,
+        "vision": 62,
+        "decisions": 66,
+        "composure": 64,
+        "offBall": 66,
+        "discipline": 67,
+        "pace": 87,
+        "acceleration": 85,
+        "strength": 66,
+        "stamina": 91,
+        "agility": 74,
+        "jumping": 63,
+        "workRate": 89,
+        "aggression": 72,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "stamina",
+        "workRate"
+      ],
+      "weakness": "heading",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/012-吴承瑛.webp",
+      "portrait": "card-art/012-吴承瑛.webp"
+    },
+    {
+      "id": "cn-013",
+      "rosterId": 13,
+      "cardSeries": "china",
+      "name": "蒿俊闵",
+      "role": "RM",
+      "secondaryRole": "DM",
+      "club": "沙尔克04",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 79,
+      "grade": "C",
+      "style": "接应调度",
+      "attributes": {
+        "passing": 85,
+        "firstTouch": 88,
+        "dribbling": 77,
+        "crossing": 89,
+        "finishing": 64,
+        "longShots": 67,
+        "heading": 51,
+        "setPieces": 67,
+        "tackling": 57,
+        "marking": 53,
+        "positioning": 61,
+        "vision": 73,
+        "decisions": 70,
+        "composure": 83,
+        "offBall": 74,
+        "discipline": 68,
+        "pace": 80,
+        "acceleration": 82,
+        "strength": 56,
+        "stamina": 79,
+        "agility": 78,
+        "jumping": 54,
+        "workRate": 76,
+        "aggression": 59,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "crossing",
+        "firstTouch"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/013-蒿俊闵.webp",
+      "portrait": "card-art/013-蒿俊闵.webp"
+    },
+    {
+      "id": "cn-014",
+      "rosterId": 14,
+      "cardSeries": "china",
+      "name": "冯潇霆",
+      "role": "CB",
+      "secondaryRole": null,
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 78,
+      "grade": "C",
+      "style": "出球中卫",
+      "attributes": {
+        "passing": 82,
+        "firstTouch": 59,
+        "dribbling": 45,
+        "crossing": 44,
+        "finishing": 38,
+        "longShots": 45,
+        "heading": 79,
+        "setPieces": 39,
+        "tackling": 78,
+        "marking": 80,
+        "positioning": 85,
+        "vision": 56,
+        "decisions": 83,
+        "composure": 67,
+        "offBall": 44,
+        "discipline": 69,
+        "pace": 68,
+        "acceleration": 58,
+        "strength": 79,
+        "stamina": 72,
+        "agility": 56,
+        "jumping": 75,
+        "workRate": 74,
+        "aggression": 61,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "positioning",
+        "decisions"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/014-冯潇霆.webp",
+      "portrait": "card-art/014-冯潇霆.webp"
+    },
+    {
+      "id": "cn-019",
+      "rosterId": 19,
+      "cardSeries": "china",
+      "name": "马明宇",
+      "role": "LM",
+      "secondaryRole": "AM",
+      "club": "四川全兴",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 77,
+      "grade": "C",
+      "style": "斜长传调度",
+      "attributes": {
+        "passing": 84,
+        "firstTouch": 67,
+        "dribbling": 76,
+        "crossing": 78,
+        "finishing": 64,
+        "longShots": 89,
+        "heading": 50,
+        "setPieces": 66,
+        "tackling": 56,
+        "marking": 53,
+        "positioning": 60,
+        "vision": 83,
+        "decisions": 80,
+        "composure": 68,
+        "offBall": 73,
+        "discipline": 67,
+        "pace": 79,
+        "acceleration": 59,
+        "strength": 57,
+        "stamina": 71,
+        "agility": 77,
+        "jumping": 53,
+        "workRate": 75,
+        "aggression": 58,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "longShots",
+        "passing"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        }
+      },
+      "card": "卡面/019-马明宇.webp",
+      "portrait": "card-art/019-马明宇.webp"
+    },
+    {
+      "id": "cn-020",
+      "rosterId": 20,
+      "cardSeries": "china",
+      "name": "黎兵",
+      "role": "ST",
+      "secondaryRole": "CB",
+      "club": "四川全兴",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 77,
+      "grade": "C",
+      "style": "锋卫争顶",
+      "attributes": {
+        "passing": 58,
+        "firstTouch": 73,
+        "dribbling": 62,
+        "crossing": 53,
+        "finishing": 81,
+        "longShots": 64,
+        "heading": 91,
+        "setPieces": 54,
+        "tackling": 70,
+        "marking": 72,
+        "positioning": 44,
+        "vision": 55,
+        "decisions": 66,
+        "composure": 78,
+        "offBall": 87,
+        "discipline": 66,
+        "pace": 77,
+        "acceleration": 73,
+        "strength": 86,
+        "stamina": 68,
+        "agility": 66,
+        "jumping": 86,
+        "workRate": 68,
+        "aggression": 63,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "jumping"
+      ],
+      "weakness": "dribbling",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/020-黎兵.webp",
+      "portrait": "card-art/020-黎兵.webp"
+    },
+    {
+      "id": "cn-023",
+      "rosterId": 23,
+      "cardSeries": "china",
+      "name": "谢晖",
+      "role": "ST",
+      "secondaryRole": null,
+      "club": "亚琛",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 77,
+      "grade": "C",
+      "style": "后点终结",
+      "attributes": {
+        "passing": 58,
+        "firstTouch": 73,
+        "dribbling": 64,
+        "crossing": 53,
+        "finishing": 83,
+        "longShots": 52,
+        "heading": 88,
+        "setPieces": 54,
+        "tackling": 35,
+        "marking": 34,
+        "positioning": 44,
+        "vision": 55,
+        "decisions": 66,
+        "composure": 75,
+        "offBall": 88,
+        "discipline": 66,
+        "pace": 75,
+        "acceleration": 73,
+        "strength": 76,
+        "stamina": 68,
+        "agility": 66,
+        "jumping": 82,
+        "workRate": 68,
+        "aggression": 63,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "offBall"
+      ],
+      "weakness": "longShots",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/023-谢晖.webp",
+      "portrait": "card-art/023-谢晖.webp"
+    },
+    {
+      "id": "cn-024",
+      "rosterId": 24,
+      "cardSeries": "china",
+      "name": "祁宏",
+      "role": "AM",
+      "secondaryRole": "ST",
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 77,
+      "grade": "C",
+      "style": "后插影锋",
+      "attributes": {
+        "passing": 79,
+        "firstTouch": 81,
+        "dribbling": 79,
+        "crossing": 66,
+        "finishing": 84,
+        "longShots": 74,
+        "heading": 76,
+        "setPieces": 70,
+        "tackling": 45,
+        "marking": 42,
+        "positioning": 56,
+        "vision": 81,
+        "decisions": 76,
+        "composure": 76,
+        "offBall": 91,
+        "discipline": 68,
+        "pace": 69,
+        "acceleration": 75,
+        "strength": 58,
+        "stamina": 68,
+        "agility": 79,
+        "jumping": 54,
+        "workRate": 67,
+        "aggression": 55,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "offBall",
+        "finishing"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/024-祁宏.webp",
+      "portrait": "card-art/024-祁宏.webp"
+    },
+    {
+      "id": "cn-025",
+      "rosterId": 25,
+      "cardSeries": "china",
+      "name": "肇俊哲",
+      "role": "DM",
+      "secondaryRole": "AM",
+      "club": "辽足",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 76,
+      "grade": "C",
+      "style": "后腰远射",
+      "attributes": {
+        "passing": 76,
+        "firstTouch": 70,
+        "dribbling": 58,
+        "crossing": 55,
+        "finishing": 49,
+        "longShots": 86,
+        "heading": 64,
+        "setPieces": 55,
+        "tackling": 81,
+        "marking": 74,
+        "positioning": 76,
+        "vision": 72,
+        "decisions": 74,
+        "composure": 69,
+        "offBall": 54,
+        "discipline": 75,
+        "pace": 64,
+        "acceleration": 64,
+        "strength": 73,
+        "stamina": 88,
+        "agility": 62,
+        "jumping": 62,
+        "workRate": 93,
+        "aggression": 73,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "workRate",
+        "stamina"
+      ],
+      "weakness": "dribbling",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        }
+      },
+      "card": "卡面/025-肇俊哲.webp",
+      "portrait": "card-art/025-肇俊哲.webp"
+    },
+    {
+      "id": "cn-026",
+      "rosterId": 26,
+      "cardSeries": "china",
+      "name": "曲波",
+      "role": "RW",
+      "secondaryRole": "ST",
+      "club": "青岛中能",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 76,
+      "grade": "C",
+      "style": "纵向冲刺",
+      "attributes": {
+        "passing": 64,
+        "firstTouch": 73,
+        "dribbling": 70,
+        "crossing": 71,
+        "finishing": 74,
+        "longShots": 65,
+        "heading": 49,
+        "setPieces": 56,
+        "tackling": 36,
+        "marking": 34,
+        "positioning": 46,
+        "vision": 64,
+        "decisions": 63,
+        "composure": 65,
+        "offBall": 79,
+        "discipline": 64,
+        "pace": 92,
+        "acceleration": 94,
+        "strength": 56,
+        "stamina": 70,
+        "agility": 79,
+        "jumping": 54,
+        "workRate": 68,
+        "aggression": 56,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "pace"
+      ],
+      "weakness": "composure",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/026-曲波.webp",
+      "portrait": "card-art/026-曲波.webp"
+    },
+    {
+      "id": "cn-027",
+      "rosterId": 27,
+      "cardSeries": "china",
+      "name": "杜威",
+      "role": "CB",
+      "secondaryRole": null,
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 76,
+      "grade": "C",
+      "style": "定位球争顶",
+      "attributes": {
+        "passing": 60,
+        "firstTouch": 58,
+        "dribbling": 44,
+        "crossing": 43,
+        "finishing": 37,
+        "longShots": 44,
+        "heading": 90,
+        "setPieces": 38,
+        "tackling": 78,
+        "marking": 81,
+        "positioning": 77,
+        "vision": 55,
+        "decisions": 69,
+        "composure": 66,
+        "offBall": 43,
+        "discipline": 68,
+        "pace": 62,
+        "acceleration": 62,
+        "strength": 82,
+        "stamina": 71,
+        "agility": 50,
+        "jumping": 87,
+        "workRate": 73,
+        "aggression": 76,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "jumping"
+      ],
+      "weakness": "agility",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/027-杜威.webp",
+      "portrait": "card-art/027-杜威.webp"
+    },
+    {
+      "id": "cn-028",
+      "rosterId": 28,
+      "cardSeries": "china",
+      "name": "区楚良",
+      "role": "GK",
+      "secondaryRole": null,
+      "club": "广东宏远",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 78,
+      "grade": "C",
+      "style": "近身扑救",
+      "attributes": {
+        "passing": 55,
+        "firstTouch": 48,
+        "dribbling": 34,
+        "crossing": 25,
+        "finishing": 20,
+        "longShots": 25,
+        "heading": 37,
+        "setPieces": 44,
+        "tackling": 32,
+        "marking": 27,
+        "positioning": 74,
+        "vision": 50,
+        "decisions": 69,
+        "composure": 72,
+        "offBall": 25,
+        "discipline": 74,
+        "pace": 46,
+        "acceleration": 77,
+        "strength": 56,
+        "stamina": 61,
+        "agility": 90,
+        "jumping": 74,
+        "workRate": 70,
+        "aggression": 52,
+        "goalkeeping": 74,
+        "reflexes": 92
+      },
+      "strengths": [
+        "reflexes",
+        "agility"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/028-区楚良.webp",
+      "portrait": "card-art/028-区楚良.webp"
+    },
+    {
+      "id": "cn-029",
+      "rosterId": 29,
+      "cardSeries": "china",
+      "name": "陈涛",
+      "role": "AM",
+      "secondaryRole": "LM",
+      "club": "沈阳金德",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 76,
+      "grade": "C",
+      "style": "盘带直塞",
+      "attributes": {
+        "passing": 76,
+        "firstTouch": 84,
+        "dribbling": 88,
+        "crossing": 65,
+        "finishing": 66,
+        "longShots": 73,
+        "heading": 47,
+        "setPieces": 87,
+        "tackling": 42,
+        "marking": 40,
+        "positioning": 55,
+        "vision": 85,
+        "decisions": 73,
+        "composure": 75,
+        "offBall": 77,
+        "discipline": 67,
+        "pace": 68,
+        "acceleration": 74,
+        "strength": 55,
+        "stamina": 62,
+        "agility": 78,
+        "jumping": 53,
+        "workRate": 66,
+        "aggression": 54,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "dribbling",
+        "setPieces"
+      ],
+      "weakness": "stamina",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        }
+      },
+      "card": "卡面/029-陈涛.webp",
+      "portrait": "card-art/029-陈涛.webp"
+    },
+    {
+      "id": "cn-030",
+      "rosterId": 30,
+      "cardSeries": "china",
+      "name": "郜林",
+      "role": "ST",
+      "secondaryRole": "LW",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 78,
+      "grade": "C",
+      "style": "背身做球",
+      "attributes": {
+        "passing": 84,
+        "firstTouch": 88,
+        "dribbling": 74,
+        "crossing": 53,
+        "finishing": 72,
+        "longShots": 60,
+        "heading": 82,
+        "setPieces": 54,
+        "tackling": 35,
+        "marking": 34,
+        "positioning": 44,
+        "vision": 55,
+        "decisions": 66,
+        "composure": 79,
+        "offBall": 87,
+        "discipline": 66,
+        "pace": 78,
+        "acceleration": 73,
+        "strength": 83,
+        "stamina": 68,
+        "agility": 66,
+        "jumping": 75,
+        "workRate": 68,
+        "aggression": 63,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "firstTouch",
+        "passing"
+      ],
+      "weakness": "longShots",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/030-郜林.webp",
+      "portrait": "card-art/030-郜林.webp"
+    },
+    {
+      "id": "cn-031",
+      "rosterId": 31,
+      "cardSeries": "china",
+      "name": "董方卓",
+      "role": "ST",
+      "secondaryRole": "RW",
+      "club": "曼联",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 72,
+      "grade": "C",
+      "style": "冲刺对抗",
+      "attributes": {
+        "passing": 55,
+        "firstTouch": 70,
+        "dribbling": 70,
+        "crossing": 50,
+        "finishing": 82,
+        "longShots": 61,
+        "heading": 71,
+        "setPieces": 51,
+        "tackling": 32,
+        "marking": 31,
+        "positioning": 41,
+        "vision": 52,
+        "decisions": 63,
+        "composure": 50,
+        "offBall": 68,
+        "discipline": 48,
+        "pace": 90,
+        "acceleration": 90,
+        "strength": 85,
+        "stamina": 65,
+        "agility": 63,
+        "jumping": 81,
+        "workRate": 65,
+        "aggression": 60,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "pace",
+        "acceleration"
+      ],
+      "weakness": "composure",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        }
+      },
+      "card": "卡面/031-董方卓.webp",
+      "portrait": "card-art/031-董方卓.webp"
+    },
+    {
+      "id": "cn-032",
+      "rosterId": 32,
+      "cardSeries": "china",
+      "name": "周海滨",
+      "role": "DM",
+      "secondaryRole": "AM",
+      "club": "山东鲁能",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 75,
+      "grade": "C",
+      "style": "后排跟进",
+      "attributes": {
+        "passing": 75,
+        "firstTouch": 70,
+        "dribbling": 62,
+        "crossing": 55,
+        "finishing": 49,
+        "longShots": 83,
+        "heading": 64,
+        "setPieces": 55,
+        "tackling": 77,
+        "marking": 74,
+        "positioning": 76,
+        "vision": 71,
+        "decisions": 74,
+        "composure": 69,
+        "offBall": 84,
+        "discipline": 75,
+        "pace": 64,
+        "acceleration": 59,
+        "strength": 73,
+        "stamina": 85,
+        "agility": 62,
+        "jumping": 62,
+        "workRate": 81,
+        "aggression": 73,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "stamina",
+        "offBall"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/032-周海滨.webp",
+      "portrait": "card-art/032-周海滨.webp"
+    },
+    {
+      "id": "cn-033",
+      "rosterId": 33,
+      "cardSeries": "china",
+      "name": "赵旭日",
+      "role": "DM",
+      "secondaryRole": null,
+      "club": "大连实德",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 75,
+      "grade": "C",
+      "style": "拦截后远射",
+      "attributes": {
+        "passing": 78,
+        "firstTouch": 66,
+        "dribbling": 62,
+        "crossing": 55,
+        "finishing": 49,
+        "longShots": 91,
+        "heading": 64,
+        "setPieces": 55,
+        "tackling": 85,
+        "marking": 74,
+        "positioning": 76,
+        "vision": 74,
+        "decisions": 76,
+        "composure": 69,
+        "offBall": 54,
+        "discipline": 75,
+        "pace": 64,
+        "acceleration": 62,
+        "strength": 86,
+        "stamina": 81,
+        "agility": 54,
+        "jumping": 62,
+        "workRate": 79,
+        "aggression": 88,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "longShots",
+        "aggression"
+      ],
+      "weakness": "agility",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/033-赵旭日.webp",
+      "portrait": "card-art/033-赵旭日.webp"
+    },
+    {
+      "id": "cn-034",
+      "rosterId": 34,
+      "cardSeries": "china",
+      "name": "于海",
+      "role": "LM",
+      "secondaryRole": "LB",
+      "club": "贵州人和",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 75,
+      "grade": "C",
+      "style": "回防边前卫",
+      "attributes": {
+        "passing": 75,
+        "firstTouch": 68,
+        "dribbling": 75,
+        "crossing": 77,
+        "finishing": 61,
+        "longShots": 65,
+        "heading": 49,
+        "setPieces": 65,
+        "tackling": 78,
+        "marking": 74,
+        "positioning": 59,
+        "vision": 73,
+        "decisions": 71,
+        "composure": 67,
+        "offBall": 72,
+        "discipline": 66,
+        "pace": 78,
+        "acceleration": 80,
+        "strength": 56,
+        "stamina": 88,
+        "agility": 76,
+        "jumping": 52,
+        "workRate": 90,
+        "aggression": 57,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "workRate",
+        "stamina"
+      ],
+      "weakness": "finishing",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/034-于海.webp",
+      "portrait": "card-art/034-于海.webp"
+    },
+    {
+      "id": "cn-035",
+      "rosterId": 35,
+      "cardSeries": "china",
+      "name": "朱挺",
+      "role": "RB",
+      "secondaryRole": "ST",
+      "club": "大连实德",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 72,
+      "grade": "C",
+      "style": "纵向冲击",
+      "attributes": {
+        "passing": 63,
+        "firstTouch": 61,
+        "dribbling": 62,
+        "crossing": 73,
+        "finishing": 70,
+        "longShots": 51,
+        "heading": 57,
+        "setPieces": 41,
+        "tackling": 75,
+        "marking": 71,
+        "positioning": 70,
+        "vision": 53,
+        "decisions": 63,
+        "composure": 61,
+        "offBall": 74,
+        "discipline": 64,
+        "pace": 80,
+        "acceleration": 82,
+        "strength": 64,
+        "stamina": 89,
+        "agility": 71,
+        "jumping": 60,
+        "workRate": 88,
+        "aggression": 69,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "stamina",
+        "workRate"
+      ],
+      "weakness": "vision",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/035-朱挺.webp",
+      "portrait": "card-art/035-朱挺.webp"
+    },
+    {
+      "id": "cn-036",
+      "rosterId": 36,
+      "cardSeries": "china",
+      "name": "郑智",
+      "role": "DM",
+      "secondaryRole": "AM",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 83,
+      "grade": "B",
+      "style": "中场节拍器",
+      "attributes": {
+        "passing": 87,
+        "firstTouch": 73,
+        "dribbling": 66,
+        "crossing": 59,
+        "finishing": 53,
+        "longShots": 63,
+        "heading": 68,
+        "setPieces": 59,
+        "tackling": 83,
+        "marking": 78,
+        "positioning": 84,
+        "vision": 83,
+        "decisions": 90,
+        "composure": 89,
+        "offBall": 79,
+        "discipline": 79,
+        "pace": 68,
+        "acceleration": 66,
+        "strength": 77,
+        "stamina": 82,
+        "agility": 66,
+        "jumping": 66,
+        "workRate": 83,
+        "aggression": 77,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "decisions",
+        "composure"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 21,
+          "A": 35,
+          "B": 32,
+          "C": 12
+        },
+        "stamina": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 21,
+          "A": 35,
+          "B": 32,
+          "C": 12
+        }
+      },
+      "card": "卡面/036-郑智.webp",
+      "portrait": "card-art/036-郑智.webp"
+    },
+    {
+      "id": "cn-037",
+      "rosterId": 37,
+      "cardSeries": "china",
+      "name": "武磊",
+      "role": "RW",
+      "secondaryRole": "ST",
+      "club": "上海海港",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 82,
+      "grade": "B",
+      "style": "反越位斜插",
+      "attributes": {
+        "passing": 68,
+        "firstTouch": 77,
+        "dribbling": 78,
+        "crossing": 75,
+        "finishing": 80,
+        "longShots": 69,
+        "heading": 61,
+        "setPieces": 60,
+        "tackling": 40,
+        "marking": 38,
+        "positioning": 50,
+        "vision": 68,
+        "decisions": 67,
+        "composure": 68,
+        "offBall": 94,
+        "discipline": 68,
+        "pace": 90,
+        "acceleration": 91,
+        "strength": 56,
+        "stamina": 74,
+        "agility": 83,
+        "jumping": 58,
+        "workRate": 72,
+        "aggression": 60,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "offBall",
+        "acceleration"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "stamina": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "growth": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "loyalty": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        }
+      },
+      "card": "卡面/037-武磊.webp",
+      "portrait": "card-art/037-武磊.webp"
+    },
+    {
+      "id": "cn-038",
+      "rosterId": 38,
+      "cardSeries": "china",
+      "name": "张琳芃",
+      "role": "RB",
+      "secondaryRole": "CB",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 80,
+      "grade": "B",
+      "style": "强力边后卫",
+      "attributes": {
+        "passing": 68,
+        "firstTouch": 66,
+        "dribbling": 67,
+        "crossing": 78,
+        "finishing": 48,
+        "longShots": 56,
+        "heading": 82,
+        "setPieces": 57,
+        "tackling": 84,
+        "marking": 72,
+        "positioning": 71,
+        "vision": 58,
+        "decisions": 68,
+        "composure": 66,
+        "offBall": 68,
+        "discipline": 56,
+        "pace": 85,
+        "acceleration": 82,
+        "strength": 88,
+        "stamina": 82,
+        "agility": 76,
+        "jumping": 65,
+        "workRate": 81,
+        "aggression": 74,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "strength",
+        "pace"
+      ],
+      "weakness": "discipline",
+      "specialWeights": {
+        "injury": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "stamina": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        }
+      },
+      "card": "卡面/038-张琳芃.webp",
+      "portrait": "card-art/038-张琳芃.webp"
+    },
+    {
+      "id": "cn-039",
+      "rosterId": 39,
+      "cardSeries": "china",
+      "name": "曾诚",
+      "role": "GK",
+      "secondaryRole": null,
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 78,
+      "grade": "C",
+      "style": "小禁区站位",
+      "attributes": {
+        "passing": 47,
+        "firstTouch": 48,
+        "dribbling": 34,
+        "crossing": 25,
+        "finishing": 20,
+        "longShots": 25,
+        "heading": 37,
+        "setPieces": 44,
+        "tackling": 32,
+        "marking": 27,
+        "positioning": 86,
+        "vision": 50,
+        "decisions": 69,
+        "composure": 79,
+        "offBall": 25,
+        "discipline": 74,
+        "pace": 46,
+        "acceleration": 44,
+        "strength": 72,
+        "stamina": 61,
+        "agility": 78,
+        "jumping": 79,
+        "workRate": 70,
+        "aggression": 52,
+        "goalkeeping": 83,
+        "reflexes": 64
+      },
+      "strengths": [
+        "positioning",
+        "goalkeeping"
+      ],
+      "weakness": "passing",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/039-曾诚.webp",
+      "portrait": "card-art/039-曾诚.webp"
+    },
+    {
+      "id": "cn-040",
+      "rosterId": 40,
+      "cardSeries": "china",
+      "name": "王大雷",
+      "role": "GK",
+      "secondaryRole": null,
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 79,
+      "grade": "C",
+      "style": "快发反击",
+      "attributes": {
+        "passing": 83,
+        "firstTouch": 49,
+        "dribbling": 35,
+        "crossing": 26,
+        "finishing": 21,
+        "longShots": 26,
+        "heading": 38,
+        "setPieces": 45,
+        "tackling": 33,
+        "marking": 28,
+        "positioning": 80,
+        "vision": 81,
+        "decisions": 70,
+        "composure": 65,
+        "offBall": 26,
+        "discipline": 56,
+        "pace": 47,
+        "acceleration": 54,
+        "strength": 80,
+        "stamina": 62,
+        "agility": 79,
+        "jumping": 80,
+        "workRate": 71,
+        "aggression": 53,
+        "goalkeeping": 81,
+        "reflexes": 90
+      },
+      "strengths": [
+        "reflexes",
+        "passing"
+      ],
+      "weakness": "composure",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        }
+      },
+      "card": "卡面/040-王大雷.webp",
+      "portrait": "card-art/040-王大雷.webp"
+    },
+    {
+      "id": "cn-041",
+      "rosterId": 41,
+      "cardSeries": "china",
+      "name": "吴曦",
+      "role": "AM",
+      "secondaryRole": "DM",
+      "club": "江苏苏宁",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 78,
+      "grade": "C",
+      "style": "禁区后插",
+      "attributes": {
+        "passing": 73,
+        "firstTouch": 74,
+        "dribbling": 68,
+        "crossing": 66,
+        "finishing": 81,
+        "longShots": 74,
+        "heading": 48,
+        "setPieces": 55,
+        "tackling": 43,
+        "marking": 42,
+        "positioning": 56,
+        "vision": 75,
+        "decisions": 80,
+        "composure": 76,
+        "offBall": 88,
+        "discipline": 68,
+        "pace": 69,
+        "acceleration": 75,
+        "strength": 56,
+        "stamina": 88,
+        "agility": 79,
+        "jumping": 54,
+        "workRate": 86,
+        "aggression": 55,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "offBall",
+        "stamina"
+      ],
+      "weakness": "dribbling",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/041-吴曦.webp",
+      "portrait": "card-art/041-吴曦.webp"
+    },
+    {
+      "id": "cn-042",
+      "rosterId": 42,
+      "cardSeries": "china",
+      "name": "艾克森",
+      "role": "ST",
+      "secondaryRole": "LW",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 82,
+      "grade": "B",
+      "style": "背身强射",
+      "attributes": {
+        "passing": 61,
+        "firstTouch": 84,
+        "dribbling": 77,
+        "crossing": 56,
+        "finishing": 89,
+        "longShots": 85,
+        "heading": 82,
+        "setPieces": 57,
+        "tackling": 39,
+        "marking": 37,
+        "positioning": 47,
+        "vision": 58,
+        "decisions": 69,
+        "composure": 81,
+        "offBall": 90,
+        "discipline": 69,
+        "pace": 73,
+        "acceleration": 76,
+        "strength": 91,
+        "stamina": 71,
+        "agility": 69,
+        "jumping": 78,
+        "workRate": 71,
+        "aggression": 66,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "strength",
+        "finishing"
+      ],
+      "weakness": "agility",
+      "specialWeights": {
+        "injury": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "stamina": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        }
+      },
+      "card": "卡面/042-艾克森.webp",
+      "portrait": "card-art/042-艾克森.webp"
+    },
+    {
+      "id": "cn-043",
+      "rosterId": 43,
+      "cardSeries": "china",
+      "name": "蒋光太",
+      "role": "CB",
+      "secondaryRole": null,
+      "club": "上海海港",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 79,
+      "grade": "C",
+      "style": "回追单防",
+      "attributes": {
+        "passing": 57,
+        "firstTouch": 60,
+        "dribbling": 46,
+        "crossing": 45,
+        "finishing": 39,
+        "longShots": 46,
+        "heading": 80,
+        "setPieces": 40,
+        "tackling": 84,
+        "marking": 68,
+        "positioning": 68,
+        "vision": 53,
+        "decisions": 71,
+        "composure": 68,
+        "offBall": 45,
+        "discipline": 70,
+        "pace": 86,
+        "acceleration": 81,
+        "strength": 89,
+        "stamina": 73,
+        "agility": 57,
+        "jumping": 76,
+        "workRate": 75,
+        "aggression": 78,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "strength",
+        "pace"
+      ],
+      "weakness": "passing",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/043-蒋光太.webp",
+      "portrait": "card-art/043-蒋光太.webp"
+    },
+    {
+      "id": "cn-044",
+      "rosterId": 44,
+      "cardSeries": "china",
+      "name": "于汉超",
+      "role": "LW",
+      "secondaryRole": "RW",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 76,
+      "grade": "C",
+      "style": "换边突击",
+      "attributes": {
+        "passing": 64,
+        "firstTouch": 73,
+        "dribbling": 83,
+        "crossing": 71,
+        "finishing": 76,
+        "longShots": 65,
+        "heading": 50,
+        "setPieces": 56,
+        "tackling": 36,
+        "marking": 42,
+        "positioning": 46,
+        "vision": 64,
+        "decisions": 63,
+        "composure": 63,
+        "offBall": 84,
+        "discipline": 64,
+        "pace": 74,
+        "acceleration": 89,
+        "strength": 56,
+        "stamina": 66,
+        "agility": 79,
+        "jumping": 54,
+        "workRate": 68,
+        "aggression": 56,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "offBall"
+      ],
+      "weakness": "stamina",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/044-于汉超.webp",
+      "portrait": "card-art/044-于汉超.webp"
+    },
+    {
+      "id": "cn-045",
+      "rosterId": 45,
+      "cardSeries": "china",
+      "name": "黄博文",
+      "role": "DM",
+      "secondaryRole": "AM",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 76,
+      "grade": "C",
+      "style": "转移远射",
+      "attributes": {
+        "passing": 86,
+        "firstTouch": 66,
+        "dribbling": 62,
+        "crossing": 55,
+        "finishing": 49,
+        "longShots": 90,
+        "heading": 61,
+        "setPieces": 83,
+        "tackling": 77,
+        "marking": 74,
+        "positioning": 76,
+        "vision": 82,
+        "decisions": 70,
+        "composure": 69,
+        "offBall": 54,
+        "discipline": 75,
+        "pace": 64,
+        "acceleration": 58,
+        "strength": 73,
+        "stamina": 76,
+        "agility": 62,
+        "jumping": 62,
+        "workRate": 79,
+        "aggression": 73,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "longShots",
+        "passing"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/045-黄博文.webp",
+      "portrait": "card-art/045-黄博文.webp"
+    },
+    {
+      "id": "cn-046",
+      "rosterId": 46,
+      "cardSeries": "china",
+      "name": "孙祥",
+      "role": "LB",
+      "secondaryRole": "LM",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 77,
+      "grade": "C",
+      "style": "套边传中",
+      "attributes": {
+        "passing": 66,
+        "firstTouch": 64,
+        "dribbling": 65,
+        "crossing": 90,
+        "finishing": 55,
+        "longShots": 54,
+        "heading": 60,
+        "setPieces": 80,
+        "tackling": 80,
+        "marking": 77,
+        "positioning": 76,
+        "vision": 62,
+        "decisions": 80,
+        "composure": 64,
+        "offBall": 66,
+        "discipline": 67,
+        "pace": 85,
+        "acceleration": 80,
+        "strength": 67,
+        "stamina": 80,
+        "agility": 74,
+        "jumping": 63,
+        "workRate": 85,
+        "aggression": 72,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "crossing",
+        "workRate"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/046-孙祥.webp",
+      "portrait": "card-art/046-孙祥.webp"
+    },
+    {
+      "id": "cn-047",
+      "rosterId": 47,
+      "cardSeries": "china",
+      "name": "颜骏凌",
+      "role": "GK",
+      "secondaryRole": null,
+      "club": "上海海港",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 77,
+      "grade": "C",
+      "style": "稳健门线",
+      "attributes": {
+        "passing": 51,
+        "firstTouch": 48,
+        "dribbling": 34,
+        "crossing": 25,
+        "finishing": 20,
+        "longShots": 25,
+        "heading": 37,
+        "setPieces": 44,
+        "tackling": 32,
+        "marking": 27,
+        "positioning": 82,
+        "vision": 50,
+        "decisions": 69,
+        "composure": 68,
+        "offBall": 25,
+        "discipline": 74,
+        "pace": 46,
+        "acceleration": 45,
+        "strength": 72,
+        "stamina": 61,
+        "agility": 78,
+        "jumping": 84,
+        "workRate": 70,
+        "aggression": 52,
+        "goalkeeping": 85,
+        "reflexes": 73
+      },
+      "strengths": [
+        "goalkeeping",
+        "jumping"
+      ],
+      "weakness": "passing",
+      "specialWeights": {
+        "injury": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/047-颜骏凌.webp",
+      "portrait": "card-art/047-颜骏凌.webp"
+    },
+    {
+      "id": "cn-048",
+      "rosterId": 48,
+      "cardSeries": "china",
+      "name": "荣昊",
+      "role": "LB",
+      "secondaryRole": "RB",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 73,
+      "grade": "C",
+      "style": "双侧套上",
+      "attributes": {
+        "passing": 63,
+        "firstTouch": 61,
+        "dribbling": 62,
+        "crossing": 82,
+        "finishing": 43,
+        "longShots": 51,
+        "heading": 51,
+        "setPieces": 52,
+        "tackling": 77,
+        "marking": 74,
+        "positioning": 72,
+        "vision": 59,
+        "decisions": 63,
+        "composure": 61,
+        "offBall": 63,
+        "discipline": 64,
+        "pace": 83,
+        "acceleration": 85,
+        "strength": 59,
+        "stamina": 81,
+        "agility": 71,
+        "jumping": 60,
+        "workRate": 76,
+        "aggression": 69,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "pace"
+      ],
+      "weakness": "heading",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/048-荣昊.webp",
+      "portrait": "card-art/048-荣昊.webp"
+    },
+    {
+      "id": "cn-049",
+      "rosterId": 49,
+      "cardSeries": "china",
+      "name": "郑龙",
+      "role": "LM",
+      "secondaryRole": "AM",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 74,
+      "grade": "C",
+      "style": "左脚弧线",
+      "attributes": {
+        "passing": 73,
+        "firstTouch": 76,
+        "dribbling": 74,
+        "crossing": 82,
+        "finishing": 62,
+        "longShots": 82,
+        "heading": 46,
+        "setPieces": 88,
+        "tackling": 54,
+        "marking": 50,
+        "positioning": 58,
+        "vision": 72,
+        "decisions": 70,
+        "composure": 66,
+        "offBall": 71,
+        "discipline": 65,
+        "pace": 77,
+        "acceleration": 79,
+        "strength": 55,
+        "stamina": 79,
+        "agility": 80,
+        "jumping": 51,
+        "workRate": 73,
+        "aggression": 56,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "setPieces",
+        "longShots"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/049-郑龙.webp",
+      "portrait": "card-art/049-郑龙.webp"
+    },
+    {
+      "id": "cn-050",
+      "rosterId": 50,
+      "cardSeries": "china",
+      "name": "于大宝",
+      "role": "ST",
+      "secondaryRole": "CB",
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 75,
+      "grade": "C",
+      "style": "锋卫抢点",
+      "attributes": {
+        "passing": 57,
+        "firstTouch": 72,
+        "dribbling": 60,
+        "crossing": 52,
+        "finishing": 80,
+        "longShots": 63,
+        "heading": 86,
+        "setPieces": 53,
+        "tackling": 71,
+        "marking": 74,
+        "positioning": 76,
+        "vision": 54,
+        "decisions": 65,
+        "composure": 75,
+        "offBall": 85,
+        "discipline": 65,
+        "pace": 75,
+        "acceleration": 72,
+        "strength": 75,
+        "stamina": 67,
+        "agility": 65,
+        "jumping": 74,
+        "workRate": 67,
+        "aggression": 62,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "offBall"
+      ],
+      "weakness": "dribbling",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/050-于大宝.webp",
+      "portrait": "card-art/050-于大宝.webp"
+    },
+    {
+      "id": "cn-051",
+      "rosterId": 51,
+      "cardSeries": "china",
+      "name": "张稀哲",
+      "role": "AM",
+      "secondaryRole": "LM",
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 77,
+      "grade": "C",
+      "style": "中路直塞",
+      "attributes": {
+        "passing": 86,
+        "firstTouch": 78,
+        "dribbling": 79,
+        "crossing": 66,
+        "finishing": 67,
+        "longShots": 74,
+        "heading": 48,
+        "setPieces": 70,
+        "tackling": 44,
+        "marking": 42,
+        "positioning": 56,
+        "vision": 89,
+        "decisions": 73,
+        "composure": 76,
+        "offBall": 78,
+        "discipline": 68,
+        "pace": 69,
+        "acceleration": 75,
+        "strength": 50,
+        "stamina": 59,
+        "agility": 79,
+        "jumping": 54,
+        "workRate": 67,
+        "aggression": 55,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "vision",
+        "passing"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/051-张稀哲.webp",
+      "portrait": "card-art/051-张稀哲.webp"
+    },
+    {
+      "id": "cn-052",
+      "rosterId": 52,
+      "cardSeries": "china",
+      "name": "池忠国",
+      "role": "DM",
+      "secondaryRole": null,
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 74,
+      "grade": "C",
+      "style": "高位扫荡",
+      "attributes": {
+        "passing": 72,
+        "firstTouch": 68,
+        "dribbling": 61,
+        "crossing": 54,
+        "finishing": 48,
+        "longShots": 46,
+        "heading": 51,
+        "setPieces": 54,
+        "tackling": 86,
+        "marking": 73,
+        "positioning": 75,
+        "vision": 68,
+        "decisions": 72,
+        "composure": 68,
+        "offBall": 53,
+        "discipline": 74,
+        "pace": 63,
+        "acceleration": 61,
+        "strength": 72,
+        "stamina": 90,
+        "agility": 61,
+        "jumping": 61,
+        "workRate": 92,
+        "aggression": 83,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "workRate",
+        "stamina"
+      ],
+      "weakness": "heading",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/052-池忠国.webp",
+      "portrait": "card-art/052-池忠国.webp"
+    },
+    {
+      "id": "cn-053",
+      "rosterId": 53,
+      "cardSeries": "china",
+      "name": "姜至鹏",
+      "role": "LB",
+      "secondaryRole": "LM",
+      "club": "广州富力",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 75,
+      "grade": "C",
+      "style": "左路传中",
+      "attributes": {
+        "passing": 65,
+        "firstTouch": 63,
+        "dribbling": 64,
+        "crossing": 91,
+        "finishing": 45,
+        "longShots": 53,
+        "heading": 59,
+        "setPieces": 79,
+        "tackling": 81,
+        "marking": 68,
+        "positioning": 77,
+        "vision": 61,
+        "decisions": 65,
+        "composure": 63,
+        "offBall": 65,
+        "discipline": 66,
+        "pace": 86,
+        "acceleration": 81,
+        "strength": 63,
+        "stamina": 79,
+        "agility": 73,
+        "jumping": 62,
+        "workRate": 86,
+        "aggression": 71,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "crossing",
+        "workRate"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/053-姜至鹏.webp",
+      "portrait": "card-art/053-姜至鹏.webp"
+    },
+    {
+      "id": "cn-054",
+      "rosterId": 54,
+      "cardSeries": "china",
+      "name": "杨旭",
+      "role": "ST",
+      "secondaryRole": null,
+      "club": "山东鲁能",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 75,
+      "grade": "C",
+      "style": "禁区高点",
+      "attributes": {
+        "passing": 57,
+        "firstTouch": 72,
+        "dribbling": 60,
+        "crossing": 52,
+        "finishing": 80,
+        "longShots": 63,
+        "heading": 91,
+        "setPieces": 53,
+        "tackling": 34,
+        "marking": 33,
+        "positioning": 43,
+        "vision": 54,
+        "decisions": 65,
+        "composure": 75,
+        "offBall": 85,
+        "discipline": 65,
+        "pace": 75,
+        "acceleration": 72,
+        "strength": 83,
+        "stamina": 67,
+        "agility": 54,
+        "jumping": 74,
+        "workRate": 67,
+        "aggression": 62,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "offBall"
+      ],
+      "weakness": "agility",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/054-杨旭.webp",
+      "portrait": "card-art/054-杨旭.webp"
+    },
+    {
+      "id": "cn-055",
+      "rosterId": 55,
+      "cardSeries": "china",
+      "name": "洛国富",
+      "role": "LW",
+      "secondaryRole": "ST",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 77,
+      "grade": "C",
+      "style": "强攻内切",
+      "attributes": {
+        "passing": 65,
+        "firstTouch": 74,
+        "dribbling": 79,
+        "crossing": 58,
+        "finishing": 82,
+        "longShots": 66,
+        "heading": 51,
+        "setPieces": 57,
+        "tackling": 37,
+        "marking": 35,
+        "positioning": 47,
+        "vision": 65,
+        "decisions": 64,
+        "composure": 69,
+        "offBall": 74,
+        "discipline": 52,
+        "pace": 81,
+        "acceleration": 84,
+        "strength": 93,
+        "stamina": 71,
+        "agility": 80,
+        "jumping": 55,
+        "workRate": 88,
+        "aggression": 92,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "strength",
+        "aggression"
+      ],
+      "weakness": "discipline",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/055-洛国富.webp",
+      "portrait": "card-art/055-洛国富.webp"
+    },
+    {
+      "id": "cn-056",
+      "rosterId": 56,
+      "cardSeries": "china",
+      "name": "阿兰",
+      "role": "LW",
+      "secondaryRole": "ST",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 79,
+      "grade": "C",
+      "style": "小空间终结",
+      "attributes": {
+        "passing": 66,
+        "firstTouch": 75,
+        "dribbling": 88,
+        "crossing": 73,
+        "finishing": 84,
+        "longShots": 67,
+        "heading": 53,
+        "setPieces": 58,
+        "tackling": 38,
+        "marking": 36,
+        "positioning": 48,
+        "vision": 66,
+        "decisions": 65,
+        "composure": 84,
+        "offBall": 66,
+        "discipline": 66,
+        "pace": 73,
+        "acceleration": 85,
+        "strength": 60,
+        "stamina": 72,
+        "agility": 89,
+        "jumping": 56,
+        "workRate": 70,
+        "aggression": 58,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "agility",
+        "dribbling"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/056-阿兰.webp",
+      "portrait": "card-art/056-阿兰.webp"
+    },
+    {
+      "id": "cn-057",
+      "rosterId": 57,
+      "cardSeries": "china",
+      "name": "费南多",
+      "role": "RW",
+      "secondaryRole": "RM",
+      "club": "重庆力帆",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 77,
+      "grade": "C",
+      "style": "反击持球",
+      "attributes": {
+        "passing": 65,
+        "firstTouch": 74,
+        "dribbling": 85,
+        "crossing": 72,
+        "finishing": 71,
+        "longShots": 66,
+        "heading": 44,
+        "setPieces": 57,
+        "tackling": 37,
+        "marking": 35,
+        "positioning": 47,
+        "vision": 65,
+        "decisions": 64,
+        "composure": 64,
+        "offBall": 74,
+        "discipline": 65,
+        "pace": 91,
+        "acceleration": 94,
+        "strength": 57,
+        "stamina": 71,
+        "agility": 80,
+        "jumping": 55,
+        "workRate": 69,
+        "aggression": 57,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "pace"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/057-费南多.webp",
+      "portrait": "card-art/057-费南多.webp"
+    },
+    {
+      "id": "cn-058",
+      "rosterId": 58,
+      "cardSeries": "china",
+      "name": "李可",
+      "role": "DM",
+      "secondaryRole": "RB",
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 75,
+      "grade": "C",
+      "style": "屏障后腰",
+      "attributes": {
+        "passing": 74,
+        "firstTouch": 70,
+        "dribbling": 62,
+        "crossing": 55,
+        "finishing": 49,
+        "longShots": 50,
+        "heading": 64,
+        "setPieces": 55,
+        "tackling": 83,
+        "marking": 74,
+        "positioning": 84,
+        "vision": 71,
+        "decisions": 81,
+        "composure": 69,
+        "offBall": 54,
+        "discipline": 87,
+        "pace": 64,
+        "acceleration": 62,
+        "strength": 73,
+        "stamina": 79,
+        "agility": 62,
+        "jumping": 62,
+        "workRate": 79,
+        "aggression": 73,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "discipline",
+        "positioning"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/058-李可.webp",
+      "portrait": "card-art/058-李可.webp"
+    },
+    {
+      "id": "cn-059",
+      "rosterId": 59,
+      "cardSeries": "china",
+      "name": "蔡慧康",
+      "role": "DM",
+      "secondaryRole": null,
+      "club": "上海海港",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 74,
+      "grade": "C",
+      "style": "重型后腰",
+      "attributes": {
+        "passing": 76,
+        "firstTouch": 70,
+        "dribbling": 61,
+        "crossing": 54,
+        "finishing": 48,
+        "longShots": 58,
+        "heading": 63,
+        "setPieces": 54,
+        "tackling": 84,
+        "marking": 82,
+        "positioning": 75,
+        "vision": 71,
+        "decisions": 74,
+        "composure": 68,
+        "offBall": 53,
+        "discipline": 74,
+        "pace": 53,
+        "acceleration": 49,
+        "strength": 92,
+        "stamina": 79,
+        "agility": 50,
+        "jumping": 61,
+        "workRate": 78,
+        "aggression": 72,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "strength",
+        "tackling"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/059-蔡慧康.webp",
+      "portrait": "card-art/059-蔡慧康.webp"
+    },
+    {
+      "id": "cn-060",
+      "rosterId": 60,
+      "cardSeries": "china",
+      "name": "梅方",
+      "role": "CB",
+      "secondaryRole": "RB",
+      "club": "广州恒大",
+      "nationality": "中国",
+      "era": "金元时代与中超巅峰",
+      "overall": 72,
+      "grade": "C",
+      "style": "协防补位",
+      "attributes": {
+        "passing": 58,
+        "firstTouch": 56,
+        "dribbling": 42,
+        "crossing": 50,
+        "finishing": 35,
+        "longShots": 38,
+        "heading": 76,
+        "setPieces": 36,
+        "tackling": 69,
+        "marking": 77,
+        "positioning": 83,
+        "vision": 53,
+        "decisions": 78,
+        "composure": 64,
+        "offBall": 41,
+        "discipline": 66,
+        "pace": 60,
+        "acceleration": 60,
+        "strength": 71,
+        "stamina": 69,
+        "agility": 53,
+        "jumping": 72,
+        "workRate": 71,
+        "aggression": 74,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "positioning",
+        "decisions"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/060-梅方.webp",
+      "portrait": "card-art/060-梅方.webp"
+    },
+    {
+      "id": "cn-061",
+      "rosterId": 61,
+      "cardSeries": "china",
+      "name": "张玉宁",
+      "role": "ST",
+      "secondaryRole": null,
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 76,
+      "grade": "C",
+      "style": "支点串联",
+      "attributes": {
+        "passing": 78,
+        "firstTouch": 85,
+        "dribbling": 73,
+        "crossing": 52,
+        "finishing": 84,
+        "longShots": 63,
+        "heading": 86,
+        "setPieces": 53,
+        "tackling": 34,
+        "marking": 33,
+        "positioning": 43,
+        "vision": 54,
+        "decisions": 65,
+        "composure": 78,
+        "offBall": 80,
+        "discipline": 65,
+        "pace": 65,
+        "acceleration": 58,
+        "strength": 88,
+        "stamina": 67,
+        "agility": 65,
+        "jumping": 74,
+        "workRate": 67,
+        "aggression": 62,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "strength",
+        "heading"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/061-张玉宁.webp",
+      "portrait": "card-art/061-张玉宁.webp"
+    },
+    {
+      "id": "cn-062",
+      "rosterId": 62,
+      "cardSeries": "china",
+      "name": "朱辰杰",
+      "role": "CB",
+      "secondaryRole": null,
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 75,
+      "grade": "C",
+      "style": "禁区指挥",
+      "attributes": {
+        "passing": 60,
+        "firstTouch": 58,
+        "dribbling": 47,
+        "crossing": 43,
+        "finishing": 37,
+        "longShots": 44,
+        "heading": 83,
+        "setPieces": 38,
+        "tackling": 72,
+        "marking": 80,
+        "positioning": 84,
+        "vision": 55,
+        "decisions": 69,
+        "composure": 86,
+        "offBall": 43,
+        "discipline": 68,
+        "pace": 64,
+        "acceleration": 61,
+        "strength": 75,
+        "stamina": 71,
+        "agility": 55,
+        "jumping": 74,
+        "workRate": 73,
+        "aggression": 76,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "composure",
+        "positioning"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/062-朱辰杰.webp",
+      "portrait": "card-art/062-朱辰杰.webp"
+    },
+    {
+      "id": "cn-063",
+      "rosterId": 63,
+      "cardSeries": "china",
+      "name": "塞尔吉尼奥",
+      "role": "AM",
+      "secondaryRole": "ST",
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 77,
+      "grade": "C",
+      "style": "前腰分球",
+      "attributes": {
+        "passing": 86,
+        "firstTouch": 81,
+        "dribbling": 79,
+        "crossing": 66,
+        "finishing": 67,
+        "longShots": 84,
+        "heading": 48,
+        "setPieces": 70,
+        "tackling": 43,
+        "marking": 42,
+        "positioning": 56,
+        "vision": 88,
+        "decisions": 69,
+        "composure": 76,
+        "offBall": 78,
+        "discipline": 68,
+        "pace": 62,
+        "acceleration": 75,
+        "strength": 56,
+        "stamina": 61,
+        "agility": 79,
+        "jumping": 54,
+        "workRate": 67,
+        "aggression": 55,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "vision",
+        "passing"
+      ],
+      "weakness": "pace",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/063-塞尔吉尼奥.webp",
+      "portrait": "card-art/063-塞尔吉尼奥.webp"
+    },
+    {
+      "id": "cn-064",
+      "rosterId": 64,
+      "cardSeries": "china",
+      "name": "韦世豪",
+      "role": "LW",
+      "secondaryRole": "AM",
+      "club": "成都蓉城",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 75,
+      "grade": "C",
+      "style": "单对单内切",
+      "attributes": {
+        "passing": 64,
+        "firstTouch": 73,
+        "dribbling": 89,
+        "crossing": 71,
+        "finishing": 71,
+        "longShots": 85,
+        "heading": 50,
+        "setPieces": 56,
+        "tackling": 36,
+        "marking": 34,
+        "positioning": 46,
+        "vision": 64,
+        "decisions": 63,
+        "composure": 62,
+        "offBall": 73,
+        "discipline": 43,
+        "pace": 80,
+        "acceleration": 86,
+        "strength": 56,
+        "stamina": 70,
+        "agility": 86,
+        "jumping": 54,
+        "workRate": 68,
+        "aggression": 56,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "dribbling",
+        "agility"
+      ],
+      "weakness": "discipline",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        }
+      },
+      "card": "卡面/064-韦世豪.webp",
+      "portrait": "card-art/064-韦世豪.webp"
+    },
+    {
+      "id": "cn-065",
+      "rosterId": 65,
+      "cardSeries": "china",
+      "name": "蒋圣龙",
+      "role": "CB",
+      "secondaryRole": "DM",
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 75,
+      "grade": "C",
+      "style": "高点中卫",
+      "attributes": {
+        "passing": 60,
+        "firstTouch": 58,
+        "dribbling": 44,
+        "crossing": 43,
+        "finishing": 37,
+        "longShots": 44,
+        "heading": 91,
+        "setPieces": 38,
+        "tackling": 76,
+        "marking": 78,
+        "positioning": 76,
+        "vision": 55,
+        "decisions": 69,
+        "composure": 66,
+        "offBall": 43,
+        "discipline": 68,
+        "pace": 61,
+        "acceleration": 62,
+        "strength": 84,
+        "stamina": 71,
+        "agility": 50,
+        "jumping": 87,
+        "workRate": 73,
+        "aggression": 76,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "jumping"
+      ],
+      "weakness": "agility",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/065-蒋圣龙.webp",
+      "portrait": "card-art/065-蒋圣龙.webp"
+    },
+    {
+      "id": "cn-066",
+      "rosterId": 66,
+      "cardSeries": "china",
+      "name": "王上源",
+      "role": "DM",
+      "secondaryRole": "CB",
+      "club": "河南队",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 73,
+      "grade": "C",
+      "style": "拖后转移",
+      "attributes": {
+        "passing": 85,
+        "firstTouch": 64,
+        "dribbling": 60,
+        "crossing": 53,
+        "finishing": 47,
+        "longShots": 57,
+        "heading": 62,
+        "setPieces": 53,
+        "tackling": 75,
+        "marking": 72,
+        "positioning": 83,
+        "vision": 64,
+        "decisions": 79,
+        "composure": 67,
+        "offBall": 52,
+        "discipline": 80,
+        "pace": 57,
+        "acceleration": 56,
+        "strength": 71,
+        "stamina": 73,
+        "agility": 60,
+        "jumping": 60,
+        "workRate": 77,
+        "aggression": 71,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "passing",
+        "positioning"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/066-王上源.webp",
+      "portrait": "card-art/066-王上源.webp"
+    },
+    {
+      "id": "cn-067",
+      "rosterId": 67,
+      "cardSeries": "china",
+      "name": "李源一",
+      "role": "DM",
+      "secondaryRole": "LM",
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 73,
+      "grade": "C",
+      "style": "左侧覆盖",
+      "attributes": {
+        "passing": 71,
+        "firstTouch": 66,
+        "dribbling": 60,
+        "crossing": 80,
+        "finishing": 55,
+        "longShots": 57,
+        "heading": 62,
+        "setPieces": 53,
+        "tackling": 82,
+        "marking": 72,
+        "positioning": 74,
+        "vision": 68,
+        "decisions": 71,
+        "composure": 67,
+        "offBall": 52,
+        "discipline": 73,
+        "pace": 62,
+        "acceleration": 60,
+        "strength": 71,
+        "stamina": 89,
+        "agility": 60,
+        "jumping": 60,
+        "workRate": 90,
+        "aggression": 71,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "workRate",
+        "stamina"
+      ],
+      "weakness": "firstTouch",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/067-李源一.webp",
+      "portrait": "card-art/067-李源一.webp"
+    },
+    {
+      "id": "cn-068",
+      "rosterId": 68,
+      "cardSeries": "china",
+      "name": "谢文能",
+      "role": "RM",
+      "secondaryRole": "RW",
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 72,
+      "grade": "C",
+      "style": "快速跟进",
+      "attributes": {
+        "passing": 70,
+        "firstTouch": 72,
+        "dribbling": 73,
+        "crossing": 75,
+        "finishing": 77,
+        "longShots": 63,
+        "heading": 47,
+        "setPieces": 63,
+        "tackling": 53,
+        "marking": 49,
+        "positioning": 57,
+        "vision": 64,
+        "decisions": 66,
+        "composure": 61,
+        "offBall": 70,
+        "discipline": 64,
+        "pace": 85,
+        "acceleration": 86,
+        "strength": 54,
+        "stamina": 88,
+        "agility": 74,
+        "jumping": 50,
+        "workRate": 72,
+        "aggression": 55,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "stamina",
+        "acceleration"
+      ],
+      "weakness": "composure",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/068-谢文能.webp",
+      "portrait": "card-art/068-谢文能.webp"
+    },
+    {
+      "id": "cn-069",
+      "rosterId": 69,
+      "cardSeries": "china",
+      "name": "林良铭",
+      "role": "LW",
+      "secondaryRole": "ST",
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 73,
+      "grade": "C",
+      "style": "弱侧包抄",
+      "attributes": {
+        "passing": 62,
+        "firstTouch": 74,
+        "dribbling": 69,
+        "crossing": 59,
+        "finishing": 79,
+        "longShots": 63,
+        "heading": 48,
+        "setPieces": 54,
+        "tackling": 34,
+        "marking": 32,
+        "positioning": 44,
+        "vision": 62,
+        "decisions": 61,
+        "composure": 59,
+        "offBall": 88,
+        "discipline": 62,
+        "pace": 70,
+        "acceleration": 81,
+        "strength": 61,
+        "stamina": 68,
+        "agility": 77,
+        "jumping": 52,
+        "workRate": 66,
+        "aggression": 54,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "offBall",
+        "acceleration"
+      ],
+      "weakness": "crossing",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/069-林良铭.webp",
+      "portrait": "card-art/069-林良铭.webp"
+    },
+    {
+      "id": "cn-070",
+      "rosterId": 70,
+      "cardSeries": "china",
+      "name": "谢鹏飞",
+      "role": "RM",
+      "secondaryRole": "AM",
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 73,
+      "grade": "C",
+      "style": "左脚传中",
+      "attributes": {
+        "passing": 71,
+        "firstTouch": 80,
+        "dribbling": 73,
+        "crossing": 88,
+        "finishing": 61,
+        "longShots": 77,
+        "heading": 47,
+        "setPieces": 86,
+        "tackling": 53,
+        "marking": 49,
+        "positioning": 57,
+        "vision": 70,
+        "decisions": 68,
+        "composure": 65,
+        "offBall": 70,
+        "discipline": 64,
+        "pace": 67,
+        "acceleration": 78,
+        "strength": 53,
+        "stamina": 76,
+        "agility": 74,
+        "jumping": 50,
+        "workRate": 72,
+        "aggression": 55,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "crossing",
+        "setPieces"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/070-谢鹏飞.webp",
+      "portrait": "card-art/070-谢鹏飞.webp"
+    },
+    {
+      "id": "cn-071",
+      "rosterId": 71,
+      "cardSeries": "china",
+      "name": "高准翼",
+      "role": "RB",
+      "secondaryRole": "LB",
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 74,
+      "grade": "C",
+      "style": "双侧单防",
+      "attributes": {
+        "passing": 64,
+        "firstTouch": 62,
+        "dribbling": 63,
+        "crossing": 74,
+        "finishing": 45,
+        "longShots": 52,
+        "heading": 58,
+        "setPieces": 53,
+        "tackling": 83,
+        "marking": 81,
+        "positioning": 66,
+        "vision": 60,
+        "decisions": 78,
+        "composure": 62,
+        "offBall": 64,
+        "discipline": 65,
+        "pace": 77,
+        "acceleration": 79,
+        "strength": 63,
+        "stamina": 78,
+        "agility": 72,
+        "jumping": 61,
+        "workRate": 77,
+        "aggression": 70,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "tackling",
+        "marking"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/071-高准翼.webp",
+      "portrait": "card-art/071-高准翼.webp"
+    },
+    {
+      "id": "cn-072",
+      "rosterId": 72,
+      "cardSeries": "china",
+      "name": "刘洋",
+      "role": "LB",
+      "secondaryRole": "LM",
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 73,
+      "grade": "C",
+      "style": "左路往返",
+      "attributes": {
+        "passing": 63,
+        "firstTouch": 61,
+        "dribbling": 62,
+        "crossing": 83,
+        "finishing": 43,
+        "longShots": 51,
+        "heading": 57,
+        "setPieces": 52,
+        "tackling": 79,
+        "marking": 68,
+        "positioning": 74,
+        "vision": 59,
+        "decisions": 63,
+        "composure": 61,
+        "offBall": 63,
+        "discipline": 64,
+        "pace": 82,
+        "acceleration": 77,
+        "strength": 62,
+        "stamina": 91,
+        "agility": 71,
+        "jumping": 60,
+        "workRate": 86,
+        "aggression": 69,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "stamina",
+        "workRate"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/072-刘洋.webp",
+      "portrait": "card-art/072-刘洋.webp"
+    },
+    {
+      "id": "cn-073",
+      "rosterId": 73,
+      "cardSeries": "china",
+      "name": "刘殿座",
+      "role": "GK",
+      "secondaryRole": null,
+      "club": "成都蓉城",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 73,
+      "grade": "C",
+      "style": "门线出球",
+      "attributes": {
+        "passing": 77,
+        "firstTouch": 45,
+        "dribbling": 38,
+        "crossing": 22,
+        "finishing": 17,
+        "longShots": 22,
+        "heading": 34,
+        "setPieces": 41,
+        "tackling": 29,
+        "marking": 24,
+        "positioning": 65,
+        "vision": 47,
+        "decisions": 66,
+        "composure": 80,
+        "offBall": 22,
+        "discipline": 71,
+        "pace": 43,
+        "acceleration": 43,
+        "strength": 69,
+        "stamina": 58,
+        "agility": 75,
+        "jumping": 76,
+        "workRate": 67,
+        "aggression": 49,
+        "goalkeeping": 65,
+        "reflexes": 82
+      },
+      "strengths": [
+        "reflexes",
+        "composure"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/073-刘殿座.webp",
+      "portrait": "card-art/073-刘殿座.webp"
+    },
+    {
+      "id": "cn-074",
+      "rosterId": 74,
+      "cardSeries": "china",
+      "name": "李磊",
+      "role": "LB",
+      "secondaryRole": null,
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 73,
+      "grade": "C",
+      "style": "边线压迫",
+      "attributes": {
+        "passing": 63,
+        "firstTouch": 61,
+        "dribbling": 62,
+        "crossing": 73,
+        "finishing": 43,
+        "longShots": 51,
+        "heading": 57,
+        "setPieces": 52,
+        "tackling": 84,
+        "marking": 69,
+        "positioning": 68,
+        "vision": 59,
+        "decisions": 63,
+        "composure": 61,
+        "offBall": 63,
+        "discipline": 57,
+        "pace": 78,
+        "acceleration": 80,
+        "strength": 66,
+        "stamina": 77,
+        "agility": 71,
+        "jumping": 60,
+        "workRate": 85,
+        "aggression": 88,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "aggression",
+        "workRate"
+      ],
+      "weakness": "discipline",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/074-李磊.webp",
+      "portrait": "card-art/074-李磊.webp"
+    },
+    {
+      "id": "cn-075",
+      "rosterId": 75,
+      "cardSeries": "china",
+      "name": "高天意",
+      "role": "AM",
+      "secondaryRole": "DM",
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 72,
+      "grade": "C",
+      "style": "中圈发牌",
+      "attributes": {
+        "passing": 83,
+        "firstTouch": 70,
+        "dribbling": 76,
+        "crossing": 63,
+        "finishing": 64,
+        "longShots": 82,
+        "heading": 45,
+        "setPieces": 85,
+        "tackling": 57,
+        "marking": 39,
+        "positioning": 53,
+        "vision": 80,
+        "decisions": 67,
+        "composure": 73,
+        "offBall": 75,
+        "discipline": 65,
+        "pace": 66,
+        "acceleration": 72,
+        "strength": 54,
+        "stamina": 60,
+        "agility": 76,
+        "jumping": 51,
+        "workRate": 64,
+        "aggression": 52,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "setPieces",
+        "passing"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/075-高天意.webp",
+      "portrait": "card-art/075-高天意.webp"
+    },
+    {
+      "id": "cn-076",
+      "rosterId": 76,
+      "cardSeries": "china",
+      "name": "徐皓阳",
+      "role": "LM",
+      "secondaryRole": "AM",
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 71,
+      "grade": "C",
+      "style": "左路接应",
+      "attributes": {
+        "passing": 66,
+        "firstTouch": 76,
+        "dribbling": 72,
+        "crossing": 84,
+        "finishing": 57,
+        "longShots": 62,
+        "heading": 45,
+        "setPieces": 62,
+        "tackling": 52,
+        "marking": 48,
+        "positioning": 56,
+        "vision": 65,
+        "decisions": 63,
+        "composure": 64,
+        "offBall": 69,
+        "discipline": 63,
+        "pace": 75,
+        "acceleration": 77,
+        "strength": 53,
+        "stamina": 85,
+        "agility": 73,
+        "jumping": 49,
+        "workRate": 86,
+        "aggression": 54,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "workRate",
+        "stamina"
+      ],
+      "weakness": "finishing",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/076-徐皓阳.webp",
+      "portrait": "card-art/076-徐皓阳.webp"
+    },
+    {
+      "id": "cn-077",
+      "rosterId": 77,
+      "cardSeries": "china",
+      "name": "巴顿",
+      "role": "RW",
+      "secondaryRole": "RM",
+      "club": "天津津门虎",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 71,
+      "grade": "C",
+      "style": "拉开纵深",
+      "attributes": {
+        "passing": 61,
+        "firstTouch": 70,
+        "dribbling": 68,
+        "crossing": 68,
+        "finishing": 57,
+        "longShots": 62,
+        "heading": 45,
+        "setPieces": 53,
+        "tackling": 33,
+        "marking": 31,
+        "positioning": 43,
+        "vision": 61,
+        "decisions": 60,
+        "composure": 61,
+        "offBall": 82,
+        "discipline": 61,
+        "pace": 87,
+        "acceleration": 86,
+        "strength": 53,
+        "stamina": 67,
+        "agility": 76,
+        "jumping": 51,
+        "workRate": 65,
+        "aggression": 53,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "pace",
+        "acceleration"
+      ],
+      "weakness": "composure",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/077-巴顿.webp",
+      "portrait": "card-art/077-巴顿.webp"
+    },
+    {
+      "id": "cn-078",
+      "rosterId": 78,
+      "cardSeries": "china",
+      "name": "曹永竞",
+      "role": "AM",
+      "secondaryRole": "RW",
+      "club": "北京国安",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 71,
+      "grade": "C",
+      "style": "短配内切",
+      "attributes": {
+        "passing": 71,
+        "firstTouch": 81,
+        "dribbling": 82,
+        "crossing": 62,
+        "finishing": 76,
+        "longShots": 70,
+        "heading": 43,
+        "setPieces": 66,
+        "tackling": 39,
+        "marking": 38,
+        "positioning": 52,
+        "vision": 73,
+        "decisions": 69,
+        "composure": 72,
+        "offBall": 74,
+        "discipline": 64,
+        "pace": 65,
+        "acceleration": 71,
+        "strength": 49,
+        "stamina": 61,
+        "agility": 87,
+        "jumping": 50,
+        "workRate": 63,
+        "aggression": 51,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "agility",
+        "dribbling"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/078-曹永竞.webp",
+      "portrait": "card-art/078-曹永竞.webp"
+    },
+    {
+      "id": "cn-079",
+      "rosterId": 79,
+      "cardSeries": "china",
+      "name": "侯永永",
+      "role": "AM",
+      "secondaryRole": "LW",
+      "club": "云南玉昆",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 72,
+      "grade": "C",
+      "style": "后排终结",
+      "attributes": {
+        "passing": 74,
+        "firstTouch": 75,
+        "dribbling": 76,
+        "crossing": 63,
+        "finishing": 81,
+        "longShots": 71,
+        "heading": 45,
+        "setPieces": 67,
+        "tackling": 46,
+        "marking": 39,
+        "positioning": 53,
+        "vision": 76,
+        "decisions": 71,
+        "composure": 78,
+        "offBall": 85,
+        "discipline": 65,
+        "pace": 66,
+        "acceleration": 72,
+        "strength": 55,
+        "stamina": 64,
+        "agility": 80,
+        "jumping": 51,
+        "workRate": 64,
+        "aggression": 52,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "offBall",
+        "finishing"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/079-侯永永.webp",
+      "portrait": "card-art/079-侯永永.webp"
+    },
+    {
+      "id": "cn-080",
+      "rosterId": 80,
+      "cardSeries": "china",
+      "name": "鲍亚雄",
+      "role": "GK",
+      "secondaryRole": null,
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "现役核心与中生代主力",
+      "overall": 70,
+      "grade": "C",
+      "style": "门线扑救",
+      "attributes": {
+        "passing": 46,
+        "firstTouch": 44,
+        "dribbling": 30,
+        "crossing": 21,
+        "finishing": 16,
+        "longShots": 21,
+        "heading": 33,
+        "setPieces": 40,
+        "tackling": 28,
+        "marking": 23,
+        "positioning": 61,
+        "vision": 46,
+        "decisions": 65,
+        "composure": 61,
+        "offBall": 21,
+        "discipline": 70,
+        "pace": 42,
+        "acceleration": 46,
+        "strength": 68,
+        "stamina": 57,
+        "agility": 74,
+        "jumping": 75,
+        "workRate": 66,
+        "aggression": 48,
+        "goalkeeping": 75,
+        "reflexes": 83
+      },
+      "strengths": [
+        "reflexes",
+        "goalkeeping"
+      ],
+      "weakness": "passing",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/080-鲍亚雄.webp",
+      "portrait": "card-art/080-鲍亚雄.webp"
+    },
+    {
+      "id": "cn-081",
+      "rosterId": 81,
+      "cardSeries": "china",
+      "name": "王钰栋",
+      "role": "LW",
+      "secondaryRole": "ST",
+      "club": "浙江队",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 72,
+      "grade": "C",
+      "style": "内切突破",
+      "attributes": {
+        "passing": 62,
+        "firstTouch": 71,
+        "dribbling": 82,
+        "crossing": 69,
+        "finishing": 76,
+        "longShots": 63,
+        "heading": 48,
+        "setPieces": 54,
+        "tackling": 34,
+        "marking": 32,
+        "positioning": 44,
+        "vision": 62,
+        "decisions": 61,
+        "composure": 57,
+        "offBall": 65,
+        "discipline": 62,
+        "pace": 80,
+        "acceleration": 91,
+        "strength": 53,
+        "stamina": 68,
+        "agility": 77,
+        "jumping": 52,
+        "workRate": 66,
+        "aggression": 54,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "dribbling"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/081-王钰栋.webp",
+      "portrait": "card-art/081-王钰栋.webp"
+    },
+    {
+      "id": "cn-082",
+      "rosterId": 82,
+      "cardSeries": "china",
+      "name": "蒯纪闻",
+      "role": "AM",
+      "secondaryRole": "LW",
+      "club": "上海海港",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 68,
+      "grade": "C",
+      "style": "摆脱直塞",
+      "attributes": {
+        "passing": 65,
+        "firstTouch": 76,
+        "dribbling": 81,
+        "crossing": 60,
+        "finishing": 61,
+        "longShots": 68,
+        "heading": 42,
+        "setPieces": 64,
+        "tackling": 37,
+        "marking": 36,
+        "positioning": 50,
+        "vision": 81,
+        "decisions": 63,
+        "composure": 70,
+        "offBall": 72,
+        "discipline": 62,
+        "pace": 63,
+        "acceleration": 69,
+        "strength": 46,
+        "stamina": 55,
+        "agility": 86,
+        "jumping": 48,
+        "workRate": 61,
+        "aggression": 49,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "agility",
+        "dribbling"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/082-蒯纪闻.webp",
+      "portrait": "card-art/082-蒯纪闻.webp"
+    },
+    {
+      "id": "cn-083",
+      "rosterId": 83,
+      "cardSeries": "china",
+      "name": "胡荷韬",
+      "role": "LB",
+      "secondaryRole": "RB",
+      "club": "成都蓉城",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 70,
+      "grade": "C",
+      "style": "双侧回追",
+      "attributes": {
+        "passing": 62,
+        "firstTouch": 60,
+        "dribbling": 61,
+        "crossing": 72,
+        "finishing": 42,
+        "longShots": 50,
+        "heading": 49,
+        "setPieces": 51,
+        "tackling": 73,
+        "marking": 70,
+        "positioning": 68,
+        "vision": 58,
+        "decisions": 62,
+        "composure": 60,
+        "offBall": 62,
+        "discipline": 63,
+        "pace": 81,
+        "acceleration": 85,
+        "strength": 58,
+        "stamina": 89,
+        "agility": 70,
+        "jumping": 59,
+        "workRate": 87,
+        "aggression": 68,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "stamina",
+        "workRate"
+      ],
+      "weakness": "heading",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/083-胡荷韬.webp",
+      "portrait": "card-art/083-胡荷韬.webp"
+    },
+    {
+      "id": "cn-084",
+      "rosterId": 84,
+      "cardSeries": "china",
+      "name": "拜合拉木",
+      "role": "ST",
+      "secondaryRole": "RW",
+      "club": "深圳新鹏城",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 69,
+      "grade": "C",
+      "style": "前场逼抢",
+      "attributes": {
+        "passing": 53,
+        "firstTouch": 68,
+        "dribbling": 57,
+        "crossing": 48,
+        "finishing": 79,
+        "longShots": 59,
+        "heading": 83,
+        "setPieces": 49,
+        "tackling": 30,
+        "marking": 29,
+        "positioning": 39,
+        "vision": 50,
+        "decisions": 61,
+        "composure": 57,
+        "offBall": 81,
+        "discipline": 61,
+        "pace": 71,
+        "acceleration": 68,
+        "strength": 86,
+        "stamina": 88,
+        "agility": 61,
+        "jumping": 70,
+        "workRate": 92,
+        "aggression": 58,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "workRate",
+        "stamina"
+      ],
+      "weakness": "dribbling",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/084-拜合拉木.webp",
+      "portrait": "card-art/084-拜合拉木.webp"
+    },
+    {
+      "id": "cn-085",
+      "rosterId": 85,
+      "cardSeries": "china",
+      "name": "刘诚宇",
+      "role": "ST",
+      "secondaryRole": null,
+      "club": "上海申花",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 68,
+      "grade": "C",
+      "style": "门前接应",
+      "attributes": {
+        "passing": 52,
+        "firstTouch": 79,
+        "dribbling": 57,
+        "crossing": 47,
+        "finishing": 74,
+        "longShots": 45,
+        "heading": 68,
+        "setPieces": 48,
+        "tackling": 29,
+        "marking": 28,
+        "positioning": 38,
+        "vision": 49,
+        "decisions": 60,
+        "composure": 65,
+        "offBall": 81,
+        "discipline": 60,
+        "pace": 63,
+        "acceleration": 67,
+        "strength": 78,
+        "stamina": 62,
+        "agility": 60,
+        "jumping": 69,
+        "workRate": 62,
+        "aggression": 57,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "offBall",
+        "firstTouch"
+      ],
+      "weakness": "longShots",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/085-刘诚宇.webp",
+      "portrait": "card-art/085-刘诚宇.webp"
+    },
+    {
+      "id": "cn-086",
+      "rosterId": 86,
+      "cardSeries": "china",
+      "name": "依木兰·买买提",
+      "role": "DM",
+      "secondaryRole": null,
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 68,
+      "grade": "C",
+      "style": "拖后控球",
+      "attributes": {
+        "passing": 75,
+        "firstTouch": 72,
+        "dribbling": 78,
+        "crossing": 50,
+        "finishing": 44,
+        "longShots": 54,
+        "heading": 59,
+        "setPieces": 50,
+        "tackling": 72,
+        "marking": 69,
+        "positioning": 71,
+        "vision": 78,
+        "decisions": 61,
+        "composure": 83,
+        "offBall": 49,
+        "discipline": 70,
+        "pace": 57,
+        "acceleration": 57,
+        "strength": 52,
+        "stamina": 54,
+        "agility": 57,
+        "jumping": 57,
+        "workRate": 74,
+        "aggression": 68,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "composure",
+        "vision"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/086-依木兰·买买提.webp",
+      "portrait": "card-art/086-依木兰·买买提.webp"
+    },
+    {
+      "id": "cn-087",
+      "rosterId": 87,
+      "cardSeries": "china",
+      "name": "毛伟杰",
+      "role": "RM",
+      "secondaryRole": "RW",
+      "club": "大连英博",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 67,
+      "grade": "C",
+      "style": "下底过人",
+      "attributes": {
+        "passing": 66,
+        "firstTouch": 69,
+        "dribbling": 81,
+        "crossing": 80,
+        "finishing": 58,
+        "longShots": 60,
+        "heading": 44,
+        "setPieces": 60,
+        "tackling": 47,
+        "marking": 46,
+        "positioning": 54,
+        "vision": 65,
+        "decisions": 63,
+        "composure": 62,
+        "offBall": 67,
+        "discipline": 61,
+        "pace": 73,
+        "acceleration": 85,
+        "strength": 49,
+        "stamina": 72,
+        "agility": 82,
+        "jumping": 47,
+        "workRate": 69,
+        "aggression": 52,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "agility"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/087-毛伟杰.webp",
+      "portrait": "card-art/087-毛伟杰.webp"
+    },
+    {
+      "id": "cn-088",
+      "rosterId": 88,
+      "cardSeries": "china",
+      "name": "吾米提江",
+      "role": "CB",
+      "secondaryRole": null,
+      "club": "上海海港",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 69,
+      "grade": "C",
+      "style": "回追拦截",
+      "attributes": {
+        "passing": 56,
+        "firstTouch": 54,
+        "dribbling": 40,
+        "crossing": 39,
+        "finishing": 33,
+        "longShots": 40,
+        "heading": 60,
+        "setPieces": 34,
+        "tackling": 77,
+        "marking": 54,
+        "positioning": 55,
+        "vision": 47,
+        "decisions": 65,
+        "composure": 62,
+        "offBall": 39,
+        "discipline": 64,
+        "pace": 84,
+        "acceleration": 82,
+        "strength": 75,
+        "stamina": 67,
+        "agility": 51,
+        "jumping": 70,
+        "workRate": 69,
+        "aggression": 72,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "pace",
+        "acceleration"
+      ],
+      "weakness": "heading",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/088-吾米提江.webp",
+      "portrait": "card-art/088-吾米提江.webp"
+    },
+    {
+      "id": "cn-089",
+      "rosterId": 89,
+      "cardSeries": "china",
+      "name": "刘浩帆",
+      "role": "CB",
+      "secondaryRole": null,
+      "club": "浙江队",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 69,
+      "grade": "C",
+      "style": "后场出球",
+      "attributes": {
+        "passing": 77,
+        "firstTouch": 54,
+        "dribbling": 47,
+        "crossing": 39,
+        "finishing": 33,
+        "longShots": 40,
+        "heading": 80,
+        "setPieces": 34,
+        "tackling": 68,
+        "marking": 69,
+        "positioning": 77,
+        "vision": 51,
+        "decisions": 65,
+        "composure": 76,
+        "offBall": 39,
+        "discipline": 64,
+        "pace": 60,
+        "acceleration": 55,
+        "strength": 71,
+        "stamina": 67,
+        "agility": 51,
+        "jumping": 70,
+        "workRate": 69,
+        "aggression": 72,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "passing"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/089-刘浩帆.webp",
+      "portrait": "card-art/089-刘浩帆.webp"
+    },
+    {
+      "id": "cn-090",
+      "rosterId": 90,
+      "cardSeries": "china",
+      "name": "汪士钦",
+      "role": "LB",
+      "secondaryRole": "CB",
+      "club": "浙江队",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 67,
+      "grade": "C",
+      "style": "左侧对抗",
+      "attributes": {
+        "passing": 68,
+        "firstTouch": 58,
+        "dribbling": 59,
+        "crossing": 57,
+        "finishing": 40,
+        "longShots": 48,
+        "heading": 54,
+        "setPieces": 49,
+        "tackling": 65,
+        "marking": 63,
+        "positioning": 62,
+        "vision": 56,
+        "decisions": 60,
+        "composure": 58,
+        "offBall": 60,
+        "discipline": 61,
+        "pace": 64,
+        "acceleration": 74,
+        "strength": 81,
+        "stamina": 74,
+        "agility": 68,
+        "jumping": 57,
+        "workRate": 77,
+        "aggression": 79,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "strength",
+        "aggression"
+      ],
+      "weakness": "crossing",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/090-汪士钦.webp",
+      "portrait": "card-art/090-汪士钦.webp"
+    },
+    {
+      "id": "cn-091",
+      "rosterId": 91,
+      "cardSeries": "china",
+      "name": "徐彬",
+      "role": "DM",
+      "secondaryRole": null,
+      "club": "青岛西海岸",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 68,
+      "grade": "C",
+      "style": "中路扫荡",
+      "attributes": {
+        "passing": 66,
+        "firstTouch": 62,
+        "dribbling": 54,
+        "crossing": 50,
+        "finishing": 44,
+        "longShots": 54,
+        "heading": 59,
+        "setPieces": 50,
+        "tackling": 83,
+        "marking": 77,
+        "positioning": 71,
+        "vision": 62,
+        "decisions": 66,
+        "composure": 64,
+        "offBall": 49,
+        "discipline": 70,
+        "pace": 59,
+        "acceleration": 57,
+        "strength": 68,
+        "stamina": 84,
+        "agility": 57,
+        "jumping": 57,
+        "workRate": 86,
+        "aggression": 68,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "workRate",
+        "stamina"
+      ],
+      "weakness": "dribbling",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/091-徐彬.webp",
+      "portrait": "card-art/091-徐彬.webp"
+    },
+    {
+      "id": "cn-092",
+      "rosterId": 92,
+      "cardSeries": "china",
+      "name": "李昊",
+      "role": "GK",
+      "secondaryRole": null,
+      "club": "青岛西海岸",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 69,
+      "grade": "C",
+      "style": "快反门将",
+      "attributes": {
+        "passing": 55,
+        "firstTouch": 43,
+        "dribbling": 29,
+        "crossing": 20,
+        "finishing": 15,
+        "longShots": 20,
+        "heading": 32,
+        "setPieces": 39,
+        "tackling": 27,
+        "marking": 22,
+        "positioning": 62,
+        "vision": 45,
+        "decisions": 64,
+        "composure": 62,
+        "offBall": 20,
+        "discipline": 69,
+        "pace": 41,
+        "acceleration": 70,
+        "strength": 67,
+        "stamina": 56,
+        "agility": 83,
+        "jumping": 74,
+        "workRate": 65,
+        "aggression": 47,
+        "goalkeeping": 65,
+        "reflexes": 87
+      },
+      "strengths": [
+        "reflexes",
+        "agility"
+      ],
+      "weakness": "positioning",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/092-李昊.webp",
+      "portrait": "card-art/092-李昊.webp"
+    },
+    {
+      "id": "cn-093",
+      "rosterId": 93,
+      "cardSeries": "china",
+      "name": "史松宸",
+      "role": "CB",
+      "secondaryRole": "RB",
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 66,
+      "grade": "C",
+      "style": "防空指挥",
+      "attributes": {
+        "passing": 54,
+        "firstTouch": 52,
+        "dribbling": 41,
+        "crossing": 37,
+        "finishing": 31,
+        "longShots": 38,
+        "heading": 82,
+        "setPieces": 32,
+        "tackling": 65,
+        "marking": 65,
+        "positioning": 77,
+        "vision": 49,
+        "decisions": 72,
+        "composure": 60,
+        "offBall": 37,
+        "discipline": 62,
+        "pace": 55,
+        "acceleration": 56,
+        "strength": 68,
+        "stamina": 65,
+        "agility": 49,
+        "jumping": 79,
+        "workRate": 67,
+        "aggression": 70,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "jumping"
+      ],
+      "weakness": "pace",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        }
+      },
+      "card": "卡面/093-史松宸.webp",
+      "portrait": "card-art/093-史松宸.webp"
+    },
+    {
+      "id": "cn-094",
+      "rosterId": 94,
+      "cardSeries": "china",
+      "name": "彭啸",
+      "role": "CB",
+      "secondaryRole": null,
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 67,
+      "grade": "C",
+      "style": "正面解围",
+      "attributes": {
+        "passing": 51,
+        "firstTouch": 53,
+        "dribbling": 39,
+        "crossing": 38,
+        "finishing": 32,
+        "longShots": 39,
+        "heading": 86,
+        "setPieces": 33,
+        "tackling": 76,
+        "marking": 61,
+        "positioning": 61,
+        "vision": 50,
+        "decisions": 64,
+        "composure": 61,
+        "offBall": 38,
+        "discipline": 63,
+        "pace": 57,
+        "acceleration": 57,
+        "strength": 80,
+        "stamina": 66,
+        "agility": 50,
+        "jumping": 69,
+        "workRate": 68,
+        "aggression": 71,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "strength"
+      ],
+      "weakness": "passing",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/094-彭啸.webp",
+      "portrait": "card-art/094-彭啸.webp"
+    },
+    {
+      "id": "cn-095",
+      "rosterId": 95,
+      "cardSeries": "china",
+      "name": "陈泽仕",
+      "role": "AM",
+      "secondaryRole": "DM",
+      "club": "山东泰山",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 66,
+      "grade": "C",
+      "style": "接应前插",
+      "attributes": {
+        "passing": 75,
+        "firstTouch": 64,
+        "dribbling": 72,
+        "crossing": 59,
+        "finishing": 60,
+        "longShots": 67,
+        "heading": 41,
+        "setPieces": 63,
+        "tackling": 36,
+        "marking": 45,
+        "positioning": 49,
+        "vision": 78,
+        "decisions": 60,
+        "composure": 69,
+        "offBall": 80,
+        "discipline": 61,
+        "pace": 62,
+        "acceleration": 68,
+        "strength": 50,
+        "stamina": 53,
+        "agility": 72,
+        "jumping": 47,
+        "workRate": 80,
+        "aggression": 48,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "offBall",
+        "workRate"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/095-陈泽仕.webp",
+      "portrait": "card-art/095-陈泽仕.webp"
+    },
+    {
+      "id": "cn-096",
+      "rosterId": 96,
+      "cardSeries": "china",
+      "name": "朱鹏宇",
+      "role": "ST",
+      "secondaryRole": null,
+      "club": "大连英博",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 67,
+      "grade": "C",
+      "style": "高点支撑",
+      "attributes": {
+        "passing": 52,
+        "firstTouch": 67,
+        "dribbling": 52,
+        "crossing": 47,
+        "finishing": 74,
+        "longShots": 58,
+        "heading": 86,
+        "setPieces": 48,
+        "tackling": 29,
+        "marking": 28,
+        "positioning": 38,
+        "vision": 49,
+        "decisions": 60,
+        "composure": 67,
+        "offBall": 76,
+        "discipline": 60,
+        "pace": 66,
+        "acceleration": 67,
+        "strength": 80,
+        "stamina": 62,
+        "agility": 50,
+        "jumping": 81,
+        "workRate": 62,
+        "aggression": 57,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "jumping"
+      ],
+      "weakness": "agility",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/096-朱鹏宇.webp",
+      "portrait": "card-art/096-朱鹏宇.webp"
+    },
+    {
+      "id": "cn-097",
+      "rosterId": 97,
+      "cardSeries": "china",
+      "name": "杨希",
+      "role": "RB",
+      "secondaryRole": null,
+      "club": "青岛西海岸",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 67,
+      "grade": "C",
+      "style": "预判回追",
+      "attributes": {
+        "passing": 60,
+        "firstTouch": 58,
+        "dribbling": 59,
+        "crossing": 70,
+        "finishing": 40,
+        "longShots": 48,
+        "heading": 54,
+        "setPieces": 49,
+        "tackling": 54,
+        "marking": 74,
+        "positioning": 77,
+        "vision": 56,
+        "decisions": 60,
+        "composure": 58,
+        "offBall": 60,
+        "discipline": 61,
+        "pace": 76,
+        "acceleration": 82,
+        "strength": 54,
+        "stamina": 74,
+        "agility": 68,
+        "jumping": 57,
+        "workRate": 73,
+        "aggression": 66,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "positioning"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/097-杨希.webp",
+      "portrait": "card-art/097-杨希.webp"
+    },
+    {
+      "id": "cn-098",
+      "rosterId": 98,
+      "cardSeries": "china",
+      "name": "艾比布拉",
+      "role": "RW",
+      "secondaryRole": "AM",
+      "club": "成都蓉城",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 64,
+      "grade": "C",
+      "style": "左脚变向",
+      "attributes": {
+        "passing": 57,
+        "firstTouch": 66,
+        "dribbling": 84,
+        "crossing": 64,
+        "finishing": 57,
+        "longShots": 58,
+        "heading": 43,
+        "setPieces": 49,
+        "tackling": 29,
+        "marking": 27,
+        "positioning": 39,
+        "vision": 57,
+        "decisions": 56,
+        "composure": 48,
+        "offBall": 60,
+        "discipline": 57,
+        "pace": 71,
+        "acceleration": 84,
+        "strength": 42,
+        "stamina": 63,
+        "agility": 90,
+        "jumping": 47,
+        "workRate": 61,
+        "aggression": 49,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "agility",
+        "dribbling"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/098-艾比布拉.webp",
+      "portrait": "card-art/098-艾比布拉.webp"
+    },
+    {
+      "id": "cn-099",
+      "rosterId": 99,
+      "cardSeries": "china",
+      "name": "魏祥鑫",
+      "role": "ST",
+      "secondaryRole": "LW",
+      "club": "梅州客家",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 69,
+      "grade": "C",
+      "style": "反击终结",
+      "attributes": {
+        "passing": 53,
+        "firstTouch": 68,
+        "dribbling": 54,
+        "crossing": 48,
+        "finishing": 70,
+        "longShots": 59,
+        "heading": 47,
+        "setPieces": 49,
+        "tackling": 30,
+        "marking": 29,
+        "positioning": 39,
+        "vision": 50,
+        "decisions": 61,
+        "composure": 74,
+        "offBall": 67,
+        "discipline": 61,
+        "pace": 80,
+        "acceleration": 84,
+        "strength": 71,
+        "stamina": 63,
+        "agility": 61,
+        "jumping": 70,
+        "workRate": 63,
+        "aggression": 58,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "acceleration",
+        "pace"
+      ],
+      "weakness": "heading",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/099-魏祥鑫.webp",
+      "portrait": "card-art/099-魏祥鑫.webp"
+    },
+    {
+      "id": "cn-100",
+      "rosterId": 100,
+      "cardSeries": "china",
+      "name": "贺一然",
+      "role": "CB",
+      "secondaryRole": "LB",
+      "club": "长春亚泰",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 66,
+      "grade": "C",
+      "style": "左侧出球",
+      "attributes": {
+        "passing": 76,
+        "firstTouch": 52,
+        "dribbling": 44,
+        "crossing": 37,
+        "finishing": 31,
+        "longShots": 38,
+        "heading": 81,
+        "setPieces": 32,
+        "tackling": 66,
+        "marking": 66,
+        "positioning": 66,
+        "vision": 49,
+        "decisions": 63,
+        "composure": 60,
+        "offBall": 37,
+        "discipline": 62,
+        "pace": 58,
+        "acceleration": 56,
+        "strength": 74,
+        "stamina": 65,
+        "agility": 49,
+        "jumping": 76,
+        "workRate": 67,
+        "aggression": 70,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "passing"
+      ],
+      "weakness": "acceleration",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "growth": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/100-贺一然.webp",
+      "portrait": "card-art/100-贺一然.webp"
+    },
+    {
+      "id": "cn-101",
+      "rosterId": 101,
+      "cardSeries": "china",
+      "name": "赵松源",
+      "role": "ST",
+      "secondaryRole": null,
+      "club": "清华附中",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 66,
+      "grade": "C",
+      "style": "中路高点",
+      "attributes": {
+        "passing": 51,
+        "firstTouch": 66,
+        "dribbling": 51,
+        "crossing": 46,
+        "finishing": 72,
+        "longShots": 57,
+        "heading": 84,
+        "setPieces": 47,
+        "tackling": 28,
+        "marking": 27,
+        "positioning": 37,
+        "vision": 48,
+        "decisions": 59,
+        "composure": 66,
+        "offBall": 77,
+        "discipline": 59,
+        "pace": 64,
+        "acceleration": 66,
+        "strength": 81,
+        "stamina": 61,
+        "agility": 48,
+        "jumping": 68,
+        "workRate": 61,
+        "aggression": 56,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "heading",
+        "strength"
+      ],
+      "weakness": "agility",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/101-赵松源.webp",
+      "portrait": "card-art/101-赵松源.webp"
+    },
+    {
+      "id": "cn-102",
+      "rosterId": 102,
+      "cardSeries": "china",
+      "name": "万项",
+      "role": "CM",
+      "secondaryRole": null,
+      "club": "贝尔格莱德红星青训",
+      "nationality": "中国",
+      "era": "未来小妖与新生代",
+      "overall": 67,
+      "grade": "C",
+      "style": "接球转身",
+      "attributes": {
+        "passing": 73,
+        "firstTouch": 79,
+        "dribbling": 78,
+        "crossing": 58,
+        "finishing": 49,
+        "longShots": 59,
+        "heading": 46,
+        "setPieces": 56,
+        "tackling": 48,
+        "marking": 56,
+        "positioning": 60,
+        "vision": 76,
+        "decisions": 52,
+        "composure": 67,
+        "offBall": 63,
+        "discipline": 67,
+        "pace": 62,
+        "acceleration": 63,
+        "strength": 45,
+        "stamina": 55,
+        "agility": 80,
+        "jumping": 50,
+        "workRate": 68,
+        "aggression": 53,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "agility",
+        "firstTouch"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "stamina": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "growth": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/102-万项.webp",
+      "portrait": "card-art/102-万项.webp"
+    },
+    {
+      "id": "cn-103",
+      "rosterId": 103,
+      "cardSeries": "china",
+      "name": "郝海东",
+      "role": "ST",
+      "secondaryRole": null,
+      "club": "大连实德",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 83,
+      "grade": "B",
+      "style": "禁区抢点",
+      "attributes": {
+        "passing": 61,
+        "firstTouch": 76,
+        "dribbling": 73,
+        "crossing": 56,
+        "finishing": 88,
+        "longShots": 67,
+        "heading": 79,
+        "setPieces": 57,
+        "tackling": 38,
+        "marking": 37,
+        "positioning": 47,
+        "vision": 58,
+        "decisions": 69,
+        "composure": 85,
+        "offBall": 93,
+        "discipline": 69,
+        "pace": 76,
+        "acceleration": 90,
+        "strength": 66,
+        "stamina": 71,
+        "agility": 69,
+        "jumping": 78,
+        "workRate": 71,
+        "aggression": 66,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "offBall",
+        "acceleration"
+      ],
+      "weakness": "strength",
+      "specialWeights": {
+        "injury": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "stamina": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        },
+        "growth": {
+          "S": 19,
+          "A": 33,
+          "B": 34,
+          "C": 14
+        },
+        "loyalty": {
+          "S": 20,
+          "A": 34,
+          "B": 33,
+          "C": 13
+        }
+      },
+      "card": "卡面/103-郝海东.webp",
+      "portrait": "card-art/103-郝海东.webp"
+    },
+    {
+      "id": "cn-104",
+      "rosterId": 104,
+      "cardSeries": "china",
+      "name": "李铁",
+      "role": "DM",
+      "secondaryRole": null,
+      "club": "埃弗顿",
+      "nationality": "中国",
+      "era": "历史名宿与黄金一代",
+      "overall": 79,
+      "grade": "C",
+      "style": "中场扫荡",
+      "attributes": {
+        "passing": 78,
+        "firstTouch": 72,
+        "dribbling": 57,
+        "crossing": 57,
+        "finishing": 40,
+        "longShots": 48,
+        "heading": 66,
+        "setPieces": 57,
+        "tackling": 88,
+        "marking": 81,
+        "positioning": 83,
+        "vision": 74,
+        "decisions": 77,
+        "composure": 71,
+        "offBall": 56,
+        "discipline": 77,
+        "pace": 66,
+        "acceleration": 64,
+        "strength": 75,
+        "stamina": 94,
+        "agility": 64,
+        "jumping": 64,
+        "workRate": 93,
+        "aggression": 75,
+        "goalkeeping": 10,
+        "reflexes": 13
+      },
+      "strengths": [
+        "stamina",
+        "workRate"
+      ],
+      "weakness": "dribbling",
+      "specialWeights": {
+        "injury": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        },
+        "stamina": {
+          "S": 33,
+          "A": 38,
+          "B": 22,
+          "C": 7
+        },
+        "growth": {
+          "S": 31,
+          "A": 36,
+          "B": 24,
+          "C": 9
+        },
+        "loyalty": {
+          "S": 32,
+          "A": 37,
+          "B": 23,
+          "C": 8
+        }
+      },
+      "card": "卡面/104-李铁.webp",
+      "portrait": "card-art/104-李铁.webp"
+    }
+  ]
+}

@@ -3,11 +3,15 @@ import {createRequire} from 'node:module';
 import {mkdir} from 'node:fs/promises';
 import {startLocalServer} from '../test/helpers/local-server.js';
 import {createMatch,advanceMatch} from '../versus/v4/engine.js';
-import {demoInput} from '../versus/v4/fixtures.js';
+import {YellowDogsLeagueService} from '../versus/league-service.js';
 import {publicFrame,publicEvent,encodeFrames} from '../versus/v4-stream/codec.js';
 import {createBroadcastSummary} from '../versus/v4-host/broadcast-summary.js';
 
-const match = createMatch(demoInput({seed:'broadcast-goals-ui',duration:5400}),{frameInterval:1});
+// Exercise the same named squads and benches that feed the league broadcast.
+const league = new YellowDogsLeagueService({statePath:null, now:()=>1000, rng:()=>0.37});
+const fixture = league.state.rounds[0].fixtures[0];
+const {match:scheduled} = league.createFixtureMatch(fixture,1,1000,{matchEngine:'v4',competitionMode:'friendly'});
+const match = createMatch({...scheduled.spatial.state.input, seed:'broadcast-goals-ui'},{frameInterval:1});
 while(!match.events.some(e=>e.type==='goal') && match.state.phase!=='finished') advanceMatch(match,100);
 const goal = match.events.find(e=>e.type==='goal');
 assert.ok(goal);
@@ -17,7 +21,8 @@ const release = time => ({
   frames:encodeFrames(frames.filter(f=>f.time>time[0] && f.time<=time[1])),
   events:events.filter(e=>e.time>time[0] && e.time<=time[1]),
 });
-const id='broadcast-goals-ui', summary=createBroadcastSummary(match.state.input);
+const stadium={name:'赞助商验证球场',sponsors:['nike','toyota','rolex'].map(id=>({id,name:id,icon:'/versus/assets/sponsors/'+id+'.svg'}))};
+const id='broadcast-goals-ui', summary=createBroadcastSummary(match.state.input,stadium);
 const slices=[[-1,goal.time-3],[goal.time-3,goal.time],[goal.time,goal.time+3]];
 const packets=slices.map(release), snapshots=[];
 for(let n=1;n<=packets.length;n++){
@@ -26,6 +31,11 @@ for(let n=1;n<=packets.length;n++){
 }
 assert.deepEqual(snapshots.map(b=>b.match.keyPlays.length),[0,0,1]);
 const scorerId='v4-'+goal.id;
+const scorer=match.state.input.teams[goal.side].players.concat(match.state.input.teams[goal.side].bench??[]).find(p=>p.id===goal.actor?.slice(2));
+assert.ok(scorer?.name);
+const goalText=snapshots[2].match.events.find(e=>e.id===scorerId).text;
+assert.ok(goalText.includes(scorer.name));
+assert.doesNotMatch(snapshots.flatMap(snapshot=>snapshot.match.events.map(e=>[e.text,e.detail].join(' '))).join('　'), /[蓝红](?:替补)?\d+号/u);
 const server=await startLocalServer({publicOnly:false});
 let browser;
 try {
@@ -72,8 +82,11 @@ try {
       await card.waitFor();
       const crest=card.locator('.tv-crest').first();
       assert.ok(await crest.evaluate(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)' && getComputedStyle(el).borderTopWidth==='0px'));
-      assert.ok((await crest.boundingBox()).height>=56);
-      assert.ok(await card.locator('.tv-card-score strong').evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=40));
+      const compactOwn=width<768 && await card.evaluate(el=>el.classList.contains('is-own-live'));
+      const crestSize=await card.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--tv-crest-size')));
+      const scoreSize=await card.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue('--tv-score-size')));
+      assert.ok((await crest.boundingBox()).height >= (compactOwn ? 26 : crestSize));
+      assert.ok(await card.locator('.tv-card-score strong').evaluate((el,size)=>parseFloat(getComputedStyle(el).fontSize)>=size, compactOwn ? 21 : scoreSize));
       assert.ok(await card.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     }
   }
@@ -93,6 +106,16 @@ try {
   assert.equal(await feed.locator('[data-render-key="scroll-0"] summary>b').textContent(),"12'");
   for(const width of [2560,1440,1024,390,2560]){
     await page.setViewportSize({width,height:width<500?844:1440});
+    const logos=page.locator('.broadcast-sideline img');
+    assert.equal(await logos.count(),3);
+    const pitch=await page.locator('.broadcast-v2-pitch').boundingBox();
+    let bottom=0;
+    for(const logo of await logos.all()){
+      const box=await logo.boundingBox();
+      assert.ok(box && box.width>0 && box.height>0 && box.y>=bottom && box.x+box.width<=pitch.x+1,'sideline at '+width);
+      assert.ok(await logo.evaluate(img=>img.complete && img.naturalWidth>0));
+      bottom=box.y+box.height;
+    }
     if(width>=821){
       const field=await page.locator('.broadcast-v2-field-column').boundingBox(), right=await panel.boundingBox();
       assert.ok(Math.abs(field.y-right.y)<1 && Math.abs(field.height-right.height)<1,'aligned pitch and commentary at '+width+': '+field.height+' / '+right.height);
@@ -114,8 +137,8 @@ try {
   await feed.evaluate(n=>{n.scrollTop=600;});
   const anchor=await feed.evaluate(n=>[...n.children].find(el=>el.getBoundingClientRect().bottom>n.getBoundingClientRect().top+2)?.textContent);
   stage=1;
-  await feed.getByText(snapshots[1].match.events.find(e=>e.id===scorerId).text,{exact:true}).first().waitFor({state:'attached'});
-  assert.equal(await feed.locator('[data-live-replay]').count(),0);
+  await panel.getByText(snapshots[1].match.events.find(e=>e.id===scorerId).text,{exact:true}).first().waitFor({state:'attached'});
+  assert.equal(await panel.locator('[data-live-replay]').count(),0);
   assert.equal((await panel.boundingBox()).height,height);
   assert.equal(await feed.evaluate(n=>[...n.children].find(el=>el.getBoundingClientRect().bottom>n.getBoundingClientRect().top+2)?.textContent),anchor);
   stage=2;
@@ -137,11 +160,12 @@ try {
   await page.locator('[data-kp-celebration].is-visible').waitFor();
   assert.ok((await page.locator('.key-play-goal-score').innerText()).startsWith(expectedMinute+'′'));
   await page.locator('[data-kp-stop]').click();
-  const replay=feed.locator('[data-live-replay]');
-  assert.equal(await replay.count(),1);assert.equal(await replay.getAttribute('data-live-replay'),scorerId);
+  const replay=panel.locator('[data-live-replay="'+scorerId+'"]').first();
+  assert.equal(await replay.getAttribute('data-live-replay'),scorerId);
   await replay.click();await ball.waitFor();await changed();
   await page.locator('[data-kp-stop]').click();
   await page.locator('[data-kp-view="plays"]').click();
+  assert.ok(await page.locator('.broadcast-sideline img').first().isVisible());
   await archiveReplay.click();await changed();
   assert.deepEqual(errors,[]);
   console.log('PASS: released V4 goal autoplay, moving ball, celebration and manual replay; bounded scroll and stable reading position at 390–2560 px.');

@@ -11,6 +11,7 @@ import {clockSnapshot,STEP,VERSION,seedState} from '../v4/world.js';
 import {compileInput} from '../v4/fixtures.js';
 import {createPlayerReportLedger} from '../v4-host/player-report.js';
 import {trackedRawReference} from '../league-shard-store.js';
+import {applyMatchCoach} from './head-coach.js';
 import {compileTeam} from './compile-match.js';
 import {resolveBoardDuty} from '../public/v2-player-duty-options.js';
 import {dutyFor} from '../v4/execution.js';
@@ -43,7 +44,7 @@ export function compileLiveSeat(seat,side){
 export function createLiveV4Match(seats,options={}){
   const seed = options.seed ?? String(options.now ?? Date.now());
   seats = possessMatchSeats(seats, seed);
-  const compiled=seats.map(compileLiveSeat);
+  const compiled=seats.map(compileLiveSeat).map((team,side,teams)=>applyMatchCoach(team,teams[1-side],options.competitionMode));
   const forecast=seededConditions(options.seed,options);
   const environment=matchEnvironment(options.weather??forecast.weather.key,options.referee??forecast.referee.key);
   const spatial=createMatch({seed:String(seed),duration:options.duration??5400,format:'full',competitionMode:options.competitionMode??'quick',teams:compiled,
@@ -76,7 +77,7 @@ function syncBoardPlayer(state,team,row,p){
 function syncDisplay(match){
   const state=match.spatial.state;
   const clock=clockSnapshot(state);
-  const metrics=createMatchMetrics(match.ledger.metrics).view(state.time);
+  const metrics=createMatchMetrics(match.ledger.metrics,match.engineVersion).view(state.time);
   match.minute=Math.floor((clock.baseSeconds+clock.elapsed)/60);
   match.segment=state.shootout?'penalties':clock.period>2?'extra':'regular';
   if(state.shootout)match.penalties={score:[...state.shootout.score],kicks:[...state.shootout.kicks]};
@@ -102,7 +103,7 @@ function syncDisplay(match){
     important.set(event.id,{...important.get(event.id),...event});
   }
   match.events=createMatchCommentary(match.ledger.commentary).feed(important.values());
-  match.metricDefinitions=METRIC_DEFINITIONS;
+  match.metricDefinitions=metrics.metricDefinitions;
 }
 
 function goalReplayFrame(state){
@@ -128,7 +129,32 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
     match.ledger.commentary=match.commentary;
     delete match.commentary;
   }
-  const ledger=createPlayerReportLedger(initial,VERSION,match.ledger);
+  // Resume interactive saves with the contact rules used at kickoff.
+  const reportVersion=match.engineVersion??state.version;
+  const ledger=createPlayerReportLedger(initial,reportVersion,match.ledger);
+  if(['4.0.0-prototype.8','4.0.0-prototype.9'].includes(state.version)){
+    state.legacyKeeperHandling=true;
+  }
+  if(['4.0.0-prototype.8','4.0.0-prototype.9','4.0.0-prototype.10'].includes(state.version)){
+    state.legacyShotContacts=true;
+  }
+  if(['4.0.0-prototype.8','4.0.0-prototype.9','4.0.0-prototype.10','4.0.0-prototype.11'].includes(state.version)){
+    state.legacyTacticalDecisions=true;
+  }
+  if(['4.0.0-prototype.8','4.0.0-prototype.9','4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12'].includes(state.version)){
+    state.legacyPenaltyChallenges=true;
+  }
+  if(['4.0.0-prototype.8','4.0.0-prototype.9','4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12','4.0.0-prototype.13'].includes(state.version)){
+    state.legacyTargetBalls=true;
+  }
+  if(['4.0.0-prototype.8','4.0.0-prototype.9','4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12','4.0.0-prototype.13','4.0.0-prototype.14'].includes(state.version)){
+    state.legacyShotSelection=true;
+  }
+  if(state.legacyShotSelection||state.version==='4.0.0-prototype.15'){
+    state.legacyReceivingLanes=true;
+    match.engineVersion=reportVersion;
+    state.version=VERSION;
+  }
   while(steps>0&&state.phase!=='finished'){
     const chunk=Math.min(steps,match.recordKeyPlays!==false?5:match.interactive&&!match.halftimeTaken?10:200);
     advanceMatch(spatial,chunk);
@@ -161,14 +187,16 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
   syncDisplay(match);
   if(state.phase==='finished'){
     match.keyPlays=(match.keyPlays??[]).filter(c=>isGoalEvent(c)&&c.frames?.length>=2);
-    match.report={...ledger.finish({...state,input:initial}),keyPlays:structuredClone(match.keyPlays??[]),weather:match.weather,referee:match.referee,
+    match.report={...ledger.finish({...state,version:reportVersion,input:initial}),keyPlays:structuredClone(match.keyPlays??[]),weather:match.weather,referee:match.referee,
       unsupportedEffects:initial.teams.map(t=>t.unsupportedEffects),tacticalChanges:match.tacticalChanges??[],competitionMode:match.competitionMode,legNumber:match.legNumber};
     match.report.teams.forEach((row,side)=>{
       const team=match.teams[side];
+      team.score=match.report.score[side];
       Object.assign(row,{tactic:team.tactic,style:team.style,attackFocus:team.attackFocus,defenseFocus:team.defenseFocus,
         importedLineup:team.importedLineup,activeCount:row.players.filter(p=>p.active).length});
     });
-    match.winnerIndex=state.result.winner;match.penalties=state.shootout?{score:match.report.penalties,kicks:state.shootout.kicks??[]}:null;
+    match.winnerIndex=match.report.winnerIndex;match.penalties=state.shootout?{score:match.report.penalties,kicks:state.shootout.kicks??[]}:null;
+    if(['insufficientPlayers','staffSanction'].includes(match.report.abandonmentReason))match.events.push(match.report.importantEvents.at(-1));
     match.finished=true;match.phase='finished';
     delete match.commentary;
     delete match.replayFrames;
@@ -180,7 +208,10 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
 
 export function publicLiveV4Match(match,now,viewerIndex,reveal){
   const view=publicMatch(match,now,viewerIndex,reveal,()=>{});
+  if (match.stadium) view.stadium = structuredClone(match.stadium);
   for(const [side,team] of view.teams.entries()){
+    const headCoach = match.spatial?.state.input.teams[side].headCoach ?? match.report?.teams[side]?.headCoach;
+    if (headCoach) team.headCoach = {...headCoach};
     const counts={GK:0,DEF:0,MID:0,ATT:0};
     const rows=match.teams[side].players;
     for(const row of team.players){
@@ -192,7 +223,8 @@ export function publicLiveV4Match(match,now,viewerIndex,reveal){
     team.formation=[counts.DEF,counts.MID,counts.ATT].join('-');
   }
   if(view.report&&!reveal)view.report.tacticalChanges=view.report.tacticalChanges.filter(change=>change.side===viewerIndex);
-  return {...view,version:4,engineVersion:VERSION,engineProfile:'v4-spatial',metricDefinitions:METRIC_DEFINITIONS,
+  const shotEvents = (match.ledger?.metrics?.events ?? match.events).filter(event => event.type === 'shot');
+  return {...view,shotEvents:structuredClone(shotEvents),version:4,engineVersion:match.engineVersion??VERSION,engineProfile:'v4-spatial',metricDefinitions:match.metricDefinitions??METRIC_DEFINITIONS,
     keyPlays:structuredClone((match.keyPlays??[]).filter(clip=>isGoalEvent(clip)&&clip.frames?.length>=2&&(clip.ready||match.finished)))};
 }
 
@@ -212,7 +244,8 @@ export function adjustLiveV4Tactics(match,side,payload){
     }
     tacticalPlans[key]=plan;
   }
-  const adjusted=compileLiveSeat({...team,tacticalPlans,positionPresets:null},side);
+  const updatedTeam=compileLiveSeat({...team,headCoach:source.headCoach,tacticalPlans,positionPresets:null},side);
+  const adjusted=applyMatchCoach(updatedTeam,input.teams[1-side],input.competitionMode);
   // Keep kickoff roster and ledger identity, including substitutions already made.
   source.instructions=adjusted.instructions;source.scorePlans=adjusted.scorePlans;
   source.sourcePlans=adjusted.sourcePlans;

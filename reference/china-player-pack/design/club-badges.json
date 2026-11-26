@@ -1,0 +1,43 @@
+{
+  "BADGES": {
+    "上海申花": "shanghai-shenhua-v2022",
+    "上海海港": "shanghai-port-v2021",
+    "北京国安": "beijing-guoan-v2022",
+    "山东鲁能": "shandong-taishan-v1998",
+    "山东泰山": "shandong-taishan-v2022",
+    "深圳健力宝": "shenzhen-v2003",
+    "广州恒大": "guangzhoufc-v2015",
+    "广州太阳神": "guangzhoufc-v1993",
+    "广州": "guangzhoufc-v1993",
+    "辽宁": "liaoning-1988",
+    "辽足": "liaoning-1999",
+    "四川全兴": "sichuan-quanxing-1995",
+    "青岛中能": "qingdao-hainiu-v2005",
+    "广东宏远": "guangdong-hongyuan-1995",
+    "沈阳金德": "guangzhou-city-v2002",
+    "大连实德": "dalian-shide-v2002",
+    "贵州人和": "guizhou-renhe-v2012",
+    "江苏苏宁": "jiangsufc-v2016",
+    "广州富力": "guangzhou-city-v2012",
+    "重庆力帆": "chongqing-liangjiang-athletic-v2001",
+    "成都蓉城": "chengdu-rongcheng-v2021",
+    "河南队": "henan-fc-v2023",
+    "云南玉昆": "yunnan-yukun-v2023",
+    "浙江队": "zhejiang-professional-v2022",
+    "天津津门虎": "tianjin-jinmen-tiger-v2021",
+    "大连英博": "dalian-yingbo-v2024",
+    "深圳新鹏城": "shenzhen-peng-city-v2024",
+    "青岛西海岸": "qingdao-west-coast-v2023",
+    "梅州客家": "meizhou-hakka-v2016",
+    "长春亚泰": "changchun-yatai-v2007",
+    "贝尔格莱德红星青训": "red-star-belgrade-v2019"
+  },
+  "HISTORIC": {
+    "3": "shanghai-shenhua-v1993",
+    "12": "shanghai-shenhua-v1993",
+    "24": "shanghai-shenhua-v1993",
+    "27": "shanghai-shenhua-v2002",
+    "22": "beijing-guoan-v1995",
+    "50": "beijing-guoan-v2002"
+  }
+}

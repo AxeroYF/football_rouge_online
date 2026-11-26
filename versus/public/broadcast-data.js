@@ -3,11 +3,40 @@ const number = value => typeof value === 'number' && Number.isFinite(value) && v
 const format = (value, digits = 0) => value === null ? '— 未记录' : value.toFixed(digits);
 const SHOTS = new Set(['shot','goal','save','miss','block']);
 
+// Older reports retain shot times but may omit the touches between attempts.
+export function broadcastCommentaryRows(events) {
+  const rows = [];
+  let run = [];
+  const flush = () => {
+    if (run.length > 1) {
+      const last = run.at(-1);
+      const seconds = Number((last.time - run[0].time).toFixed(1));
+      const name = last.text.slice(0,-'起脚射门'.length);
+      rows.push({...last,shotSequence:true,text:`${name}在 ${seconds} 秒内完成 ${run.length} 次射门。`});
+    } else if (run.length) rows.push(run[0]);
+    run = [];
+  };
+  for (const e of events) {
+    const legacyShot = !e.commentaryHidden && e.type === 'shot' && !e.shotContextKnown && !e.shotSequence &&
+      e.actorId && Number.isFinite(e.time) && e.importance !== 'major' && !e.goal && e.text?.endsWith('起脚射门');
+    if (!legacyShot) {
+      flush();
+      if (!e.commentaryHidden) rows.push(e);
+      continue;
+    }
+    const last = run.at(-1);
+    if (last && (e.actorId !== last.actorId || e.teamIndex !== last.teamIndex || e.time <= last.time || e.time - run[0].time > 6)) flush();
+    run.push(e);
+  }
+  flush();
+  return rows;
+}
+
 // Rebuild from the authoritative event history, so joining and reconnecting do
 // not create invented samples. Saves and blocks belong to the attacking team.
 export function broadcastShotSeries(match) {
   const seen = new Set(), shots = [[], []];
-  for (const event of match.events ?? []) {
+  for (const event of match.shotEvents ?? match.events ?? []) {
     if (!SHOTS.has(event.type) || number(event.xg) === null || number(event.minute) === null) continue;
     if (event.id != null && seen.has(event.id)) continue;
     if (event.id != null) seen.add(event.id);

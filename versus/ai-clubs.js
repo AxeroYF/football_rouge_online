@@ -6,6 +6,7 @@ import {applyPrinciplePreset} from './public/tactical-principles.js';
 import {draftStyleScore} from './team-draft.js';
 import {positionFitScore} from '../shared/football/schema.js';
 import {deriveFormationLines,inferElevenBoardRoles} from './public/formation-rules.js';
+import {adaptAiInstructions,designAiBoard,scoutAiOpponent} from './ai-match-tactics.js';
 import {selectPrematchLineup} from './prematch-rotation.js';
 import {effectivePrematchFitness} from './public/fitness-rules.js';
 
@@ -61,23 +62,24 @@ export function buildAiClub(club, players) {
     schemes:club.formations.map((formation,index)=>makeScheme(club,roster,index))};
 }
 
-function duty(role,style) {
-  if(role==='GK')return null;
-  if(role==='CB')return style==='control'?'ballPlayingDefender':'coverDefender';
-  if(role==='DM')return style==='control'?'deepLyingPlaymaker':'anchor';
-  if(['LB','RB'].includes(role))return style==='counter'||style==='protect'?'holdingFullback':'overlappingFullback';
-  if(['LM','RM'].includes(role))return style==='counter'||style==='protect'?'defensiveWideMidfielder':'wideMidfielder';
-  if(['LW','RW'].includes(role))return style==='control'?'insideForward':'bylineWinger';
-  if(role==='ST')return style==='counter'||style==='vertical'?'advancedForward':'deepLyingForward';
-  return 'advancedPlaymaker';
-}
-
 function makeScheme(club,roster,index) {
   const formation=club.formations[index], style=club.styles[index];
   const assigned=v2OptimalLineupAssignment(slotsFor(formation),roster,(p,s)=>(suitable(p,s.role)?1000:0)+baseScore(p,style)*fit(p,s.role));
   const positions=Object.fromEntries(assigned.map(({player,slot})=>[player.id,slot.position]));
   return {id:`ai-${index+1}`,name:`方案${index+1} · ${formation}`,formation,style,
     preferredStarterIds:assigned.map(a=>a.player.id),positions};
+}
+
+// Reserve one complete set of outfield places for each shape before picking its XI.
+export function aiOffseasonRoster(team,candidates) {
+  const club=AI_CLUBS.find(c=>c.id===team.aiClub.clubId);
+  const slots=[{role:'GK'},{role:'GK'},{role:'GK'},...club.formations.flatMap(formation=>
+    slotsFor(formation).filter(slot=>slot.role!=='GK'))].map((slot,index)=>({...slot,slot:index}));
+  const assignment=v2OptimalLineupAssignment(slots,candidates,(p,s)=>
+    (suitable(p,s.role)?10000:0)+fit(p,s.role)*p.overall);
+  if(assignment.length!==23||assignment.some(({player,slot})=>!suitable(player,slot.role)))throw new Error('AI休赛期阵容缺少适配位置');
+  const roster=assignment.map(a=>a.player);
+  return {rosterIds:roster.map(p=>p.id),lineupSchemes:club.formations.map((_,i)=>makeScheme(club,roster,i))};
 }
 
 export function installAiClub(team, index, players) {
@@ -94,12 +96,12 @@ export function installAiClub(team, index, players) {
   return true;
 }
 
-export function planAiClub(team,players,{competition='league',bannedPlayerIds=[],schemeIndex=null,opponentStyle=null}={}) {
+export function planAiClub(team,players,{competition='league',bannedPlayerIds=[],schemeIndex=null,opponentStyle=null,scout=scoutAiOpponent({style:opponentStyle},competition)}={}) {
   const club=AI_CLUBS.find(c=>c.id===team.aiClub?.clubId);
   if(!club)throw new Error('AI俱乐部尚未初始化');
   const bans=new Set(bannedPlayerIds);
   const roster=players.filter(p=>team.rosterIds.includes(p.id)).map(p=>({...p,
-    blockedReason:bans.has(p.id)?'赛事禁用':null,
+    blockedReason:bans.has(p.id)?'赛事禁用':p.blockedReason??null,
     state:{...p.state,...team.playerState?.[p.id],fitness:effectivePrematchFitness(team.playerState?.[p.id],competition)}}));
   // Never silently revive an injured/banned player to complete the eleven.
   const plans=club.formations.map((formation,index)=>{
@@ -109,26 +111,29 @@ export function planAiClub(team,players,{competition='league',bannedPlayerIds=[]
       threshold:team.fitnessThreshold,competition,quality:p=>baseScore(p,style)*(.55+.45*p.state.fitness/100)});
     const assignments=selection.assignments;
     const score=assignments.length*1e6+assignments.reduce((sum,{player,slot})=>sum+fit(player,slot.role)*baseScore(player,style)*(player.state.fitness/100),0)
-      +(index===0?8:0)+(opponentStyle==='highPress'&&['counter','vertical'].includes(style)?12:0);
+      +(index===0?8:0)+(scout.styles.includes(style)?24:0);
     return {index,formation,style,assignments,score,selection};
   });
   const chosen=schemeIndex==null?[...plans].sort((a,b)=>b.score-a.score)[0]:plans[Math.max(0,Math.min(1,Number(schemeIndex)||0))];
   const baseline=team.lineupSchemes.find(s=>s.id===`ai-${chosen.index+1}`)?.preferredStarterIds??[];
   const positionPresets={},formationLinePresets={},tacticalPlans={};
+  const baseLines=deriveFormationLines(slotsFor(chosen.formation));
   for(const [i,key] of presets.entries()) {
-    positionPresets[key]=Object.fromEntries(chosen.assignments.map(({player,slot})=>[player.id,{x:slot.position.x,y:Math.max(12,Math.min(90,slot.position.y+(slot.role==='GK'?0:i===1?5:i===2?-4:0)))}]));
-    formationLinePresets[key]=deriveFormationLines(Object.entries(positionPresets[key]).map(([id,position])=>({id,position})));
-    const style=i===1?(chosen.style==='control'?'control':'protect'):i===2?(chosen.style==='counter'||chosen.style==='protect'?'vertical':chosen.style):chosen.style;
+    const phase=['opening','leading','trailing'][i];
+    const style=i===1?(chosen.style==='control'?'control':'protect'):i===2&&['counter','protect'].includes(chosen.style)?'vertical':chosen.style;
+    const board=designAiBoard(chosen.assignments,baseLines,scout,phase,style);
+    positionPresets[key]=board.positions;
+    formationLinePresets[key]=board.lines;
     const plan=applyPrinciplePreset({},style);
-    if(i===1)plan.tactic='defensive';
-    if(i===2)plan.tactic='positive';
     Object.assign(plan,{positionPreset:key,triggerGoalDifference:1,planAfter:i===1?'60':'0',
-      buildUpOutlet:style==='control'?'pivot':'balanced',pressureEscape:style==='control'?'switch':'direct',pressTrigger:style==='press'?'backPass':'balanced',pressAssignment:style==='counter'?'screen':'closeDown',setPieceCommitment:i===1?'protect':i===2?'attack':'balanced',
-      playerDuties:Object.fromEntries(chosen.assignments.map(({player,slot})=>[player.id,duty(slot.role,style)]).filter(([,value])=>value))});
-    tacticalPlans[['opening','leading','trailing'][i]]=plan;
+      buildUpOutlet:style==='control'?'pivot':'balanced',pressureEscape:style==='control'?'switch':'direct',
+      pressTrigger:style==='press'?'backPass':'balanced',pressAssignment:style==='counter'?'screen':'closeDown',
+      setPieceCommitment:'balanced',playerDuties:board.duties});
+    adaptAiInstructions(plan,scout,phase);
+    tacticalPlans[phase]=plan;
   }
   const ids=chosen.assignments.map(a=>a.player.id);
-  const reasons=[`${club.label}；采用${chosen.formation}`, ...baseline.filter(id=>!ids.includes(id)).map(id=>{
+  const reasons=[`${club.label}；采用${chosen.formation}`, scout.reason, ...baseline.filter(id=>!ids.includes(id)).map(id=>{
     const p=players.find(p=>p.id===id),s=team.playerState?.[id]??{};
     return `${p?.name??id}轮休：${bans.has(id)?'禁用':s.injuryRounds?'伤缺':s.suspension||s.cupSuspension||s.seasonFinalSuspension?'停赛':`体能${Math.round(fitness(team,id))}／位置适配`}`;
   })];

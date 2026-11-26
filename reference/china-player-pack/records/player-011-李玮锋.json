@@ -1,0 +1,23 @@
+{
+  "name": "李玮锋",
+  "page": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "url": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "sourceNote": "Panini 2002 FIFA World Cup Korea/Japan, PDF page 26, named portrait.",
+  "sourceCropPixels": [
+    1945,
+    2118,
+    2382,
+    2727
+  ],
+  "source": "sources/011-李玮锋-v2.jpg",
+  "file": "portraits/011-李玮锋.webp",
+  "width": 437,
+  "height": 609,
+  "transparent": true,
+  "sha256": "5aaeef5356252afac52e2f5c6a4ffa8bce37071ebf44c560ebf41b46d1f07f0f",
+  "cardPosition": {
+    "xPercent": 46,
+    "yPercent": 47.5,
+    "widthPercent": 67.6
+  }
+}

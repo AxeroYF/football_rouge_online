@@ -103,7 +103,7 @@ test('content-store restart persists the corrected override without applying it 
 });
 
 test('library integrity and enhancement levels are preserved with repaired base stats',()=>{
-  assert.equal(REAL_PLAYERS.length,733);assert.equal(new Set(REAL_PLAYERS.map(p=>p.id)).size,733);
+  assert.equal(REAL_PLAYERS.length,826);assert.equal(new Set(REAL_PLAYERS.map(p=>p.id)).size,826);
   for(const p of REAL_PLAYERS){
     assert.ok(ATTRIBUTE_NAMES.every(k=>Number.isFinite(p.attributes[k])&&p.attributes[k]>=1&&p.attributes[k]<=96));
     if(p.grade!=='X')assert.equal(playerOverallFromAttributes(p.attributes,p.role),p.overall);

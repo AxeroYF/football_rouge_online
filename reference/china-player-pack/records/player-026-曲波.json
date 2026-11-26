@@ -1,0 +1,23 @@
+{
+  "name": "曲波",
+  "page": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "url": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "sourceNote": "Panini 2002 FIFA World Cup Korea/Japan, PDF page 27, named portrait.",
+  "sourceCropPixels": [
+    49,
+    2118,
+    489,
+    2729
+  ],
+  "source": "sources/026-曲波-v2.jpg",
+  "file": "portraits/026-曲波.webp",
+  "width": 440,
+  "height": 611,
+  "transparent": true,
+  "sha256": "05a97b21e44b33219d51861b52a749cff3717a7c95956b2c796685399670485b",
+  "cardPosition": {
+    "xPercent": 50.2,
+    "yPercent": 44.3,
+    "widthPercent": 87.6
+  }
+}

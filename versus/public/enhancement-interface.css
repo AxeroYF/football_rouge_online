@@ -1,9 +1,4 @@
 /* Scoped to the new presentation; the classic composer keeps its existing styles. */
-.fusion-trait-dialog{width:min(920px,calc(100vw - 32px))}
-.fusion-trait-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:24px}
-.fusion-trait-grid>button{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:220px;padding:24px;border:1px solid #72ab9e66;border-radius:14px;background:linear-gradient(145deg,#173a39,#0a1925);color:#e5f8f1;text-align:left;cursor:pointer}
-.fusion-trait-grid>button>span{font-size:10px;letter-spacing:.1em;color:#8addc4}.fusion-trait-grid h3{margin:0;font-size:21px}.fusion-trait-grid p{font-size:13px;line-height:1.8;margin:0;color:#b8cdd4}.fusion-trait-grid b{margin-top:auto;color:#a2f3d4;font-size:12px}.fusion-trait-grid>button:disabled{opacity:.5;cursor:wait}
-@media(max-width:620px){.fusion-trait-grid{grid-template-columns:1fr;padding:12px;gap:10px}.fusion-trait-grid>button{min-height:150px;padding:16px}}
 .league-enhancement.fusion-workspace{--fusion-accent:#a2f3d4;--fusion-gold:#f2cf85;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(360px,1.15fr) minmax(240px,1fr);gap:14px;height:calc(100dvh - 138px);min-height:680px;max-width:none;margin:0}
 .fusion-workspace .fusion-stage{position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;overflow:hidden;border:1px solid #648e983d;border-radius:20px;background:radial-gradient(ellipse at 50% 115%,#23766e88,transparent 55%),linear-gradient(135deg,#11232c,#080f19 55%,#142a32);color:#f2f7f8;box-shadow:0 14px 34px #06121c1c}
 .fusion-workspace .fusion-heading{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 28px 8px;border:0;background:none}
@@ -60,7 +55,7 @@
 .league-enhancement.fusion-workspace .enhancement-warehouse{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-height:0;height:auto;max-height:none;border-radius:16px;overflow:hidden}
 .fusion-workspace .enhancement-warehouse>header{padding:12px 20px;min-height:0}
 .fusion-workspace .enhancement-warehouse>header h2{font-size:16px}
-.fusion-workspace .enhancement-warehouse .enhancement-tools{padding:8px 16px;gap:8px;grid-template-columns:minmax(160px,2fr) repeat(4,minmax(85px,1fr))}
+.fusion-workspace .enhancement-warehouse .enhancement-tools{padding:8px 16px;gap:8px;grid-template-columns:minmax(150px,2fr) repeat(4,minmax(65px,1fr)) auto}
 .fusion-workspace .enhancement-tools input,.fusion-workspace .enhancement-tools select{min-width:0;min-height:34px;font-size:11px}
 .league-enhancement.fusion-workspace .enhancement-card-grid.backpack-card-grid.compact{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-rows:min-content;align-content:start;gap:14px;min-height:0;max-height:none;padding:14px 18px 22px;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;overscroll-behavior:contain}
 .fusion-workspace .enhancement-card-grid:before{content:none}
@@ -89,14 +84,14 @@ html[data-ui-motion="off"] .fusion-workspace *,html[data-ui-motion="off"] .fusio
 @media(max-width:620px){.fusion-workspace .fusion-heading{gap:5px}.fusion-heading small{font-size:8px;letter-spacing:.08em}.fusion-heading h2{font-size:19px}.fusion-heading-actions{gap:4px}.fusion-workspace .fusion-heading-actions button{padding:7px;font-size:10px}.fusion-workspace .fusion-duel{grid-template-columns:minmax(0,1fr) 106px minmax(0,1fr);min-height:245px}.league-enhancement.fusion-workspace .enhancement-card-slot{width:100%;min-height:190px;padding:3px;gap:4px;border-radius:8px}.fusion-workspace .fusion-duel .s4-player-card.player-card-shield{width:min(100%,110px);height:auto;min-height:0}.league-enhancement.fusion-workspace .enhancement-action{padding:4px;gap:7px}.league-enhancement.fusion-workspace .enhancement-action>strong{font-size:25px}.league-enhancement.fusion-workspace .enhancement-action>small{font-size:10px}.league-enhancement.fusion-workspace .enhancement-trigger{width:96px;min-height:40px;height:40px;font-size:14px}.fusion-workspace .enhancement-card-slot.empty:after{font-size:9px}.fusion-workspace .fusion-stage-footer{padding:8px 12px 12px;gap:8px;font-size:10px}.fusion-workspace .enhancement-result-frame>.s4-player-card.player-card-shield{width:120px}.fusion-workspace .enhancement-result-frame h3{font-size:16px}.fusion-workspace .fusion-stage{min-height:365px}.league-enhancement.fusion-workspace .enhancement-card-grid.backpack-card-grid.compact{padding:10px;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.fusion-workspace .enhancement-warehouse>header{padding:12px}.fusion-workspace .enhancement-warehouse>header h2{font-size:14px}}
 
 /* One continuous stage, with a warehouse drawer tucked into its lower edge. */
-.league-enhancement.fusion-workspace[data-fusion-outcome]{--fusion-drawer-height:min(49%,460px);position:relative;isolation:isolate;display:block;height:var(--fusion-height,calc(100dvh - 110px));min-height:420px;overflow:hidden;border:1px solid #648e983d;border-radius:20px;background:radial-gradient(ellipse at 50% 115%,#23766e88,transparent 65%),linear-gradient(135deg,#11232c,#080f19 55%,#142a32);box-shadow:0 14px 34px #06121c1c}
+.league-enhancement.fusion-workspace[data-fusion-outcome]{--fusion-drawer-height:min(68%,620px);position:relative;isolation:isolate;display:block;height:var(--fusion-height,calc(100dvh - 110px));min-height:420px;overflow:hidden;border:1px solid #648e983d;border-radius:20px;background:radial-gradient(ellipse at 50% 115%,#23766e88,transparent 65%),linear-gradient(135deg,#11232c,#080f19 55%,#142a32);box-shadow:0 14px 34px #06121c1c}
 .league-enhancement.fusion-workspace .fusion-stage{height:100%;min-height:0;padding-bottom:44px;border:0;border-radius:0;background:transparent;box-shadow:none;isolation:auto;overflow:visible}
 .league-enhancement.fusion-workspace .enhancement-card-slot,.league-enhancement.fusion-workspace .enhancement-card-slot.filled,.league-enhancement.fusion-workspace .enhancement-card-slot.empty{border:0;border-radius:0;background:transparent;box-shadow:none;outline:none}
 .league-enhancement.fusion-workspace .enhancement-card-slot.empty:after{content:none}
 .fusion-workspace .fusion-empty-pick{display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:#99d8d68c;cursor:pointer}
 .fusion-workspace .fusion-empty-pick>span{font-size:38px;font-weight:200;line-height:1}
 .fusion-workspace .fusion-empty-pick:hover{color:#c4ffed;background:#9cecd008}
-.fusion-workspace .fusion-drawer{position:absolute;inset:auto 0 0;height:var(--fusion-drawer-height);z-index:8;display:grid;grid-template-rows:44px minmax(0,1fr);transform:translateY(calc(100% - 44px));border-top:1px solid #a4dccb30;background:linear-gradient(180deg,#102730cc,#08151dea);backdrop-filter:blur(16px);box-shadow:0 -14px 40px #0002;overflow:visible}
+.fusion-workspace .fusion-drawer{position:absolute;inset:auto 0 0;height:var(--fusion-drawer-height);z-index:8;display:grid;grid-template-rows:34px minmax(0,1fr);transform:translateY(calc(100% - 34px));border-top:1px solid #a4dccb30;background:linear-gradient(180deg,#102730cc,#08151dea);backdrop-filter:blur(16px);box-shadow:0 -14px 40px #0002;overflow:visible}
 .fusion-workspace.fusion-warehouse-open .fusion-drawer{transform:translateY(0)}
 .fusion-workspace .fusion-drawer-handle{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin:0;padding:0 16px;border:0;border-radius:0;background:transparent;color:#d6edea;cursor:pointer;touch-action:manipulation}
 .fusion-workspace .fusion-drawer-handle i{font-size:22px;font-style:normal;line-height:1;transform:translateY(4px)}
@@ -105,10 +100,10 @@ html[data-ui-motion="off"] .fusion-workspace *,html[data-ui-motion="off"] .fusio
 .fusion-workspace .fusion-drawer-handle small{font-size:10px;color:#8fb2bd}
 .fusion-workspace .fusion-drawer-content{min-height:0;overflow:hidden;visibility:hidden}
 .fusion-workspace.fusion-warehouse-open .fusion-drawer-content{visibility:visible}
-.league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse{height:100%;border:0;border-radius:0;background:transparent;color:#d6e9ee;box-shadow:none}
+.league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse{grid-template-rows:auto minmax(0,1fr);height:100%;border:0;border-radius:0;background:transparent;color:#d6e9ee;box-shadow:none}
 .league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse>header{padding:8px 18px;border-color:#bde1e31a;background:transparent;color:#d6e9ee}
 .fusion-workspace .fusion-drawer .enhancement-warehouse>header h2{font-size:13px;color:#c8e0e6}
-.fusion-workspace .fusion-drawer .enhancement-warehouse-header-actions>b{color:#a6dbce;font-size:12px}
+.fusion-workspace .fusion-drawer .enhancement-warehouse-actions>b{color:#a6dbce;font-size:12px}
 .league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools,.league-enhancement.fusion-workspace .fusion-drawer .enhancement-card-grid{background:transparent;border-color:#bde1e31a}
 .league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools input,.league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools select,.league-enhancement.fusion-workspace .fusion-drawer .button{background:#071a24b3;border:1px solid #afd9df35;color:#d6e9ee;box-shadow:none}
 .fusion-workspace .fusion-drawer input::placeholder{color:#8faab7}
@@ -118,17 +113,24 @@ html[data-ui-motion="off"] .fusion-workspace *,html[data-ui-motion="off"] .fusio
 html[data-ui-motion="on"] .fusion-workspace .fusion-drawer{transition:transform .36s cubic-bezier(.2,.8,.2,1)}
 html[data-ui-motion="on"] .fusion-workspace .fusion-duel{transition:transform .36s cubic-bezier(.2,.8,.2,1)}
 html[data-ui-motion="on"] .fusion-workspace .fusion-stage-footer{transition:opacity .18s ease}
-@media(max-width:1050px){.league-enhancement.fusion-workspace[data-fusion-outcome]{--fusion-drawer-height:min(56%,470px)}.fusion-workspace .fusion-drawer-handle small{font-size:0}.fusion-workspace .fusion-drawer-handle small:after{content:"点按展开 / 收起";font-size:10px}.league-enhancement.fusion-workspace .fusion-drawer .enhancement-card-grid.backpack-card-grid.compact{max-height:none}.league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 10px}.fusion-workspace .fusion-drawer .enhancement-tools input{grid-column:1/-1}.fusion-workspace .fusion-drawer .enhancement-tools select{padding:4px;font-size:10px}.fusion-workspace.fusion-warehouse-open .fusion-duel{transform:translateY(clamp(-145px,-15dvh,-60px))}}
+@media(max-width:1050px){.league-enhancement.fusion-workspace[data-fusion-outcome]{--fusion-drawer-height:min(70%,530px)}.fusion-workspace .fusion-drawer-handle small{font-size:0}.fusion-workspace .fusion-drawer-handle small:after{content:"点按展开 / 收起";font-size:10px}.league-enhancement.fusion-workspace .fusion-drawer .enhancement-card-grid.backpack-card-grid.compact{max-height:none}.league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px 10px}.fusion-workspace .fusion-drawer .enhancement-tools input{grid-column:1/-1}.fusion-workspace .fusion-drawer .enhancement-tools select{padding:4px;font-size:10px}.fusion-workspace.fusion-warehouse-open .fusion-duel{transform:translateY(clamp(-145px,-15dvh,-60px))}}
 @media(max-height:650px){.league-enhancement.fusion-workspace[data-fusion-outcome]{--fusion-drawer-height:65%}.fusion-workspace.fusion-warehouse-open .fusion-duel{transform:translateY(-40px)}}
 
-html[data-league-theme] .league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools input{background:#071a24b3;border-color:#afd9df35;color:#d6e9ee;box-shadow:none}
+html[data-league-theme="dark"] .league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools input{background:#071a24b3;border-color:#afd9df35;color:#d6e9ee;box-shadow:none}
 
 /* Larger cards and restrained ambient movement throughout the continuous backdrop. */
 .league-enhancement.fusion-workspace .fusion-duel{width:min(1080px,100%);min-height:0}
 .league-enhancement.fusion-workspace .fusion-duel .enhancement-card-slot{width:100%;min-height:0;padding:0}
 .league-enhancement.fusion-workspace .fusion-duel .s4-player-card.player-card-shield{width:clamp(230px,28dvh,340px)}
 .league-enhancement.fusion-workspace.fusion-warehouse-open .fusion-duel{transform:translateY(clamp(-220px,-20dvh,-130px))}
-.fusion-workspace .fusion-drawer .enhancement-warehouse>header h2{visibility:hidden}
+@media(max-width:1050px){
+  .league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools input{grid-column:1/4;grid-row:1}
+  .league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse-actions{grid-column:4;grid-row:1}
+}
+@media(max-width:620px){
+  .league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools input{grid-column:1/3}
+  .league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse-actions{grid-column:3/5}
+}
 html[data-ui-motion="on"] .fusion-workspace .fusion-atmosphere:before{animation:fusion-beam-left 18s ease-in-out infinite alternate}
 html[data-ui-motion="on"] .fusion-workspace .fusion-atmosphere:after{animation:fusion-beam-right 22s ease-in-out infinite alternate}
 html[data-ui-motion="on"] .fusion-workspace .fusion-atmosphere>i{animation:fusion-ring-breathe 9s ease-in-out infinite alternate}
@@ -222,7 +224,7 @@ html[data-ui-motion="on"] .fusion-workspace:not(.phase-scanning) .enhancement-ca
   border:1px solid var(--fusion-accent);
   border-radius:8px;
   background:var(--fusion-accent);
-  color:#05261b;
+  color:#0B0F17;
   font-size:15px;
   font-weight:800;
   box-shadow:0 6px 20px rgba(16,185,129,.28);
@@ -265,18 +267,6 @@ html[data-ui-motion="on"] .fusion-workspace:not(.phase-scanning) .enhancement-ca
   font-weight:600;
 }
 
-/* Trait Choice Dialog Unification */
-.fusion-trait-grid>button{
-  border:1px solid var(--yffm-border-subtle,rgba(255,255,255,.12));
-  background:var(--panel-2,#1e293b);
-  color:var(--ink,#f8fafc);
-}
-.fusion-trait-grid>button:hover:not(:disabled){
-  border-color:var(--fusion-accent);
-}
-.fusion-trait-grid>button>span,.fusion-trait-grid b{color:var(--fusion-accent);font-weight:700}
-.fusion-trait-grid p{color:var(--muted,#94a3b8)}
-
 /* Result Controls & Outcome Typography */
 .fusion-workspace .fusion-collect,
 .fusion-workspace .enhancement-bind-trait{
@@ -285,7 +275,7 @@ html[data-ui-motion="on"] .fusion-workspace:not(.phase-scanning) .enhancement-ca
   border-radius:8px;
   border:1px solid var(--fusion-accent);
   background:var(--fusion-accent);
-  color:#05261b;
+  color:#0B0F17;
   font-size:13px;
   font-weight:800;
 }
@@ -440,23 +430,177 @@ html[data-ui-motion="on"] .fusion-workspace.phase-failure:not(.fusion-motion-ski
 }
 
 /* Light Theme Adaptation for Modern Enhancement Drawer */
-html.theme-light .fusion-workspace .fusion-drawer{
-  background:rgba(255,255,255,.97);
-  border-top-color:rgba(15,23,42,.14);
+html[data-league-theme="light"] .fusion-workspace .fusion-drawer{
+  background:var(--yffm-bg-surface-1);
+  border-top-color:var(--yffm-border-subtle);
+  box-shadow:0 -4px 16px rgba(15,23,42,.08);
 }
 html.theme-light .fusion-workspace .fusion-drawer-handle,
 html.theme-light .fusion-workspace .fusion-drawer .enhancement-warehouse,
 html.theme-light .fusion-workspace .fusion-drawer .enhancement-warehouse>header{
   color:#0f172a;
 }
-html.theme-light .fusion-workspace .fusion-drawer .enhancement-tools input,
-html.theme-light .fusion-workspace .fusion-drawer .enhancement-tools select,
-html.theme-light .fusion-workspace .fusion-drawer .button{
-  background:#f8fafc;
-  border-color:rgba(15,23,42,.16);
-  color:#0f172a;
+html[data-league-theme="light"] .league-enhancement.fusion-workspace .fusion-drawer :is(.enhancement-tools input,.enhancement-tools select,.button){
+  background:var(--yffm-bg-surface-2);
+  border-color:#cbd5e1;
+  color:var(--yffm-text-primary);
+}
+html[data-league-theme="light"] .fusion-workspace .fusion-drawer input::placeholder,
+html[data-league-theme="light"] .fusion-workspace .fusion-drawer .enhancement-warehouse-card>span{
+  color:var(--yffm-text-secondary);
+}
+html[data-league-theme="light"] .fusion-workspace .enhancement-warehouse-actions>b{
+  color:var(--fusion-accent);
 }
 html.theme-light .fusion-workspace .fusion-collect,
 html.theme-light .fusion-workspace .enhancement-bind-trait{
   color:#ffffff;
+}
+
+
+/* Tactical Daylight Light-Mode Parity for Enhancement / Fusion Workspace */
+html[data-league-theme="light"] .league-enhancement.fusion-workspace[data-fusion-outcome] {
+  --fusion-accent: var(--yffm-brand-pitch-hover);
+  --fusion-gold: #92400e;
+  border-color: var(--yffm-border-subtle);
+  color: #0F172A;
+}
+html[data-league-theme="light"] .fusion-workspace .fusion-stage {
+  background: linear-gradient(160deg, #FFFFFF 0%, #F1F5F9 58%, #E2E8F0 100%) !important;
+  border-color: #CBD5E1 !important;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+html[data-league-theme="light"] .fusion-atmosphere:before,
+html[data-league-theme="light"] .fusion-atmosphere:after {
+  opacity: 0.22;
+}
+html[data-league-theme="light"] .fusion-atmosphere i {
+  border-color: rgba(5, 150, 105, 0.22);
+  box-shadow: 0 0 24px rgba(5, 150, 105, 0.12);
+}
+html[data-league-theme="light"] .fusion-heading small { color: #059669; }
+html[data-league-theme="light"] .fusion-heading h2 { color: #0F172A; }
+html[data-league-theme="light"] .fusion-heading h2 span { color: #475569; }
+html[data-league-theme="light"] .fusion-workspace .fusion-heading-actions button,
+html[data-league-theme="light"] .fusion-workspace [data-fusion-skip] {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #CBD5E1;
+}
+html[data-league-theme="light"] .fusion-workspace .fusion-heading-actions button:hover,
+html[data-league-theme="light"] .fusion-workspace [data-fusion-skip]:hover {
+  border-color: #059669;
+  color: #059669;
+}
+html[data-league-theme="light"] .fusion-workspace .fusion-empty-pick {
+  background: var(--yffm-bg-surface-2);
+  border-color: #94a3b8;
+  color: var(--yffm-text-secondary);
+}
+html[data-league-theme="light"] .fusion-workspace .fusion-empty-pick:is(:hover,:focus-visible) {
+  background: #ecfdf5;
+  border-color: var(--fusion-accent);
+  color: var(--fusion-accent);
+}
+html[data-league-theme="light"] .league-enhancement.fusion-workspace .enhancement-action {
+  background: var(--yffm-bg-surface-1);
+  border-color: var(--yffm-border-subtle);
+  box-shadow: var(--yffm-shadow-panel);
+}
+html[data-league-theme="light"] .league-enhancement.fusion-workspace .enhancement-action:has(>button:only-child) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-league-theme="light"] .fusion-workspace .enhancement-action > strong:before,
+html[data-league-theme="light"] .league-enhancement.fusion-workspace .enhancement-action > small,
+html[data-league-theme="light"] .league-enhancement.fusion-workspace .enhancement-action > label,
+html[data-league-theme="light"] .fusion-workspace .fusion-stage-footer {
+  color: #475569;
+}
+html[data-league-theme="light"] .league-enhancement.fusion-workspace .enhancement-trigger {
+  background: var(--fusion-accent);
+  border-color: var(--fusion-accent);
+  color: #FFFFFF;
+}
+html[data-league-theme="light"] .league-enhancement.fusion-workspace .enhancement-trigger:hover:not(:disabled) {
+  background: #065f46;
+}
+html[data-league-theme="light"] .league-enhancement.fusion-workspace .enhancement-trigger:disabled {
+  background: var(--yffm-bg-surface-3);
+  border-color: #cbd5e1;
+  color: var(--yffm-text-secondary);
+  opacity: 1;
+  box-shadow: none;
+}
+html[data-league-theme="light"] .fusion-workspace .enhancement-result-frame > b { color: #0F172A; }
+html[data-league-theme="light"] .fusion-workspace[data-fusion-outcome="failure"] .enhancement-result-frame h3 { color: #DC2626; }
+html[data-league-theme="light"] .fusion-workspace .fusion-collect,
+html[data-league-theme="light"] .fusion-workspace .enhancement-bind-trait {
+  background: #059669;
+  border-color: #059669;
+  color: #FFFFFF;
+}
+
+/* The fusion picker shares the classic trait cards and meteor effects. */
+dialog.fusion-trait-picker {
+  width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0;
+  border:0; cursor:default;
+}
+.fusion-trait-picker::after { z-index:2 }
+.fusion-trait-picker .enhancement-celebration-traits {
+  display:flex; flex-direction:column; align-items:center; justify-content:safe center;
+  gap:clamp(14px,3vh,28px); overflow:auto; overscroll-behavior:contain;
+  background:radial-gradient(ellipse at center,transparent,#0008);
+}
+.fusion-trait-picker .enhancement-celebration-traits > :is(header,div,footer) { flex:none; align-self:center; margin:0 }
+.fusion-trait-picker footer { display:grid; justify-items:center; gap:8px; text-align:center; color:#fff3bc }
+.fusion-trait-picker [role="alert"]:empty { display:none }
+.fusion-trait-picker [data-defer-trait] {
+  padding:8px 18px; border:1px solid currentColor; border-radius:20px;
+  background:transparent; color:inherit; cursor:pointer;
+}
+.fusion-trait-picker button:focus-visible { outline:3px solid #ffcb52; outline-offset:3px }
+.fusion-trait-picker button:disabled { cursor:wait }
+
+html[data-league-theme="light"] .fusion-trait-picker { background:#fff7e6 }
+html[data-league-theme="light"] .fusion-trait-picker::after { background:radial-gradient(ellipse,transparent 45%,#c4924d30) }
+html[data-league-theme="light"] .fusion-trait-picker .enhancement-celebration-traits { background:transparent }
+html[data-league-theme="light"] .fusion-trait-picker :is(header small,header h2,footer) { color:#624114 }
+html[data-league-theme="light"] .fusion-trait-picker .enhancement-celebration-meteors i {
+  background:linear-gradient(to top,transparent,#d5973866 44%,#a95e14 88%,#fffdf4);
+  box-shadow:0 0 7px #dca24b99;
+}
+html[data-league-theme="light"] .fusion-trait-picker.is-max .enhancement-celebration-meteors i {
+  background:linear-gradient(to top,transparent,#ed915088 44%,#ba4820 88%,#fff7d9);
+}
+@media (max-width:600px) {
+  .fusion-trait-picker .enhancement-celebration-traits { justify-content:flex-start; padding:24px 16px }
+  .fusion-trait-picker .enhancement-celebration-trait { min-height:0; padding:18px 20px }
+  .fusion-trait-picker .enhancement-celebration-trait > i { width:28px; height:28px; margin:5px 0 16px }
+  .fusion-trait-picker .enhancement-celebration-trait > i::after { width:10px; height:10px; margin:7px }
+}
+html[data-ui-motion="off"] .fusion-trait-picker,
+html[data-ui-motion="off"] .fusion-trait-picker * { animation:none; transition:none }
+html[data-ui-motion="off"] .fusion-trait-picker .enhancement-celebration-trait { opacity:1; transform:none }
+html[data-ui-motion="off"] .fusion-trait-picker .enhancement-celebration-meteors i { opacity:.25 }
+
+/* Size the open warehouse from its available height, including both rows' status labels. */
+.league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse{container-type:size}
+.league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools{padding-block:4px;align-items:center}
+.league-enhancement.fusion-workspace .fusion-drawer .enhancement-card-grid.backpack-card-grid.compact{
+  container-type:size;
+  grid-template-columns:repeat(auto-fill,minmax(clamp(82px,calc(32cqh - 38px),145px),1fr));
+  align-content:start;gap:8px;padding-block:6px;overflow-y:auto;
+}
+.fusion-workspace .fusion-drawer .enhancement-warehouse-card{
+  width:min(100%,max(82px,calc(37cqh - 26px)));justify-self:center;
+}
+.league-enhancement.fusion-workspace.fusion-warehouse-open:not(.has-result) .fusion-stage{
+  height:calc(100% - var(--fusion-drawer-height));padding-bottom:0;container-type:size;
+}
+.league-enhancement.fusion-workspace.fusion-warehouse-open:not(.has-result) .fusion-duel{transform:none}
+.league-enhancement.fusion-workspace.fusion-warehouse-open:not(.has-result) .fusion-stage-footer{display:none}
+.league-enhancement.fusion-workspace.fusion-warehouse-open:not(.has-result) .fusion-duel .s4-player-card.player-card-shield{
+  width:min(100%,clamp(80px,calc(72cqh - 42px),260px));
 }

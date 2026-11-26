@@ -98,3 +98,5 @@ html[data-league-theme="light"] .broadcast-v2-commentary .match-event.event-wood
 html[data-league-theme="light"] .broadcast-v2-commentary .match-event.event-emergencyKeeper {
   background: rgba(16, 185, 129, 0.08);
 }
+
+.event-feed .match-event.shot-sequence summary > span:last-child { white-space: normal; overflow-wrap: anywhere; }

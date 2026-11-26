@@ -1,4 +1,5 @@
 import {REAL_PLAYERS, isXPlayer} from "../versus/player-pool.js";
+import {LEAGUE_TEAM_COUNT} from "../versus/league-format.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -60,7 +61,7 @@ test("管理员登录后可以读取去敏玩家列表和竞技统计", async ()
   assert.ok(dashboard.value.dashboard.players.every((player) => !("token" in player)));
   const league = await request("/api/admin/league", { token:login.value.token });
   assert.equal(league.statusCode, 200);
-  assert.equal(league.value.league.teams.length, 10);
+  assert.equal(league.value.league.teams.length, LEAGUE_TEAM_COUNT);
   assert.ok(league.value.league.pools.ATT.total > 0);
   assert.equal(league.value.league.s4Assets.schemaVersion, 1);
   assert.equal(league.value.league.s4PlayerCatalog.length, REAL_PLAYERS.filter(p => !isXPlayer(p)).length);

@@ -809,8 +809,8 @@ export function createClubHistoryController(container, options = {}) {
           </select>
           <select class="ch-select" aria-label="筛选赛事" data-ch-global="competition">
             <option value="official" ${state.filters.competition === "official" ? "selected" : ""}>正式比赛</option>
-            <option value="league_A" ${state.filters.competition === "league_A" ? "selected" : ""}>甲级联赛 (A)</option>
-            <option value="league_B" ${state.filters.competition === "league_B" ? "selected" : ""}>乙级联赛 (B)</option>
+            <option value="league_A" ${state.filters.competition === "league_A" ? "selected" : ""}>黄超联赛</option>
+            <option value="league_B" ${state.filters.competition === "league_B" ? "selected" : ""}>黄冠联赛</option>
             <option value="cup" ${state.filters.competition === "cup" ? "selected" : ""}>冠军杯</option>
             ${[["season-final","赛季总决赛"],["worldcup","黄狗世界杯"],["legacyLeague","旧制联赛"]].filter(([id]) => state.data.matches.some(m => id === "legacyLeague" ? m.competition === "league" && !m.division : m.competition === id)).map(([id,label]) => `<option value="${id}" ${state.filters.competition === id ? "selected" : ""}>${label}</option>`).join("")}
             <option value="friendly" ${state.filters.competition === "friendly" ? "selected" : ""}>友谊赛</option>

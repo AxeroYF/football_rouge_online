@@ -12,7 +12,7 @@ const output=path.resolve('outputs/performance');await fs.mkdir(output,{recursiv
 const baselinePath=process.env.RENDER_BASELINE_PATH??'.assessment/performance-baseline-app.js';
 const sources={baseline:await fs.readFile(baselinePath,'utf8'),optimized:await fs.readFile('versus/public/app.js','utf8')};
 // Injected into the module response by Playwright, never included in shipped code.
-const instrument=`\nwindow.__renderProbe={renderLeague,renderBroadcast,refreshBroadcasts,refreshLeagueSilently,refreshYellowDogsTv,tv:async()=>{yellowDogsTvMode=true;await refreshYellowDogsTv();},assignLeagueEnhancementCard,refreshLeagueSquadPositionUi,read:()=>league,tab:(value)=>{leagueTab=value;if(value==='backpack'){leagueBackpackPage='cards';leagueBackpackStacked=false;}renderLeague();},nudge:()=>{const id=leagueStartingIds.find(id=>league.ownTeam.roster.find(p=>p.id===id)?.role!=='GK');leaguePositions[id]={...leaguePositions[id],x:leaguePositions[id].x+1};refreshLeagueSquadPositionUi();},sort:(value)=>{leagueBackpackSort=value;renderLeague();},load:(value)=>{league=value;renderLeague();}};`;
+const instrument=`\nwindow.__renderProbe={renderLeague,renderBroadcast,refreshBroadcasts,refreshLeagueSilently,refreshYellowDogsTv,tv:async()=>{yellowDogsTvMode=true;await refreshYellowDogsTv();},assignLeagueEnhancementCard,refreshLeagueSquadPositionUi,read:()=>league,tab:(value)=>{leagueTab=value;if(value==='cards')leagueBackpackStacked=false;renderLeague();},nudge:()=>{const id=leagueStartingIds.find(id=>league.ownTeam.roster.find(p=>p.id===id)?.role!=='GK');leaguePositions[id]={...leaguePositions[id],x:leaguePositions[id].x+1};refreshLeagueSquadPositionUi();},sort:(value)=>{leagueBackpackSort=value;renderLeague();},load:(value)=>{league=value;renderLeague();}};`;
 const server=await startLocalServer({publicOnly:false});let browser;
 try{
  const post=async(route,body={},token)=>{
@@ -87,7 +87,7 @@ try{
    await measure('enhancement-select-material',()=>selectCard(ids[11],'material'));
    if(!document.querySelector('[data-enhancement-slot-card="material"]'))throw new Error('Material selection failed');
    await measure('enhancement-repeat-render',()=>probe.renderLeague());
-   probe.tab('backpack');
+   probe.tab('cards');
    await measure('backpack-repeat-render',()=>probe.renderLeague());
    await measure('backpack-wallet-only',()=>{probe.read().wallet.balance+=1;probe.renderLeague();});
    await measure('backpack-sort',()=>probe.sort('name'));

@@ -1,4 +1,4 @@
-import {clamp,distance,localPoint,coordinates,scoringSideAt,direction,round} from './world.js';
+import {FIELD,clamp,distance,localPoint,coordinates,scoringSideAt,direction,round} from './world.js';
 import {effectiveTactics} from './tactical-plan.js';
 
 export const RESTART_NAMES=Object.freeze({kickoff:'中圈开球',throwIn:'界外球',goalKick:'球门球',corner:'角球',directFreeKick:'直接任意球',indirectFreeKick:'间接任意球',penalty:'点球'});
@@ -64,6 +64,34 @@ export function foulSanction(profile,severityRoll) {
 
 export function challengeIntent(defender,profile){
   return profile.penalty?clamp(.45+(defender.attributes.tackling-70)*.004+((defender.attributes.aggression??75)-75)*.002-(profile.behind?.18:0)-Math.max(0,profile.speed-4)*.015,.15,.6):1;
+}
+
+export function penaltyChallengeFactor(state,defender,carrier,profile){
+  if(!profile.penalty||profile.dogso||state.legacyPenaltyChallenges)return 1;
+  const coords=coordinates(state),goal=coords.worldPoint({x:0,y:34},defender.side);
+  const goalDistance=distance(carrier,goal);
+  const others=activePlayers(state).filter(p=>p.side===defender.side&&p.key!==defender.key&&p.role!=='GK');
+  const at=coords.localPoint(carrier,carrier.side);
+  // A teammate chasing behind cannot take over an unblocked shot. Keep the
+  // normal last-defender decision even when the disciplinary DOGSO test is false.
+  if(goalDistance<20&&Math.abs(at.y-34)<13&&Math.cos(carrier.facing)*coords.direction(carrier.side)>.45){
+    const blocked=others.some(p=>{
+      const q=coords.localPoint(p,carrier.side);
+      if(q.x<=at.x)return false;
+      const along=(q.x-at.x)/Math.max(.001,FIELD.length-at.x);
+      const centre=at.y+(34-at.y)*along;
+      return Math.abs(q.y-centre)<=1+FIELD.goalWidth*.5*along;
+    });
+    if(!blocked)return 1;
+  }
+  const covered=others.some(p=>distance(p,carrier)<9&&distance(p,goal)<goalDistance);
+  const reach=clamp((1.45-distance(defender,carrier))/.8,.2,1);
+  const original=reach*(covered?.55:1)*(profile.behind?.65:1);
+  if(state.legacyShotSelection)return original;
+  // With the shooting lane protected, stay on the feet while chasing a
+  // shielded ball or meeting an oncoming carrier at speed.
+  const contactRisk=profile.behind?.75:clamp((profile.speed-2)/6,0,1);
+  return original*(1-contactRisk*.72);
 }
 
 // Explicit dead-ball arrangement, never interpolated as normal running. The actual kick uses normal ball physics.

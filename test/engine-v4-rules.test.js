@@ -3,11 +3,32 @@ import assert from 'node:assert/strict';
 import {createMatch,advanceMatch,awardRestart,penalizeFoul,exportCheckpoint,restoreCheckpoint} from '../versus/v4/engine.js';
 import {demoInput} from '../versus/v4/fixtures.js';
 import {createScenario} from '../versus/v4/scenarios.js';
-import {offsideSnapshot,offsideInvolvement,opponentDeliberatePlay,outRestart,inPenaltyArea,foulProfile,foulSanction,challengeIntent,arrangeRestart,activePlayers,freeKickSpot} from '../versus/v4/rules.js';
+import {offsideSnapshot,offsideInvolvement,opponentDeliberatePlay,outRestart,inPenaltyArea,foulProfile,foulSanction,challengeIntent,penaltyChallengeFactor,arrangeRestart,activePlayers,freeKickSpot} from '../versus/v4/rules.js';
 import {worldPoint,playerByKey,distance,assertWorld} from '../versus/v4/world.js';
 import {planCoordination} from '../versus/v4/coordination.js';
 import {planTasks} from '../versus/v4/tasks.js';
 import {sampleReplay,eventsAt} from '../versus/v4/replay.js';
+
+for(const period of [1,2])test('box challenge distinguishes a chasing defender from actual shot cover, period '+period,()=>{
+  const s=createMatch(demoInput()).state;s.clock.period=period;
+  const place=(p,x,y)=>Object.assign(p,worldPoint({x,y},0,s));
+  const carrier=playerByKey(s,'0:p10'),defender=playerByKey(s,'1:p3'),teammate=playerByKey(s,'1:p4');
+  for(const p of s.players)place(p,55,10);
+  place(carrier,92,34);carrier.facing=period===1?0:Math.PI;
+  place(defender,91,34);place(teammate,87,34);
+  const factor=()=>penaltyChallengeFactor(s,defender,carrier,foulProfile(s,defender,carrier));
+  assert.equal(foulProfile(s,defender,carrier).dogso,false);
+  assert.equal(factor(),1,'a chaser cannot block the open shot');
+  place(teammate,97,34);
+  const shielded=factor();s.legacyShotSelection=true;
+  assert.ok(Math.abs(factor()-(1.45-1)/.8*.55*.65)<1e-9);
+  assert.ok(shielded<factor());s.legacyShotSelection=false;
+  place(teammate,60,9);
+  assert.equal(foulProfile(s,defender,carrier).dogso,true);assert.equal(factor(),1);
+  place(carrier,88.8,49);place(defender,87.6,49);assert.ok(factor()<.5);
+  s.legacyPenaltyChallenges=true;assert.equal(factor(),1);
+  s.legacyPenaltyChallenges=false;place(carrier,50,25);assert.equal(factor(),1);
+});
 
 const until=(m,p,n=100)=>{for(let i=0;i<n&&!p(m);i++)advanceMatch(m);assert.ok(p(m));return m;};
 test('box challenges account for approach risk before attempting a tackle, without rewriting foul severity',()=>{

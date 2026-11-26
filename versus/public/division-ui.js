@@ -3,9 +3,9 @@ export function divisionStandingsMarkup(league, rows, escape) {
   const movement=format.movements?.at(-1),names=ids=>(ids??[]).map(id=>escape(league.teams.find(t=>t.id===id)?.name??id)).join('、');
   const board=division=>{
     const teams=league.teams.filter(t=>t.division===division);
-    return `<section class="league-panel standings-panel division-panel division-${division}" data-division="${division}"><header><h2>${division}级联赛</h2><span class="division-zone-label ${division==='A'?'relegation':'promotion'}">${division==='A'?'7–8 名降级':'1–2 名升级'}</span></header><div class="league-table-wrap"><table class="league-table"><thead><tr><th>#</th><th>球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>进失</th><th>净胜</th><th>分</th></tr></thead><tbody>${rows(teams)}</tbody></table></div></section>`;
+    return `<section class="league-panel standings-panel division-panel division-${division}" data-division="${division}"><header><h2>${division==='B'?'黄冠联赛':'黄超联赛'}</h2><span class="division-zone-label ${division==='A'?'relegation':'promotion'}">${division==='A'?'7–8 名降级':'1–2 名升级'}</span></header><div class="league-table-wrap"><table class="league-table"><thead><tr><th>#</th><th>球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>进失</th><th>净胜</th><th>分</th></tr></thead><tbody>${rows(teams)}</tbody></table></div></section>`;
   };
-  const tables=format.pendingMigration?`<p class="division-migration">当前比赛结束后切换双级联赛</p><section class="league-panel standings-panel"><table class="league-table"><thead><tr><th>#</th><th>球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>进失</th><th>净胜</th><th>分</th></tr></thead><tbody>${rows(league.teams)}</tbody></table></section>`:`<div class="division-boards">${board('A')}${board('B')}</div>`;
+  const tables=format.pendingMigration?`<p class="division-migration">当前比赛结束后切换黄超/黄冠双级联赛</p><section class="league-panel standings-panel"><table class="league-table"><thead><tr><th>#</th><th>球队</th><th>赛</th><th>胜</th><th>平</th><th>负</th><th>进失</th><th>净胜</th><th>分</th></tr></thead><tbody>${rows(league.teams)}</tbody></table></section>`:`<div class="division-boards">${board('A')}${board('B')}</div>`;
   return `<section class="home-panel home-standing"><header><h2>联赛积分榜</h2></header>${tables}${movement?`<details class="division-movement"><summary>上季升降级</summary><p>升级：${names(movement.promoted)}</p><p>降级：${names(movement.relegated)}</p></details>`:''}</section>`;
 }
 
@@ -224,15 +224,42 @@ export function knockoutCupMarkup(league,escape,teamName,timeText,view='tree') {
     ${cup.championName?`<div class="ko-champion-banner"><small>本季冠军</small><b>${escape(cup.championName)}</b></div>`:`<div class="ko-final-hint">${cup.nextRoundAt?`下一轮：${timeText(cup.nextRoundAt)}`:'单场决胜 · 捧起大耳朵杯'}</div>`}
   </div>`;
 
-  const card=(tie,stage,index)=>{
-    if(!tie)return `<article class="knockout-tie is-pending"><header>${index+1}</header><p>待定</p></article>`;
-    const aggregate=tie.legs.reduce((a,l,i)=>l.score?[a[0]+l.score[i?1:0],a[1]+l.score[i?0:1]]:a,[0,0]);
-    const played=tie.legs.some(l=>l.score),winner=tie.teams.find(t=>t.id===tie.winnerId);
-    const legs=tie.legs.map(leg=>`<button type="button" class="knockout-leg" ${leg.matchId?`data-league-match-detail="${escape(leg.matchId)}"`:'disabled'}>${stage==='final'?'':`<small>${leg.number===1?'首回合':'次回合'}</small>`}<span>${teamName(leg.homeId,leg.homeName)}</span><b>${leg.score?`${leg.score[0]} : ${leg.score[1]}`:'—'}</b><span>${teamName(leg.awayId,leg.awayName)}</span>${leg.penalties?`<em>点球 ${leg.penalties.join(' : ')}</em>`:''}</button>`).join('');
-    return `<article class="knockout-tie ${winner?'is-complete':''}"><header><span>${index+1}</span>${played&&stage!=='final'?`<strong>总比分 ${aggregate.join(' : ')}</strong>`:''}</header>${legs}${winner?`<footer>${stage==='final'?'冠军':'晋级'}：${escape(winner.name)}</footer>`:''}</article>`;
-  };
-  const roundListMarkup=`<div class="knockout-scroll"><div class="knockout-stages">${stages.map(([stage,title,count])=>`<section class="knockout-stage" data-cup-stage="${stage}"><h2>${title}<small>${stage==='final'?'单场':'两回合'}</small></h2><div class="knockout-stage-ties">${Array.from({length:count},(_,i)=>card(cup.knockout?.[stage]?.[i],stage,i)).join('')}</div></section>`).join('')}</div></div>`;
-  const currentStageText=cup.championId?'已完赛':stageLabelMap[cup.stage]??'未开赛';
+  // Detailed Round-by-Round Schedule List View (great for mobile & leg-by-leg review)
+  const roundListMarkup=stages.map(([stage,title,count])=>{
+    const items=Array.from({length:count},(_,i)=>{
+      const tie=knockout[stage]?.[i];
+      const info=analyzeTie(tie,stage);
+      if(!info){
+        return `<article class="ko-round-card is-pending"><header><span>${title} #${i+1}</span><small>待定</small></header><p class="ko-round-empty">等待上一轮晋级球队产生</p></article>`;
+      }
+      const {t0,t1,aggA,aggB,hasPen,penA,penB,winner,isOwn,tie:rawTie}=info;
+      const legRows=(rawTie.legs??[]).map(leg=>{
+        const scoreText=leg.score?`${leg.score[0]} : ${leg.score[1]}`:'未开赛';
+        const penText=leg.penalties?`<em class="ko-pen-pill">点 ${leg.penalties[0]}:${leg.penalties[1]}</em>`:'';
+        const inner=`<small class="ko-leg-tag">${stage==='final'?'决赛':(leg.number===1?'首回合':'次回合')}</small>
+          <span class="ko-leg-side is-home"><i class="ko-ha">主</i>${teamName(leg.homeId,leg.homeName)}</span>
+          <b class="ko-leg-score">${scoreText}${penText}</b>
+          <span class="ko-leg-side is-away">${teamName(leg.awayId,leg.awayName)}<i class="ko-ha">客</i></span>`;
+        return leg.matchId
+          ?`<button type="button" class="ko-round-leg is-clickable" data-league-match-detail="${escape(leg.matchId)}">${inner}</button>`
+          :`<div class="ko-round-leg">${inner}</div>`;
+      }).join('');
+      return `<article class="ko-round-card${winner?' is-complete':''}${isOwn?' is-own-tie':''}">
+        <header>
+          <span>${title} #${i+1}${isOwn?'<em class="ko-own-tag">我队</em>':''}</span>
+          ${stage!=='final'&&info.played?`<strong>总比分 ${escape(t0.name)} ${aggA} : ${aggB} ${escape(t1.name)}${hasPen?`（点 ${penA}:${penB}）`:''}</strong>`:''}
+        </header>
+        <div class="ko-round-legs">${legRows}</div>
+        ${winner?`<footer>${stage==='final'?'冠军':'晋级'}：<b>${escape(winner.name)}</b></footer>`:''}
+      </article>`;
+    }).join('');
+    return `<section class="ko-round-group" data-cup-stage="${stage}">
+      <header><h3>${title}</h3><small>${stage==='final'?'单场决胜':'主客场两回合'}</small></header>
+      <div class="ko-round-grid">${items}</div>
+    </section>`;
+  }).join('');
+
+  const currentStageText=stageLabelMap[cup.stage]??(cup.status==='completed'?'已完赛':'未开赛');
   const ownStatus=ownStatusText();
 
   return `<section class="knockout-page ko-page">

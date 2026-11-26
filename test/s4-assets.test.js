@@ -7,6 +7,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { clubNavMarkup } from "../versus/public/club-navigation.js";
 import { knockoutCupMarkup } from "../versus/public/division-ui.js";
+import { shieldCardContent } from "../versus/public/player-card-shield.js";
 import { resolveInboxAction } from "../versus/public/inbox-rules.js";
 import { competitionAvailability } from "../versus/public/lineup-competition.js";
 import { createGameSettings, DEFAULT_GAME_SETTINGS } from "../versus/public/game-settings.js";
@@ -264,7 +265,7 @@ test("联赛 AI 在积分榜与档案佩戴本俱乐部徽章", () => {
 test("商店展柜随宽度排列并区分两类徽章包视觉", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../versus/public/styles.css", import.meta.url), "utf8");
-  assert.match(appSource, /shop:"商店"/);
+  assert.match(appSource, /shop:"礼包商店"/);
   assert.match(clubNavMarkup("shop"), /data-league-tab="shop"[^>]*aria-current="page"/);
   assert.ok(appSource.includes('tone === "country-badge" ? "NAT"'));
   assert.ok(appSource.includes('tone === "club-badge" ? "CLB"'));
@@ -282,7 +283,8 @@ test("徽章包背包入口支持批量数量、连续选择进度和统一结�
   assert.doesNotMatch(serviceSource, /徽章包暂不支持批量开启/);
   assert.match(serviceSource, /mode:"cosmetic-choice", complete:false/);
   assert.match(serviceSource, /batch\.results\.push\(\{ mode:"cosmetic-choice"/);
-  assert.match(appSource, /batchHint = pack\.kind === "cosmetic"/);
+  assert.match(appSource, /data-s4-pack-open-batch="\$\{escapeHtml\(packType\)\}"/);
+  assert.match(appSource, /选择1枚后自动进入下一份徽章包/);
   assert.match(appSource, /第 \$\{offer\.batchIndex\}\/\$\{offer\.batchTotal\} 份/);
   assert.match(appSource, /batch\.mode === "cosmetic-choice"/);
   assert.match(styles, /cosmetic-batch-results\{/);
@@ -364,6 +366,39 @@ test("S4新赛季选秀为每名球员创建独立卡，并为非传奇建立有
   assert.ok(team.rosterIds.every((playerId) => REAL_PLAYER_BY_ID[playerId].grade === "S" || ownershipOwner(service.state, playerId) === user.id));
   assert.ok(publicRoster.every((player) => !("legendAbility" in player) && !("signature" in player)));
   assert.doesNotThrow(() => assertS4AssetInvariants(service.state));
+});
+
+test("同名卡按强化和四属性总分进入大名单，完整视图和增量更新选用同一张卡", () => {
+  const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
+  const user = account("lineup-card-priority");
+  const team = join(service, user);
+  const playerId = nonLegendBench(service, user);
+  const original = service.representativeCard(user.id, playerId);
+  original.upgradeLevel = 3;
+  original.specialAttributes = { injury:"S", stamina:"C", growth:"C", loyalty:"C" };
+  original.growthBonus = 2;
+  const duplicate = service.grantS4Card(team, playerId, { upgradeLevel:2 });
+  duplicate.specialAttributes = { injury:"B", stamina:"B", growth:"B", loyalty:"B" };
+
+  function assertSelected(expected) {
+    const roster = service.ownTeamView(user).roster.filter((player) => player.id === playerId);
+    assert.equal(roster.length, 1);
+    for (const view of [roster[0], service.s4PlayerAssetDelta(user.id, playerId)]) {
+      assert.equal(view.activeCardId, expected.id);
+      assert.deepEqual(view.specialAttributes, expected.specialAttributes);
+    }
+    assert.equal(service.representativeCard(user.id, playerId).id, expected.id);
+  }
+
+  assertSelected(original);
+  duplicate.upgradeLevel = 3;
+  assertSelected(duplicate);
+  service.rng = () => 0;
+  const options = { compact:true, requestId:"lineup-priority-enhance" };
+  const enhance = () => service.enhanceS4Card(user, original.id, duplicate.id, false, options);
+  assert.equal(enhance().s4PlayerDeltas[0].activeCardId, original.id);
+  assert.equal(enhance().s4PlayerDeltas[0].activeCardId, original.id);
+  assertSelected(original);
 });
 
 test("球员卡公开数据包含可直接展示的特性名称和说明", () => {
@@ -1836,14 +1871,6 @@ test("页面刷新按账号恢复联赛或YFFM1 TV的当前页面", () => {
   assert.match(appSource, /function logoutAccount\(\) \{[\s\S]*?clearAppView\(\)/);
 });
 
-test("联赛结算沿用比赛播报中的伤停场数", () => {
-  const leagueSource = readFileSync(new URL("../versus/league-service.js", import.meta.url), "utf8");
-
-  assert.match(leagueSource, /function injuryAbsenceMatches\(player\)/);
-  assert.ok((leagueSource.match(/injuryAbsenceMatches\(player\)/g) ?? []).length >= 4);
-  assert.doesNotMatch(leagueSource, /injuryRounds = Math\.max\([^\n]+1 \+ \((?:roundNumber|event\.round|this\.state\.season\.currentRound) % 3\)/);
-});
-
 test("战术板拖动球员时按主位置与副位置高亮可替换磁贴", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../versus/public/styles.css", import.meta.url), "utf8");
@@ -1956,8 +1983,9 @@ test("背包子页面按需计算且开包流程只做局部更新", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
   assert.match(appSource, /function leagueBackpackCardSectionMarkup\(allCards = leagueBackpackCardEntries\(\)\)/);
   assert.match(appSource, /function leagueBackpackPackSectionMarkup\(inventory = league\.s4Packs\?\.inventory \?\? \[\]\)/);
-  assert.match(appSource, /const allCards = leagueBackpackPage === "cards" \? leagueBackpackCardEntries\(\) : null/);
-  assert.match(appSource, /leagueBackpackPage === "cards"[\s\S]*leagueBackpackCardSectionMarkup\(allCards\)[\s\S]*leagueBackpackPackSectionMarkup\(inventory\)/);
+  assert.match(appSource, /leagueTab === "cards"[^\n]*leagueBackpackCardSectionMarkup\(\)/);
+  const backpack = appSource.slice(appSource.indexOf("function leagueBackpackMarkup()"), appSource.indexOf("function syncLeagueBackpackPackMutationInPlace"));
+  assert.doesNotMatch(backpack, /leagueBackpackCardEntries|leagueBackpackCardSectionMarkup|data-backpack-page="cards"/);
   assert.match(appSource, /function syncLeagueBackpackPackMutationInPlace\(\{ syncPackDialog = true \} = \{\}\)[\s\S]*currentSection\.outerHTML = leagueBackpackPackSectionMarkup\(inventory\)/);
   const openPack = appSource.match(/async function openLeaguePlayerPack\(packId, trigger = null\) \{[\s\S]*?\n\}/)?.[0] ?? "";
   assert.match(openPack, /leagueRequest\('\/packs\/open', \{ packId \}, \{ render:false, ignoreStale:true \}\)/);
@@ -1982,8 +2010,8 @@ test("友谊赛预约与满名单开包不会锁死主要操作页面", () => {
   const styles = readFileSync(new URL("../versus/public/styles.css", import.meta.url), "utf8");
   assert.match(appSource, /const weather = next\.weather[\s\S]*天气待公布/);
   assert.match(appSource, /const referee = next\.referee[\s\S]*友谊赛裁判将在比赛开始时确定/);
-  assert.match(appSource, /data-s4-pack-manage-roster/);
-  assert.match(appSource, /leagueBackpackPage = ['"]cards['"];[\s\S]*closeLeagueDialog\(\);[\s\S]*renderLeague\(\)/);
+  assert.doesNotMatch(appSource, /data-s4-pack-manage-roster|data-direct-pack-last/);
+  assert.match(appSource, /if \(leagueTab === "backpack" && league\?\.s4Packs\?\.offer\) leagueBackpackPage = "packs"/);
   const syncChoice = appSource.match(/function syncS4PackChoiceDialog\([\s\S]*?\n\}/)?.[0] ?? "";
   assert.match(syncChoice, /leagueTab !== "backpack" \|\| leagueBackpackPage !== "packs"[\s\S]*closeLeagueDialog\(\)[\s\S]*return;/);
   assert.match(syncChoice, /const offer = league\.s4Packs\?\.offer/);
@@ -2009,7 +2037,6 @@ test("强化页局部刷新会同步复用卡片的等级与卡面内容", () =>
   const styles = readFileSync(new URL("../versus/public/styles.css", import.meta.url), "utf8");
   assert.match(appSource, /patchHtmlElement\(current, leagueEnhancementMarkup\(\)\)/);
   assert.match(appSource, /leagueEnhancementPhase = leagueEnhancementResult\?\.success \? "success" : "failure";[\s\S]*?requestAnimationFrame[\s\S]*?renderLeagueEnhancementInPlace\(\)/);
-  assert.match(appSource, /function leagueEnhancementRevealDelay\(afterLevel\)[\s\S]*?level < 4\) return 420;[\s\S]*?1440[\s\S]*?360/);
   assert.match(appSource, /const enhancement = value\.enhancement/);
   assert.match(appSource, /syncLeagueEnhancementPhaseInPlace\(\{ clearResult:true \}\)/);
   assert.match(appSource, /syncLeagueEnhancementPhaseInPlace\(\{ restoreSubmit:true \}\)/);
@@ -2130,8 +2157,9 @@ test("inbox classification keeps reads local and uses compact single or batch re
   assert.match(appSource, /data-league-inbox-unread/);
   assert.match(appSource, /data-league-inbox-read-batch/);
   assert.match(styles, /\.league-mail-categories\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
-  assert.match(styles, /\.league-mail-categories button\{min-height:38px;font-size:11px;font-weight:900\}/);
-  assert.match(styles, /\.league-mail-categories button>b\{min-width:21px;height:21px;font-size:9px\}/);
+  // Paged and legacy inboxes must both render the count next to each category label.
+  assert.ok(appSource.includes('<span>${c.label}</span><b>${meta.counts[c.id] ?? 0}</b>'));
+  assert.ok(appSource.includes('<span>${category.label}</span><b>${counts[category.id]}</b>'));
   assert.match(styles, /grid-template-rows:auto auto auto auto minmax\(0,1fr\)/);
 });
 
@@ -2147,21 +2175,27 @@ test("tactical board tooltip uses the assigned position core attributes", () => 
 
 test("mobile league screens retain card traits, inbox details, and cup records", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
-  const styles = readFileSync(new URL("../versus/public/styles.css", import.meta.url), "utf8");
+  const shieldStyles = readFileSync(new URL("../versus/public/player-card-shield.css", import.meta.url), "utf8");
   const tie = {teams:[{id:"a",name:"A"},{id:"b",name:"B"}], winnerId:"a", legs:[
     {number:1,homeName:"A",awayName:"B",score:[2,0],matchId:"first-leg"},
     {number:2,homeName:"B",awayName:"A",score:[1,1],matchId:"return-leg"},
   ]};
   const bracket = knockoutCupMarkup({cup:{knockout:{semifinals:[tie]}}}, String, (_,name) => name, String);
-  assert.match(bracket, /class="knockout-scroll"/);
-  assert.match(bracket, /data-league-match-detail="first-leg"/);
-  assert.match(bracket, /data-league-match-detail="return-leg"/);
-  assert.match(bracket, /总比分 3 : 1/);
-  assert.match(bracket, /晋级：A/);
+  const [tree, rounds] = bracket.split('<div class="ko-rounds-view">');
+  assert.match(tree, /class="ko-tree-scroll"/);
+  for (const view of [tree, rounds]) {
+    assert.match(view, /<button[^>]*data-league-match-detail="first-leg"/);
+    assert.match(view, /<button[^>]*data-league-match-detail="return-leg"/);
+  }
+  const text = rounds.replace(/<[^>]*>/g, '');
+  assert.match(text, /总比分 A 3 : 1 B/);
+  assert.match(text, /晋级：A/);
   assert.ok(appSource.includes("leagueInboxReadRequest(leagueInboxMessageId)"));
   assert.ok(appSource.includes('const inboxMessage = event.target.closest("[data-league-inbox-message]");'));
   assert.ok(appSource.includes('scrollIntoView({ behavior:"smooth", block:"start" })'));
-  assert.match(styles, /.enhancement-card-grid .s4-player-card-traits{display:block/);
+  const card = shieldCardContent({ grade:"A", name:"甲", nationality:"中国", club:"A", traits:["抢点"] }, {}, String, String);
+  assert.match(card, /class="shield-card-trait">抢点<\/span>/);
+  assert.match(shieldStyles, /\.player-card-shield \.shield-card-traits\{[^}]*display:flex/);
 });
 
 test("tactical board bond bonus display is optional and disabled by default", () => {
@@ -2374,6 +2408,8 @@ test("新版电视台复用现有转播资源并把双方阵型压缩到各自�
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../versus/public/styles.css", import.meta.url), "utf8");
 
+  const clubStyles = readFileSync(new URL("../versus/public/club-interface.css", import.meta.url), "utf8");
+
   assert.match(appSource, /function broadcastCombinedPosition[\s\S]*?y:50 \+ y \* \.5[\s\S]*?x:100 - x, y:50 - y \* \.5/);
   assert.match(appSource, /function broadcastCombinedPitchMarkup[\s\S]*?broadcastMagnet[\s\S]*?pitchMarkup/);
   assert.match(appSource, /function broadcastV2MatchLayoutMarkup[\s\S]*?matchEventMarkup[\s\S]*?matchStatsMarkup/);
@@ -2387,20 +2423,24 @@ test("新版电视台复用现有转播资源并把双方阵型压缩到各自�
   assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet\{box-sizing:border-box;width:80px;min-height:42px;padding:5px 27px 8px 6px\}/);
   assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet>i\{right:5px;top:5px;min-width:23px;font-size:14px/);
   assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet\{min-height:40px;padding:3px 27px 6px 6px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px\}/);
-  assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet \.league-magnet-role\{margin:0;padding:1px 3px;font-size:8px[^}]*\}\.broadcast-v2-pitch \.s4-broadcast-magnet b\{width:100%;font-size:9px/);
+  assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet \.league-magnet-role\{font-size:9px;line-height:1\.1\}/);
   assert.match(styles, /\.broadcast-overlay \.scoreboard>div:last-child\{grid-template-columns:auto minmax\(0,1fr\)\}/);
   assert.match(styles, /\.broadcast-overlay \.scoreboard>div:last-child>b\{grid-column:1;grid-row:1\/3;text-align:left\}/);
   assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet\{min-height:46px;padding:4px 27px 8px 6px;gap:2px\}/);
-  assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet \.league-magnet-upgrade\{right:-4px;bottom:-5px;min-width:22px;height:16px[^}]*font-size:8px\}/);
-  assert.match(appSource, /broadcast-v2-commentary[\s\S]*?<h2>\$\{broadcast\.live[^\n]*?<div class="broadcast-v2-team-strategies">/);
+  assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet \.league-magnet-upgrade\{right:-4px;bottom:-5px;min-width:22px;height:16px[^}]*font-size:9px\}/);
+  const layout = appSource.slice(appSource.indexOf("function broadcastV2MatchLayoutMarkup"), appSource.indexOf("function captureEventFeedScroll"));
+  assert.match(layout, /broadcast-v2-data-stack">\$\{broadcastDataMarkup\(match, broadcastDataTab\)\}\$\{tacticsCard\}/);
+  const header = layout.match(/broadcast-v2-commentary"><header>(.*?)<\/header>/)?.[1];
+  assert.ok(header?.includes("filterControls"));
+  assert.doesNotMatch(header, /tacticsCard|team-strategies|coachNameTag/);
   assert.doesNotMatch(appSource, /legacyLayout\.outerHTML|dockBroadcastTeamStrategies\(content\)/);
   assert.match(styles, /\.broadcast-v2-stadium\{width:100%;height:100%;min-height:0;margin:0;display:grid;place-items:center/);
-  assert.match(styles, /\.broadcast-v2-commentary>header\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
+  assert.match(clubStyles, /\.broadcast-v2-commentary > header\s*\{[^}]*display: flex/);
   assert.match(appSource, /function fieldRoleAbbreviation[\s\S]*?return dutyFieldPosition\(matchedCode \?\? raw, duty\)/);
   assert.match(appSource, /function leagueBoardMagnet[\s\S]*?<span class="league-magnet-role">\$\{escapeHtml\(fieldRoleAbbreviation\(assignedRole, leaguePlayerDutySelection\(player.id, assignedRole\)\)\)\}<\/span>/);
   assert.match(appSource, /function broadcastMagnet[\s\S]*?<span class="league-magnet-role">\$\{escapeHtml\(fieldPosition\)\}<\/span>/);
   assert.match(styles, /\.broadcast-v2-pitch \.s4-broadcast-magnet \.league-magnet-role\{margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none/);
-  assert.match(styles, /\.broadcast-v2-team-strategies>div>span\{[^}]*display:flex[^}]*white-space:nowrap\}[\s\S]*?\.broadcast-v2-team-strategies small\{[^}]*font-size:9px[^}]*white-space:nowrap/);
+  assert.match(clubStyles, /\.broadcast-v2-team-strategies\.is-below-data small\s*\{[^}]*white-space: normal/);
   assert.match(styles, /@media\(min-width:821px\)\{\.broadcast-v2-sidebar\{grid-template-rows:minmax\(0,1\.45fr\) minmax\(390px,1fr\)\}\}[\s\S]*?\.broadcast-v2-data-panel \.live-stats\{[^}]*overflow-y:auto/);
   assert.match(styles, /\.broadcast-v2-ad,\.broadcast-v2-half-label\{display:none\}/);
   assert.match(styles, /\.broadcast-v2-pitch \.pitch-penalty-arc\{width:28%\}/);

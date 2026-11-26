@@ -1,3 +1,4 @@
+import {arrangeHomeModules} from './club-home-modular.js';
 import {broadcastMinuteLabel} from "./broadcast-key-plays.js";
 import {competitionAvailability, assignedLineupScheme} from './lineup-competition.js';
 import {divisionStandingsMarkup} from './division-ui.js';
@@ -41,12 +42,12 @@ export function clubHomeModel(league, fixtures = [], broadcasts = []) {
   return {own,season,now,history,last,state,fixture,broadcast,scheme,todo,ownRank,future};
 }
 
-export function clubHomeMarkup(league, {fixtures=[],broadcasts=[],escape, badge, card, standingRows, time, countdown, detail=null, detailState='idle', playerSearch='', archive=''} = {}) {
+export function clubHomeMarkup(league, {fixtures=[],broadcasts=[],escape, badge, card, standingRows, time, countdown, detail=null, detailState='idle', playerSearch='', archive='', layout, editing=false} = {}) {
   const m=clubHomeModel(league,fixtures,broadcasts), {own,season,last,state,fixture}=m;
   const e=escape;
-  const btn=(tab,label,primary=false)=>`<button type="button" class="button ${primary?'primary':'secondary'}" data-league-tab="${tab}">${label}</button>`;
+  const btn=(tab,label,primary=false,sponsorship=false)=>`<button type="button" class="button ${primary?'primary':'secondary'}" data-league-tab="${tab}" ${sponsorship ? "data-open-sponsorship" : ""}>${label}</button>`;
   const crest=(team,size='lg')=>`<span class="home-crest home-crest-${size}">${badge(team)||`<span aria-hidden="true">${e((team?.name??'FC').slice(0,2))}</span>`}</span>`;
-  const comp=(competition='league')=>`<span class="yffm-competition comp-${competition==='cup'?'cup':own.division==='B'?'b':'a'}">${competition==='cup'?'冠军杯':competition==='friendly'?'友谊赛':`${e(own.division??'—')}级联赛`}</span>`;
+  const comp=(competition='league')=>`<span class="yffm-competition comp-${competition==='cup'?'cup':own.division==='B'?'b':'a'}">${competition==='cup'?'黄狗冠军杯':competition==='friendly'?'友谊赛':own.division==='B'?'黄冠联赛':own.division==='A'?'黄超联赛':'联赛'}</span>`;
   const avgFitness = finite(league.report?.availability?.averageFitness) ? `${number(league.report.availability.averageFitness)}%` : '—';
   const stadiumName = own.clubManagement?.stadium?.displayName ?? own.clubManagement?.stadium?.name ?? '';
   const clubMetaLeft = `<div class="home-stage-club">${comp()}<b>${e(own.name)}</b><span>${e(season.name??'当前赛季')} · 第 ${number(season.currentRound)}/${number(season.totalRounds)} 轮${stadiumName?` · ${e(stadiumName)}`:''}</span></div>`;
@@ -77,7 +78,7 @@ export function clubHomeMarkup(league, {fixtures=[],broadcasts=[],escape, badge,
 
   const standings = divisionStandingsMarkup(league, standingRows, e);
 
-  const todos=`<section class="home-panel home-todos"><header><div><h2>俱乐部待办</h2></div><span class="home-count ${m.todo.length?'has-items':'is-clear'}">${m.todo.length?`${m.todo.length} 项待处理`:'全员就绪'}</span></header><div>${m.todo.length?m.todo.map((t,i)=>`<article class="todo-${t.severity??'warn'}" data-render-key="todo-${i}"><span class="home-todo-label">${t.type}</span><p>${e(t.text)}</p>${btn(t.tab,t.action)}</article>`).join(''):`<div class="home-empty"><b>✓ 首发齐整，当前无待办事项</b><p>本场阵容符合出场条件，暂无伤停、低体能或合同报价提醒。</p></div>`}</div></section>`;
+  const todos=`<section class="home-panel home-todos"><header><div><h2>俱乐部待办</h2></div><span class="home-count ${m.todo.length?'has-items':'is-clear'}">${m.todo.length?`${m.todo.length} 项待处理`:'全员就绪'}</span></header><div>${m.todo.length?m.todo.map((t,i)=>`<article class="todo-${t.severity??'warn'}" data-render-key="todo-${i}"><span class="home-todo-label">${t.type}</span><p>${e(t.text)}</p>${btn(t.tab,t.action,false,t.tab==='club')}</article>`).join(''):`<div class="home-empty"><b>✓ 首发齐整，当前无待办事项</b><p>本场阵容符合出场条件，暂无伤停、低体能或合同报价提醒。</p></div>`}</div></section>`;
 
   // TIER 3: Spacious 6:6 Dual-Column Split (Last Match Recap + Fixtures & Club Brief)
   const teamLabel = (id, name) => {
@@ -98,12 +99,12 @@ export function clubHomeMarkup(league, {fixtures=[],broadcasts=[],escape, badge,
 
   const scheduleBriefPanel=`<details class="home-panel home-calendar-brief" data-preserve-open="home-calendar" open><summary><span>近期赛程与球队动态</span><em>展开 / 收起</em></summary><div class="home-detail-body"><div class="home-subhead"><span>近期三场赛程</span><button type="button" class="home-text-button" data-league-tab="schedule">完整日程 ↗</button></div><div class="home-fixture-list">${games}</div><div class="home-brief-divider"></div><div class="home-subhead"><span>球队近况与简报</span><button type="button" class="home-text-button" data-league-tab="inbox">俱乐部收件箱 ↗</button></div>${best?`<div class="home-player">${player?`<div class="yffm-card-slot size-s">${card(player,{interactive:false})}</div>`:''}<div><b>${e(best.name)}</b><p>本队最佳表现 · 场均评分 <span class="yffm-num">${number(best.averageRating,2)}</span></p></div></div>`:''}<ul class="home-brief-list">${headlines.map(t=>`<li>${e(t)}</li>`).join('')||'<li>俱乐部动态将在比赛与经营结算后更新</li>'}</ul></div></details>`;
 
-  return `<div class="club-home club-home-v2" data-home-state="${state}">
-    <section class="home-match-hero is-broadcast-v2">${hero}</section>
-    <div class="home-main-grid">${standings}<div class="home-side-column">${todos}${playerSearch}</div></div>
-    <div class="home-bottom-grid is-dual">${recentPanel}${scheduleBriefPanel}</div>
-    <details class="home-archive home-panel" data-preserve-open="home-tools" open><summary>赛果档案</summary><div class="home-detail-body" data-home-tools><button type="button" class="home-text-button" data-league-tab="club-history" data-history-start="matches">查看本队完整队史 ↗</button>${archive}</div></details>
-  </div>`;
+  const panels = {
+    nextMatch:`<section class="home-match-hero is-broadcast-v2">${hero}</section>`,
+    standings, todos, search:playerSearch, recap:recentPanel, calendar:scheduleBriefPanel,
+    archive:`<details class="home-archive home-panel" data-preserve-open="home-tools" open><summary>赛果档案</summary><div class="home-detail-body" data-home-tools><button type="button" class="home-text-button" data-league-tab="club-history" data-history-start="matches">查看本队完整队史 ↗</button>${archive}</div></details>`,
+  };
+  return `<div class="club-home club-home-v2" data-home-state="${state}">${arrangeHomeModules(panels, league, m, layout, editing)}</div>`;
 }
 
 export function clubHomeStatsMarkup(detail,escape,state='idle') {

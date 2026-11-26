@@ -38,6 +38,36 @@ async function setup({maxPending=32}={}){
   const queue=await createLocalDispatcher(path.join(root,'queue'),{candidate,settlement,maxPending});return {root,queue,settlement};
 }
 
+test('committed archive progress renews the worker watchdog',async t=>{
+  const {queue}=await setup();
+  await queue.setPolicy({mode:'shadow'},{expectedRevision:0});
+  await queue.enqueue(request('progress'));
+  const schedule=setTimeout;let renewals=0;
+  t.mock.method(globalThis,'setTimeout',(callback,delay,...args)=>{
+    const timer=schedule(callback,delay,...args);
+    if(delay===180000){const refresh=timer.refresh.bind(timer);timer.refresh=()=>{renewals++;return refresh();};}
+    return timer;
+  });
+  assert.equal((await queue.drain()).settled,1);
+  assert.ok(renewals>=1);
+});
+
+test('a stalled scheduled worker gets one pinned retry, repeated stalls remain visible',async t=>{
+  const {queue}=await setup();
+  await queue.setPolicy({mode:'shadow'},{expectedRevision:0});
+  const job=request('stalled');job.context.binding={roundKey:'test-round'};
+  await queue.enqueue(job);
+  const schedule=setTimeout;
+  t.mock.method(globalThis,'setTimeout',(fn,delay,...args)=>schedule(fn,delay===180000?1:delay,...args));
+  await assert.rejects(queue.drain(),/没有完成录像分段/);
+  await assert.rejects(queue.drain(),/没有完成录像分段/);
+  await assert.rejects(queue.drain(),/需要显式重试/);
+  const [saved]=(await queue.read()).jobs;
+  assert.equal(saved.attempts,2);
+  assert.equal(saved.envelope.fingerprint,job.envelope.fingerprint);
+  assert.equal(saved.status,'failed');
+});
+
 test('a pending publication cannot hide a later producer failure in the same batch',async()=>{
   const {queue,settlement}=await setup();await queue.setPolicy({mode:'shadow'},{expectedRevision:0});
   await queue.enqueue(request('waiting'));await queue.enqueue(request('broken',2));

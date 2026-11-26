@@ -16,12 +16,15 @@ const PHASES = {
   endsChanged: 'kickoff',
 };
 
+const ROUTINE_COOLDOWN_S = 90;
+const SHOT_MIN_XG_FOR_FEED = 0.12;
+const SHOT_DEDUPE_WINDOW_S = 5;
+
 const DUELS = {
   interception: 'interception',
   tackle: 'tackle',
   block: 'block',
   woodwork: 'woodwork',
-  secondBall: 'secondBall',
   foul: 'foul',
   offside: 'offside',
   save: 'save',
@@ -51,8 +54,6 @@ const RESTARTS = {
   directFreeKick: '直接任意球',
   indirectFreeKick: '间接任意球',
   penalty: '点球',
-  throwIn: '界外球',
-  goalKick: '球门球',
 };
 
 const pick = (list, seed) => list[Math.abs(Math.floor(Number(seed) || 0)) % list.length];
@@ -132,17 +133,78 @@ function formatSpecialGoal({ special, ownGoal, actorName, scoringTeam, score, se
   return null;
 }
 
+const REBOUND_WINDOW_S = 6;
+const REBOUND_CONTACTS = {deflection:'被封堵', parry:'被门将扑出', woodwork:'击中门框'};
+const ENDS_REBOUND = new Set(['pass','receive','carry','tackle','interception','block','save','clearance','miscontrol',
+  'keeperSpill','loose','goal','restart','stoppage','offside','foul','halfTime','fulltime','periodStart','shootoutStart','abandoned']);
+
+function describeFollowUp(attack, ending = '') {
+  const outcomes = attack.outcomes;
+  const counts = new Map();
+  for (const outcome of outcomes) counts.set(outcome, (counts.get(outcome) ?? 0) + 1);
+  const firstShots = outcomes.length === 1 ? '首脚射门' + outcomes[0]
+    : counts.size === 1 ? `前 ${outcomes.length} 脚射门均${outcomes[0]}`
+    : '连续起脚，' + [...counts].map(([kind,count]) => `${count} 次${kind}`).join('、');
+  const last = ending ? `第 ${outcomes.length + 1} 脚${ending}` : '再次补射';
+  return `${attack.name}${firstShots}，抢回落点后${last}。`;
+}
+
+function trackFollowUp(state, e, teams) {
+  let attack = state.reboundAttack;
+  if (attack && (e.time < attack.time || e.time - attack.time > REBOUND_WINDOW_S)) attack = state.reboundAttack = null;
+  const id = `v4-${e.id}`;
+  if (e.type === 'shot') {
+    if (!e.actor) { state.reboundAttack = null; return; }
+    const follows = attack?.recovered && attack.actor === e.actor && attack.side === e.side;
+    if (follows) {
+      attack.outcomes.push(attack.contact.kind);
+      state.shotResults[attack.id] = 'followUp';
+      state.reboundRows[attack.contact.id] = null;
+      delete state.reboundRows[attack.id];
+    } else {
+      const name = findPlayer(teams,e.side,e.actor)?.name ?? e.text?.replace(/起脚射门$/,'') ?? '进攻球员';
+      attack = state.reboundAttack = {actor:e.actor,side:e.side,name,outcomes:[]};
+    }
+    Object.assign(attack,{id,time:e.time,decisionId:e.decisionId,contact:null,recovered:false,out:false});
+    if (follows) state.reboundRows[id] = describeFollowUp(attack);
+    return;
+  }
+  if (!attack) return;
+  const sameDecision = e.decisionId == null || attack.decisionId == null || e.decisionId === attack.decisionId;
+  if (Object.hasOwn(REBOUND_CONTACTS,e.type)) {
+    if (!sameDecision || attack.contact || (e.type !== 'woodwork' && e.side === attack.side)) {
+      state.reboundAttack = null; return;
+    }
+    attack.contact = {kind:REBOUND_CONTACTS[e.type],id,eventId:e.id};
+  } else if (e.type === 'secondBall') {
+    if (!attack.contact || e.actor !== attack.actor || (e.contest?.originEventId != null && e.contest.originEventId !== attack.contact.eventId)) {
+      state.reboundAttack = null; return;
+    }
+    attack.recovered = true;
+  } else if (e.type === 'out') {
+    attack.out = sameDecision && !attack.contact;
+    if (attack.out && attack.outcomes.length) state.reboundRows[attack.id] = describeFollowUp(attack,'打出界外');
+  } else if (ENDS_REBOUND.has(e.type)) {
+    if (e.type === 'stoppage' && e.restartType === 'goalKick' && attack.out && attack.outcomes.length) {
+      state.reboundRows[attack.id] = describeFollowUp(attack,'打出底线');
+    }
+    state.reboundAttack = null;
+  }
+}
+
 export function createMatchCommentary(saved) {
   const state = saved ?? {rows:[],lastPlay:-100,previousPass:null};
   state.goalCounts ??= {};
   state.lastScore ??= [0,0];
   state.shootoutRound ??= state.shootoutKicks ?? 0;
   state.highlights ??= {};
+  state.shotResults ??= {};
+  state.reboundRows ??= {};
   function pushRow(row) {
     state.rows.push(row);
-    if (state.rows.length>110) {
-      const expired=state.rows.shift();
-      if(expired.importance==='major')state.highlights[expired.id]=expired;
+    while (state.rows.length > 72) {
+      const expired = state.rows.shift();
+      if (expired.importance === 'major') state.highlights[expired.id] = expired;
     }
   }
 
@@ -151,6 +213,23 @@ export function createMatchCommentary(saved) {
 
 
     for (const e of events) {
+      trackFollowUp(state,e,teams);
+      // Pair the latest shot with its outcome before routine touches are discarded.
+      if (e.type === 'shot') {
+        state.pendingShot = { id:`v4-${e.id}`, time:e.time, side:e.side, decisionId:e.decisionId };
+      } else if (['goal','save','parry','keeperSpill','woodwork'].includes(e.type)) {
+        const shot = state.pendingShot;
+        const attackingSide = e.type === 'goal' ? e.scoringSide : e.type === 'woodwork' ? e.side : 1 - e.side;
+        if (shot && shot.side === attackingSide && !e.ownGoal &&
+            (e.decisionId == null || shot.decisionId == null || e.decisionId === shot.decisionId)) {
+          const elapsed = e.time - shot.time;
+          if (elapsed >= 0 && elapsed <= SHOT_DEDUPE_WINDOW_S) state.shotResults[shot.id] = 'combined';
+          else if (elapsed > SHOT_DEDUPE_WINDOW_S) state.shotResults[shot.id] = 'separate';
+        }
+        state.pendingShot = null;
+      } else if (['restart','stoppage','halfTime','shootoutStart','pass','carry','receive','secondBall','tackle','interception','block','clearance'].includes(e.type)) {
+        state.pendingShot = null;
+      }
       if (e.type === 'stoppage') {
         state.previousPass = null;
         continue;
@@ -179,17 +258,13 @@ export function createMatchCommentary(saved) {
       let level = 'normal';
 
       if (e.type === 'restart' && RESTARTS[e.restartType]) {
-        type = e.restartType === 'corner' ? 'corner' : 'setPiece';
+        type = ['corner', 'penalty'].includes(e.restartType) ? e.restartType : 'setPiece';
+        if (actor?.name) text = `${actor.name}主罚${RESTARTS[e.restartType]}`;
         if (e.restartType === 'penalty') {
-          text = `点球！${team}赢得十二码极刑机会，全场屏住呼吸！`;
+          text = actor?.name ? `点球！${actor.name}站上点球点，准备主罚。` : `点球！${team}获得点球机会。`;
           importance = 'major';
           level = 'critical';
         }
-      }
-
-      if (['pass', 'carry'].includes(e.type) && depth != null && depth >= 70 && e.time - state.lastPlay >= 32) {
-        type = 'attack';
-        detail = `${team}在${area}${lane}组织进攻`;
       }
 
       if (DUELS[e.type] && team && Number.isFinite(x)) {
@@ -287,12 +362,15 @@ export function createMatchCommentary(saved) {
             : `一道惊雷划破球场上空，所幸场上球员全部躲过一劫！`;
         importance = 'major';
         level = protectedHit ? 'highlight' : 'critical';
-      } else if (e.type === 'traitActivated' && e.traitOpening) {
-        importance='major';level=e.level ?? 'highlight';
+      } else if (e.traitNarration || (e.type === 'traitActivated' && e.traitOpening)) {
+        text = e.text;
+        importance='major';level=e.level ?? (e.type === 'redCard' ? 'critical' : 'highlight');
       } else if (e.type === 'traitActivated') {
         const raw = String(e.text ?? '');
         if (raw.includes('红牌') || raw.includes('留场')) {
           text = `免死金牌生效！${actorName}触发红牌免疫特性，主裁摸了摸口袋默默把红牌塞了回去！`;
+        } else if (raw.includes('耐受伤')) {
+          text = `钢筋铁骨！${actorName}凭借高耐受伤属性硬扛凶狠对抗，拍拍草屑起身继续满场飞奔！`;
         } else if (raw.includes('伤退')) {
           text = `这都不伤？${actorName}触发钢筋铁骨免疫伤病，拍拍草屑起身继续满场飞奔！`;
         } else if (raw.includes('承担')) {
@@ -383,9 +461,11 @@ export function createMatchCommentary(saved) {
       }
 
       if (!type || !text) continue;
-      const routine = ['tackle', 'interception', 'secondBall', 'attack', 'setPiece'].includes(type);
-      if (routine && e.time - state.lastPlay < 24) continue;
-      state.lastPlay = e.time;
+      const routine = ['tackle', 'interception', 'block', 'foul', 'offside', 'corner', 'setPiece'].includes(type) && importance !== 'major';
+      if (routine) {
+        if (e.time - state.lastPlay < ROUTINE_COOLDOWN_S) continue;
+        state.lastPlay = e.time;
+      }
 
       pushRow({
         id: `v4-${e.id}`,
@@ -407,20 +487,35 @@ export function createMatchCommentary(saved) {
   return {
     consume,
     state,
-    feed(important = []) {
-      const rows = new Map([...Object.entries(state.highlights),...state.rows.map(r => [r.id, r])]);
+    feed(important = [], { includeStatShots = false } = {}) {
+      const rows = new Map([...Object.entries(state.highlights), ...state.rows.map(r => [r.id, r])]);
       for (const e of important ?? []) {
         const line = rows.get(e.id);
+        // Do not re-inject routine offside events that were already throttled by consume().
+        if (e.type === 'offside' && !line) continue;
         rows.set(e.id, {
           ...line,
           ...e,
           text: line?.text ?? e.text,
-          ...((line?.detail ?? e.detail) != null ? {detail:line?.detail ?? e.detail} : {}),
+          ...((line?.detail ?? e.detail) != null ? { detail: line?.detail ?? e.detail } : {}),
           level: line?.level ?? e.level,
-          importance: e.importance === 'major' || line?.importance === 'major' ? 'major' : 'normal',
+          importance: e.type === 'offside' ? 'normal' : (e.importance === 'major' || line?.importance === 'major' ? 'major' : 'normal'),
         });
       }
-      return [...rows.values()].sort((a, b) => Number(a.id.slice(3)) - Number(b.id.slice(3)));
+      const sorted = [...rows.values()].sort((a, b) => Number(a.id.slice(3)) - Number(b.id.slice(3)));
+      return sorted.flatMap(row => {
+        if (Object.hasOwn(state.reboundRows,row.id)) {
+          const summary = state.reboundRows[row.id];
+          if (summary) return [{...row,text:summary,shotSequence:true}];
+          return includeStatShots ? [{...row,commentaryHidden:true}] : [];
+        }
+        if (row.type !== 'shot') return [row];
+        const result = state.shotResults[row.id];
+        const lowThreatMiss = !result && !row.goal && row.importance !== 'major' && Number.isFinite(row.xg) && row.xg < SHOT_MIN_XG_FOR_FEED;
+        if (result !== 'combined' && result !== 'followUp' && !lowThreatMiss) return [{...row,shotContextKnown:true}];
+        // Completed reports also supply the authoritative shot-by-shot xG history.
+        return includeStatShots ? [{ ...row, commentaryHidden:true }] : [];
+      });
     },
   };
 }

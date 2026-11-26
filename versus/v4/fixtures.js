@@ -39,9 +39,12 @@ export function compileInput(input) {
         if(!['level','leading','trailing'].includes(mode)||!value||typeof value!=='object'||!value.stage||Object.values(value.stage).some(n=>!Number.isFinite(n)||Math.abs(n)>.1)||['foulMultiplier','cardMultiplier','directRedMultiplier'].some(k=>!Number.isFinite(value[k])||value[k]<.5||value[k]>1.5))throw new Error('队长效果数据无效');
       }
     }
-    if (team.players?.length!==11 || new Set(team.players.map(p=>p.id)).size!==11 || team.players.filter(p=>p.role==='GK').length!==1) throw new Error('每队需要11名不同球员及1名门将');
+    if (!Array.isArray(team.players) || team.players.length>11 || (team.players.length<11 && team.shortHanded!==true)) throw new Error('无效的首发人数');
+    if (team.players.length && team.players.filter(p=>p.role==='GK').length!==1) throw new Error('首发阵容须有一名门将');
     team.bench??=[];
-    if(!Array.isArray(team.bench)||team.bench.length>12||new Set([...team.players,...team.bench].map(p=>p.id)).size!==11+team.bench.length)throw new Error('替补名单无效或重复');
+    if(!Array.isArray(team.bench)||team.bench.length>12)throw new Error('替补名单必须是最多 12 人的列表');
+    const squadIds=[...team.players,...team.bench].map(p=>p.id);
+    if(new Set(squadIds).size!==squadIds.length)throw new Error('首发和替补名单中不能有重复球员');
     for (const p of [...team.players,...team.bench]) {
       if(!p.attributes||typeof p.attributes!=='object')throw new Error('属性无效');
       p.heightCm??=180;p.attributes.heading??=p.attributes.firstTouch;p.attributes.jumping??=p.attributes.acceleration;

@@ -1,0 +1,23 @@
+{
+  "name": "李铁",
+  "page": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "url": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf",
+  "sourceNote": "Panini 2002 FIFA World Cup Korea/Japan, PDF page 27, named portrait.",
+  "sourceCropPixels": [
+    1003,
+    1112,
+    1450,
+    1726
+  ],
+  "source": "sources/104-李铁-v2.jpg",
+  "file": "portraits/104-李铁.webp",
+  "width": 447,
+  "height": 614,
+  "transparent": true,
+  "sha256": "32c43e1f76e811b025e102f89e64339a76f8106108646eb97c065691322bbff4",
+  "cardPosition": {
+    "xPercent": 53.8,
+    "yPercent": 51.2,
+    "widthPercent": 87.5
+  }
+}

@@ -30,6 +30,7 @@ const clubs = Object.fromEntries(source.clubs.map((club) => [club.ownerId, {
   ownerName:club.ownerName,
   teamId:club.currentTeamId,
   teamName:club.currentTeamName,
+  seasonIds:club.seasons,
   honors:honorsByOwner[club.ownerId] ?? { league:[], cup:[], worldCup:[] },
   ballonDor:ballonDorByOwner[club.ownerId] ?? [],
   players:Object.fromEntries(club.players.map((player) => [player.playerId, {
@@ -38,12 +39,13 @@ const clubs = Object.fromEntries(source.clubs.map((club) => [club.ownerId, {
     appearances:Number(player.total.appearances ?? 0),
     goals:Number(player.total.goals ?? 0),
     assists:Number(player.total.assists ?? 0),
+    ...(player.total.redCards ? { redCards:Number(player.total.redCards) } : {}),
     ratingTotal:Number(player.total.ratingTotal ?? 0),
   }])),
 }]));
 
 const seed = {
-  schemaVersion:1,
+  schemaVersion:2,
   sourceRevision:source.revision,
   updatedAt:Date.parse(source.generatedAt),
   nextSeasonNumber:14,

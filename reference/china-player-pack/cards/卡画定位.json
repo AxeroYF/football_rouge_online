@@ -1,0 +1,938 @@
+{
+  "frame": "shield-v1",
+  "cardSeries": "china",
+  "width": 520,
+  "height": 700,
+  "players": [
+    {
+      "id": "cn-003",
+      "portrait": "card-art/003-范志毅.webp",
+      "position": {
+        "xPercent": 51.8,
+        "yPercent": 50.3,
+        "widthPercent": 71
+      },
+      "clubBadge": "badges/shanghai-shenhua-v1993.webp"
+    },
+    {
+      "id": "cn-004",
+      "portrait": "card-art/004-孙继海.webp",
+      "position": {
+        "xPercent": 48,
+        "yPercent": 46.087049844979724,
+        "widthPercent": 100
+      },
+      "clubBadge": null
+    },
+    {
+      "id": "cn-008",
+      "portrait": "card-art/008-杨晨.webp",
+      "position": {
+        "xPercent": 51,
+        "yPercent": 79.4,
+        "widthPercent": 103.9
+      },
+      "clubBadge": null
+    },
+    {
+      "id": "cn-009",
+      "portrait": "card-art/009-邵佳一.webp",
+      "position": {
+        "xPercent": 50.6,
+        "yPercent": 55.8,
+        "widthPercent": 85.9
+      },
+      "clubBadge": null
+    },
+    {
+      "id": "cn-010",
+      "portrait": "card-art/010-宿茂臻.webp",
+      "position": {
+        "xPercent": 57.2,
+        "yPercent": 50.3,
+        "widthPercent": 66.9
+      },
+      "clubBadge": "badges/shandong-taishan-v1998.webp"
+    },
+    {
+      "id": "cn-011",
+      "portrait": "card-art/011-李玮锋.webp",
+      "position": {
+        "xPercent": 46,
+        "yPercent": 47.5,
+        "widthPercent": 67.6
+      },
+      "clubBadge": "badges/shenzhen-v2003.webp"
+    },
+    {
+      "id": "cn-012",
+      "portrait": "card-art/012-吴承瑛.webp",
+      "position": {
+        "xPercent": 47.5,
+        "yPercent": 63.5,
+        "widthPercent": 91.9
+      },
+      "clubBadge": "badges/shanghai-shenhua-v1993.webp"
+    },
+    {
+      "id": "cn-013",
+      "portrait": "card-art/013-蒿俊闵.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 50.20830007980846,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": null
+    },
+    {
+      "id": "cn-014",
+      "portrait": "card-art/014-冯潇霆.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 47.308035714285715,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-019",
+      "portrait": "card-art/019-马明宇.webp",
+      "position": {
+        "xPercent": 49.5,
+        "yPercent": 56.4,
+        "widthPercent": 85.7
+      },
+      "clubBadge": "badges/sichuan-quanxing-1995.webp"
+    },
+    {
+      "id": "cn-020",
+      "portrait": "card-art/020-黎兵.webp",
+      "position": {
+        "xPercent": 42.8,
+        "yPercent": 64.8,
+        "widthPercent": 95.9
+      },
+      "clubBadge": "badges/sichuan-quanxing-1995.webp"
+    },
+    {
+      "id": "cn-023",
+      "portrait": "card-art/023-谢晖.webp",
+      "position": {
+        "xPercent": 54.9,
+        "yPercent": 70.7,
+        "widthPercent": 79.8
+      },
+      "clubBadge": null
+    },
+    {
+      "id": "cn-024",
+      "portrait": "card-art/024-祁宏.webp",
+      "position": {
+        "xPercent": 49.5,
+        "yPercent": 48.7,
+        "widthPercent": 88.2
+      },
+      "clubBadge": "badges/shanghai-shenhua-v1993.webp"
+    },
+    {
+      "id": "cn-025",
+      "portrait": "card-art/025-肇俊哲.webp",
+      "position": {
+        "xPercent": 47.5,
+        "yPercent": 50.3,
+        "widthPercent": 82.4
+      },
+      "clubBadge": "badges/liaoning-1999.webp"
+    },
+    {
+      "id": "cn-026",
+      "portrait": "card-art/026-曲波.webp",
+      "position": {
+        "xPercent": 50.2,
+        "yPercent": 44.3,
+        "widthPercent": 87.6
+      },
+      "clubBadge": "badges/qingdao-hainiu-v2005.webp"
+    },
+    {
+      "id": "cn-027",
+      "portrait": "card-art/027-杜威.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 51.62520064205457,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/shanghai-shenhua-v2002.webp"
+    },
+    {
+      "id": "cn-028",
+      "portrait": "card-art/028-区楚良.webp",
+      "position": {
+        "xPercent": 49,
+        "yPercent": 48.9,
+        "widthPercent": 80.7
+      },
+      "clubBadge": "badges/guangdong-hongyuan-1995.webp"
+    },
+    {
+      "id": "cn-029",
+      "portrait": "card-art/029-陈涛.webp",
+      "position": {
+        "xPercent": 49.5,
+        "yPercent": 42.3,
+        "widthPercent": 78.7
+      },
+      "clubBadge": "badges/guangzhou-city-v2002.webp"
+    },
+    {
+      "id": "cn-030",
+      "portrait": "card-art/030-郜林.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 48.70849420849421,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-031",
+      "portrait": "card-art/031-董方卓.webp",
+      "position": {
+        "xPercent": 43.7,
+        "yPercent": 67.6,
+        "widthPercent": 101.9
+      },
+      "clubBadge": null
+    },
+    {
+      "id": "cn-032",
+      "portrait": "card-art/032-周海滨.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 80.62585343650431
+      },
+      "clubBadge": "badges/shandong-taishan-v1998.webp"
+    },
+    {
+      "id": "cn-033",
+      "portrait": "card-art/033-赵旭日.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.93928571428571,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/dalian-shide-v2002.webp"
+    },
+    {
+      "id": "cn-034",
+      "portrait": "card-art/034-于海.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 46.260020554984585,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/guizhou-renhe-v2012.webp"
+    },
+    {
+      "id": "cn-035",
+      "portrait": "card-art/035-朱挺.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 64.09010989010989
+      },
+      "clubBadge": "badges/dalian-shide-v2002.webp"
+    },
+    {
+      "id": "cn-036",
+      "portrait": "card-art/036-郑智.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 71.5519568151147
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-037",
+      "portrait": "card-art/037-武磊.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 80.16632016632016
+      },
+      "clubBadge": "badges/shanghai-port-v2021.webp"
+    },
+    {
+      "id": "cn-038",
+      "portrait": "card-art/038-张琳芃.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 66.8792599805258
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-039",
+      "portrait": "card-art/039-曾诚.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 69.78558797524315
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-040",
+      "portrait": "card-art/040-王大雷.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 83.62029459901801
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-041",
+      "portrait": "card-art/041-吴曦.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 46.271921182266006,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/jiangsufc-v2016.webp"
+    },
+    {
+      "id": "cn-042",
+      "portrait": "card-art/042-艾克森.webp",
+      "position": {
+        "xPercent": 54.9,
+        "yPercent": 50.1,
+        "widthPercent": 84.2
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-043",
+      "portrait": "card-art/043-蒋光太.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 46.46253746253746,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/shanghai-port-v2021.webp"
+    },
+    {
+      "id": "cn-044",
+      "portrait": "card-art/044-于汉超.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 49.11574344023324,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-045",
+      "portrait": "card-art/045-黄博文.webp",
+      "position": {
+        "xPercent": 52.9,
+        "yPercent": 51.8,
+        "widthPercent": 87.9
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-046",
+      "portrait": "card-art/046-孙祥.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.4,
+        "widthPercent": 68.4
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-047",
+      "portrait": "card-art/047-颜骏凌.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 82.72539288668321
+      },
+      "clubBadge": "badges/shanghai-port-v2021.webp"
+    },
+    {
+      "id": "cn-048",
+      "portrait": "card-art/048-荣昊.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.87912087912088,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-049",
+      "portrait": "card-art/049-郑龙.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 46.92234600262123,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-050",
+      "portrait": "card-art/050-于大宝.webp",
+      "position": {
+        "xPercent": 55.3,
+        "yPercent": 46.8,
+        "widthPercent": 84.2
+      },
+      "clubBadge": "badges/beijing-guoan-v2002.webp"
+    },
+    {
+      "id": "cn-051",
+      "portrait": "card-art/051-张稀哲.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 81.15636546859254
+      },
+      "clubBadge": "badges/beijing-guoan-v2022.webp"
+    },
+    {
+      "id": "cn-052",
+      "portrait": "card-art/052-池忠国.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 77.21050897710427
+      },
+      "clubBadge": "badges/beijing-guoan-v2022.webp"
+    },
+    {
+      "id": "cn-053",
+      "portrait": "card-art/053-姜至鹏.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 72.35980148883374
+      },
+      "clubBadge": "badges/guangzhou-city-v2012.webp"
+    },
+    {
+      "id": "cn-054",
+      "portrait": "card-art/054-杨旭.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 69.65317919075144
+      },
+      "clubBadge": "badges/shandong-taishan-v1998.webp"
+    },
+    {
+      "id": "cn-055",
+      "portrait": "card-art/055-洛国富.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 50.892857142857146,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-056",
+      "portrait": "card-art/056-阿兰.webp",
+      "position": {
+        "xPercent": 52.6,
+        "yPercent": 45.4,
+        "widthPercent": 73.3
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-057",
+      "portrait": "card-art/057-费南多.webp",
+      "position": {
+        "xPercent": 56.1,
+        "yPercent": 51.7,
+        "widthPercent": 84.2
+      },
+      "clubBadge": "badges/chongqing-liangjiang-athletic-v2001.webp"
+    },
+    {
+      "id": "cn-058",
+      "portrait": "card-art/058-李可.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 80.46914623837701
+      },
+      "clubBadge": "badges/beijing-guoan-v2022.webp"
+    },
+    {
+      "id": "cn-059",
+      "portrait": "card-art/059-蔡慧康.webp",
+      "position": {
+        "xPercent": 55.3,
+        "yPercent": 48.5,
+        "widthPercent": 84.2
+      },
+      "clubBadge": "badges/shanghai-port-v2021.webp"
+    },
+    {
+      "id": "cn-060",
+      "portrait": "card-art/060-梅方.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 78.68067978533095
+      },
+      "clubBadge": "badges/guangzhoufc-v2015.webp"
+    },
+    {
+      "id": "cn-061",
+      "portrait": "card-art/061-张玉宁.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 73.99299182379443
+      },
+      "clubBadge": "badges/beijing-guoan-v2022.webp"
+    },
+    {
+      "id": "cn-062",
+      "portrait": "card-art/062-朱辰杰.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 46.70075519194462,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/shanghai-shenhua-v2022.webp"
+    },
+    {
+      "id": "cn-063",
+      "portrait": "card-art/063-塞尔吉尼奥.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 81.91413237924866
+      },
+      "clubBadge": "badges/beijing-guoan-v2022.webp"
+    },
+    {
+      "id": "cn-064",
+      "portrait": "card-art/064-韦世豪.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 64.38043128419697
+      },
+      "clubBadge": "badges/chengdu-rongcheng-v2021.webp"
+    },
+    {
+      "id": "cn-065",
+      "portrait": "card-art/065-蒋圣龙.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 84.10607287449392
+      },
+      "clubBadge": "badges/shanghai-shenhua-v2022.webp"
+    },
+    {
+      "id": "cn-066",
+      "portrait": "card-art/066-王上源.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 63.4313885267275
+      },
+      "clubBadge": "badges/henan-fc-v2023.webp"
+    },
+    {
+      "id": "cn-067",
+      "portrait": "card-art/067-李源一.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 46.605944391179285,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-068",
+      "portrait": "card-art/068-谢文能.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 77.0869090341707
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-069",
+      "portrait": "card-art/069-林良铭.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 75.03663003663004
+      },
+      "clubBadge": "badges/beijing-guoan-v2022.webp"
+    },
+    {
+      "id": "cn-070",
+      "portrait": "card-art/070-谢鹏飞.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.923177508989866,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/shanghai-shenhua-v2022.webp"
+    },
+    {
+      "id": "cn-071",
+      "portrait": "card-art/071-高准翼.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 76.0849358974359
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-072",
+      "portrait": "card-art/072-刘洋.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 66.6767951383336
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-073",
+      "portrait": "card-art/073-刘殿座.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 79.81837606837607
+      },
+      "clubBadge": "badges/chengdu-rongcheng-v2021.webp"
+    },
+    {
+      "id": "cn-074",
+      "portrait": "card-art/074-李磊.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 72.55913978494624
+      },
+      "clubBadge": "badges/beijing-guoan-v2022.webp"
+    },
+    {
+      "id": "cn-075",
+      "portrait": "card-art/075-高天意.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 47.80545112781955,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/shanghai-shenhua-v2022.webp"
+    },
+    {
+      "id": "cn-076",
+      "portrait": "card-art/076-徐皓阳.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 77.42533936651584
+      },
+      "clubBadge": "badges/shanghai-shenhua-v2022.webp"
+    },
+    {
+      "id": "cn-077",
+      "portrait": "card-art/077-巴顿.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 69.82280819617064
+      },
+      "clubBadge": "badges/tianjin-jinmen-tiger-v2021.webp"
+    },
+    {
+      "id": "cn-078",
+      "portrait": "card-art/078-曹永竞.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 69.22086497193793
+      },
+      "clubBadge": "badges/beijing-guoan-v2022.webp"
+    },
+    {
+      "id": "cn-079",
+      "portrait": "card-art/079-侯永永.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 80.5264423076923
+      },
+      "clubBadge": "badges/yunnan-yukun-v2023.webp"
+    },
+    {
+      "id": "cn-080",
+      "portrait": "card-art/080-鲍亚雄.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 57.58756137479541
+      },
+      "clubBadge": "badges/shanghai-shenhua-v2022.webp"
+    },
+    {
+      "id": "cn-081",
+      "portrait": "card-art/081-王钰栋.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 64.99765478424015
+      },
+      "clubBadge": "badges/zhejiang-professional-v2022.webp"
+    },
+    {
+      "id": "cn-082",
+      "portrait": "card-art/082-蒯纪闻.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 67.35641025641026
+      },
+      "clubBadge": "badges/shanghai-port-v2021.webp"
+    },
+    {
+      "id": "cn-083",
+      "portrait": "card-art/083-胡荷韬.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 74.49504483246814
+      },
+      "clubBadge": "badges/chengdu-rongcheng-v2021.webp"
+    },
+    {
+      "id": "cn-084",
+      "portrait": "card-art/084-拜合拉木.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 77.34325889164599
+      },
+      "clubBadge": "badges/shenzhen-peng-city-v2024.webp"
+    },
+    {
+      "id": "cn-085",
+      "portrait": "card-art/085-刘诚宇.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 70.44615384615385
+      },
+      "clubBadge": "badges/shanghai-shenhua-v2022.webp"
+    },
+    {
+      "id": "cn-086",
+      "portrait": "card-art/086-依木兰·买买提.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 70.47154899894626
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-087",
+      "portrait": "card-art/087-毛伟杰.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 63.88253638253637
+      },
+      "clubBadge": "badges/dalian-yingbo-v2024.webp"
+    },
+    {
+      "id": "cn-088",
+      "portrait": "card-art/088-吾米提江.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.27884929715593,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/shanghai-port-v2021.webp"
+    },
+    {
+      "id": "cn-089",
+      "portrait": "card-art/089-刘浩帆.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 69.51923076923077
+      },
+      "clubBadge": "badges/zhejiang-professional-v2022.webp"
+    },
+    {
+      "id": "cn-090",
+      "portrait": "card-art/090-汪士钦.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 69.38046982957162
+      },
+      "clubBadge": "badges/zhejiang-professional-v2022.webp"
+    },
+    {
+      "id": "cn-091",
+      "portrait": "card-art/091-徐彬.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 49.581572273879964,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/qingdao-west-coast-v2023.webp"
+    },
+    {
+      "id": "cn-092",
+      "portrait": "card-art/092-李昊.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 48.09494773519163,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/qingdao-west-coast-v2023.webp"
+    },
+    {
+      "id": "cn-093",
+      "portrait": "card-art/093-史松宸.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 78.38793922127255
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-094",
+      "portrait": "card-art/094-彭啸.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 61.41576215195847
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-095",
+      "portrait": "card-art/095-陈泽仕.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 79.68286099865047
+      },
+      "clubBadge": "badges/shandong-taishan-v2022.webp"
+    },
+    {
+      "id": "cn-096",
+      "portrait": "card-art/096-朱鹏宇.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 76.30159474671669
+      },
+      "clubBadge": "badges/dalian-yingbo-v2024.webp"
+    },
+    {
+      "id": "cn-097",
+      "portrait": "card-art/097-杨希.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 48.84773310521814,
+        "widthPercent": 84.23076923076923
+      },
+      "clubBadge": "badges/qingdao-west-coast-v2023.webp"
+    },
+    {
+      "id": "cn-098",
+      "portrait": "card-art/098-艾比布拉.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 53.487102021845224
+      },
+      "clubBadge": "badges/chengdu-rongcheng-v2021.webp"
+    },
+    {
+      "id": "cn-099",
+      "portrait": "card-art/099-魏祥鑫.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 71.45032051282051
+      },
+      "clubBadge": "badges/meizhou-hakka-v2016.webp"
+    },
+    {
+      "id": "cn-100",
+      "portrait": "card-art/100-贺一然.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 71.33192389006342
+      },
+      "clubBadge": "badges/changchun-yatai-v2007.webp"
+    },
+    {
+      "id": "cn-101",
+      "portrait": "card-art/101-赵松源.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 74.15384615384616
+      },
+      "clubBadge": null
+    },
+    {
+      "id": "cn-102",
+      "portrait": "card-art/102-万项.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 71,
+        "widthPercent": 81.87024153321082
+      },
+      "clubBadge": "badges/red-star-belgrade-v2019.webp"
+    },
+    {
+      "id": "cn-103",
+      "portrait": "card-art/103-郝海东.webp",
+      "position": {
+        "xPercent": 58,
+        "yPercent": 45.142857142857146,
+        "widthPercent": 78.52470293933708
+      },
+      "clubBadge": "badges/dalian-shide-v2002.webp"
+    },
+    {
+      "id": "cn-104",
+      "portrait": "card-art/104-李铁.webp",
+      "position": {
+        "xPercent": 53.8,
+        "yPercent": 51.2,
+        "widthPercent": 87.5
+      },
+      "clubBadge": null
+    }
+  ]
+}

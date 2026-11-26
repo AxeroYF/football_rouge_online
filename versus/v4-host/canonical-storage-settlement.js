@@ -45,10 +45,12 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
   if(!scheduled&&service.backupDir!==null)throw new Error('隔离副本必须禁用自动备份');
   const statePath=fs.realpathSync.native(service.statePath);
   if(scheduled?path.relative(directory,statePath+'.v4-schedule')!=='':!inside(directory,statePath))throw new Error(scheduled?'原存储路径与赛程目录不匹配':'原存储路径必须位于标记副本内');
-  if(service.shardStore&&path.relative(fs.realpathSync.native(service.shardStore.root),statePath)!=='')throw new Error('分片存储路径不匹配');
+  const storeRoot=service.shardStore ? fs.realpathSync.native(service.shardStore.root) : null;
+  if(storeRoot && path.relative(storeRoot,statePath)!=='' &&
+    !(statePath.toLowerCase().endsWith('.json') && path.relative(storeRoot,statePath+'.shards')===''))throw new Error('分片存储路径不匹配');
   const lock=path.join(directory,'settlement.lock'),sharded=Boolean(service.shardStore);
   function load(){
-    const backend=sharded?new LeagueShardStore(statePath,{backupDir:scheduled?service.backupDir:null}):null;
+    const backend=sharded?new LeagueShardStore(storeRoot,{backupDir:scheduled?service.backupDir:null}):null;
     const state=backend?unwrapTracked(backend.load()):JSON.parse(fs.readFileSync(statePath,'utf8'));
     if(!state||!Array.isArray(state.teams)||!Array.isArray(state.matches))throw new Error('原存储状态无效');
     if(state[field]&&(state[field].format!==format||!state[field].pins||!state[field].receipts||!Number.isSafeInteger(state[field].revision)))throw new Error('原存储V4回执格式无效');
@@ -206,6 +208,7 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
         const identity={fixtureId:pinned.fixtureId,engineVersion:pinned.engineVersion,sourceDigest:pinned.sourceDigest,inputFingerprint:pinned.inputFingerprint,resultDigest:digest(result),seasonId:state.season.id,context:descriptor};
         identity.identityDigest=digest(identity);
         const journal=state[field]??={format,revision:0,pins:{},receipts:{}};
+        if(Object.hasOwn(journal.retired ?? {},pinned.fixtureId))throw new Error('比赛所属赛季已归档，不能重新结算');
         if((state[scheduledLeagueField]?.active||state[scheduledCupField]?.active)&&!descriptor.binding)throw new Error('运行中的V4轮次只接受已绑定赛程结果');
         // Reject early consumption before even creating a settlement pin. Once
         // committed, retries resolve the durable receipt before rebinding.

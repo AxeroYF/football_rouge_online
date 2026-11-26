@@ -2,14 +2,19 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createCanonicalStreamHost} from './canonical-host.js';
 import {openArchive} from '../v4-stream/archive.js';
+import {decodeFrames} from '../v4-stream/codec.js';
 import {handlePreviewAssets} from './preview-assets.js';
 import {readGoalFile} from './settled-tactical-review.js';
 import {createBroadcastSummary} from './broadcast-summary.js';
 import {isGoalEvent} from '../public/goal-event.js';
 
+function finalMinute(report){
+  return report.stoppedAtMinute??Math.max(report.extraTimePlayed?120:90,...report.importantEvents.map(e=>Math.floor(e.minute)));
+}
+
 // Register the committed round before workers create their archives. Lazy opens
 // occur only behind the existing account authorization and request limits.
-export async function openScheduledPreviewHost({root,rooms,league,enabled=false,now=Date.now,lifecycle=null,scheduled=false}){
+export async function openScheduledPreviewHost({root,rooms,league,enabled=false,now=Date.now,lifecycle=null,scheduled=false,replayUnavailable=()=>false}){
   if(enabled!==true)return createCanonicalStreamHost();
   const directory=await fs.realpath(root);
   if(scheduled){
@@ -52,6 +57,7 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
             }catch(error){if(error.code!=='ENOENT')throw error;}
           }
           const pendingHead=()=>({matchId:entry.matchId,engineVersion:entry.engineVersion,teams:structuredClone(entry.teams),publishedThrough:-1,segments:[],complete:false});
+          let scoreIndex=-1,scoreRead=null;
           host.register({matchId:entry.matchId,homeId:entry.teams[0].id,awayId:entry.teams[1].id,publicWatch,allowedAccountIds},{
             get manifest(){return archive?.manifest??{...structuredClone(entry),segments:[],complete:false};},
             get publishedThrough(){return archive?.publishedThrough??-1;},
@@ -60,13 +66,34 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
               if(finished.has(entry.matchId))throw Object.assign(new Error('本场全场录像已清理'),{code:'V4_REPLAY_EXPIRED'});
               return archive?.read(index,ownerSide)??null;
             },
+            async scoreboard(){
+              const report=finished.get(entry.matchId);
+              if(report)return {score:report.score,minute:finalMinute(report)};
+              const index=archive?.publishedSegmentIndex??-1;
+              if(index<0)return {score:[0,0],minute:0};
+              if(index!==scoreIndex){
+                scoreIndex=index;
+                // Public packets are independently decodable. A scoreboard visitor
+                // needs only the most recently released frame, even on first visit.
+                scoreRead=archive.read(index,null).then(packet=>{
+                  const frame=decodeFrames(packet.frames).at(-1);
+                  return {score:frame.score,minute:Math.floor((frame.clock.baseSeconds+frame.clock.elapsed)/60)};
+                }).catch(error=>{if(scoreIndex===index)scoreIndex=-1;throw error;});
+              }
+              return scoreRead;
+            },
             async broadcast(){
               const report=finished.get(entry.matchId);
-              if(!report)return summary(archive,{...(archive?.publishedHead()??pendingHead()),competition:entry.competition});
-              const value=await summary(null,{...pendingHead(),complete:true,competition:entry.competition});
+              const head = report ? {...pendingHead(), complete:true} : archive?.publishedHead() ?? pendingHead();
+              const value = await summary(report ? null : archive, {...head, competition:entry.competition});
+              const home = league.state.teams.find(team => team.id === entry.teams[0].id);
+              const stadium = home && league.clubBroadcastVenue?.(home);
+              if (stadium) value.match.stadium = stadium;
+              if (!report) return value;
               // Settlement can be published one poll before the goal file is committed.
-              const archiveExists=await fs.access(folder).then(()=>true,error=>{if(error.code==='ENOENT')return false;throw error;});
-              const saved=await readGoalFile(path.join(path.dirname(folder),'goal-clips.json.gz'),{fixtureId:entry.matchId,inputFingerprint:entry.inputFingerprint}).catch(error=>{if(error.code==='ENOENT')return null;throw error;});
+              const unavailable=replayUnavailable(entry.matchId);
+              const archiveExists=!unavailable && await fs.access(folder).then(()=>true,()=>false);
+              const saved=unavailable?[]:await readGoalFile(path.join(path.dirname(folder),'goal-clips.json.gz'),{fixtureId:entry.matchId,inputFingerprint:entry.inputFingerprint}).catch(error=>error.code==='ENOENT'?null:[]);
               const keyPlays=saved??(archiveExists?value.match.keyPlays:[]);
               value.replaysPending=saved===null && archiveExists && report.importantEvents.some(e=>isGoalEvent(e)&&!keyPlays.some(c=>c.eventId===e.id));
               const teams=report.teams.map((team,i)=>{
@@ -77,7 +104,7 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
                 });
                 return {...value.match.teams[i],players,positions:Object.fromEntries(players.map(p=>[p.id,p.position])),stats:team.stats,formation:team.formation,activeCount:players.filter(p=>p.active).length};
               });
-              Object.assign(value.match,{phase:'finished',score:report.score,teams,events:report.importantEvents,keyPlays,metricDefinitions:report.metricDefinitions,penalties:report.penalties?{score:report.penalties}:null,weather:report.weather??value.match.weather,minute:report.stoppedAtMinute??Math.max(report.extraTimePlayed?120:90,...report.importantEvents.map(e=>Math.floor(e.minute)))});
+              Object.assign(value.match,{phase:'finished',score:report.score,teams,events:report.importantEvents.filter(e=>!e.commentaryHidden),shotEvents:report.importantEvents.filter(e=>e.type==='shot'),keyPlays,metricDefinitions:report.metricDefinitions,penalties:report.penalties?{score:report.penalties}:null,weather:report.weather??value.match.weather,minute:finalMinute(report)});
               delete value.match.v4Replay;
               return value;
             },
