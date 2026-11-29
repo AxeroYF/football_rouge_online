@@ -1,5 +1,6 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { JsonAccountRepository } from "./infrastructure/json-account-repository.js";
+import {readReleaseNotices} from "./release-notice-catalog.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { REAL_PLAYER_BY_ID, REAL_PLAYERS } from "./player-pool.js";
@@ -248,6 +249,8 @@ export class VersusRoomService {
     this.now = options.now ?? Date.now;
     this.accountsPath = options.accountsPath === undefined ? DEFAULT_ACCOUNTS_PATH : options.accountsPath;
     this.accounts = new Map();
+    this.noticeClaims = new Map();
+    this.readReleaseNotices = options.readReleaseNotices ?? readReleaseNotices;
     this.lastAccountActivityPersistedAt = 0;
     this.lineups = options.lineups ?? SHARED_LINEUPS;
     this.accountRepository = options.accountRepository ?? new JsonAccountRepository(this.accountsPath);
@@ -456,7 +459,31 @@ export class VersusRoomService {
       ownFormation: detail?.teams?.[viewerIndex]?.formation ?? null,
       opponentFormation: detail?.teams?.[viewerIndex === 0 ? 1 : 0]?.formation ?? null,
     }));
-    return clone({ id: account.id, nickname: account.nickname, passwordSet: Boolean(account.passwordHash), summary: normalizeSummary(account.summary), matches });
+    const latest = this.readReleaseNotices()[0];
+    const pendingReleaseNotice = latest && (!account.seenReleaseNotice || account.seenReleaseNotice < latest.id) ? latest.id : null;
+    return clone({ id: account.id, nickname: account.nickname, passwordSet: Boolean(account.passwordHash), pendingReleaseNotice, summary: normalizeSummary(account.summary), matches });
+  }
+
+  releaseNotice({playerId, accountToken, noticeId, tabId, action}) {
+    const account = this.account(playerId, accountToken);
+    if (typeof tabId !== "string" || !/^[a-zA-Z0-9-]{12,64}$/.test(tabId) || !["claim","shown"].includes(action)) {
+      throw new Error("公告请求无效");
+    }
+    const latest = this.readReleaseNotices()[0];
+    if (!latest || account.seenReleaseNotice >= latest.id) return {seen:true};
+    if (noticeId !== latest.id) return {seen:true, currentNoticeId:latest.id};
+    const claim = this.noticeClaims.get(account.id);
+    if (action === "shown") {
+      if (claim?.tabId !== tabId || claim.noticeId !== noticeId) return {retryAfterMs:1000};
+      account.seenReleaseNotice = noticeId;
+      this.saveAccounts();
+      this.noticeClaims.delete(account.id);
+      return {seen:true};
+    }
+    const now = this.now();
+    if (claim?.noticeId === noticeId && claim.tabId !== tabId && claim.until > now) return {retryAfterMs:claim.until - now};
+    this.noticeClaims.set(account.id, {tabId, noticeId, until:now + 15000});
+    return {claimed:true, notice:latest};
   }
 
   profile(playerIdValue, accountToken) {

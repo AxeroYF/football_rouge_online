@@ -37,8 +37,8 @@ export async function recoverDispatchLock(file){
   await fs.unlink(file);return true;
 }
 
-export async function createDispatchStore(directory,{maxWorkers=2,maxPending=32,matchesPerWorker=4}={}){
-  if(!Number.isSafeInteger(maxWorkers)||maxWorkers<1||maxWorkers>2||!Number.isSafeInteger(maxPending)||maxPending<1||maxPending>128||!Number.isSafeInteger(matchesPerWorker)||matchesPerWorker<1||matchesPerWorker>4)throw new Error('调度容量参数无效');
+export async function createDispatchStore(directory,{maxWorkers=Number(process.env.YFFM_V4_WORKERS ?? 2),maxPending=32,matchesPerWorker=Number(process.env.YFFM_V4_MATCHES_PER_WORKER ?? 4)}={}){
+  if(!Number.isSafeInteger(maxWorkers)||maxWorkers<1||maxWorkers>8||!Number.isSafeInteger(maxPending)||maxPending<1||maxPending>128||!Number.isSafeInteger(matchesPerWorker)||matchesPerWorker<1||matchesPerWorker>4)throw new Error('调度容量参数无效');
   const root=path.resolve(directory),staging=path.join(path.dirname(root),`.${path.basename(root)}.initializing-${randomUUID()}`);
   try{await fs.lstat(root);throw new Error('调度目录已存在');}catch(error){if(error.code!=='ENOENT')throw error;}
   await fs.mkdir(staging);
@@ -54,7 +54,7 @@ export async function openDispatchStore(directory){
     // Share this gate across reopened handles. On Windows, frequent readers
     // otherwise keep the destination open throughout the bounded rename retry.
     const value=JSON.parse(await serializeIO(file,()=>fs.readFile(file,'utf8')));
-    if(value.format!==format||value.scope!=='local-rehearsal-only'||!Number.isSafeInteger(value.revision)||!Array.isArray(value.jobs)||value.jobs.length>256||!Number.isSafeInteger(value.limits?.maxWorkers)||value.limits.maxWorkers<1||value.limits.maxWorkers>2)throw new Error('只能打开本地隔离调度记录');
+    if(value.format!==format||value.scope!=='local-rehearsal-only'||!Number.isSafeInteger(value.revision)||!Array.isArray(value.jobs)||value.jobs.length>256||!Number.isSafeInteger(value.limits?.maxWorkers)||value.limits.maxWorkers<1||value.limits.maxWorkers>8)throw new Error('只能打开本地隔离调度记录');
     if(!Number.isSafeInteger(value.policyRevision)||value.policyRevision<0||!Array.isArray(value.policyHistory)||value.policyHistory.length!==value.policyRevision||value.limits.maxEntries!==256||!Number.isSafeInteger(value.limits.maxPending)||value.limits.maxPending<1||value.limits.maxPending>128)throw new Error('调度容量或策略记录损坏');
     if(value.limits.matchesPerWorker!==undefined&&(!Number.isSafeInteger(value.limits.matchesPerWorker)||value.limits.matchesPerWorker<1||value.limits.matchesPerWorker>4))throw new Error('每个生产者的比赛上限无效');
     const ids=new Set();

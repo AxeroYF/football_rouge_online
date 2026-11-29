@@ -4,6 +4,13 @@ export const COMPETITION_LABELS=Object.freeze({league:'联赛',cup:'杯赛',frie
 export function assignedLineupScheme(team,competition){
   return team?.lineupSchemes?.find(s=>s.id===team.lineupSchemeAssignments?.[competition])??null;
 }
+export function lineupPreviewCompetition(team, nextCompetition) {
+  const upcoming = Object.hasOwn(COMPETITION_LABELS, nextCompetition) ? nextCompetition : 'league';
+  const schemeId = team?.activeLineupSchemeId;
+  const bindings = team?.lineupSchemeAssignments;
+  if (!schemeId || !bindings || bindings[upcoming] === schemeId) return upcoming;
+  return Object.keys(COMPETITION_LABELS).find(competition => bindings[competition] === schemeId) ?? upcoming;
+}
 export function competitionAvailability(player,competition='league'){
   const fitness=effectivePrematchFitness({fitness:player.effectiveFitness??player.state?.fitness??player.fitness??100},competition,
     player.fixedFitness??null);

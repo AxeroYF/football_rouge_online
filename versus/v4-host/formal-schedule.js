@@ -159,7 +159,7 @@ export async function openFormalSchedule({service,createService,rooms,getCatalog
     return pending;
   }
   return {
-    engineVersion:candidate.engineVersion,handle:preview.handle,replayUnavailable,retryReplays,
+    engineVersion:candidate.engineVersion,handle:preview.handle,scoreboards:preview.scoreboards,replayUnavailable,retryReplays,
     get busy(){return Boolean(pending || maintenance);},
     start:kind=>run(kind,null),
     resume(){const record=active();return record?run(record.competition??'league',record):false;},

@@ -5,6 +5,8 @@ export const SUPPORTED_TRAIT_HOOKS=['attribute','allAttributes','fixedFitness','
 export const TRAIT_CONDITIONS=['weather','teamStyle','teamTactic','minuteGte','minuteLte','scoreState','activeRole','activeRoleNot','precipitationGte','roleIsWide','inExtraOrShootout'];
 const group=role=>role==='GK'?'GK':['CB','LB','RB','LWB','RWB'].includes(role)?'DEF':['ST','LW','RW'].includes(role)?'ATT':'MID';
 const includes=(values,value)=>(Array.isArray(values)?values:[values]).includes(value);
+// Interactive matches saved before prototype.17 keep the bonds available at kickoff.
+const chinaTeamBondIds=new Set(['nationality:中国','club:广州恒大','club:上海申花']);
 export function matchesTraitCondition(when,context,p){
   if(!when)return true;
   if(when.inExtraOrShootout && !context.decidingPeriod)return false;
@@ -94,7 +96,8 @@ export function refreshPlayerEffects(state,announce){
       }
     }
     const forBonds=active.map(p=>({...p,effectiveHeightCm:p.heightCm,assignedRole:p.sourceRole??p.role,traits:p.appliedTraitIds}));
-    const bonds=evaluateTacticalBonds(forBonds,team.sourceBondCatalog,plan).filter(b=>b.active);
+    const catalog=state.chinaTeamBonds?team.sourceBondCatalog:team.sourceBondCatalog?.filter(b=>!chinaTeamBondIds.has(b.id));
+    const bonds=evaluateTacticalBonds(forBonds,catalog,plan).filter(b=>b.active);
     const adjusted=applyTacticalBondBonuses(forBonds,bonds);
     active.forEach((p,index)=>{p.attributes=adjusted[index].attributes;});
     state.activeBonds??=[[],[]];state.activeBonds[side]=bonds;

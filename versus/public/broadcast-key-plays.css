@@ -17,7 +17,8 @@
 .key-play-lines{stroke:#d7f3df70;stroke-width:.28}
 .key-play-caption{position:absolute;inset:12px 12px auto;z-index:3;display:flex;align-items:center;gap:12px;font-size:12px;color:#f1f8ef;pointer-events:none}
 .key-play-caption>span,.key-play-caption>b{padding:6px 9px;background:rgba(11,15,23,.86);backdrop-filter:blur(8px);border-radius:5px}
-.key-play-caption button{margin-left:auto;pointer-events:auto;padding:7px 12px;background:rgba(11,15,23,.92);border:1px solid #ffffff30;border-radius:6px}
+.key-play-caption>span{min-width:0;overflow-wrap:anywhere}
+.key-play-caption button{flex-shrink:0;margin-left:auto;pointer-events:auto;padding:7px 12px;background:rgba(11,15,23,.92);border:1px solid #ffffff30;border-radius:6px}
 .key-play-player circle{fill:#f68faf;stroke:#fff;stroke-width:.35;filter:drop-shadow(0 1px 1px #0008)}
 .key-play-player.side-1 circle{fill:#79c4fb}
 .key-play-player text{fill:#d4e8df;font-size:1.8px;paint-order:stroke;stroke:#09271e;stroke-width:.7;stroke-linejoin:round;opacity:.65}
@@ -30,12 +31,12 @@
 .key-play-idle span{font-size:11px;letter-spacing:4px;color:#94A3B8}.key-play-idle strong{font-size:20px;color:#f8fafc}
 .key-play-archive{display:flex;gap:7px;overflow-x:auto;padding:12px 0;scrollbar-width:thin}
 .key-play-archive button{flex-shrink:0;padding:9px 12px;border:1px solid #ffffff25;border-radius:8px;background:#182234;font-size:12px}
-.key-play-archive button:hover{border-color:#10B981}.key-play-archive b{margin-left:5px}
+.key-play-archive button:hover{border-color:#10B981}
 .broadcast-v2-field-column.is-key-play-view>.broadcast-v2-stadium{display:none}
 .key-play-celebration{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:radial-gradient(ellipse at 50% 45%,#354b31,#09251efa 75%);overflow:hidden;animation:kp-panel-in .28s ease-out both;transition:opacity .4s ease,transform .4s ease}
 .key-play-celebration.is-leaving{opacity:0;transform:translateY(-8px);animation:none}
 .key-play-goal-word{font-size:clamp(38px,5vw,76px);font-weight:950;font-style:italic;letter-spacing:8px;color:#fff2c9;text-shadow:0 0 35px #e8c37577;animation:kp-goal .45s ease-out both}
-.key-play-goal-score{font-size:17px;font-weight:750;color:#dce9dc;letter-spacing:3px}
+.key-play-goal-score{max-width:94%;overflow-wrap:anywhere;text-align:center;font-size:17px;font-weight:750;color:#dce9dc}
 .key-play-goal-cards{display:flex;align-items:center;justify-content:center;gap:24px;width:85%;margin-top:18px}
 .key-play-goal-cards>div{display:flex;align-items:center;flex-direction:column;gap:8px;width:clamp(100px,17vw,200px);min-width:0;animation:kp-scorer .55s cubic-bezier(.2,.8,.2,1) both}
 .key-play-goal-cards>.key-play-assister{width:clamp(85px,14vw,165px);animation-name:kp-assister;animation-delay:.2s}

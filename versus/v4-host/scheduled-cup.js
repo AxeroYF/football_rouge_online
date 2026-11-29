@@ -1,6 +1,6 @@
 import {cupConditions} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
-import {createSourceSnapshot} from '../v4-adapter/source-snapshot.js';
+import {scheduledCoachSnapshot} from '../matchday-coach.js';
 import {compileRealMatch} from '../v4-adapter/compile-match.js';
 import {VERSION} from '../v4/world.js';
 
@@ -50,7 +50,7 @@ export function beginScheduledCupEvent({league:original,seasonId,eventId,at,crea
   const fixtures=fixturesFor(league,event),teams=fixtures.flatMap(f=>[f.homeId,f.awayId]);
   if(!fixtures.length||fixtures.length>64||fixtures.some(f=>typeof f.id!=='string'||!f.id||f.status!=='pending'||f.matchId)||new Set(fixtures.map(f=>f.id)).size!==fixtures.length||JSON.stringify(event.fixtureIds)!==JSON.stringify(fixtures.map(f=>f.id)))throw new Error('杯赛赛程无效或已结算');
   if(teams.some(id=>!league.teams.some(t=>t.id===id))||new Set(teams).size!==teams.length)throw new Error('杯赛参赛球队缺失或重复');
-  const snapshot=createSourceSnapshot({league,catalog,traitCatalog,bondCatalog}),scheduleDigest=hash(scheduleIdentity(league,event));
+  const snapshot=scheduledCoachSnapshot({league,catalog,traitCatalog,bondCatalog},fixtures,'cup',event.round),scheduleDigest=hash(scheduleIdentity(league,event));
   const tasks=fixtures.map((fixture,fixtureIndex)=>{
     const id=`v4-cup-${key.slice(0,32)}-${fixtureIndex}`,resolution=event.stage==='league'||!['swiss','final'].includes(event.stage)&&event.leg===1?'draw':'extraTimeAndPenalties';
     const {weather,referee}=cupConditions(seasonId,fixture,event);

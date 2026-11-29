@@ -1,6 +1,6 @@
 import {fixtureConditions} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
-import {createSourceSnapshot} from '../v4-adapter/source-snapshot.js';
+import {scheduledCoachSnapshot} from '../matchday-coach.js';
 import {compileRealMatch} from '../v4-adapter/compile-match.js';
 import {VERSION} from '../v4/world.js';
 
@@ -52,7 +52,7 @@ export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,
   if(teams.some(id=>!league.teams.some(t=>t.id===id))||new Set(teams).size!==teams.length)throw new Error('同轮参赛球队缺失或重复');
   const service=memoryService(createService,league,at,key);
   if(round.number===1)service.settleMirrorMarketplace('9999-12-31');
-  const snapshot=createSourceSnapshot({league,catalog,traitCatalog,bondCatalog}),scheduleDigest=hash(scheduleIdentity(round));
+  const snapshot=scheduledCoachSnapshot({league,catalog,traitCatalog,bondCatalog},round.fixtures,'league',roundNumber),scheduleDigest=hash(scheduleIdentity(round));
   const tasks=round.fixtures.map((fixture,fixtureIndex)=>{
     const id=`v4-${key.slice(0,32)}-${fixtureIndex}`;
     const {weather,referee}=fixtureConditions(seasonId,fixture,roundNumber);

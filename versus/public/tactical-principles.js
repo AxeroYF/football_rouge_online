@@ -100,26 +100,32 @@ export function changeTacticalPrinciple(plan, key, value, legacyDimensions) {
   return next;
 }
 
-const preset = (label, tactic, possessionStyle, defensiveBlock, transitionStyle, duelIntensity = "balanced") => Object.freeze({ label, tactic, possessionStyle, defensiveBlock, transitionStyle, duelIntensity });
+const preset = (label, tactic, possessionStyle, defensiveBlock, transitionStyle, duelIntensity = "balanced", flow = {}) =>
+  Object.freeze({ label, tactic, possessionStyle, defensiveBlock, transitionStyle, duelIntensity, ...tacticalFlowFields(flow) });
 export const TACTICAL_PRINCIPLE_PRESETS = Object.freeze({
   balanced:preset("均衡基础", "balanced", "balanced", "midBlock", "balanced"),
   control:preset("控球组织", "balanced", "possession", "midBlock", "retain"),
   vertical:preset("纵向快攻", "positive", "vertical", "midBlock", "balanced"),
   wing:preset("边路推进", "positive", "wingPlay", "midBlock", "balanced"),
   longBall:preset("长传支点", "balanced", "longBall", "midBlock", "balanced"),
-  press:preset("前场压迫", "positive", "balanced", "highPress", "balanced"),
-  counter:preset("低位反击", "defensive", "balanced", "lowBlock", "counterAttack"),
-  protect:preset("低位守势", "parkBus", "balanced", "lowBlock", "retain", "cautious"),
+  press:preset("前场压迫", "positive", "balanced", "highPress", "balanced", "balanced", {lossTransition:"counterPress", clockManagement:"quick"}),
+  counter:preset("低位反击", "defensive", "balanced", "lowBlock", "counterAttack", "balanced", {lossTransition:"regroup", clockManagement:"quick"}),
+  protect:preset("低位守势", "parkBus", "balanced", "lowBlock", "retain", "cautious", {lossTransition:"regroup", restDefense:"conservative", clockManagement:"slow"}),
 });
+
+export function matchingPrinciplePreset(plan) {
+  if (!isPrinciplesPlan(plan) || Object.keys(plan.dimensionOverrides ?? {}).length) return "";
+  const current = { tactic:plan.tactic, ...effectivePrinciples(plan), ...tacticalFlowFields(plan) };
+  return Object.keys(TACTICAL_PRINCIPLE_PRESETS).find(id =>
+    Object.entries(current).every(([key, value]) => TACTICAL_PRINCIPLE_PRESETS[id][key] === value)
+  ) ?? "";
+}
 
 export function applyPrinciplePreset(plan, id) {
   const selected = TACTICAL_PRINCIPLE_PRESETS[id];
   if (!selected) throw new Error("无效的战术预设");
   const { label, ...fields } = selected;
-  const flow=id==="press"?{lossTransition:"counterPress",restDefense:"balanced",clockManagement:"quick"}
-    :id==="protect"?{lossTransition:"regroup",restDefense:"conservative",clockManagement:"slow"}
-      :id==="counter"?{lossTransition:"regroup",restDefense:"balanced",clockManagement:"quick"}:tacticalFlowFields({});
-  return { ...structuredClone(plan), ...fields,...flow, tacticalModelVersion:TACTICAL_MODEL_VERSION, dimensionOverrides:{}, inPossession:"balanced", outOfPossession:"balanced" };
+  return { ...structuredClone(plan), ...fields, tacticalModelVersion:TACTICAL_MODEL_VERSION, dimensionOverrides:{}, inPossession:"balanced", outOfPossession:"balanced" };
 }
 
 // Conditional traits retain their meaning when the old combined style is split.

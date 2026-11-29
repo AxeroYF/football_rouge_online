@@ -14,3 +14,19 @@ versus/public/spirit-form.js text eol=crlf
 versus/public/tactical-bonds.js text eol=lf
 versus/public/v2-tactical-profiles.js text eol=crlf
 versus/public/s4-special-attributes.js text eol=lf
+
+# NAS runtime exports retain the bytes of the deployed application.
+src/** -text -eol
+shared/** -text -eol
+versus/** -text -eol
+admin/** -text -eol
+A_profile/** -text -eol
+legendary_profile/** -text -eol
+x_profile/** -text -eol
+player_profiles/** -text -eol
+devtool/** -text -eol
+scripts/** -text -eol
+offline/** -text -eol
+data/** -text -eol
+/*.json -text -eol
+/server.mjs -text -eol

@@ -3,11 +3,21 @@
 // - Fixed stadium capacity (30,000 seats) for all clubs; meteor stand is cosmetic only.
 // - Home ticket income scales with recent 5-match form (attendance 45%-100%) and league division (A: 0.10 / B: 0.07).
 // - Starting-11 player wages scale with final effectiveOverall and league division (Division A = 1.35x Division B).
-// - Deducted post-match into matchweek financial reconciliation; insufficient funds clamp to 0 with no stat debuff.
+// - Only post-match starter wages can overdraw the wallet.
 // - Division A league match rewards include top-flight broadcast premium (2,200 / 1,900 / 1,600 vs B 1,600 / 1,400 / 1,200).
 // - Cup matches grant per-stage cash appearance fees (1,500 / 2,000 / 2,500 / 3,500) to offset starter wages.
 
 export const FIXED_STADIUM_CAPACITY = 30_000;
+
+export function canAffordCoins(balance, cost) {
+  return cost === 0 || balance >= cost;
+}
+
+export function coinBalanceMarkup(balance) {
+  const value = Number(balance ?? 0);
+  const text = value.toLocaleString("zh-CN");
+  return value < 0 ? `<em class="negative-coin-balance">${text}</em>` : text;
+}
 export const BASE_ATTENDANCE_RATE = 0.70;
 export const MIN_ATTENDANCE_RATE = 0.45;
 export const MAX_ATTENDANCE_RATE = 1.00;

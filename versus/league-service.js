@@ -19,6 +19,8 @@ import {generateTeamDraft,validateTeamDraftPreferences,batchDraftView,recommende
 import {EXECUTION_GROUPS} from "./public/tactical-execution.js";
 import { resolveMatchEngines } from "../src/runtime-config.js";
 import { assertLineupRevision } from "./lineup-revision.js";
+import {recommendTactics} from './lineup-recommendation.js';
+import {DEFAULT_FORMATION_LINES} from './public/formation-rules.js';
 import {resolvePositionPresetLinks,samePositionMap,sameFormationLines} from './public/position-preset-links.js';
 import { withBroadcastRevision } from "./broadcast-revision.js";
 import { ADMIN_SEASON_ACTIONS } from "../admin/public/season-controls.js";
@@ -95,7 +97,7 @@ import {
   transferPlayerOwnership,
   transferS4Card,
 } from "./s4-assets.js";
-import { FIXED_STADIUM_CAPACITY, computeHomeTicketIncome, cupAppearanceFeeForStage, estimateLineupMatchWage, leagueMatchRewardForDivision } from "./public/club-finance-rules.js";
+import { canAffordCoins, FIXED_STADIUM_CAPACITY, computeHomeTicketIncome, cupAppearanceFeeForStage, estimateLineupMatchWage, leagueMatchRewardForDivision } from "./public/club-finance-rules.js";
 import { LOAN_MAX_ACTIVE_IN, LOAN_MAX_ACTIVE_OUT, computeLoanFeeBounds, validateLoanFee } from "./public/loan-market-rules.js";
 import { aiEquippedCard,selectLineupCard } from "./public/s4-card-priority.js";
 import { COACH_MAX_FIRES_PER_SEASON, HEAD_COACH_BY_ID, HEAD_COACH_CATALOG, canTeamHireCoach, coachOffseason, staffForfeits, coachTerminationFee, proratedCoachSalary, publicCoachSummary, teamHeadCoach } from "./public/coach-catalog.js";
@@ -258,7 +260,7 @@ const DAILY_SETTLEMENT_PACK_QUANTITY = 2;
 const LEAGUE_RANKING_GIFT_PACK_TYPE = "admin-private-choice-plus3";
 const LEAGUE_RANKING_GIFT_QUANTITIES = { A:[5,4,3,3,2,2,1,1], B:[4,3,2,2,1,1,1,1] };
 const LEAGUE_RANKING_COINS = { A:[14000,12000,11000,10000,9000,8000,7000,6000], B:[10000,8000,8000,8000,6000,6000,6000,6000] };
-const BALLON_DOR_MINIMUM_APPEARANCES = 15;
+const BALLON_DOR_MINIMUM_APPEARANCES = 12;
 const BALLON_DOR_OWNER_REWARD = 10000;
 const BALLON_DOR_CUP_WEIGHT = 1.25;
 const BALLON_DOR_RECONCILIATION_VERSION = 2;
@@ -2033,7 +2035,7 @@ export class YellowDogsLeagueService {
     const count = Math.floor(Number(quantity));
     if (!Number.isInteger(count) || count < 1 || count > 20) throw new Error("单次最多购买20份加成点数");
     const total = X_GROWTH_PACK.price * count;
-    if (this.wallet(account.id).balance < total) throw new Error("金币不足");
+    if (!canAffordCoins(this.wallet(account.id).balance, total)) throw new Error("金币不足");
     this.settleXGrowthTasks(player.id);
     const growth = this.xGrowthState(player.id);
     this.wallet(account.id).balance -= total;
@@ -2097,7 +2099,7 @@ export class YellowDogsLeagueService {
     if (nextRole !== "GK" && nextSecondary && (!X_PLAYER_ROLES.includes(nextSecondary) || nextSecondary === nextRole || nextSecondary === "GK")) throw new Error("请选择不同且有效的非门将副位置");
     if (!this.eligibleXTraits(nextRole).some((trait) => trait.id === nextTraitId)) throw new Error("请选择适用于新主位置的特性卡");
     const growth = this.xGrowthState(player.id);
-    if (this.wallet(account.id).balance < X_GROWTH_RESET_COST) throw new Error("金币不足");
+    if (!canAffordCoins(this.wallet(account.id).balance, X_GROWTH_RESET_COST)) throw new Error("金币不足");
     const config = this.xPlayerConfig(player.id);
     const xCard = this.representativeCard(account.id, player.id);
     if (!xCard) throw new Error("找不到X球员卡");
@@ -2420,7 +2422,7 @@ export class YellowDogsLeagueService {
       .reduce((sum, entry) => sum + Number(entry.quantity ?? 1), 0);
     if (pack.seasonPurchaseLimit && (count > pack.seasonPurchaseLimit || purchasedQuantity + count > pack.seasonPurchaseLimit)) throw new Error(`${pack.name}整个赛季限购${pack.seasonPurchaseLimit}份`);
     const total = pack.price * count;
-    if (this.wallet(account.id).balance < total) throw new Error("金币不足");
+    if (!canAffordCoins(this.wallet(account.id).balance, total)) throw new Error("金币不足");
     this.wallet(account.id).balance -= total;
     const items = this.grantS4Pack(account.id, pack.id, count, { source:"shop" });
     if (options.skipAudit !== true) this.state.ledger.push({
@@ -2490,7 +2492,7 @@ export class YellowDogsLeagueService {
   commitHeadCoachChange(team, contract, fee = 0, action = null) {
     const { season, ledger } = this.state;
     const wallet = this.wallet(team.ownerId);
-    if (wallet.balance < fee) throw new Error("金币不足");
+    if (!canAffordCoins(wallet.balance, fee)) throw new Error("金币不足");
     const previous = clone(team.headCoachContract ?? null);
     const balance = wallet.balance, ledgerLength = ledger.length;
     const firesKey = coachOffseason(this.state) ? "nextHeadCoachFires" : "headCoachFires";
@@ -2571,7 +2573,7 @@ export class YellowDogsLeagueService {
     if (!team) throw new Error("你还没有加入联赛");
     if (this.ownsMeteorStand(account.id)) throw new Error("你已经拥有流星雨看台");
     const wallet = this.wallet(account.id);
-    if (wallet.balance < METEOR_STAND_ITEM.price) throw new Error("金币不足");
+    if (!canAffordCoins(wallet.balance, METEOR_STAND_ITEM.price)) throw new Error("金币不足");
     wallet.balance -= METEOR_STAND_ITEM.price;
     this.state.ledger.push({ id:makeId("ledger", `${account.id}-meteor-stand`), accountId:account.id, amount:-METEOR_STAND_ITEM.price, type:"stadium-cosmetic-buy", itemId:METEOR_STAND_ITEM.id, createdAt:this.now() });
     this.save();
@@ -4262,7 +4264,7 @@ export class YellowDogsLeagueService {
         throw new Error(`待处理报价已满 ${CLUB_SPONSOR_MAX_PENDING_OFFERS} 份，请先处理现有报价`);
       }
       const wallet = this.wallet(account.id);
-      if (wallet.balance < CLUB_SPONSOR_PITCH_COST) {
+      if (!canAffordCoins(wallet.balance, CLUB_SPONSOR_PITCH_COST)) {
         throw new Error(`金币不足，主动招商需要 ${CLUB_SPONSOR_PITCH_COST.toLocaleString("zh-CN")} 金币`);
       }
       const slots = Math.min(2, CLUB_SPONSOR_MAX_PENDING_OFFERS - pendingCount);
@@ -4286,7 +4288,7 @@ export class YellowDogsLeagueService {
       const remainingBase = Number(contract.seasonBonus ?? 0) * Math.max(1, Number(contract.remainingSeasons ?? 1));
       const penalty = Math.round(remainingBase * CLUB_SPONSOR_TERMINATE_PENALTY_RATE);
       const wallet = this.wallet(account.id);
-      if (wallet.balance < penalty) throw new Error(`金币不足，提前解约需支付违约金 ${penalty.toLocaleString("zh-CN")} 金币`);
+      if (!canAffordCoins(wallet.balance, penalty)) throw new Error(`金币不足，提前解约需支付违约金 ${penalty.toLocaleString("zh-CN")} 金币`);
       wallet.balance -= penalty;
       club.sponsorship.activeContracts.splice(idx, 1);
       if (contract.type === "team") this.setStoredTeamName(team, club.baseTeamName);
@@ -5467,13 +5469,14 @@ export class YellowDogsLeagueService {
     const division = record.division ?? team.division;
     const totalWage = estimateLineupMatchWage(starters, division);
     const wallet = this.wallet(team.ownerId);
-    const paidWage = Math.min(wallet.balance, totalWage);
-    const summary = { division, starterCount:starters.length, totalWage, paidWage, unpaidWage:totalWage - paidWage };
-    wallet.balance -= paidWage;
+    // Only cash already on hand qualifies for wage-trait refunds.
+    const paidWage = Math.min(Math.max(0, wallet.balance), totalWage);
+    const summary = { division, starterCount:starters.length, totalWage, chargedWage:totalWage, paidWage, unpaidWage:totalWage - paidWage };
+    wallet.balance -= totalWage;
     record.starterWages ??= [null, null];
     record.starterWages[side] = summary;
     this.state.ledger.push({ id:`starter-wage:${record.id}:${team.id}`, type:"starter-wage", matchId:record.id,
-      seasonId:this.state.season.id, teamId:team.id, accountId:team.ownerId, amount:-paidWage, ...summary, createdAt:this.now() });
+      seasonId:this.state.season.id, teamId:team.id, accountId:team.ownerId, amount:-totalWage, ...summary, createdAt:this.now() });
     const event = record.report.teams[side].wageEvent;
     if (event && ["arrears","strike"].includes(event.kind)) {
       const refund = paidWage * (event.kind === "strike" ? 3 : 1);
@@ -5515,8 +5518,8 @@ export class YellowDogsLeagueService {
       const roll = createHash("sha256").update(JSON.stringify([record.id, team.id, coach.id, "coach-scandal"])).digest().readUInt32BE(0) / 0x100000000;
       if (roll < m.scandalChance) {
         const wallet = this.wallet(team.ownerId);
-        const fine = Math.min(wallet.balance, Number(m.scandalFine));
-        wallet.balance = Math.max(0, wallet.balance - Number(m.scandalFine));
+        const fine = Math.min(Math.max(0, wallet.balance), Number(m.scandalFine));
+        wallet.balance -= fine;
         const leagueBan = record.competition === "league" ? Number(m.scandalTeamLeagueBanRounds ?? 0) : 0;
         const cupElim = record.competition === "cup" && Boolean(m.scandalCupDisqualify);
         if (leagueBan > 0) { team.leagueBanSeasonId = this.state.season.id; team.leagueBanRounds = leagueBan; }
@@ -6929,7 +6932,7 @@ export class YellowDogsLeagueService {
       throw new Error("同一场比赛的同一预测类别只能投资一次");
     }
     const wallet = this.wallet(account.id);
-    if (wallet.balance < amount) throw new Error("金币不足");
+    if (!canAffordCoins(wallet.balance, amount)) throw new Error("金币不足");
     wallet.balance -= amount;
     const bet = {
       id:makeId("prediction-bet", `${marketId}-${account.id}-${category}`),
@@ -7359,7 +7362,8 @@ export class YellowDogsLeagueService {
     const availableTeams = this.state.teams.filter((entry) => !entry.ownerId && !reservedTeamIds.has(entry.id));
     const strength = new Map(availableTeams.map(entry => [entry.id, aiSquadStrength(entry, REAL_PLAYER_BY_ID)]));
     const team = availableTeams.sort((left, right) =>
-      strength.get(left.id).firstTeam - strength.get(right.id).firstTeam
+      Number(right.division === "B") - Number(left.division === "B")
+      || strength.get(left.id).firstTeam - strength.get(right.id).firstTeam
       || strength.get(left.id).squad - strength.get(right.id).squad
       || left.id.localeCompare(right.id))[0];
     if (!team) throw new Error("当前没有可用的建队席位");
@@ -7739,6 +7743,13 @@ export class YellowDogsLeagueService {
   saveTeam(account, body, options = {}) {
     const team = this.accountTeam(account.id);
     if (!team) throw new Error("你还没有加入联赛");
+    this.writeTeamLineup(team, body);
+    this.save();
+    if (options.compact) return this.teamSaveMutationView(team);
+    return this.view(account);
+  }
+
+  writeTeamLineup(team, body) {
     const currentRevision = assertLineupRevision(team, body);
     Object.values(body.tacticalPlans ?? {}).forEach(plan => tacticalPrincipleFields(plan));
     const starters = [...new Set(body.starterIds ?? [])];
@@ -7811,9 +7822,80 @@ export class YellowDogsLeagueService {
     syncActiveLineupScheme(team);
     const savedScheme = team.lineupSchemes?.find((scheme) => scheme.id === team.activeLineupSchemeId);
     if (savedScheme) savedScheme.revision = currentRevision + 1;
-    this.save();
-    if (options.compact) return this.teamSaveMutationView(team);
-    return this.view(account);
+  }
+
+  recommendedLineups(account, mode, locks = {}) {
+    const team = this.accountTeam(account.id);
+    if (!team) throw new Error('请先加入联赛');
+    if (!['league','cup','both'].includes(mode)) throw new Error('请选择要推荐的赛事');
+    const competitions = mode === 'both' ? ['league','cup'] : [mode];
+    const schedule = this.teamSchedule(team.id);
+    const contexts = competitions.map(competition=>{
+      const opponentId = schedule.find(f=>f.competition===competition && f.status==='scheduled')?.opponentId;
+      const roster = team.rosterIds.map(id=>{
+        const source=REAL_PLAYER_BY_ID[id], card=this.representativeCard(account.id,id);
+        const loan=this.activeLoanInForOwnerPlayer(account.id,id);
+        const blocked = !loan && !card && this.playerCards(account.id,id).length>0;
+        const state=team.playerState[id]??{};
+        return {...source,state,traits:card?.traitIds??[],upgradeLevel:card?.upgradeLevel??0,
+          effectiveOverall:s4EffectiveOverall(source,card),effectiveAttributes:applyS4Enhancement(source,card).attributes,
+          ...traitBoardPresentation({...source,state},card?.traitIds),rosterOverlimitLocked:this.rosterOverlimitLocked(team,id),
+          blockedReason:blocked?'已外租':loan?.avoidanceClause && loan.fromTeamId===opponentId?'租借回避条款':null};
+      });
+      return {competition,roster,lockedIds:locks?.[competition],threshold:lineupTeamForCompetition(team,competition).fitnessThreshold};
+    });
+    const plans=recommendTactics(contexts,S4_BOND_CATALOG);
+    const bindings={...team.lineupSchemeAssignments};
+    const used=new Set(Object.entries(bindings).filter(([key])=>!competitions.includes(key)).map(([,id])=>id));
+    for(const plan of plans){
+      const current=bindings[plan.competition];
+      const slots=[1,2,3].map(i=>'lineup-'+i);
+      let targetId=current && !used.has(current) ? current : null;
+      if(!targetId && team.lineupSchemes.length+plans.filter(p=>p.targetId&&!p.previousName).length<LINEUP_SCHEME_LIMIT){
+        targetId=slots.find(id=>!used.has(id)&&!team.lineupSchemes.some(s=>s.id===id));
+      }
+      targetId??=team.lineupSchemes.find(s=>!used.has(s.id)&&!Object.values(bindings).includes(s.id))?.id;
+      if(!targetId)throw new Error('没有可用的阵容方案位');
+      used.add(targetId);
+      plan.targetId=targetId;
+      plan.previousName=team.lineupSchemes.find(s=>s.id===targetId)?.name??null;
+    }
+    const signature=createHash('sha256').update(JSON.stringify([team.id,this.state.season.id,team.activeLineupSchemeId,
+      bindings,team.lineupSchemes.map(s=>[s.id,s.name,s.revision]),plans])).digest('hex');
+    return {plans,signature};
+  }
+
+  applyRecommendedLineups(account, mode, signature, locks) {
+    const preview=this.recommendedLineups(account,mode,locks);
+    if(preview.signature!==signature)throw new Error('球员状态或方案已更新，请重新生成预览');
+    const team=this.accountTeam(account.id);
+    const draft={...team,lineupSchemes:clone(team.lineupSchemes),lineupSchemeAssignments:{...team.lineupSchemeAssignments}};
+    for(const p of preview.plans){
+      let scheme=draft.lineupSchemes.find(s=>s.id===p.targetId);
+      if(!scheme){scheme=lineupSchemeSnapshot(team,p.targetId,p.name);draft.lineupSchemes.push(scheme);}
+      scheme.name=p.name;
+      draft.activeLineupSchemeId=scheme.id;
+      applyLineupScheme(draft,scheme);
+      const positions=Object.fromEntries(p.starters.map(s=>[s.id,{x:s.x,y:s.y}]));
+      this.writeTeamLineup(draft,{lineupSchemeId:scheme.id,lineupSchemeRevision:scheme.revision,captainId:p.captainId,
+        captainStyle:'commanding',fitnessThreshold:p.fitnessThreshold,starterIds:p.starters.map(s=>s.id),
+        attackFocus:'balanced',defenseFocus:'balanced',tacticalPlans:p.tacticalPlans,
+        positionPresets:{position1:positions,position2:positions,position3:positions},positionPresetOverrides:{position2:false,position3:false},
+        formationLinePresets:Object.fromEntries(POSITION_PRESET_KEYS.map(k=>[k,DEFAULT_FORMATION_LINES]))});
+      draft.lineupSchemeAssignments[p.competition]=scheme.id;
+    }
+    draft.activeLineupSchemeId=preview.plans[0].targetId;
+    applyLineupScheme(draft,draft.lineupSchemes.find(s=>s.id===draft.activeLineupSchemeId));
+    rebuildLineupSchemeAssignments(draft);
+    const original = this.teamSaveMutationView(team).team;
+    Object.assign(team,this.teamSaveMutationView(draft).team);
+    try {
+      this.save();
+    } catch (error) {
+      Object.assign(team, original);
+      throw error;
+    }
+    return this.teamSaveMutationView(team);
   }
 
   updateLineupScheme(account, body, options = {}) {
@@ -7998,7 +8080,7 @@ export class YellowDogsLeagueService {
     if (this.state.shopOffers[account.id]) return this.view(account);
     if (this.rosterSlotsUsed(account.id) >= this.rosterLimit(account.id)) throw new Error(`${this.rosterLimit(account.id)}人名单已满，请先出售或解约一名球员`);
     const wallet = this.wallet(account.id);
-    if (wallet.balance < tier.price) throw new Error("金币不足");
+    if (!canAffordCoins(wallet.balance, tier.price)) throw new Error("金币不足");
     const unavailable = [...this.unavailablePlayerIds(account.id), ...team.rosterIds];
     const choices = this.drawPackChoices("MIXED", tier, unavailable);
     wallet.balance -= tier.price;
@@ -8356,7 +8438,7 @@ export class YellowDogsLeagueService {
     if (consumesMaterialFamily && team.rosterIds.length <= 11) {
       throw new Error("不能消耗最后一个可用的球员卡族，球队必须至少保留11名球员");
     }
-    if (this.wallet(account.id).balance < protectionCost) throw new Error("金币不足，无法自动购买当前等级的保卡道具");
+    if (!canAffordCoins(this.wallet(account.id).balance, protectionCost)) throw new Error("金币不足，无法自动购买当前等级的保卡道具");
     const success = this.rng() * 100 < chance;
     if (protectionCost) this.wallet(account.id).balance -= protectionCost;
     this.cancelS4EnhancementTraitOffersForCard(materialCard.id, "used-as-enhancement-material");
@@ -8842,7 +8924,7 @@ export class YellowDogsLeagueService {
     if (xTrade && (offeredCardIds.length !== 1 || requestedCardIds.length !== 1 || offeredX.length !== 1 || requestedX.length !== 1 || coinAmount !== 0)) throw new Error("X级球员只能与另一名X级球员一换一，且不能附带金币或其他卡片");
     this.validateTradeCards(account.id, offeredCardIds, "己方报价");
     this.validateTradeCards(targetOwnerId, requestedCardIds, "对方报价");
-    if (this.wallet(account.id).balance < coinAmount) throw new Error("金币不足，无法发起交易");
+    if (!canAffordCoins(this.wallet(account.id).balance, coinAmount)) throw new Error("金币不足，无法发起交易");
     const offer = {
       id:makeId("card-trade", `${account.id}-${targetOwnerId}`),
       fromOwnerId:account.id,
@@ -9253,7 +9335,7 @@ export class YellowDogsLeagueService {
     }
     if (activeLoans.filter(loan => loan.status === "active" && loan.fromOwnerId === offer.fromOwnerId).length >= LOAN_MAX_ACTIVE_OUT) throw new Error("母队已达租出上限");
     const borrowerWallet = this.wallet(account.id);
-    if (borrowerWallet.balance < offer.fee) throw new Error(`金币不足，需要 ${offer.fee.toLocaleString("zh-CN")} 金币支付租借费`);
+    if (!canAffordCoins(borrowerWallet.balance, offer.fee)) throw new Error(`金币不足，需要 ${offer.fee.toLocaleString("zh-CN")} 金币支付租借费`);
     let loan;
     this.commitLoanChange(offer, () => {
       borrowerWallet.balance -= offer.fee;
@@ -9357,7 +9439,7 @@ export class YellowDogsLeagueService {
     }
     const seller = this.state.teams.find((team) => team.id === listing.sellerTeamId && team.ownerId === listing.sellerId);
     if (!seller?.rosterIds.includes(listing.playerId)) throw new Error("卖方已不再持有这名球员");
-    if (this.wallet(account.id).balance < listing.price) throw new Error("金币不足");
+    if (!canAffordCoins(this.wallet(account.id).balance, listing.price)) throw new Error("金币不足");
     const player = REAL_PLAYER_BY_ID[listing.playerId];
     let transferredCard = null;
     let recoveredCards = [];
@@ -10146,7 +10228,7 @@ export class YellowDogsLeagueService {
     if (full && !selectedSnapshot) throw new Error("该玩家尚未上传所选完整战术镜像");
     const price = full ? (upload?.forcedBySeed ? MIRROR_MARKETPLACE_FORCED_FULL_PRICE : Math.round(basePrice * MIRROR_MARKETPLACE_FULL_MULTIPLIER)) : basePrice;
     const wallet = this.wallet(account.id);
-    if (wallet.balance < price) throw new Error(`金币不足，调用该镜像需要${price}金币`);
+    if (!canAffordCoins(wallet.balance, price)) throw new Error(`金币不足，调用该镜像需要${price}金币`);
     wallet.balance -= price;
     const platformCommission = Math.round(price * MIRROR_MARKETPLACE_COMMISSION_RATE);
     const ownerRevenue = price - platformCommission;
@@ -10648,7 +10730,7 @@ export class YellowDogsLeagueService {
     if (playerComputeNodeServiceFeeRevenue > 0 && !computeNodeRevenueTeam) throw new Error(`${nodeStatus?.label ?? "玩家计算节点"}的节点主人账号不存在，暂时无法使用`);
     const totalCost = subtotal + serviceFee;
     const wallet = this.wallet(account.id);
-    if (wallet.balance < totalCost) throw new Error(`金币不足，${totalMatches}场批量模拟需要${totalCost}金币`);
+    if (!canAffordCoins(wallet.balance, totalCost)) throw new Error(`金币不足，${totalMatches}场批量模拟需要${totalCost}金币`);
     const createdAt = this.now();
     const job = {
       id:makeId("mirror-batch", `${account.id}:${requestId}`),
@@ -12739,7 +12821,7 @@ export class YellowDogsLeagueService {
     return clone(settlement);
   }
 
-  ballonDorCandidates() {
+  ballonDorCandidates(minimumAppearances = BALLON_DOR_MINIMUM_APPEARANCES) {
     const candidates = new Map();
     const collect = (source, competition, weight) => {
       Object.values(source ?? {}).forEach((entry) => {
@@ -12799,7 +12881,7 @@ export class YellowDogsLeagueService {
     const seasonFinalTie = SEASON_FINAL_ENABLED && this.state.seasonFinalTournament?.status === "completed" ? this.state.seasonFinalTournament.finalTie : null;
     const seasonFinalChampionId = seasonFinalTie?.championId ?? null;
     const seasonFinalRunnerUpId = seasonFinalChampionId ? [seasonFinalTie.winnerBracketChampionId, seasonFinalTie.loserBracketChampionId].find((teamId) => teamId && teamId !== seasonFinalChampionId) ?? null : null;
-    return [...candidates.values()].filter((candidate) => candidate.appearances >= BALLON_DOR_MINIMUM_APPEARANCES && this.representativeCard(candidate.ownerId, candidate.playerId)).map((candidate) => {
+    return [...candidates.values()].filter((candidate) => candidate.appearances >= minimumAppearances && this.representativeCard(candidate.ownerId, candidate.playerId)).map((candidate) => {
       const averageRating = candidate.ratingTotal / Math.max(1, candidate.appearances);
       const weightedAverageRating = candidate.weightedRatingTotal / Math.max(1, candidate.weightedAppearances);
       const leagueChampion = candidate.teamId === leagueChampionId;
@@ -12837,7 +12919,7 @@ export class YellowDogsLeagueService {
     }).sort(compareBallonDorCandidates);
   }
 
-  archivedBallonDorCandidates(archive, previousResult) {
+  archivedBallonDorCandidates(archive, previousResult, minimumAppearances) {
     const standings = [...(archive?.standings ?? [])].sort((left, right) => Number(left.overallRank ?? left.rank ?? TEAM_COUNT) - Number(right.overallRank ?? right.rank ?? TEAM_COUNT));
     const teams = new Map(standings.map((standing) => {
       const archivedTeam = standing.team ?? {};
@@ -12909,7 +12991,7 @@ export class YellowDogsLeagueService {
     const seasonFinalTie = archive?.seasonFinalTournament?.status === "completed" ? archive.seasonFinalTournament.finalTie : null;
     const seasonFinalChampionId = seasonFinalTie?.championId ?? null;
     const seasonFinalRunnerUpId = seasonFinalChampionId ? [seasonFinalTie.winnerBracketChampionId, seasonFinalTie.loserBracketChampionId].find((teamId) => teamId && teamId !== seasonFinalChampionId) ?? null : null;
-    return [...candidates.values()].filter((candidate) => candidate.appearances >= BALLON_DOR_MINIMUM_APPEARANCES).map((candidate) => {
+    return [...candidates.values()].filter((candidate) => candidate.appearances >= minimumAppearances).map((candidate) => {
       const weightedAverageRating = candidate.weightedRatingTotal / Math.max(1, candidate.weightedAppearances);
       const averageRating = candidate.ratingTotal / Math.max(1, candidate.appearances);
       const placements = {
@@ -12986,10 +13068,12 @@ export class YellowDogsLeagueService {
         ? this.shardStore.readFullArchive(archiveSummary) ?? archiveSummary
         : archiveSummary;
       const seasonLabel = this.ballonDorSeasonLabel(previousResult.seasonId, previousResult.seasonName);
+      // Awards predating the stored eligibility rule required 15 actual appearances.
+      const minimumAppearances = previousResult.minimumAppearances ?? 15;
       const candidates = archive
-        ? this.archivedBallonDorCandidates(archive, previousResult)
+        ? this.archivedBallonDorCandidates(archive, previousResult, minimumAppearances)
         : previousResult.seasonId === this.state.season.id && this.state.season.status === "completed"
-          ? this.ballonDorCandidates()
+          ? this.ballonDorCandidates(minimumAppearances)
           : [];
       if (!candidates.length) {
         audits.push({ seasonId:previousResult.seasonId, seasonName:previousResult.seasonName, seasonLabel, status:"insufficient-data", previousWinner:clone(previousResult.winner) });
@@ -13042,7 +13126,7 @@ export class YellowDogsLeagueService {
       const podium = candidates.slice(0, 3).map((candidate, index) => ({ rank:index + 1, ...candidate, ...(index === 0 ? { cardId:winner.cardId } : {}) }));
       const corrected = {
         ...previousResult,
-        minimumAppearances:BALLON_DOR_MINIMUM_APPEARANCES,
+        minimumAppearances,
         cupWeight:BALLON_DOR_CUP_WEIGHT,
         scoring:{ ...BALLON_DOR_SCORING },
         winner,
@@ -13163,7 +13247,7 @@ export class YellowDogsLeagueService {
         title:`${awardDate} 当日金球奖：${winner.ownerName}的${winner.playerName}`,
         summary:`${winner.ownerName}的${winner.playerName}以${winner.score.toFixed(2)}分当选，${winner.appearances}场贡献${winner.goals}球、${winner.assists}次助攻，平均评分${winner.averageRating.toFixed(2)}。`,
         body:`本次评选在联赛和杯赛结束后进行，合并联赛与杯赛正式数据，参评门槛为至少${BALLON_DOR_MINIMUM_APPEARANCES}次出场，杯赛表现按${BALLON_DOR_CUP_WEIGHT}倍计入。${winner.playerName}的冠亚军情况：${championText}。得分构成为：进球${winner.breakdown.goals}分、助攻${winner.breakdown.assists}分、评分${winner.breakdown.rating}分、出场稳定性${winner.breakdown.appearances}分、联赛冠军${winner.breakdown.leagueChampion}分、联赛亚军${winner.breakdown.leagueRunnerUp}分、杯赛冠军${winner.breakdown.cupChampion}分、杯赛亚军${winner.breakdown.cupRunnerUp}分。金球积分前三名：${podiumText}。${rewarded ? `你持有该球员卡，${BALLON_DOR_OWNER_REWARD.toLocaleString("zh-CN")}金币奖励已经到账。` : "获奖球员卡将永久累计一枚金色地球标识。"}`,
-        payload:{ ballonDorResultId:result.id, winner:result.winner, podium, rewarded, rewardAmount:rewarded ? BALLON_DOR_OWNER_REWARD : 0 },
+        payload:{ ballonDorResultId:result.id, minimumAppearances:result.minimumAppearances, winner:result.winner, podium, rewarded, rewardAmount:rewarded ? BALLON_DOR_OWNER_REWARD : 0 },
       });
     });
     return clone(result);

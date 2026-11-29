@@ -34,9 +34,11 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}butto
 :root[data-league-theme] body .league-sidebar-head{display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:0 8px;border:0;background:transparent;color:var(--ink);flex-shrink:0}
 :root[data-league-theme] body .league-sidebar-head>b{font-size:12px;color:var(--muted)}:root[data-league-theme] body .league-sidebar-head button{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:4px 8px;min-height:30px}
 :root[data-league-theme] body .league-sidebar-handle{display:none}
-body:has(.league-sidebar) #game-settings{display:none}
+body:has(.league-sidebar) :is(#game-settings,#release-history-trigger){display:none}
 :root[data-league-theme] body .league-sidebar>.league-nav{display:flex;flex:1 1 auto;overflow-y:auto;scrollbar-width:thin;flex-direction:column;position:static;margin:0;padding:0;border:0;box-shadow:none;background:transparent;min-height:0;gap:12px;width:100%}
 .yffm-nav-group{display:grid;gap:4px}.yffm-nav-group>small{padding:8px 12px 4px;color:var(--muted);font-size:11px;letter-spacing:.06em}
+.league-nav-sections{display:flex;flex:1 1 auto;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.league-nav-tools{display:grid;flex:none;gap:2px;border-top:1px solid var(--line);padding-top:4px}
 :root[data-league-theme] body .league-nav button{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:40px;padding:9px 10px;border:1px solid transparent;border-radius:6px;color:var(--muted);background:transparent;box-shadow:none;font-size:13px;text-align:left;white-space:nowrap}
 .league-nav button>b{font-weight:500}.yffm-icon{width:20px;height:20px;flex:0 0 20px}
 :root[data-league-theme] body .league-sidebar .league-nav button[data-league-tab]{min-height:38px;background:transparent;border-color:transparent;box-shadow:none}
@@ -4558,3 +4560,5 @@ html[data-league-theme="light"] .mod-badge.is-pitch, html[data-league-theme="lig
   .season-recap-kpis small, .season-recap-head > button { flex-shrink: 0; }
   .season-recap-foot > button { flex: 1 1 auto; }
 }
+.negative-coin-balance { color: #ff7373; font: inherit; }
+html[data-league-theme="light"] .negative-coin-balance { color: #b4232c; }

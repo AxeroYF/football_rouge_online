@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {startLocalServer} from '../test/helpers/local-server.js';
-const require=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1112-611-0_26.1112.611.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const require=createRequire(process.env.PLAYWRIGHT_PACKAGE_PATH??import.meta.url);
 const {chromium}=require('playwright');
 const out='outputs/lineup-competition-ui-20261117';fs.mkdirSync(out,{recursive:true});
 const server=await startLocalServer({publicOnly:false});let browser;
@@ -14,6 +14,7 @@ try{
   await post('/league/team/lineup-scheme',{...identity,action:'create',name:'杯赛方案'});
   await post('/league/team/lineup-scheme',{...identity,action:'assign',lineupSchemeId:'lineup-2',competition:'cup'});
   await post('/league/team/lineup-scheme',{...identity,action:'create',name:'备用方案'});
+  await post('/league/team/lineup-scheme',{...identity,action:'assign',lineupSchemeId:'lineup-3',competition:'friendly'});
   await post('/league/team/lineup-scheme',{...identity,action:'select',lineupSchemeId:'lineup-1'});
   browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
   const page=await browser.newPage({viewport:{width:2560,height:1440}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -65,15 +66,17 @@ try{
     await page.waitForFunction(()=>!document.querySelector('[data-lineup-scheme-assignment]').disabled);
   };
   const magnet=id=>page.locator(`[data-league-magnet="${id}"], [data-league-bench-magnet="${id}"]`);
-  await page.locator('[data-lineup-availability]').selectOption('cup');
+  assert.equal(await page.locator('[data-lineup-availability]').count(),0);
+  await act(()=>scheme.selectOption('lineup-2'));
   assert.match(await magnet(statePlayerIds[0]).getAttribute('class'),/unavailable/);
   assert.doesNotMatch(await magnet(statePlayerIds[1]).getAttribute('class'),/unavailable/);
   assert.doesNotMatch(await magnet(statePlayerIds[2]).getAttribute('class'),/unavailable/);
-  await page.locator('[data-lineup-availability]').selectOption('league');
+  await act(()=>scheme.selectOption('lineup-1'));
   assert.doesNotMatch(await magnet(statePlayerIds[0]).getAttribute('class'),/unavailable/);
   assert.match(await magnet(statePlayerIds[1]).getAttribute('class'),/unavailable/);
-  await page.locator('[data-lineup-availability]').selectOption('friendly');
+  await act(()=>scheme.selectOption('lineup-3'));
   assert.doesNotMatch(await magnet(statePlayerIds[1]).getAttribute('class'),/unavailable/);
+  await act(()=>scheme.selectOption('lineup-1'));
   await page.getByRole('spinbutton',{name:'赛前体力红线'}).fill('72');
   await act(()=>scheme.selectOption('lineup-3'));
   await act(()=>binding.selectOption('league'));
@@ -134,4 +137,9 @@ try{
   fs.writeFileSync(out+'/verification.json',JSON.stringify({passed:true,bindings:3,independentAssignments:true,assignAll:true,deleteFallback:true,reload:true,statusPreview:true,nextScheme:true,mobileNoOverflow:true,errors,rosterStatusFixtures:true,bondTiers:[7,5],automaticBonds:true,wildcardName},null,2));
   console.log('PASS: competition schemes, mobile layout, bond tiers, wildcard recipients, style changes and automatic activation.');
 }catch(error){const page=browser?.contexts()[0]?.pages()[0];if(page)await page.screenshot({path:out+'/failure.png',fullPage:true});throw error;}
-finally{await browser?.close();await server.stop();}
+finally{
+  const page=browser?.contexts()[0]?.pages()[0];
+  await page?.unrouteAll({behavior:'wait'});
+  await browser?.close();
+  await server.stop();
+}

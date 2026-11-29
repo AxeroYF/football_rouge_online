@@ -1,6 +1,6 @@
 import {
   MENTALITIES, MENTALITY_VALUES, MENTALITY_DESCRIPTIONS, PRINCIPLE_GROUPS, PRINCIPLE_DESCRIPTIONS,
-  TACTICAL_DIMENSION_LABELS, TACTICAL_PRINCIPLE_PRESETS, effectivePrinciples, isPrinciplesPlan,
+  TACTICAL_DIMENSION_LABELS, TACTICAL_PRINCIPLE_PRESETS, effectivePrinciples, isPrinciplesPlan, matchingPrinciplePreset,
 } from "./tactical-principles.js";
 import { IN_POSSESSION_DETAIL_OPTIONS, OUT_OF_POSSESSION_DETAIL_OPTIONS } from "./v2-tactical-profiles.js";
 import {TACTICAL_FLOW_GROUPS,tacticalFlowFields} from "./tactical-flow.js";
@@ -116,6 +116,7 @@ export function createTacticalWorkspaceLayoutController() {
 export function principlePlanMarkup(state, label, plan, dimensions) {
   const split = effectivePrinciples(plan);
   const legacy = !isPrinciplesPlan(plan);
+  const selectedPreset = matchingPrinciplePreset(plan);
   const low = split.defensiveBlock === "lowBlock";
   const mentality = `<section class="tactics-mentality"><h3>比赛心态 <small>整体冒险程度</small></h3><div class="tactics-mentality-options" aria-label="${label}心态">${Object.entries(MENTALITIES).map(([key, name]) => `<button type="button" title="${escape(MENTALITY_DESCRIPTIONS[key])}${low ? " 低位防守限制为均衡及以下。" : ""}" data-tactical-mentality="${key}" data-plan-state="${state}" aria-label="${name}" aria-pressed="${plan.tactic === key}" ${low && MENTALITY_VALUES[key] > 50 ? "disabled" : ""}>${key === "allOutAttack" ? "全力" : name}</button>`).join("")}</div></section>`;
   const groups = Object.entries(PRINCIPLE_GROUPS).map(([key, group]) => {
@@ -134,7 +135,7 @@ export function principlePlanMarkup(state, label, plan, dimensions) {
     const value = legacy ? plan.tacticalDimensions?.[key] ?? dimensions[key] : dimensions[key];
     return `<label class="league-tactical-dimension"><span>${name}<output data-tactical-dimension-output="${state}Dimension_${key}">${value}</output></span><input type="range" name="${state}Dimension_${key}" min="0" max="100" step="1" value="${value}"></label>`;
   }).join("");
-  return `<section class="league-match-plan tactics-principles-plan" data-plan-state="${state}"><header><b>${label}</b><span>${legacy ? "历史方案" : "独立战术原则"}</span></header>${legacy ? `<details class="tactics-legacy-note" data-tactics-section="legacy"><summary>历史参数已保留 · 查看说明</summary><p>保留原有比赛参数（有效心态 ${dimensions.mentality}）。修改原则后启用新规则；首发、站位和职责保留。</p></details>` : ""}<label class="tactics-preset"><span>快捷预设</span><select data-tactical-preset data-plan-state="${state}"><option value="">选择原则组合</option>${options(Object.fromEntries(Object.entries(TACTICAL_PRINCIPLE_PRESETS).map(([id, preset]) => [id, preset.label])), "")}</select></label>${mentality}<div class="tactics-principles-grid">${groups}</div>${flowMarkup}${executionMarkup}${details}<details class="tactics-details" data-tactics-section="advanced"><summary>高级微调</summary><div class="league-tactical-dimensions">${sliders}</div><p class="tactics-parameter-note">微调覆盖当前建议值；心态切换保留微调。重新选择原则只重置本组参数。</p></details></section>`;
+  return `<section class="league-match-plan tactics-principles-plan" data-plan-state="${state}"><header><b>${label}</b><span>${legacy ? "历史方案" : "独立战术原则"}</span></header>${legacy ? `<details class="tactics-legacy-note" data-tactics-section="legacy"><summary>历史参数已保留 · 查看说明</summary><p>保留原有比赛参数（有效心态 ${dimensions.mentality}）。修改原则后启用新规则；首发、站位和职责保留。</p></details>` : ""}<label class="tactics-preset"><span>快捷预设</span><select data-tactical-preset data-plan-state="${state}"><option value="" disabled ${selectedPreset ? "" : "selected"}>${legacy ? "选择原则组合" : "自定义原则组合"}</option>${options(Object.fromEntries(Object.entries(TACTICAL_PRINCIPLE_PRESETS).map(([id, preset]) => [id, preset.label])), selectedPreset)}</select></label>${mentality}<div class="tactics-principles-grid">${groups}</div>${flowMarkup}${executionMarkup}${details}<details class="tactics-details" data-tactics-section="advanced"><summary>高级微调</summary><div class="league-tactical-dimensions">${sliders}</div><p class="tactics-parameter-note">微调覆盖当前建议值；心态切换保留微调。重新选择原则只重置本组参数。</p></details></section>`;
 }
 
 export function compareReviewIssue(before,after,issue){

@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="/versus/ai-clubs.css" />
     <link rel="stylesheet" href="/versus/divisions.css" />
     <link rel="stylesheet" href="/versus/inbox-content.css" />
-    <link rel="stylesheet" href="/versus/club-interface.css?v=76af6834dd2f" />
+    <link rel="stylesheet" href="/versus/club-interface.css?v=43afd04aacb2" />
     <link rel="stylesheet" href="/versus/club-history.css" />
     <script>
       (function () {
@@ -53,13 +53,25 @@
       <div class="league-topbar-club" id="league-topbar-club" hidden></div>
       <div class="account-status" id="account-status" hidden></div>
       <div class="room-status" id="room-status" hidden></div>
+      <button class="account-settings" id="release-history-trigger" aria-haspopup="dialog" aria-controls="release-history" hidden>更新公告</button>
       <button class="account-settings game-settings-trigger" id="game-settings" aria-haspopup="dialog">游戏设置</button>
       <button class="account-settings" id="account-settings" hidden>账号设置</button>
       <button class="account-logout" id="account-logout" hidden>退出账号</button>
       <button class="icon-button" id="leave-room" title="退出房间" aria-label="退出房间" hidden>×</button>
     </header>
     <main id="app" aria-live="polite"></main>
+    <dialog id="release-history" class="club-welcome" aria-labelledby="release-history-title">
+      <header class="club-welcome-header"><h2 id="release-history-title" tabindex="-1" autofocus>更新公告</h2></header>
+      <div class="release-history-choices" role="group" aria-label="选择公告"></div>
+      <section class="release-history-body" tabindex="0" aria-label="公告正文"></section>
+      <form method="dialog" class="club-welcome-footer"><button class="button primary" type="submit">关闭</button></form>
+    </dialog>
+    <dialog id="release-notice" class="club-welcome" aria-labelledby="release-notice-title">
+      <header class="club-welcome-header"><h2 id="release-notice-title" tabindex="-1" autofocus>更新公告</h2></header>
+      <section class="release-history-body" tabindex="0" aria-label="本次更新"></section>
+      <form method="dialog" class="club-welcome-footer"><button class="button primary" type="submit">知道了</button></form>
+    </dialog>
     <div class="toast" id="toast" role="status"></div>
-    <script type="module" src="/versus/app.js"></script>
+    <script type="module" src="/versus/app.js?v=9b12b61879ff"></script>
   </body>
 </html>

@@ -152,6 +152,8 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
   }
   if(state.legacyShotSelection||state.version==='4.0.0-prototype.15'){
     state.legacyReceivingLanes=true;
+  }
+  if(state.legacyReceivingLanes||state.version==='4.0.0-prototype.16'){
     match.engineVersion=reportVersion;
     state.version=VERSION;
   }

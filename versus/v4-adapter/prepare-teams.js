@@ -40,11 +40,9 @@ function chemistryPlayers(team,players,positions,roles){
   });
 }
 
-export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPlayerIds=[],opponentStyle=null,opponentTeamId=null,seed,side}={}){
-  if(!['league','cup','season-final','friendly'].includes(competition))throw new Error('未知赛事');
-  const source=snapshot.teams.find(t=>t.id===teamId);if(!source)throw new Error('来源球队不存在');
-  const team=competitionTeam(source,competition),bans=new Set(bannedPlayerIds);
-  const roster=team.roster.map(source=>{
+export function prematchSourceRoster(team,competition,opponentTeamId,bannedPlayerIds=[]){
+  const bans=new Set(bannedPlayerIds);
+  return team.roster.map(source=>{
     let p=clone(source);
     if(p.xPlayer){if(!p.xConfig?.attributes||!p.xConfig.role)throw new Error('X球员配置缺失');p={...p,...clone(p.xConfig)};p.overall=playerOverallFromAttributes(p.attributes,p.role);}
     const fixed=(p.traitDefinitions??[]).flatMap(t=>t.rules??[]).filter(r=>r.hook==='fixedFitness').reduce((n,r)=>Math.max(n,Number(r.value)||0),0)||null;
@@ -52,6 +50,13 @@ export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPl
     return {...p,traits:[...(p.card?.traitIds??[])],blockedReason:bans.has(p.id)?'赛事禁用':p.loanedOut?'已外租':p.loanParentTeamId && p.loanParentTeamId===opponentTeamId?'租借回避条款':state.rosterOverlimitLocked?'名单超限锁定':null,
       state:{...state,fitness:effectivePrematchFitness(state,competition,fixed)}};
   });
+}
+
+export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPlayerIds=[],opponentStyle=null,opponentTeamId=null,seed,side}={}){
+  if(!['league','cup','season-final','friendly'].includes(competition))throw new Error('未知赛事');
+  const source=snapshot.teams.find(t=>t.id===teamId);if(!source)throw new Error('来源球队不存在');
+  const team=competitionTeam(source,competition);
+  const roster=prematchSourceRoster(team,competition,opponentTeamId,bannedPlayerIds);
   let selection;
   if(!team.humanOwned&&team.aiClub){
     const opponent=snapshot.teams.find(t=>t.id===opponentTeamId)??{style:opponentStyle};

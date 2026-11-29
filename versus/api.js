@@ -14,6 +14,9 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
   const body = request.method === "POST" ? await readJson(request) : {};
   const code = body.code ?? pathname.split("/")[4];
   const playerToken = bearerToken(request) || body.token;
+  if (request.method === "GET" && pathname === "/api/versus/release-notices") {
+    return sendJson(response, 200, {ok:true, notices:versusRooms.readReleaseNotices()});
+  }
   const offlineYdl = process.env.YDL_OFFLINE_MODE === "1";
   if (offlineYdl) {
     const disabledLeagueFeature = [
@@ -57,6 +60,8 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/draft/auto" && developer) result = yellowDogsLeague.autoDraft(account);
     else if (pathname === "/api/versus/league/draft/finish") result = { league:yellowDogsLeague.finishDraft(account, body) };
     else if (pathname === "/api/versus/league/team") result = { teamSave:yellowDogsLeague.saveTeam(account, body, { compact:true }) };
+    else if (pathname === "/api/versus/league/team/recommend") result = { recommendation:yellowDogsLeague.recommendedLineups(account,body.mode,body.locks) };
+    else if (pathname === "/api/versus/league/team/recommend/apply") result = { teamSave:yellowDogsLeague.applyRecommendedLineups(account,body.mode,body.signature,body.locks) };
     else if (pathname === "/api/versus/league/team/tactical-shape-preview") result = { tacticalShapePreview:yellowDogsLeague.tacticalShapePreview(account, body) };
     else if (pathname === "/api/versus/league/team/tactical-radar") result = { tacticalRadar:yellowDogsLeague.teamTacticalRadar(account, body) };
     else if (pathname === "/api/versus/league/team/tactical-outlook") result = { tacticalOutlook:yellowDogsLeague.tacticalOutlook(account, body) };
@@ -144,7 +149,14 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     versusRooms.account(body.playerId, body.accountToken);
     result = { active:true };
   }
-  else if (request.method === "GET" && pathname === "/api/versus/broadcasts") result = { broadcasts:[...versusRooms.broadcasts(), ...yellowDogsLeague.broadcasts()], scheduledBroadcasts:yellowDogsLeague.scheduledBroadcasts(), upcomingBroadcasts:yellowDogsLeague.upcomingBroadcasts() };
+  else if (request.method === "GET" && pathname === "/api/versus/broadcasts") {
+    const listings=yellowDogsLeague.scheduledBroadcasts();
+    if(new URL(request.url,"http://localhost").searchParams.get("scores")==="1" && yellowDogsLeague.scheduledHost?.scoreboards){
+      const scores=await yellowDogsLeague.scheduledHost.scoreboards(request,listings.map(row=>row.v4MatchId));
+      for(const row of listings)Object.assign(row,scores.get(row.v4MatchId));
+    }
+    result={broadcasts:[...versusRooms.broadcasts(),...yellowDogsLeague.broadcasts()],scheduledBroadcasts:listings,upcomingBroadcasts:yellowDogsLeague.upcomingBroadcasts()};
+  }
   else if (request.method === "POST" && pathname === "/api/versus/register") result = versusRooms.register(body.nickname, body.password, body.legacyAccountToken);
   else if (request.method === "POST" && pathname === "/api/versus/login") result = versusRooms.login(body.nickname, body.password);
   else if (request.method === "POST" && pathname === "/api/versus/watch") result = isLeagueBroadcast(body.code) ? yellowDogsLeague.watch(body.code, body.name, body.spectatorToken) : versusRooms.watch(body.code, body.name, body.spectatorToken);
@@ -160,6 +172,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
   else if (request.method === "POST" && pathname.endsWith("/leave-watch")) result = isLeagueBroadcast(code) ? yellowDogsLeague.leaveWatch(code, playerToken) : versusRooms.leaveWatch(code, playerToken);
   else if (request.method === "POST" && pathname === "/api/versus/identity") result = versusRooms.bindAccount(body.playerId, body.accountToken, body.name);
   else if (request.method === "POST" && pathname === "/api/versus/profile") result = { profile: versusRooms.profile(body.playerId, body.accountToken) };
+  else if (request.method === "POST" && pathname === "/api/versus/profile/release-notice") result = versusRooms.releaseNotice(body);
   else if (request.method === "POST" && pathname === "/api/versus/profile/password") result = versusRooms.changePassword(body.playerId, body.accountToken, body.currentPassword, body.nextPassword);
   else if (request.method === "POST" && pathname === "/api/versus/profile/match") result = { match: versusRooms.profileMatch(body.playerId, body.accountToken, body.matchId) };
   else if (request.method === "POST" && pathname === "/api/versus/rooms") result = versusRooms.create(body.name, body.customCode, body.playerId, body.accountToken, body.competitionMode);

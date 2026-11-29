@@ -16,7 +16,8 @@ for(const row of [
   ['纽卡斯尔联','roughPlay','strength','workRate'],['多特蒙德','counterAttack','acceleration','finishing'],
   ['托特纳姆热刺','wingPlay','offBall','crossing'],['本菲卡','highPress','tackling','acceleration'],
   ['阿斯顿维拉','retain','composure','passing'],['加拉塔萨雷','roughPlay','aggression','heading'],
-  ['勒沃库森','vertical','offBall','firstTouch'],['利雅得新月','wingPlay','heading','positioning']
+  ['勒沃库森','vertical','offBall','firstTouch'],['利雅得新月','wingPlay','heading','positioning'],
+  ['广州恒大','highPress','workRate','stamina'],['上海申花','wingPlay','crossing','offBall']
 ])identity('club',...row);
 for(const row of [
   ['西班牙','possession','vision','composure'],['法国','counterAttack','acceleration','firstTouch'],
@@ -24,7 +25,8 @@ for(const row of [
   ['阿根廷','possession','dribbling','passing'],['德国','vertical','decisions','passing'],
   ['荷兰','highPress','positioning','acceleration'],['葡萄牙','wingPlay','finishing','offBall'],
   ['英格兰','wingPlay','heading','strength'],['比利时','longBall','firstTouch','strength'],
-  ['克罗地亚','retain','composure','firstTouch'],['哥伦比亚','counterAttack','vision','dribbling']
+  ['克罗地亚','retain','composure','firstTouch'],['哥伦比亚','counterAttack','vision','dribbling'],
+  ['中国','longBall','heading','strength']
 ])identity('nationality',...row);
 for(const row of [
   ['非洲','counterAttack','pace','dribbling','africa'],['亚洲大洋洲','vertical','offBall','workRate','asia-oceania'],
