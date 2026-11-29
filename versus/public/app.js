@@ -5,7 +5,7 @@ import {spectatorCardPlayer} from './spirit-form.js';
 import {loadHomeLayout,saveHomeLayout,mountHomeSurface,maybeOpenSeasonRecapModal,openSeasonRecapModal} from './club-home-modular.js';
 import {clubHomeMarkup,clubHomeStatsMarkup,recentClubMatches} from './club-home.js';
 import {estimateLineupMatchWage,canAffordCoins,coinBalanceMarkup} from './club-finance-rules.js';
-import {clubNavMarkup,clubMobileNavMarkup,clubSubnavMarkup} from './club-navigation.js?v=2adef572246f';
+import {clubNavMarkup,clubMobileNavMarkup,clubSubnavMarkup} from './club-navigation.js?v=584ee25d47e9';
 import {clubDetailMarkup,bindClubDetailTabs} from './club-detail.js';
 import {createInboxPager} from './inbox-pager.js';
 import {INBOX_RETENTION} from './inbox-policy.js';
@@ -348,13 +348,13 @@ const LEAGUE_AI_BATCH_UI_ENABLED = false;
 let leaguePackOpeningEffects = null;
 let leaguePackOpeningContext = null;
 let leaguePackChoicePending = false;
-const LEAGUE_TAB_LABELS = Object.freeze({ overview:"俱乐部主场", cup:"冠军杯", seasonFinal:"赛季总决赛", predictions:"比赛预测", schedule:"联赛日程", squad:"阵容战术", coach:"主教练", inbox:"收件箱", backpack:"背包收藏", cards:"球员卡管理", enhancement:"球员强化", "x-growth":"巨星之路", players:"球员信息", television:"YFFM电视台", stats:"数据榜单", club:"俱乐部", "club-history":"俱乐部数据", shop:"礼包商店", market:"交易市场", loan:"租借市场" });
+const LEAGUE_TAB_LABELS = Object.freeze({ overview:"俱乐部主场", cup:"冠军杯", seasonFinal:"赛季总决赛", predictions:"比赛预测", schedule:"联赛日程", squad:"阵容战术", coach:"主教练", inbox:"收件箱", backpack:"背包收藏", cards:"球员卡管理", enhancement:"球员强化", "x-growth":"巨星之路", players:"球员信息", television:"YFFM电视台", stats:"数据榜单", club:"俱乐部", "club-history":"俱乐部数据", shop:"商店", market:"交易市场", loan:"租借市场" });
 
 function comparePlayerGrade(left, right) {
   return (PLAYER_GRADE_ORDER[left.player?.grade] ?? 99) - (PLAYER_GRADE_ORDER[right.player?.grade] ?? 99);
 }
 let leagueEnhancementListingFilter = "UNLISTED";
-let leagueScheduleClockTimer = null;
+let leaguePageClockTimer = null;
 let leagueScheduleClockOffset = 0;
 
 function escapeHtml(value) {
@@ -2910,7 +2910,7 @@ function leagueVisibleFingerprint(view = league, tab = leagueTab) {
   return JSON.stringify({ common, content:contentByTab[tab] });
 }
 
-async function refreshLeagueSilently({honorsOnly=false} = {}) {
+async function refreshLeagueSilently({honorsOnly=false, shelfOnly=false} = {}) {
   if (!leagueMode || !league || !account?.profile?.id || document.hidden || leagueSyncPending) return;
   leagueSyncPending = true;
   const identity = leagueIdentity();
@@ -2918,10 +2918,17 @@ async function refreshLeagueSilently({honorsOnly=false} = {}) {
     && account?.accountToken === identity.accountToken;
   try {
     // 轻量同步：先查 head（几十字节），数据真正变化后才拉完整视图。
-    const headValue = await api("/api/versus/league/head", { method:"POST", body:identity });
+    const visibleShelf = leagueTab === "shop" ? league.shop?.limitedCards : null;
+    const headValue = await api("/api/versus/league/head", { method:"POST", body:visibleShelf ? {...identity, limitedShopRevision:visibleShelf.revision} : identity });
     if (!stillCurrent()) return;
     const head = headValue.head;
     league.serverTime = head.serverTime;
+    if (head.limitedCards && leagueTab === "shop" && league.shop.limitedCards === visibleShelf && !leagueMutationPending) {
+      league.shop.limitedCards = head.limitedCards;
+      const shelf = app.querySelector(".limited-shop");
+      if (shelf) shelf.outerHTML = limitedShopMarkup(head.limitedCards);
+    }
+    if (shelfOnly) return;
     if (leagueTab === "club" && leagueClubPage === "honorRoom" && head.honorRoomUpdatedAt != null
         && (league.honorRoom?.updatedAt !== head.honorRoomUpdatedAt
           || league.honorRoom?.sourceUpdatedAt != null && league.honorRoom.sourceUpdatedAt !== head.updatedAt)) {
@@ -6562,6 +6569,32 @@ function leagueInboxDetailMarkup(message) {
   return `${header}${inboxPlainBodyMarkup(message)}`;
 }
 
+function limitedShopCountdown(refreshAt) {
+  const seconds = Math.max(0, Math.ceil((refreshAt - Date.now() - leagueScheduleClockOffset) / 1000));
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+    .map(part => String(part).padStart(2, "0")).join(":");
+}
+
+function updateLimitedShopClock() {
+  const clock = app.querySelector("[data-shop-refresh-at]");
+  if (clock) clock.textContent = limitedShopCountdown(Number(clock.dataset.shopRefreshAt));
+}
+
+function limitedShopMarkup(shelf) {
+  if (!shelf) return "";
+  const sides = shelf.offers.filter(offer => !offer.player.legendary);
+  const legends = shelf.offers.filter(offer => offer.player.legendary);
+  const displayOrder = [...sides.slice(0, 1), ...legends, ...sides.slice(1)];
+  const offers = displayOrder.map(({id, player, card, price, soldOut}) => {
+    const affordable = canAffordCoins(league.wallet.balance, price);
+    return `<article class="limited-shop-offer${player.legendary ? " is-legend" : ""}${soldOut ? " is-sold" : ""}" aria-label="${escapeHtml(player.name)} +3">
+      <div class="limited-shop-art">${s4PlayerCardMarkup(player, {card, interactive:false, lazyImage:true})}${soldOut ? '<strong class="limited-shop-stamp">SOLD OUT</strong>' : ""}</div>
+      <div class="limited-shop-purchase"><b>${price.toLocaleString("zh-CN")} 金币</b>
+      <button type="button" class="button primary" data-limited-shop-buy="${escapeHtml(id)}" ${soldOut || !affordable ? "disabled" : ""}>${soldOut ? "已售罄" : affordable ? "购买" : "金币不足"}</button></div></article>`;
+  }).join("");
+  return `<section class="limited-shop"><div class="league-shop-intro"><h3>限时球员卡</h3><span>刷新倒计时 <b role="timer" data-shop-refresh-at="${shelf.refreshAt}">${limitedShopCountdown(shelf.refreshAt)}</b></span></div><div class="limited-shop-grid">${offers}</div></section>`;
+}
+
 function leagueShopMarkup() {
   const rosterSlotsUsed = league.ownTeam.s4Assets?.rosterSlotsUsed ?? league.ownTeam.roster.length;
   const rosterLimit = league.ownTeam.s4Assets?.rosterLimit ?? 33;
@@ -6578,7 +6611,7 @@ function leagueShopMarkup() {
   const expansionProduct = expansion ? `<article class="league-pack-product tone-roster-expansion ${expansionSoldOut ? "sold-out" : ""}"><div class="roster-expansion-shop-icon"><b>+1</b><small>大名单</small></div><div class="league-pack-product-copy"><h3>${escapeHtml(expansion.name)}</h3><p>${escapeHtml(expansion.description)}</p><strong>${expansion.price}<small>金币 / 个</small></strong><small class="league-pack-limit">永久已购买 ${expansion.purchasedQuantity}/${expansion.purchaseLimit} · 当前上限 ${expansion.currentRosterLimit}</small></div><div class="league-pack-purchase"><label for="roster-expansion-quantity">购买数量</label><input type="number" min="1" max="${Math.max(1, expansion.remainingQuantity)}" value="1" id="roster-expansion-quantity" ${expansionSoldOut ? "disabled" : ""}><button class="button primary" type="button" data-roster-expansion-buy ${expansionSoldOut || !canAffordCoins(league.wallet.balance, expansion.price) ? "disabled" : ""}>${expansionSoldOut ? "已达永久上限" : "购买"}</button></div></article>` : "";
   const meteorStand = league.shop.meteorStand;
   const meteorProduct = meteorStand ? `<article class="league-pack-product tone-meteor-stand ${meteorStand.owned ? "sold-out" : ""}"><div class="meteor-stand-shop-icon"><b>☄</b><small>STADIUM FX</small></div><div class="league-pack-product-copy"><h3>${escapeHtml(meteorStand.name)}</h3><p>${escapeHtml(meteorStand.description)}</p><strong>${meteorStand.price.toLocaleString("zh-CN")}<small>金币</small></strong><small class="league-pack-limit">永久解锁 · 账号唯一</small></div><div class="league-pack-purchase"><button class="button primary" type="button" data-meteor-stand-buy ${meteorStand.owned || !canAffordCoins(league.wallet.balance, meteorStand.price) ? "disabled" : ""}>${meteorStand.owned ? "已拥有" : "购买并解锁"}</button></div></article>` : "";
-  return `<section class="league-panel league-shop"><header><div><small>S4 PLAYER PACKS</small><h2>S4礼包商店</h2></div><b>${coinBalanceMarkup(league.wallet.balance)} 金币</b></header><div class="league-shop-intro"><div><strong>新赛季卡包与俱乐部道具</strong><span>礼包进入背包；成长点和永久直播背景会立即解锁。</span></div><span>名单额度 ${rosterSlotsUsed}/${rosterLimit}</span></div><div class="league-pack-product-grid">${growthProduct}${packs}${meteorProduct}${expansionProduct}</div></section>`;
+  return `<section class="league-panel league-shop"><header><h2>商店</h2><b>${coinBalanceMarkup(league.wallet.balance)} 金币</b></header>${limitedShopMarkup(league.shop.limitedCards)}<section><div class="league-shop-intro"><div><h3>礼包购买</h3><span>礼包进入背包；成长点和永久直播背景会立即解锁。</span></div><span>名单额度 ${rosterSlotsUsed}/${rosterLimit}</span></div><div class="league-pack-product-grid">${growthProduct}${packs}${meteorProduct}${expansionProduct}</div></section></section>`;
 }
 
 let headCoachCategoryFilter = "ALL";
@@ -7551,8 +7584,8 @@ function renderLeague() {
   const inboxScrollTop = leagueTab === "inbox"
     ? app.querySelector("[data-league-mail-scroll]")?.scrollTop
     : undefined;
-  clearInterval(leagueScheduleClockTimer);
-  leagueScheduleClockTimer = null;
+  clearInterval(leaguePageClockTimer);
+  leaguePageClockTimer = null;
   leagueMode = true;
   storeLeagueView();
   stopLeagueReviewDotReplay();
@@ -7625,7 +7658,9 @@ function renderLeague() {
     if (leagueTab === "television") refreshBroadcasts();
     if (leagueTab === "schedule") {
       updateLeagueScheduleClock();
-      leagueScheduleClockTimer = setInterval(updateLeagueScheduleClock, 1000);
+      leaguePageClockTimer = setInterval(updateLeagueScheduleClock, 1000);
+    } else if (leagueTab === "shop") {
+      leaguePageClockTimer = setInterval(updateLimitedShopClock, 1000);
     }
     if (inboxScrollTop !== undefined) {
       const mailScroll = app.querySelector("[data-league-mail-scroll]");
@@ -10289,6 +10324,15 @@ app.addEventListener("click", async (event) => {
     openMarketListingDialog(marketList.dataset.marketListKind, marketList.dataset.marketListAsset);
     return;
   }
+  const limitedBuy = event.target.closest("[data-limited-shop-buy]");
+  if (limitedBuy) {
+    const offer = league.shop.limitedCards.offers.find(item => item.id === limitedBuy.dataset.limitedShopBuy);
+    if (offer && !offer.soldOut) openLeagueConfirm({
+      title:"购买限时球员卡", text:`花费 ${offer.price.toLocaleString("zh-CN")} 金币购买 ${offer.player.name} +3？单卡将直接进入球队。`,
+      confirmText:"确认购买", onConfirm:() => leagueRequest("/shop/buy-limited-card", {offerId:offer.id}).then(() => showToast("球员卡已加入球队")),
+    });
+    return;
+  }
   const s4PackBuy = event.target.closest("[data-s4-pack-buy]");
   if (s4PackBuy) {
     const pack = league.shop.catalog.find((entry) => entry.id === s4PackBuy.dataset.s4PackBuy);
@@ -10946,5 +10990,6 @@ let leagueRefreshTick = 0;
 setInterval(() => {
   leagueRefreshTick = (leagueRefreshTick + 1) % 4;
   if (leagueTab === "inbox" || !leagueRefreshTick) void refreshLeagueSilently();
+  else if (leagueTab === "shop") void refreshLeagueSilently({shelfOnly:true});
   else if (leagueTab === "club" && leagueClubPage === "honorRoom") void refreshLeagueSilently({honorsOnly:true});
 }, 3_000);

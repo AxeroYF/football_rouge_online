@@ -51,7 +51,7 @@ import { scoreTeamTactics } from "./v4-adapter/team-tactical-radar.js";
 import { buildV4TacticalOutlook } from "./v4-adapter/tactical-outlook.js";
 import { tacticalPrincipleFields, applyPrinciplePreset } from "./public/tactical-principles.js";
 import { applyS4Enhancement, S4_ECONOMY, S4_ENHANCEMENT, S4_PACK_PRICES, S4_PRICING, s4BaseCardReferenceValue, s4CardBaseOverall, s4CardValueMultiplier, s4EffectiveOverall, s4EnhancementChanceForLevels, s4EnhancementProtectionCost, s4OwnershipReferenceValue } from "./s4-balance.js";
-import { growthCapForPlayer, growthChanceForAttributes, injuryMaxRoundsForAttributes, isSpecialAttributeEligible, specialAttributesCode, staminaDrainMultiplierForAttributes } from "./public/s4-special-attributes.js";
+import { growthCapForPlayer, growthChanceForAttributes, injuryMaxRoundsForAttributes, isSpecialAttributeEligible, rollSpecialAttributes, specialAttributesCode, staminaDrainMultiplierForAttributes } from "./public/s4-special-attributes.js";
 import { applyS4BondBonuses, createS4BondCatalog, evaluateS4LineupBonds } from "./public/bond-rules.js";
 import {evaluateTacticalBonds} from "./public/tactical-bonds.js";
 import { DEFAULT_CAPTAIN_STYLE, normalizeCaptainStyle } from "./public/captain-rules.js";
@@ -944,6 +944,23 @@ function nextFriendlySlot(now, minuteMarks = IN_SEASON_FRIENDLY_MINUTE_MARKS) {
 
 function s4CardReferenceValue(player, upgradeLevel = 0) {
   return Math.floor(s4BaseCardReferenceValue(player) * s4CardValueMultiplier(upgradeLevel));
+}
+
+const LIMITED_SHOP_INTERVAL = 2 * 60 * 60 * 1000;
+function createLimitedShopRound(round) {
+  const seed = `limited-shop:${round}`;
+  const selected = [
+    ...seededShuffle(REAL_PLAYERS.filter(player => player.grade === "A" && !isS4Legend(player)), seed + ":A").slice(0, 2),
+    ...seededShuffle(REAL_PLAYERS.filter(isS4Legend), seed + ":legend").slice(0, 1),
+  ];
+  const offers = selected.map(player => {
+    const attrs = rollSpecialAttributes(player, seededAiRandom(seed + ":" + player.id));
+    if (attrs) for (const key of Object.keys(attrs)) if (attrs[key] === "C") attrs[key] = "B";
+    const price = Math.ceil(s4CardReferenceValue(player, 3) * 1.25 / 100) * 100;
+    const id = [round, player.id, specialAttributesCode(attrs), price].join("-");
+    return {id, playerId:player.id, upgradeLevel:3, specialAttributes:attrs, price};
+  });
+  return {round, refreshAt:(round + 1) * LIMITED_SHOP_INTERVAL, offers};
 }
 
 function staffRecoveryBonus(state, ownerId) {
@@ -2190,7 +2207,7 @@ export class YellowDogsLeagueService {
   grantS4Card(team, playerId, options = {}) {
     const alreadyUsesSlot = options.knownRosterFamily === true || rosterFamilyUsesSlot(this.state, team.ownerId, playerId);
     const willOwnRights = options.grantOwnership !== false && !hasSharedS4Rights(REAL_PLAYER_BY_ID[playerId]);
-    const externalExempt = hasSharedS4Rights(REAL_PLAYER_BY_ID[playerId])
+    const externalExempt = (options.limitedShopSingle && !willOwnRights) || hasSharedS4Rights(REAL_PLAYER_BY_ID[playerId])
       || Boolean(options.externalAcquisition)
         && Number(options.upgradeLevel ?? 0) >= 5
         && !willOwnRights;
@@ -2199,6 +2216,9 @@ export class YellowDogsLeagueService {
     }
     const card = createS4Card(this.state, {
       playerId,
+      id:options.id,
+      limitedShopSingle:options.limitedShopSingle,
+      specialAttributes:options.specialAttributes,
       ownerId:team.ownerId,
       upgradeLevel:options.upgradeLevel ?? 0,
       traitIds:options.traitIds ?? [],
@@ -5659,10 +5679,80 @@ export class YellowDogsLeagueService {
     return ownTeam;
   }
 
+  limitedShopRound() {
+    const round = Math.floor(this.now() / LIMITED_SHOP_INTERVAL);
+    const saved = this.state.s4Assets.limitedShop;
+    if (saved?.round === round) return saved;
+    if (this.limitedShopPreview?.round !== round) this.limitedShopPreview = createLimitedShopRound(round);
+    return this.limitedShopPreview;
+  }
+
+  limitedShopRevision(round = this.limitedShopRound()) {
+    return round.offers.map(offer => offer.id + (offer.buyerId ? ":sold" : "")).join("|");
+  }
+
+  limitedShopView() {
+    const round = this.limitedShopRound();
+    return {refreshAt:round.refreshAt, revision:this.limitedShopRevision(round), offers:round.offers.map(offer => {
+      const player = REAL_PLAYER_BY_ID[offer.playerId];
+      return {
+        id:offer.id, price:offer.price, soldOut:Boolean(offer.buyerId), player:marketPlayerSummary(player),
+        card:{upgradeLevel:offer.upgradeLevel, effectiveOverall:s4EffectiveOverall(player, offer.upgradeLevel), specialAttributes:clone(offer.specialAttributes)},
+      };
+    })};
+  }
+
+  buyLimitedShopCard(account, offerId) {
+    const team = this.accountTeam(account.id);
+    if (!team) throw new Error("你还没有加入联赛");
+    const round = this.limitedShopRound();
+    const offer = round.offers.find(item => item.id === offerId);
+    if (!offer) throw new Error("货架已刷新，请查看新一轮球员卡");
+    const result = () => this.compactMutationView(account, {ownTeam:true, shop:true});
+    if (offer.buyerId === account.id) return result();
+    if (offer.buyerId) throw new Error("这张限时球员卡已售罄");
+    const wallet = this.wallet(account.id);
+    if (!canAffordCoins(wallet.balance, offer.price)) throw new Error("金币不足");
+    const assets = this.state.s4Assets;
+    const playerId = offer.playerId;
+    const cardId = "limited-shop-" + offer.id;
+    if (assets.cards[cardId]) throw new Error("这张限时球员卡已售罄");
+    const previous = {
+      balance:wallet.balance, sequence:assets.nextCardSequence, ledgerLength:this.state.ledger.length,
+      transactions:assets.transactions, shop:assets.limitedShop, updatedAt:this.state.updatedAt,
+      rosterLength:team.rosterIds.length, hadPlayerState:Boolean(team.playerState[playerId]), manifest:this.shardStore?.manifest,
+    };
+    this.maintainBackups();
+    try {
+      withS4AssetTransactionBatch(this.state, () => this.grantS4Card(team, playerId, {
+        id:cardId, acquisitionSource:"limited-shop", limitedShopSingle:true, grantOwnership:false, externalAcquisition:true,
+        upgradeLevel:offer.upgradeLevel, specialAttributes:offer.specialAttributes,
+      }));
+      wallet.balance -= offer.price;
+      assets.limitedShop = {...round, offers:round.offers.map(item => item.id === offer.id ? {...item, buyerId:account.id} : item)};
+      this.state.ledger.push({id:cardId, type:"limited-shop-buy", accountId:account.id, playerId, cardId, amount:-offer.price, createdAt:this.now()});
+      this.save({skipDailyBackup:true});
+    } catch (error) {
+      if (this.shardStore && this.shardStore.manifest !== previous.manifest) return result();
+      delete assets.cards[cardId];
+      assets.nextCardSequence = previous.sequence;
+      assets.transactions = previous.transactions;
+      assets.limitedShop = previous.shop;
+      wallet.balance = previous.balance;
+      team.rosterIds.length = previous.rosterLength;
+      if (!previous.hadPlayerState) delete team.playerState[playerId];
+      this.state.ledger.length = previous.ledgerLength;
+      this.state.updatedAt = previous.updatedAt;
+      throw error;
+    }
+    return result();
+  }
+
   shopView(accountId) {
     const purchasedQuantity = rosterLimitBonusForOwner(this.state, accountId);
     const currentRosterLimit = this.rosterLimit(accountId);
     return {
+      limitedCards:this.limitedShopView(),
       catalog:S4_PACK_CATALOG.map((pack) => {
         const purchasedQuantity = this.state.ledger
           .filter((entry) => entry.accountId === accountId && entry.type === "s4-pack-buy" && entry.packType === pack.id)
@@ -9485,7 +9575,7 @@ export class YellowDogsLeagueService {
       if (sellerCards.length === 1 && seller.rosterIds.length <= 11) throw new Error("卖方必须保留至少11名可用球员");
       const includesOwnership = listing.includesOwnership;
       const buyerAlreadyUsesSlot = rosterFamilyUsesSlot(this.state, account.id, listing.playerId);
-      const willUseSlot = !hasSharedS4Rights(player) && (includesOwnership || Number(card.upgradeLevel ?? 0) < 5);
+      const willUseSlot = !hasSharedS4Rights(player) && (includesOwnership || !card.limitedShopSingle && Number(card.upgradeLevel ?? 0) < 5);
       if (!buyerAlreadyUsesSlot && willUseSlot && this.rosterSlotsUsed(account.id) >= this.rosterLimit(account.id)) throw new Error(`${this.rosterLimit(account.id)}人名单已满，无法接收这张球员卡`);
       transferS4Card(this.state, card.id, account.id, listing.channel === "direct-trade" ? "direct-trade" : "market", this.now());
       transferredCard = card;
@@ -14127,6 +14217,7 @@ export class YellowDogsLeagueService {
       "cosmetic-sale":"徽章道具售出",
       "ownership-return":"球员所有权返还系统",
       "s4-pack-buy":"S4礼包购买",
+      "limited-shop-buy":"限时强化球员卡购买",
       "roster-expansion-buy":"付费大名单扩容",
       "s4-card-enhancement":"球员卡强化",
       "admin-coin-grant":"后台金币发放",

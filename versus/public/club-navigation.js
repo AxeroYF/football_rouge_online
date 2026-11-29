@@ -42,7 +42,7 @@ export const NAV_GROUPS=[
   {label:'商业与交易',items:[
     ['club','俱乐部','club'],
     ['club-history','俱乐部数据','report'],
-    ['shop','礼包商店','gift'],
+    ['shop','商店','gift'],
     ['market','交易市场','transfer'],
     ['inbox','收件箱','mail'],
   ]},

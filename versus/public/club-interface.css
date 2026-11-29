@@ -567,6 +567,22 @@ html[data-league-theme="light"] .club-dossier-hero .comp-b{color:#0e7490}
 /* ========================================================================= */
 
 /* --- 1. CLUB SHOP (.league-shop) — Vertical Showcase Pedestal Cards --- */
+.league-shop .league-shop-intro h3{margin:0 0 3px;color:var(--ink);font-size:16px}
+.limited-shop-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);align-items:end;max-width:1060px;margin-inline:auto;gap:clamp(4px,2vw,32px);padding:18px clamp(6px,2vw,28px) 24px}
+.limited-shop-offer{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.limited-shop-art{position:relative;width:min(100%,240px)}
+.limited-shop-offer.is-legend .limited-shop-art{width:min(100%,300px)}
+.limited-shop-art .s4-player-card{width:100%;max-width:none;height:auto;margin:0}
+.limited-shop-offer.is-sold .limited-shop-art .s4-player-card{filter:grayscale(1) brightness(.65)}
+.limited-shop-stamp{position:absolute;top:50%;left:50%;z-index:2;transform:translate(-50%,-50%) rotate(-12deg);padding:4px 9px;border:2px solid currentColor;border-radius:3px;background:#232832;color:white;font-size:16px;letter-spacing:.05em;white-space:nowrap}
+.limited-shop-purchase{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.limited-shop-purchase b{color:var(--yffm-comp-cup);font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  .limited-shop-grid{gap:4px;padding:12px 4px 16px}
+  .limited-shop-purchase{flex-direction:column;gap:5px;font-size:12px}
+  .limited-shop-purchase .button{max-width:100%;padding-inline:8px}
+  .limited-shop-stamp{font-size:12px;padding:2px 4px}
+}
 :root[data-league-theme] body .league-shop{
   background:var(--panel);
   border:1px solid var(--line);

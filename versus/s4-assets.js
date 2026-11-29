@@ -147,7 +147,7 @@ export function ownsPlayerRights(state, ownerId, playerId) {
 }
 
 export function isRosterExemptCard(state, card) {
-  if (isXPlayer(card?.playerId) || sharedRights(card?.playerId)) return true;
+  if (card?.limitedShopSingle || isXPlayer(card?.playerId) || sharedRights(card?.playerId)) return true;
   if (!activeCard(card) || Number(card.upgradeLevel ?? 0) < S4_EXTERNAL_CARD_EXEMPT_LEVEL) return false;
   return ownershipOwner(state, card.playerId) !== card.ownerId;
 }
@@ -193,6 +193,7 @@ export function createS4Card(state, options) {
     specialAttributes:rolledSpecial,
     traitIds:clone(options.traitIds ?? []),
     acquisitionSource:options.acquisitionSource ?? "system",
+    ...(options.limitedShopSingle ? {limitedShopSingle:true} : {}),
     externalAcquisition:Boolean(options.externalAcquisition),
     acquiredAt,
     createdAt:Number(options.createdAt ?? acquiredAt),

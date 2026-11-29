@@ -46,7 +46,12 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/season-final") result = { seasonFinalTournament:yellowDogsLeague.seasonFinalTournamentView(account) };
     else if (pathname === "/api/versus/league/season-final/ban") { yellowDogsLeague.submitSeasonFinalBan(account, body.selection); result = { league:yellowDogsLeague.view(account, { developer, includePlayerDirectory:false }) }; }
     else if (pathname === "/api/versus/league/season-final/simulate" && developer) result = { seasonFinalTournament:yellowDogsLeague.simulateNextSeasonFinalMatch() };
-    else if (pathname === "/api/versus/league/head") result = { head:measureRuntimeSync("league.head", () => yellowDogsLeague.leagueHead(account)) };
+    else if (pathname === "/api/versus/league/head") {
+      result = {head:measureRuntimeSync("league.head", () => yellowDogsLeague.leagueHead(account))};
+      if (typeof body.limitedShopRevision === "string" && body.limitedShopRevision !== yellowDogsLeague.limitedShopRevision()) {
+        result.head.limitedCards = yellowDogsLeague.limitedShopView();
+      }
+    }
     else if (pathname === "/api/versus/league/draft/start") result = yellowDogsLeague.beginDraft(account, body.teamName, body);
     else if (pathname === "/api/versus/league/draft/preferences") result = yellowDogsLeague.configureBatchDraft(account, body);
     else if (pathname === "/api/versus/league/draft/reveal") result = yellowDogsLeague.revealBatchDraft(account, body);
@@ -99,6 +104,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/mirror-marketplace/compute-node/remove") result = yellowDogsLeague.removeMirrorComputeNode(account, body.nodeId);
     else if (pathname === "/api/versus/league/ai-training/end") result = yellowDogsLeague.endAiTraining(account, body.code);
     else if (pathname === "/api/versus/league/mirror-marketplace/upload") result = yellowDogsLeague.setFullMirrorUpload(account, body.enabled === true);
+    else if (pathname === "/api/versus/league/shop/buy-limited-card") result = { league:yellowDogsLeague.buyLimitedShopCard(account, body.offerId) };
     else if (pathname === "/api/versus/league/shop/buy-s4") result = { league:yellowDogsLeague.buyS4Packs(account, body.packType, body.quantity, { compact:true }) };
     else if (pathname === "/api/versus/league/shop/buy-roster-expansion") result = { league:yellowDogsLeague.buyRosterExpansion(account, body.quantity, { compact:true }) };
     else if (pathname === "/api/versus/league/shop/buy-meteor-stand") result = { league:yellowDogsLeague.buyMeteorStand(account, { compact:true }) };
