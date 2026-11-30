@@ -3468,13 +3468,13 @@ function overviewPlayerPreviewMarkup(player, upgradeLevel = 0, bondPercent = 0) 
   return overviewPlayerDetailMarkup(player, { upgradeLevel, bondPercent });
 }
 
-function openPlayerProfilePreview(playerId, { directory = false, upgradeLevel = 0, bondPercent = 0, rankedCard = null } = {}) {
+function openPlayerProfilePreview(playerId, { directory = false, upgradeLevel = 0, bondPercent = 0, card = null, heading } = {}) {
   const player = (league.playerDirectory?.players ?? []).find((entry) => entry.id === playerId);
   if (!player) return showToast("找不到该球员资料");
-  const heading = rankedCard ? ["强化排行榜", rankedCard.ownerName + " · " + rankedCard.teamName] : directory
+  heading ??= directory
     ? ["PLAYER PROFILE · GLOBAL DIRECTORY", "球员资料、全服所有权与可调能力预览"]
     : ["PLAYER PROFILE", "默认球员资料与全服所有权信息"];
-  const preview = rankedCard ? overviewPlayerDetailMarkup(player, {card:rankedS4Card(rankedCard)}) : overviewPlayerPreviewMarkup(player, upgradeLevel, bondPercent);
+  const preview = card ? overviewPlayerDetailMarkup(player, {card}) : overviewPlayerPreviewMarkup(player, upgradeLevel, bondPercent);
   const overlay = openLeagueDialog(`<header><div><small>${heading[0]}</small><h2>${escapeHtml(player.name)}</h2><p>${escapeHtml(heading[1])}</p></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div data-overview-player-preview>${preview}</div>`, "overview-player-dialog");
   overlay.classList.add("overview-player-dialog-overlay");
   overlay.querySelector(".league-dialog").dataset.overviewPlayerId = player.id;
@@ -3492,7 +3492,8 @@ function openOverviewPlayerDetail(playerId) {
 
 function openPlayerDirectoryDetail(playerId, upgradeLevel = 0, cardId) {
   const rankedCard = cardId && league.playerDirectory?.enhancementRanking.find(entry => entry.cardId === cardId);
-  openPlayerProfilePreview(playerId, { directory:true, upgradeLevel, rankedCard });
+  if (rankedCard) return openPlayerProfilePreview(playerId, {card:rankedS4Card(rankedCard), heading:["强化排行榜", rankedCard.ownerName + " · " + rankedCard.teamName]});
+  openPlayerProfilePreview(playerId, { directory:true, upgradeLevel });
 }
 
 function refreshOverviewPlayerPreview(control) {
@@ -6207,6 +6208,25 @@ function marketHeaderMarkup(activeSection, { showListToggle = false, warehouseOp
   </header>`;
 }
 
+async function openMarketListingDetail(listingId) {
+  const section = leagueMarketSection;
+  if (!league.playerDirectory) {
+    const loading = openLeagueDialog('<header><h2>球员详情</h2><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><p role="status">正在载入球员资料…</p>', "overview-player-dialog");
+    const directory = await loadLeaguePlayerDirectory();
+    if (!loading.isConnected) return;
+    closeLeagueDialog();
+    if (!directory || !leagueMode || leagueTab !== "market" || leagueMarketSection !== section) return;
+  }
+  const listing = league.listings.find(item => item.id === listingId);
+  if (!listing) return showToast("这笔挂牌已下架");
+  const ownership = listing.kind === "ownership";
+  if (!ownership && !listing.card) return showToast("找不到这张挂牌球员卡");
+  openPlayerProfilePreview(listing.player.id, {
+    card:ownership ? null : listing.card,
+    heading:[ownership ? "球员所有权" : "挂牌单卡", ownership ? listing.sellerTeamName + " · 所有权按球员基础能力展示" : listing.sellerTeamName],
+  });
+}
+
 function marketListingCard(item) {
   const ownership = item.kind === "ownership";
   const card = ownership ? { upgradeLevel:0, traits:[] } : item.card;
@@ -6223,7 +6243,7 @@ function marketListingCard(item) {
     : `<button type="button" class="button primary" data-market-buy="${item.id}">立即购买</button>`;
   return `<article class="s4-market-listing exchange-row">
     <div class="exchange-col-player">
-      <div class="yffm-card-slot size-s">${s4PlayerCardMarkup(item.player, { card, compact:true })}</div>
+      <div class="yffm-card-slot size-s">${s4PlayerCardMarkup(item.player, { card, compact:true, attributes:`data-market-listing-detail="${escapeHtml(item.id)}" aria-haspopup="dialog" title="查看球员详情"` })}</div>
       <div class="exchange-player-meta">
         <strong>${escapeHtml(item.player.name)}</strong>
         <small>${escapeHtml(meta)}</small>
@@ -6234,7 +6254,7 @@ function marketListingCard(item) {
       <span class="exchange-role-pill">${escapeHtml(roleLabel)}</span>
       ${!ownership ? `<span class="exchange-upgrade-pill yffm-num">+${upgrade}</span>` : `<span class="exchange-owner-pill">所有权</span>`}
     </div>
-    <div class="exchange-col-ovr yffm-num">${item.player.overall}</div>
+    <div class="exchange-col-ovr yffm-num">${card?.effectiveOverall ?? item.player.overall}</div>
     <div class="exchange-col-seller">${escapeHtml(item.sellerTeamName)}</div>
     ${ownership ? "" : `<div class="exchange-col-rights"><span class="exchange-mobile-label">附带所有权</span><b>${item.includesOwnership ? "是" : "否"}</b></div>`}
     <div class="exchange-col-price yffm-num">${Number(item.price).toLocaleString("zh-CN")} <small>金币</small></div>
@@ -10324,6 +10344,8 @@ app.addEventListener("click", async (event) => {
     openLeagueConfirm({ title:action === "accept" ? "接受友谊赛邀请" : "拒绝友谊赛邀请", text:action === "accept" ? "接受后比赛会自动排到最近的友谊赛时间，并向全服玩家发送直播预告。" : "拒绝后本次邀请将关闭。", confirmText:action === "accept" ? "接受邀请" : "确认拒绝", onConfirm:() => leagueFriendlyRespondRequest(friendlyRespond.dataset.friendlyInvitation, action).then(() => showToast(action === "accept" ? "友谊赛已经排定" : "友谊赛邀请已拒绝")) });
     return;
   }
+  const marketDetail = event.target.closest("[data-market-listing-detail]");
+  if (marketDetail) return openMarketListingDetail(marketDetail.dataset.marketListingDetail);
   const marketCancel = event.target.closest("[data-market-cancel]");
   if (marketCancel) leagueRequest("/market/cancel", { listingId:marketCancel.dataset.marketCancel }, {trigger:marketCancel}).then(() => showToast("挂牌已撤回")).catch((error) => showToast(error.message));
   const marketBuy = event.target.closest("[data-market-buy]");

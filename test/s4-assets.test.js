@@ -1990,7 +1990,8 @@ test("YOOGLE与球员信息搜索统一使用强化及羁绊能力预览", () =>
   assert.match(sharedPreview, /data-overview-preview-upgrade/);
   assert.match(sharedPreview, /data-overview-preview-bond/);
   assert.match(sharedPreview, /function openOverviewPlayerDetail\(playerId\) \{\s*openPlayerProfilePreview\(playerId\);/);
-  assert.match(sharedPreview, /openPlayerProfilePreview\(playerId, \{ directory:true, upgradeLevel, rankedCard \}\);/);
+  assert.match(sharedPreview, /openPlayerProfilePreview\(playerId, \{ directory:true, upgradeLevel \}\);/);
+  assert.match(sharedPreview, /card:rankedS4Card\(rankedCard\)/);
   assert.doesNotMatch(sharedPreview, /playerDirectoryCard\(player, player\.highestUpgradeLevel\)/);
   assert.match(appSource, /openPlayerDirectoryDetail\(playerDirectoryDetail\.dataset\.playerDirectoryDetail, playerDirectoryDetail\.dataset\.playerDirectoryUpgrade, playerDirectoryDetail\.dataset\.rankingCardId\)/);
 });
