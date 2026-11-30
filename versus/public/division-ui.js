@@ -1,4 +1,4 @@
-import {swissGroupMarkup} from './swiss-group-ui.js?v=a02db42fed8b';
+import {swissGroupMarkup} from './swiss-group-ui.js?v=4373bc626d31';
 import {SWISS_CUP_FORMAT,QUARTER_SEEDS} from './swiss-cup.js';
 export function divisionStandingsMarkup(league, rows, escape) {
   const format=league.competitionFormat??{};

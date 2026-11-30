@@ -1258,7 +1258,9 @@ button.swiss-match:hover {border-color:var(--ko-emerald)}
 .swiss-table {min-width:650px}
 .swiss-table th,.swiss-table td {padding:6px 9px}
 .swiss-table th:nth-child(2),.swiss-table td:nth-child(2) {text-align:left}
-.swiss-club {display:flex;align-items:center;gap:6px}
+.swiss-club.league-team-link {display:inline-flex;align-items:center;max-width:100%;padding:2px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.swiss-club:hover .competition-team-name,.swiss-club:focus-visible .competition-team-name {text-decoration:underline}
+.league-nav button>.cup-nav-badge,.yffm-subnav button>.cup-nav-badge {position:static;display:inline-block;height:auto;vertical-align:middle;margin-inline-start:5px;padding:1px 5px;border:1px solid #e2b754;border-radius:5px;background:#ffdf86;color:#523800;font-size:11px;font-weight:700;line-height:1.4;white-space:nowrap}
 .swiss-table .swiss-standing[data-status="qualified"] {background:color-mix(in srgb,var(--yffm-status-win) 17%,var(--yffm-bg-surface-1))}
 .swiss-table .swiss-standing[data-status="eliminated"] {background:color-mix(in srgb,var(--yffm-status-loss) 15%,var(--yffm-bg-surface-1))}
 .ko-page .cup-swiss-panel .swiss-table tr.swiss-standing.is-own {

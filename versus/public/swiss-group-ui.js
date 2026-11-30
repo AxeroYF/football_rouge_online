@@ -64,7 +64,7 @@ export function swissGroupMarkup(cup, ownTeamId, teamName, escape, timeText, sel
     }).join('');
     const difference=t.goalsFor-t.goalsAgainst;
     const line = t.rank===9 ? '<tr class="swiss-cut"><td colspan="6"><span>8 强晋级线</span></td></tr>' : '';
-    return line+`<tr data-status="${escape(t.status)}" aria-label="${own?'我的球队，':''}${escape(t.name)}，${status}" class="swiss-standing${own?' is-own':''}"><td>${t.rank}</td><td><div class="swiss-club">${teamName(t.id,t.name)}</div></td><td><b>${record}</b></td><td>${t.goalsFor}/${t.goalsAgainst}</td><td>${difference>0?'+':''}${difference}</td><td><span class="swiss-form">${form || '—'}</span></td></tr>`;
+    return line+`<tr data-status="${escape(t.status)}" aria-label="${own?'我的球队，':''}${escape(t.name)}，${status}" class="swiss-standing${own?' is-own':''}"><td>${t.rank}</td><td><button type="button" class="swiss-club league-team-link" data-league-team-detail="${escape(t.id)}" aria-label="查看${escape(t.name)}的球队主页">${teamName(t.id,t.name)}</button></td><td><b>${record}</b></td><td>${t.goalsFor}/${t.goalsAgainst}</td><td>${difference>0?'+':''}${difference}</td><td><span class="swiss-form">${form || '—'}</span></td></tr>`;
   }).join('');
   const buckets = [...records].sort(([a],[b])=>Number(b[0])-Number(a[0]) || Number(a[2])-Number(b[2])).map(([record,n])=>`<span><b>${record}</b> · ${n} 队</span>`).join('');
   return `<section class="cup-swiss-panel"><header class="swiss-heading"><h2>球队积分榜</h2><div class="swiss-key"><span>已晋级</span><span>已淘汰</span></div>
