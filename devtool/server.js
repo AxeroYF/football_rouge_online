@@ -41,6 +41,7 @@ if (yellowDogsLeague.recordConfirmedChampionships()) yellowDogsLeague.save({skip
 if (process.env.YFFM_TEST_REALIGN_ON_BOOT === "1") {
   yellowDogsLeague.realignTestScheduleOnBoot(Number(process.env.YFFM_TEST_BOOT_DELAY_SEC ?? 60) * 1000);
 }
+if (["YFFM1 Staging", "YFFM1 Production"].includes(process.env.APP_LABEL)) yellowDogsLeague.prepareSwissLaunchDraw();
 const scheduledHost = v4ScheduleEnabled || hasActiveV4() ? await openFormalSchedule({
   service:yellowDogsLeague, rooms:versusRooms,
   getCatalog:() => ({ catalog:REAL_PLAYERS, traitCatalog:YDL_TRAIT_CARDS, bondCatalog:S4_BOND_CATALOG }),
