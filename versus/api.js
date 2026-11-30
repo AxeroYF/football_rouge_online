@@ -2,6 +2,7 @@ import { versusRooms } from "./room-service.js";
 import { yellowDogsLeague } from "./league-service.js";
 import { measureRuntimeSync } from "../src/runtime-metrics.js";
 import {researchPackage,teamPackage,sendPackage} from './agent-packages.js';
+import {agentMatchHistory} from './agent-match-history.js';
 
 
 function bearerToken(request) {
@@ -48,7 +49,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
       response.setHeader('Cache-Control','private, no-store');
       if(pathname.endsWith('/handoff')){
         const snapshot=yellowDogsLeague.agentTeamSnapshot(account);
-        return sendPackage(response,await teamPackage(snapshot,body.schemeId),'YFFM1-team-handoff.zip',true);
+        return sendPackage(response,await teamPackage(snapshot,body.schemeId,agentMatchHistory(yellowDogsLeague,account)),'YFFM1-team-handoff.zip',true);
       }
       if(pathname.endsWith('/context')){
         const {teamName,seasonId,activeSchemeId,schemes,assignments}=yellowDogsLeague.agentTeamSnapshot(account);

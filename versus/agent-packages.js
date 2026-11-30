@@ -11,11 +11,13 @@ const source=name=>readFile(new URL(name,root));
 const json=value=>JSON.stringify(value,null,2)+'\n';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const pack=zip=>zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
-export async function teamPackage(snapshot,schemeId){
+export async function teamPackage(snapshot,schemeId,recentMatches){
   const all=schemeId==='all';
   const scheme=snapshot.schemes.find(s=>s.id===(all?snapshot.activeSchemeId:schemeId??snapshot.activeSchemeId));
   if(!scheme)throw new Error('找不到本队方案');
+  if(recentMatches?.teamId!==snapshot.teamId)throw new Error('战绩与导出球队不匹配');
   const zip=new JSZip();
+  zip.file('recent-matches.json',json(recentMatches));
   zip.file('team.json',json({...snapshot,engineVersion:pin.engineVersion,engineDigest:pin.sourceDigest}));
   const full={format:'YFT2',activeSchemeId:snapshot.activeSchemeId,assignments:snapshot.assignments,reason:'',
     schemes:snapshot.schemes.map(({revision,positions,competitionScope,...board})=>board)};

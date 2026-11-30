@@ -27,6 +27,9 @@ test('handoff, bounded tactic code, isolated preview and confirmed save over HTT
     const teamText=await zip.file('team.json').async('string');
     assert.ok(!teamText.includes(auth.accountToken)&&!teamText.includes(other.playerId));
     const initial=JSON.parse(teamText),plan=JSON.parse(await zip.file('plan.json').async('string'));
+    const history=JSON.parse(await zip.file('recent-matches.json').async('string'));
+    assert.equal(history.teamId,initial.teamId);
+    assert.deepEqual(history.matches,[]);
     plan.phases.leading={preset:'protect',triggerGoalDifference:2};plan.reason='领先两球后回收';
     await writeFile(path.join(dir,'plan.json'),JSON.stringify(plan));
     await writeFile(path.join(dir,'encode.mjs'),await zip.file('encode.mjs').async('nodebuffer'));

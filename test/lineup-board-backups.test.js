@@ -8,6 +8,7 @@ import JSZip from 'jszip';
 import {YellowDogsLeagueService} from '../versus/league-service.js';
 import {REAL_PLAYERS,REAL_PLAYER_BY_ID} from '../versus/player-pool.js';
 import {teamPackage} from '../versus/agent-packages.js';
+import {agentMatchHistory} from '../versus/agent-match-history.js';
 import {LineupBackups} from '../versus/lineup-backups.js';
 import {inferElevenBoardRoles} from '../versus/public/formation-rules.js';
 
@@ -51,7 +52,8 @@ test('full board survives a new season and replaces a departed striker in all th
 });
 
 test('YFT2 archive accepts portable slots and changes all bindings atomically; missing goalkeeper does not mutate team',async()=>{
-  const {s,u,t}=setup(),zip=await JSZip.loadAsync(await teamPackage(s.agentTeamSnapshot(u),'all'));
+  const {s,u,t}=setup(),zip=await JSZip.loadAsync(await teamPackage(s.agentTeamSnapshot(u),'all',agentMatchHistory(s,u)));
+  assert.equal(JSON.parse(await zip.file('recent-matches.json').async('string')).teamId,t.id);
   const plan=JSON.parse(await zip.file('plan.json').async('string'));
   assert.equal(plan.format,'YFT2');assert.equal(plan.schemes.length,3);
   plan.assignments={league:'lineup-2',cup:'lineup-3',friendly:'lineup-1'};

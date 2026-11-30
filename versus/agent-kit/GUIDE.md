@@ -1,6 +1,8 @@
 # 球队交接
 
-用 Node.js 22 或以上版本。将 team.json、plan.json 和 tactics.json 交给 Agent。
+用 Node.js 22 或以上版本。将 team.json、recent-matches.json、plan.json 和 tactics.json 交给 Agent。
+
+recent-matches.json 按时间从新到旧列出本俱乐部队史中最近 10 场已完赛比赛，包含保留的跨赛季记录。summary 统计这批比赛的胜平负和得失球。每场的 goalsFor 和 goalsAgainst 都以本队为准。胜平负与游戏队史一致，点球大战单列；点球、半场和事件中的比分均按主队、客队排列。detail.own 和 detail.opponent 分别是本队和对手的阵型、比赛统计、出场球员及评分，events 记录关键事件。旧比赛可能只保留比分和部分球员统计，detail 为 null 或字段缺失表示没有记录。结合赛事、对手和样本场数解释调整理由。
 
 ## 全赛事战术码 YFT2
 
