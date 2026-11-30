@@ -1,4 +1,7 @@
-LLM badge artwork adapted from @lobehub/icons-static-svg 1.107.0
+Doubao-Classic portrait: Doubao / ByteDance
+https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/web/doubao_avatar.png
+
+SVG badge artwork adapted from @lobehub/icons-static-svg 1.107.0
 https://github.com/lobehub/lobe-icons
 Brand marks belong to their respective owners.
 

@@ -152,12 +152,12 @@ export const CLUB_BADGES = Object.freeze([
 
 export const CLUB_BADGE_BY_ID = Object.freeze(Object.fromEntries(CLUB_BADGES.map((item) => [item.id, item])));
 export const LLM_BADGES = Object.freeze([
-  "Claude", "ChatGPT", "Gemini", "DeepSeek", "Doubao", "Kimi", "Meta", "MiMo", "GLM", "Grok",
+  "Claude", "ChatGPT", "Gemini", "DeepSeek", "Doubao", "Doubao-Classic", "Kimi", "Meta", "MiMo", "GLM", "Grok",
 ].map(displayName => {
   const slug = displayName.toLowerCase();
   return Object.freeze({
     id:`llm-badge-${slug}`, name:`${displayName}徽章`, displayName, category:"llm",
-    kind:"llm-badge", slot:"teamBadge", imageUrl:`/versus/assets/llm-badges/${slug}.svg`,
+    kind:"llm-badge", slot:"teamBadge", imageUrl:`/versus/assets/llm-badges/${slug}.${slug === "doubao-classic" ? "png" : "svg"}`,
   });
 }));
 export const COSMETIC_BADGES = Object.freeze([...COUNTRY_BADGES, ...CLUB_BADGES, ...LLM_BADGES]);

@@ -14,11 +14,11 @@ function join(service,account=user){service.beginDraft(account,'免费装饰队'
 test('all players receive free access to every country, club and LLM decoration without inventory grants',()=>{
   const service=createService();
   const first=service.cosmeticsView(user.id);
-  assert.equal(first.items.length,95);
+  assert.equal(first.items.length,96);
   assert.equal(first.collection.country.ownedUnique,34);
   assert.equal(first.collection.club.ownedUnique,51);
-  assert.equal(first.collection.llm.total,10);
-  assert.equal(first.collection.llm.ownedUnique,10);
+  assert.equal(first.collection.llm.total,11);
+  assert.equal(first.collection.llm.ownedUnique,11);
   assert.equal(first.allUnlocked,true);
   assert.ok(first.items.every(item=>item.unlocked&&!item.tradable&&item.count>=1));
   assert.deepEqual(service.cosmeticInventory(user.id),{});
@@ -127,6 +127,6 @@ for(const storage of ['json','sharded'])test(`${storage} saves retire old decora
   const reloaded=createService({statePath,backupDir});
   assert.equal(reloaded.cosmeticInventory(user.id)[country.id],3);
   assert.equal(reloaded.cosmeticInventory(user.id)[listedClub.id],1);
-  assert.equal(reloaded.cosmeticsView(user.id).items.length,95);
+  assert.equal(reloaded.cosmeticsView(user.id).items.length,96);
   assert.equal(reloaded.equippedClubBadge(user.id).id,selectedClub.id);
 });
