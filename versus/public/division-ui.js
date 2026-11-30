@@ -1,3 +1,4 @@
+import {swissGroupMarkup} from './swiss-group-ui.js?v=a02db42fed8b';
 import {SWISS_CUP_FORMAT,QUARTER_SEEDS} from './swiss-cup.js';
 export function divisionStandingsMarkup(league, rows, escape) {
   const format=league.competitionFormat??{};
@@ -10,7 +11,7 @@ export function divisionStandingsMarkup(league, rows, escape) {
   return `<section class="home-panel home-standing"><header><h2>联赛积分榜</h2></header>${tables}${movement?`<details class="division-movement"><summary>上季升降级</summary><p>升级：${names(movement.promoted)}</p><p>降级：${names(movement.relegated)}</p></details>`:''}</section>`;
 }
 
-export function knockoutCupMarkup(league,escape,teamName,timeText,view=null) {
+export function knockoutCupMarkup(league,escape,teamName,timeText,view=null,selectedRound=null) {
   const cup=league.cup??{};
   const knockout=cup.knockout??{};
   const ownTeamId=league.ownTeam?.id??null;
@@ -267,12 +268,7 @@ export function knockoutCupMarkup(league,escape,teamName,timeText,view=null) {
   const currentStageText=cup.stage==="swiss" ? `瑞士轮 · 第 ${cup.swissRounds.length} 轮` : stageLabelMap[cup.stage]??(cup.status==='completed'?'已完赛':'未开赛');
   const ownStatus=ownStatusText();
 
-  const swissTable=swiss ? `<section class="cup-swiss-panel"><h2>瑞士轮小组赛</h2>
-    <p>同战绩球队每轮重新抽签。常规时间战平直接点球。三胜晋级，三败淘汰。同档球队在该轮结束时按对手平均胜率、净胜球、进球数和初始签位锁定种子。</p>
-    <div class="league-table-wrap"><table class="league-table"><thead><tr><th>排名</th><th>球队</th><th>胜–负</th><th>净胜球</th><th>状态</th></tr></thead><tbody>
-    ${(cup.standings??[]).map(t=>`<tr class="${t.id===ownTeamId?'is-own':''}"><td>${t.rank}</td><td>${teamName(t.id,t.name)}</td><td>${t.won}–${t.lost}</td><td>${t.goalsFor-t.goalsAgainst}</td><td>${t.swissSeed?`已晋级 · #${t.swissSeed}`:t.status==='qualified'?'已晋级 · 待定种子':t.status==='eliminated'?'已淘汰':'进行中'}</td></tr>`).join('')}</tbody></table></div>
-    ${(cup.swissRounds??[]).slice().reverse().map((r,i)=>`<details ${!i?'open':''}><summary>第 ${r.number} 轮对阵</summary>${r.fixtures.map(f=>`<p>${teamName(f.homeId,f.homeName)} <b>${f.score?f.score.join(' : '):'vs'}</b> ${teamName(f.awayId,f.awayName)} ${f.penalties?`（点球 ${f.penalties.join(' : ')}）`:''}${f.matchId?` <button type="button" class="button secondary" data-league-match-detail="${escape(f.matchId)}">战报</button>`:''}</p>`).join('')}</details>`).join('')}
-    </section>` : '';
+  const swissTable = swiss ? swissGroupMarkup(cup, ownTeamId, teamName, escape, timeText, selectedRound) : "";
   return `<section class="knockout-page ko-page">
     ${swiss?`<input class="ko-view-radio" type="radio" name="yffm-cup-view" id="yffm-cup-view-swiss" aria-label="瑞士轮小组赛" ${view==='swiss'?'checked':''}>`:''}
     <input class="ko-view-radio" type="radio" name="yffm-cup-view" id="yffm-cup-view-tree" aria-label="对阵树" ${view==='tree'?'checked':''} />

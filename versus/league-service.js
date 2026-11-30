@@ -4802,6 +4802,18 @@ export class YellowDogsLeagueService {
     const cup = this.state.cup;
     const teamName = (id) => this.state.teams.find((team) => team.id === id)?.name ?? "待定";
     const decorateTie = (tie) => ({ ...tie, teams:tie.teams.map((id) => ({ id, name:teamName(id) })), legs:tie.legs.map((leg) => ({ ...leg, homeName:teamName(leg.homeId), awayName:teamName(leg.awayId) })) });
+    const swissSchedule = [];
+    if (cup.format === SWISS_CUP_FORMAT) {
+      let previousKickoff = null;
+      for (let number = 1; number <= 5; number++) {
+        const event = cup.events.find(entry => entry.stage === "swiss" && entry.round === number);
+        const actual = event?.startedAt;
+        let kickoff = actual ?? (event?.status === "pending" ? cup.nextRoundAt : null);
+        if (!event && previousKickoff) kickoff = this.nextCupSlot(previousKickoff);
+        swissSchedule.push({status:event?.status ?? "undrawn", kickoff, estimated:!event});
+        previousKickoff = kickoff;
+      }
+    }
     return clone({
       status:cup.status,
       stage:cup.stage,
@@ -4812,6 +4824,7 @@ export class YellowDogsLeagueService {
       championName:cup.championId ? teamName(cup.championId) : null,
       format:cup.format,
       leagueRounds:cup.leagueRounds.map((round) => ({ ...round, fixtures:round.fixtures.map((fixture) => ({ ...fixture, homeName:teamName(fixture.homeId), awayName:teamName(fixture.awayId) })) })),
+      ...(swissSchedule.length ? {swissSchedule} : {}),
       swissRounds:cup.swissRounds.map((round) => ({ ...round, fixtures:round.fixtures.map((fixture) => ({ ...fixture, homeName:teamName(fixture.homeId), awayName:teamName(fixture.awayId) })) })),
       standings:this.cupStandings(),
       knockout:{ roundOf16:(cup.knockout.roundOf16??[]).map(decorateTie), quarterfinals:cup.knockout.quarterfinals.map(decorateTie), semifinals:cup.knockout.semifinals.map(decorateTie), final:cup.knockout.final.map(decorateTie) },

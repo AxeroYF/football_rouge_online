@@ -2421,13 +2421,13 @@ test("保留现有世界杯模式和国家队战术接口", () => {
   assert.match(apiSource, /world-cup\/tactics/);
 });
 
-test("冠军杯按十六强、八强、半决赛与单场决赛呈现对阵", () => {
+test("新版冠军杯从八强起展示两回合淘汰赛与单场决赛", () => {
   const service = new YellowDogsLeagueService({statePath:null, now:() => NOW});
   const league = service.view(account("cup-observer"));
   const html = knockoutCupMarkup(league, String, (_, name) => name, String);
   const stages = [...html.matchAll(/data-cup-stage="([^"]+)">([\s\S]*?)(?=<\/section>)/g)];
-  assert.deepEqual(stages.map(([,id]) => id), ["roundOf16", "quarterfinals", "semifinals", "final"]);
-  assert.deepEqual(stages.map(([, ,body]) => (body.match(/<article /g) ?? []).length), [8,4,2,1]);
+  assert.deepEqual(stages.map(([,id]) => id), ["quarterfinals", "semifinals", "final"]);
+  assert.deepEqual(stages.map(([, ,body]) => (body.match(/<article /g) ?? []).length), [4,2,1]);
   for (const [,id,body] of stages) assert.match(body, id === "final" ? /单场/ : /两回合/);
 });
 

@@ -101,7 +101,17 @@ test('两队门将在点球大战各自触发一夫当关一次，大战扑救�
   const input=config({duration:60,format:'full',seed:'competition-proof'});
   input.competition={resolution:'penalties'};
   for(const team of input.teams)team.players[0].traitDefinitions=[YDL_TRAIT_BY_ID['muddy-knees']];
-  const m=createMatch(input);until(m,()=>m.state.phase==='finished');
+  input.teams[0].players[0].traitDefinitions.push(YDL_TRAIT_BY_ID['overtime-grinder']);
+  const m=createMatch(input);
+  const getKeeper=()=>playerByKey(m.state,'0:p1');
+  getKeeper().fitness=55;
+  until(m,()=>m.state.phase==='shootout');
+  assert.equal(m.state.clock.period,2);
+  const keeper=getKeeper();
+  assert.equal(keeper.fitness,100);
+  assert.equal(keeper.attributes.reflexes,matchAbility(keeper.baseAttributes.reflexes+6));
+  assert.equal(m.events.filter(e=>e.actor===keeper.key&&e.text.includes('卷王来了')).length,1);
+  until(m,()=>m.state.phase==='finished');
   const saves=m.events.filter(e=>e.type==='save'&&e.text.includes('一夫当关'));
   assert.deepEqual(saves.map(e=>e.side).sort(),[0,1]);
   const results=m.events.filter(e=>e.type==='shootoutResult');

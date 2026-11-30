@@ -14,7 +14,7 @@ import {inboxStructuredMarkup,inboxPlainBodyMarkup,inboxContext,inboxActionsMark
 import {computeLoanFeeBounds} from "./loan-market-rules.js";
 import {INBOX_CATEGORIES as LEAGUE_INBOX_CATEGORIES,INBOX_TYPE_META as LEAGUE_INBOX_TYPE_META,INBOX_ACTION_LABELS,inboxActionAt,inboxCategory,inboxMatchesCategory} from './inbox-rules.js';
 import {createInboxReadSync} from './inbox-read-sync.js';
-import {knockoutCupMarkup} from './division-ui.js?v=d0d28ef9ec7c';
+import {knockoutCupMarkup} from './division-ui.js?v=3bd6c02f7ada';
 import {requestDirectPackBatch} from './direct-pack-batch.js';
 import {AI_CLUBS} from './ai-club-config.js';
 import {resolvePositionPresetLinks,samePositionMap,sameFormationLines} from './position-preset-links.js';
@@ -3739,8 +3739,36 @@ let leagueCupView = null;
 app.addEventListener('change', event => {
   if (event.target.matches('.ko-view-radio')) leagueCupView = event.target.id.replace('yffm-cup-view-','');
 });
+let swissSelection;
+function selectSwissTab(tab) {
+  const panel = tab.closest('.cup-swiss-panel');
+  const number = Number(tab.dataset.swissRound);
+  swissSelection = {cup:league.cup.startedAt, number};
+  for (const button of panel.querySelectorAll('[data-swiss-round]')) {
+    const selected = button === tab;
+    button.setAttribute('aria-selected', String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    panel.querySelector('#'+button.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+app.addEventListener('click', event => {
+  const tab = event.target.closest('[data-swiss-round]');
+  if (tab) selectSwissTab(tab);
+});
+app.addEventListener('keydown', event => {
+  const tab = event.target.closest('[data-swiss-round]');
+  if (!tab) return;
+  const tabs = [...tab.parentElement.querySelectorAll('[data-swiss-round]')];
+  const index = tabs.indexOf(tab);
+  const target = {Home:0, End:tabs.length-1, ArrowLeft:(index+tabs.length-1)%tabs.length, ArrowRight:(index+1)%tabs.length}[event.key];
+  if (target === undefined) return;
+  event.preventDefault();
+  selectSwissTab(tabs[target]);
+  tabs[target].focus();
+});
 function leagueCupOverviewMarkup() {
-  return knockoutCupMarkup(league,escapeHtml,competitionTeamNameMarkup,scheduleTimeText,leagueCupView);
+  const round = swissSelection?.cup === league.cup?.startedAt ? swissSelection?.number : null;
+  return knockoutCupMarkup(league,escapeHtml,competitionTeamNameMarkup,scheduleTimeText,leagueCupView,round);
 }
 
 function seasonFinalTournamentMarkup() {

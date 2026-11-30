@@ -61,7 +61,49 @@ try{
   await page.setViewportSize({width:1600,height:1100});
   await page.locator('[data-sidebar-open]').focus();await page.locator('[data-league-tab="cup"]').first().click();
   await page.locator('.cup-swiss-panel').waitFor();
-  assert.equal(await page.locator('.cup-swiss-panel tbody tr').count(),16);
+  assert.equal(await page.locator('.cup-swiss-panel tbody .swiss-standing').count(),16);
+  const cupOut='outputs/swiss-cup-ui';
+  fs.mkdirSync(cupOut,{recursive:true});
+  const swiss=page.locator('.cup-swiss-panel');
+  for (const width of [1440,1920,390,320]) {
+    await page.setViewportSize({width,height:width>1000?1000:844});
+    await swiss.getByRole('tab',{name:/第 1 轮/}).click();
+    const panel=swiss.locator('[role=tabpanel]:visible');
+    assert.equal(await panel.locator('.swiss-match').count(),8);
+    const layout=await panel.evaluate(el=>{
+      const box=node=>node.getBoundingClientRect();
+      const cards=[...el.querySelectorAll('.swiss-match')];
+      const first=box(cards[0]), second=box(cards[1]);
+      return {columns:first.y===second.y?2:1,overflow:document.documentElement.scrollWidth>innerWidth,
+        rowsAligned:cards.every(c=>{
+          const [home,score,away]=[...c.children].map(box),r=box(c);
+          return home.right<=score.left+1 && score.right<=away.left+1 && Math.abs((score.x+score.width/2)-(r.x+r.width/2))<2;
+        })};
+    });
+    assert.equal(layout.columns,width>760?2:1);assert.ok(!layout.overflow&&layout.rowsAligned,JSON.stringify({width,layout}));
+    const colors=await swiss.locator('.swiss-standing.is-own').evaluate(row=>{
+      const reference=document.createElement('span');
+      reference.style.backgroundColor='color-mix(in srgb,var(--ko-gold) 24%,var(--yffm-bg-surface-1))';
+      row.appendChild(reference);
+      const colors=[getComputedStyle(row).backgroundColor,getComputedStyle(reference).backgroundColor];
+      reference.remove();
+      return colors;
+    });
+    assert.equal(colors[0],colors[1]);
+    assert.equal(await swiss.getByText('我的球队',{exact:true}).count(),0);
+    const starts=await swiss.locator('.swiss-club .competition-team-name').evaluateAll(names=>names.map(n=>n.getBoundingClientRect().left));
+    assert.ok(Math.max(...starts)-Math.min(...starts)<2,'team name alignment');
+    await swiss.getByRole('tab',{name:/第 5 轮/}).click();
+    assert.match(await swiss.locator('[role=tabpanel]:visible').innerText(),/重新抽签/);
+    await swiss.getByRole('tab',{selected:true}).press('Home');
+    assert.equal(await swiss.locator('[role=tabpanel]:visible').getAttribute('id'),'swiss-panel-1');
+    await swiss.locator('h2').evaluate(el=>{
+      el.scrollIntoView({block:'start'}); window.scrollBy(0,-82);
+    });
+    await page.screenshot({path:cupOut+'/swiss-'+width+'.png'});
+    if(width===390) await swiss.locator('[role=tabpanel]:visible').screenshot({path:cupOut+'/mobile-fixtures.png'});
+  }
+  await page.setViewportSize({width:1600,height:1100});
   await page.locator('label[for="yffm-cup-view-tree"]').click();
   await page.locator('.ko-bracket-symmetric').waitFor();
   assert.equal(await page.locator('.ko-col-qf .ko-card').count(),4);

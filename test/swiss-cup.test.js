@@ -18,6 +18,7 @@ test('Swiss cup draws only completed record groups and permanently fills the eig
     assert.equal(event.stage,'swiss');
     assert.equal(fixtures.length,[8,8,8,6,3][round-1]);
     assert.equal(new Set(fixtures.flatMap(f=>[f.homeId,f.awayId])).size,2*fixtures.length);
+    event.startedAt=cup.nextRoundAt;
     const size=cup.events.length;
     service.completeCupEvent(event);assert.equal(cup.events.length,size);
     for (const [i,f] of fixtures.entries()) {
@@ -26,7 +27,9 @@ test('Swiss cup draws only completed record groups and permanently fills the eig
       if(round===1) assert.notEqual(...[f.homeId,f.awayId].map(id=>service.state.teams.find(t=>t.id===id).division));
       const teams=[f.homeId,f.awayId].map(id=>({id,name:id,players:[],formation:'4-4-2'}));
       const winnerIndex=(i+round)%2;
-      service.finalizeCupFixture(f,event,{winnerIndex,report:{teams,score:[0,0],penalties:winnerIndex?[4,5]:[5,4],importantEvents:[]}});
+      const goals = round===5 ? 40 : round===4 ? 8 : 0;
+      const score = winnerIndex ? [0,goals] : [goals,0];
+      service.finalizeCupFixture(f,event,{winnerIndex,report:{teams,score,penalties:goals?null:winnerIndex?[4,5]:[5,4],importantEvents:[]}});
       matches++;
     }
     service.completeCupEvent(event);service.completeCupEvent(event);
@@ -44,6 +47,21 @@ test('Swiss cup draws only completed record groups and permanently fills the eig
     }
   }
   assert.equal(matches,33);
+  const view = service.cupView();
+  const seeds = view.standings.slice(0,8);
+  assert.deepEqual(seeds.map(t=>t.swissSeed),[1,2,3,4,5,6,7,8]);
+  assert.deepEqual(seeds.map(t=>[t.won,t.lost]),[[3,0],[3,0],[3,1],[3,1],[3,1],[3,2],[3,2],[3,2]]);
+  const gd = t => t.goalsFor - t.goalsAgainst;
+  assert.ok(seeds.slice(2,5).every(t=>gd(t)>gd(seeds[0])));
+  assert.ok(seeds.slice(5).every(t=>gd(t)>gd(seeds[2])));
+  assert.deepEqual(view.swissSchedule.map(r=>r.kickoff),Array.from({length:5},(_,i)=>firstKickoff+i*halfHour));
+  const page=knockoutCupMarkup({cup:view,ownTeam:{id:seeds[0].id}},String,(id,name)=>name,String);
+  for(const label of ['2-0 晋级战','1-1 胶着组','0-2 生死战','2-2 决胜战','点球 5-4','我的球队','8 强晋级线']) assert.ok(page.includes(label),label);
+  assert.equal((page.match(/class="swiss-result (?:win|loss)"/g)??[]).length,66);
+  assert.ok(page.indexOf('class="league-table swiss-table"') < page.indexOf('class="swiss-tabs"'));
+  assert.doesNotMatch(page,/已抽签 ·|待抽签 ·/);
+  assert.doesNotMatch(page,/<th[^>]*>(状态|对手胜率)<|>我的球队</);
+
   assert.deepEqual(cup.knockout.quarterfinals.map(t=>t.teams.map(id=>cup.table[id].swissSeed)),[[8,1],[5,4],[7,2],[6,3]]);
   while(cup.status==='active'){
     assert.equal(cup.nextRoundAt,firstKickoff+(cup.events.length-1)*halfHour);

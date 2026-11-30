@@ -47,7 +47,7 @@ test("错过开杯的旧赛季在联赛完赛后继续开杯", t => {
   service.now = () => now() + 61_000;
   service.tick();
   assert.equal(s.season.id, id);
-  assert.equal(s.cup.stage, "roundOf16");
+  assert.equal(s.cup.stage, "swiss");
   assert.equal(s.dailyAutomation.lastRewardedSeasonId, null);
 });
 
