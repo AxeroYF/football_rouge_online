@@ -1,6 +1,7 @@
 import {MENTALITIES,PRINCIPLE_GROUPS,TACTICAL_PRINCIPLE_PRESETS,matchingPrinciplePreset} from './tactical-principles.js';
 import {TACTICAL_FLOW_GROUPS} from './tactical-flow.js';
 import {EXECUTION_GROUPS} from './tactical-execution.js';
+import {showBoardImport} from './lineup-import-preview.js';
 
 const el=id=>document.getElementById(id);
 const accountKey='football_test1_versus_account_v1';
@@ -41,6 +42,14 @@ function row(label,text){
   title.textContent=label;value.textContent=text;el('changes').append(title,value);
 }
 function show(result){
+  const multi=!result.after;
+  for(const id of ['before','changes','before-data'])el(id).closest(id==='before'?'.comparison':id==='changes'?'dl':'details').hidden=multi;
+  el('multi-board').hidden=!multi;
+  if(multi){
+    el('target').textContent=result.teamName+' · 全赛事战术';
+    el('reason').textContent='';el('bindings').textContent='';
+    showBoardImport(el('multi-board'),result);el('preview').hidden=false;el('preview').scrollIntoView({block:'start'});return;
+  }
   const {before,after,names}=result;
   const name=id=>names[id]??id??'未指定';
   el('target').textContent=result.teamName+' · '+after.name;
@@ -80,7 +89,8 @@ async function init(){
       const uses=Object.keys(context.assignments).filter(k=>context.assignments[k]===scheme.id).map(k=>competitions[k]??k);
       el('scheme').add(new Option(scheme.name+' · '+(uses.join(' / ')||'未绑定'),scheme.id));
     }
-    el('scheme').value=context.activeSchemeId;el('scheme').disabled=false;el('download').disabled=false;invalidate();
+    el('scheme').add(new Option('全赛事 · 所有方案','all'),0);
+    el('scheme').value='all';el('scheme').disabled=false;el('download').disabled=false;invalidate();
   }catch(error){el('club').textContent=error.message;}
 }
 el('download').onclick=async()=>{
@@ -98,7 +108,7 @@ el('file').onchange=async()=>{
   const file=el('file').files[0];if(!file)return;
   el('code').value='';invalidate();const current=revision;
   try{
-    if(file.size>32768)throw new Error('方案文件最大为 32 KiB');
+    if(file.size>131072)throw new Error('方案文件最大为 128 KiB');
     const value=await file.text();if(current!==revision)return;
     el('code').value=value;invalidate();el('status').textContent='文件已读取，请预览。';
   }catch(error){report(error);}finally{el('file').value='';}
@@ -119,7 +129,10 @@ el('apply').onclick=async()=>{
   for(const id of ['apply','cancel','inspect','file','code'])el(id).disabled=true;
   try{
     const {result}=await post('apply',preview);
-    el('status').textContent='已应用「'+result.after.name+'」，可返回游戏查看战术板。';el('code').value='';
+    el('status').textContent='已应用「'+(result.after?.name??'全赛事战术')+'」，可返回游戏查看战术板。';el('code').value='';
+    if(!result.after){
+      el('scheme').replaceChildren();context=null;await init();
+    }
   }catch(error){report(error);}
   finally{
     applying=false;for(const id of ['apply','cancel','file','code'])el(id).disabled=false;

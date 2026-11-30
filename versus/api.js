@@ -1,7 +1,6 @@
 import { versusRooms } from "./room-service.js";
 import { yellowDogsLeague } from "./league-service.js";
 import { measureRuntimeSync } from "../src/runtime-metrics.js";
-import {readTacticCode} from './agent-tactics.js';
 import {researchPackage,teamPackage,sendPackage} from './agent-packages.js';
 
 
@@ -58,7 +57,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
       const apply=pathname==='/api/versus/league/ai-manager/apply';
       if(apply||pathname==='/api/versus/league/ai-manager/preview'){
         if(apply&&(typeof body.signature!=='string'||!body.signature))throw new Error('请先预览并确认战术方案');
-        const result=yellowDogsLeague.agentTacticPreview(account,readTacticCode(body.code),apply?body.signature:null);
+        const result=await yellowDogsLeague.lineupImport(account,body.code,apply?body.signature:null);
         return sendJson(response,200,{ok:true,result});
       }
       return sendJson(response,404,{ok:false,error:'没有这个球队管理操作'});
@@ -94,7 +93,8 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/team/tactical-radar") result = { tacticalRadar:yellowDogsLeague.teamTacticalRadar(account, body) };
     else if (pathname === "/api/versus/league/team/tactical-outlook") result = { tacticalOutlook:yellowDogsLeague.tacticalOutlook(account, body) };
     else if (pathname === "/api/versus/league/team/lineup-scheme") result = { teamSave:yellowDogsLeague.updateLineupScheme(account, body, { compact:true }) };
-    else if (pathname === "/api/versus/league/team/lineup-share/export") result = { lineupShare:yellowDogsLeague.exportLineupScheme(account) };
+    else if (pathname === "/api/versus/league/team/lineup-share/export") result = { lineupShare:body.format==='YFS2'?await yellowDogsLeague.backupLineupBoard(account,body):yellowDogsLeague.exportLineupScheme(account) };
+    else if (pathname === "/api/versus/league/team/lineup-share/backups") result = { backups:await yellowDogsLeague.lineupBackups.list(account.id) };
     else if (pathname === "/api/versus/league/team/lineup-share/import") result = { teamSave:yellowDogsLeague.importLineupScheme(account, body.code, { compact:true, lineupSchemeId:body.lineupSchemeId, lineupSchemeRevision:body.lineupSchemeRevision }) };
     else if (pathname === "/api/versus/league/world-cup/roster") result = { worldCupSave:yellowDogsLeague.saveWorldCupRoster(account, body.selectedIds) };
     else if (pathname === "/api/versus/league/world-cup/tactics") result = { worldCupSave:yellowDogsLeague.saveWorldCupTactics(account, body) };

@@ -22,7 +22,9 @@ import { assertLineupRevision } from "./lineup-revision.js";
 import {recommendTactics} from './lineup-recommendation.js';
 import {DEFAULT_FORMATION_LINES} from './public/formation-rules.js';
 import {resolvePositionPresetLinks,samePositionMap,sameFormationLines} from './public/position-preset-links.js';
-import {agentPreviewSignature,fingerprint,proposalBody} from './agent-tactics.js';
+import {agentPreviewSignature,fingerprint,proposalBody,readTacticCode} from './agent-tactics.js';
+import {LineupBackups,backupPattern} from './lineup-backups.js';
+import {fillLineupSlots} from './lineup-slot-restore.js';
 import { withBroadcastRevision } from "./broadcast-revision.js";
 import { ADMIN_SEASON_ACTIONS } from "../admin/public/season-controls.js";
 import { closeSync, copyFileSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
@@ -1311,6 +1313,7 @@ export class YellowDogsLeagueService {
     this.anytimeSchedule = options.anytimeSchedule ?? (process.env.YFFM_TEST_ANYTIME === "1");
     this.rng = options.rng ?? Math.random;
     this.statePath = options.statePath === undefined ? DEFAULT_STATE_PATH : options.statePath;
+    this.lineupBackups = new LineupBackups(this.statePath);
     this.shardStore = options.shardStore ?? openLeagueStore(this.statePath, {
       backupDir:options.backupDir, promote:options.autoShard ?? (options.statePath === undefined && process.env.YFFM_AUTO_SHARD === "1"),
     }, this.now());
@@ -8095,6 +8098,135 @@ export class YellowDogsLeagueService {
     this.save();
     if (options.compact) return this.teamSaveMutationView(team);
     return this.view(account);
+  }
+
+  async backupLineupBoard(account,expected) {
+    const team=this.accountTeam(account.id);
+    if(!team)throw new Error('请先加入联赛');
+    if(expected)assertLineupRevision(team,expected);
+    const board={teamId:team.id,teamName:team.name,activeSchemeId:team.activeLineupSchemeId,
+      assignments:clone(team.lineupSchemeAssignments),schemes:clone(team.lineupSchemes)};
+    for(const s of board.schemes)delete s.revision;
+    const {code,createdAt}=await this.lineupBackups.put(account.id,board,this.now());
+    return {code,createdAt,count:board.schemes.length,assignments:board.assignments};
+  }
+
+  async lineupImport(account,input,confirmation=null) {
+    const code=String(input??'').trim();
+    const backup=backupPattern.test(code)?await this.lineupBackups.get(code):null;
+    const team=this.accountTeam(account.id);
+    if(!team)throw new Error('请先加入联赛');
+    const original=this.teamSaveMutationView(team).team;
+    const draft={...team,...clone(original)};
+    let board,reason='',kind;
+    const substitutions=new Map();
+    if(backup){
+      board=backup.board;
+      kind=board.teamId===team.id?'本队备份':'共享战术';
+    }else if(/^\d{9}$/.test(code)){
+      const share=this.state.lineupShares?.[code];
+      if(!share||share.expiresAt<=this.now())throw new Error('旧阵容码不存在或已过期');
+      const current=draft.lineupSchemes.find(s=>s.id===draft.activeLineupSchemeId);
+      const result=this.restoreLineupSlots(team,[{...share.scheme,id:current.id,name:current.name}],original.lineupSchemeAssignments)[0];
+      substitutions.set(current.id,result.substitutions);
+      Object.assign(current,result.scheme,{competitionScope:current.competitionScope,revision:current.revision+1});
+      kind='旧版单方案';
+    }else{
+      const plan=readTacticCode(code);
+      if(plan?.format==='YFT1'){
+        const result=this.agentTacticPreview(account,plan,confirmation);
+        return {...result,kind:'AI 单方案',changes:[{before:result.before,after:result.after}],
+          assignments:original.lineupSchemeAssignments,previousAssignments:original.lineupSchemeAssignments,
+          ...(confirmation!==null?{teamSave:this.teamSaveMutationView(team)}:{})};
+      }
+      if(plan?.format!=='YFT2')throw new Error('不支持的战术码版本');
+      board=plan;reason=String(plan.reason??'').slice(0,500);kind='AI 全赛事方案';
+    }
+    if(board){
+      let schemes=board.schemes;
+      if(!Array.isArray(schemes)||!schemes.length||schemes.length>LINEUP_SCHEME_LIMIT)throw new Error('全队需包含 1–3 套方案');
+      const ids=schemes.map(s=>s?.id);
+      if(ids.some(id=>!/^lineup-[1-3]$/.test(id)&&!original.lineupSchemes.some(s=>s.id===id))||new Set(ids).size!==ids.length
+        ||!ids.includes(board.activeSchemeId)||!LINEUP_SCHEME_COMPETITIONS.every(k=>ids.includes(board.assignments?.[k])))
+        throw new Error('请检查方案编号、当前方案和全部三项赛事绑定');
+      const current=original.lineupSchemes.find(s=>s.id===original.activeLineupSchemeId);
+      const nextRevision=Math.max(...original.lineupSchemes.map(s=>s.revision??0))+1;
+      schemes=this.restoreLineupSlots(team,schemes,board.assignments).map(result=>{
+        substitutions.set(result.scheme.id,result.substitutions);
+        return result.scheme;
+      });
+      draft.lineupSchemes=schemes.map(s=>{
+        if(typeof s.name!=='string'||!s.name.trim()||s.name.length>20)throw new Error('方案名称须为 1–20 字');
+        const base=original.lineupSchemes.find(p=>p.id===s.id)??current;
+        if(!Array.isArray(s.preferredStarterIds)||s.preferredStarterIds.some(id=>!team.rosterIds.includes(id)||this.rosterOverlimitLocked(team,id)))
+          throw new Error(s.name+' 含有已离队或被锁定的球员，请先调整阵容');
+        if(backup)return {...clone(s),revision:nextRevision};
+        return {...clone(base),id:s.id,name:s.name,revision:nextRevision};
+      });
+      if(!backup){
+        for(const s of schemes){
+          this.validateAgentBoardScheme(team,s);
+          const target=draft.lineupSchemes.find(item=>item.id===s.id);
+          draft.activeLineupSchemeId=s.id;
+          applyLineupScheme(draft,target);
+          this.writeTeamLineup(draft,{...s,lineupSchemeId:s.id,lineupSchemeRevision:target.revision,starterIds:s.preferredStarterIds});
+        }
+      }
+      draft.activeLineupSchemeId=board.activeSchemeId;
+      draft.lineupSchemeAssignments=Object.fromEntries(LINEUP_SCHEME_COMPETITIONS.map(k=>[k,board.assignments[k]]));
+    }
+    applyLineupScheme(draft,draft.lineupSchemes.find(s=>s.id===draft.activeLineupSchemeId));
+    rebuildLineupSchemeAssignments(draft);
+    const changes=draft.lineupSchemes.filter(s=>board||s.id===draft.activeLineupSchemeId)
+      .map(after=>({before:original.lineupSchemes.find(s=>s.id===after.id)??null,after,substitutions:substitutions.get(after.id)??[]}));
+    const signature=agentPreviewSignature({owner:account.id,season:this.state.season.id,original,changes,reason,
+      roster:team.rosterIds,assignments:draft.lineupSchemeAssignments,active:draft.activeLineupSchemeId});
+    if(confirmation!==null){
+      if(signature!==confirmation)throw new Error('阵容或方案已改变，请重新预览');
+      Object.assign(team,this.teamSaveMutationView(draft).team);
+      try{this.save({skipDailyBackup:true,skipLiveBackupCopy:true});}catch(e){Object.assign(team,original);throw e;}
+    }
+    return {kind,signature,teamName:team.name,changes,activeSchemeId:draft.activeLineupSchemeId,assignments:draft.lineupSchemeAssignments,previousAssignments:original.lineupSchemeAssignments,
+      removed:original.lineupSchemes.filter(s=>!draft.lineupSchemes.some(t=>t.id===s.id)).map(s=>s.name),
+      reason,names:Object.fromEntries([...new Set([...team.rosterIds,...changes.flatMap(c=>c.substitutions.map(s=>s.from))])].map(id=>[id,REAL_PLAYER_BY_ID[id]?.name??id])),
+      ...(confirmation!==null?{teamSave:this.teamSaveMutationView(team)}:{})};
+  }
+
+  restoreLineupSlots(team,schemes,assignments) {
+    const roster=team.rosterIds.map(id=>{
+      const player=REAL_PLAYER_BY_ID[id],x=isXPlayer(player)?this.xPlayerConfig(id):null;
+      const card=this.representativeCard(team.ownerId,id),loan=this.activeLoanInForOwnerPlayer(team.ownerId,id);
+      const state=team.playerState?.[id]??{};
+      return {id,role:x?.role??player.role,secondaryRole:x?.secondaryRole??player.secondaryRole,preferredFoot:player.preferredFoot,
+        overall:s4EffectiveOverall(player,card),fitness:state.fitness??100,state,loan,
+        unavailable:this.rosterOverlimitLocked(team,id)||(!loan&&!card&&this.playerCards(team.ownerId,id).length>0)};
+    }).filter(p=>!p.unavailable&&!(p.state.injuryRounds>0)).sort((a,b)=>a.id.localeCompare(b.id));
+    const schedule=roster.some(p=>p.loan?.avoidanceClause)?this.teamSchedule(team.id):[];
+    return schemes.map(source=>{
+      const uses=LINEUP_SCHEME_COMPETITIONS.filter(k=>assignments[k]===source.id);
+      const eligible=roster.filter(p=>!(uses.includes('league')&&p.state.suspension>0)&&!(uses.includes('cup')&&p.state.cupSuspension>0)
+        &&!(p.loan?.avoidanceClause&&uses.some(k=>schedule.find(f=>f.competition===k&&f.status==='scheduled')?.opponentId===p.loan.fromTeamId)));
+      return fillLineupSlots(source,eligible);
+    });
+  }
+
+  validateAgentBoardScheme(team,s) {
+    const starters=s.preferredStarterIds;
+    if(starters.length!==11||new Set(starters).size!==11||!Number.isInteger(s.fitnessThreshold)||s.fitnessThreshold<45||s.fitnessThreshold>100)
+      throw new Error(s.name+' 的首发或轮换体能线无效');
+    if(s.captainId&&!starters.includes(s.captainId))throw new Error(s.name+' 的队长不在首发中');
+    for(const key of POSITION_PRESET_KEYS){
+      for(const id of starters){
+        const p=s.positionPresets?.[key]?.[id];
+        if(!Number.isInteger(p?.x)||p.x<8||p.x>92||!Number.isInteger(p?.y)||p.y<6||p.y>94)throw new Error(s.name+' 的三套站位须包含所有首发坐标');
+      }
+    }
+    for(const phase of ['opening','leading','trailing']){
+      const plan=s.tacticalPlans?.[phase];
+      if(!plan||!TACTICS.has(plan.tactic)||!STYLES.has(plan.style))throw new Error(s.name+' 的比分阶段战术无效');
+    }
+    if(starters.some(id=>!this.activeLoanInForOwnerPlayer(team.ownerId,id)&&!this.representativeCard(team.ownerId,id)&&this.playerCards(team.ownerId,id).length))
+      throw new Error(s.name+' 含有外租球员');
   }
 
   exportLineupScheme(account) {

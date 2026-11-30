@@ -26,15 +26,17 @@ function integer(value,min,max,label){
   if (!Number.isInteger(value)||value<min||value>max) throw new Error(label+'须为 '+min+'–'+max+' 的整数');
 }
 export function readTacticCode(input){
-  if(typeof input!=='string'||input.length>32768) throw new Error('战术码或方案文件过大');
+  if(typeof input!=='string'||input.length>131072) throw new Error('战术码或方案文件过大');
   const code=input.trim();
   try{
     if(code.startsWith('{')) return JSON.parse(code);
-    if(/^YFT1\.[A-Za-z0-9_-]+$/.test(code)){
-      return JSON.parse(inflateRawSync(Buffer.from(code.slice(5),'base64url'),{maxOutputLength:32768}).toString('utf8'));
+    if(/^YFT[12]\.[A-Za-z0-9_-]+$/.test(code)){
+      const plan=JSON.parse(inflateRawSync(Buffer.from(code.slice(5),'base64url'),{maxOutputLength:131072}).toString('utf8'));
+      if(plan?.format!==code.slice(0,4))throw new Error();
+      return plan;
     }
   } catch {throw new Error('战术码损坏或 JSON 格式错误');}
-  throw new Error('请粘贴 YFT1 战术码或上传方案 JSON');
+  throw new Error('请粘贴 YFT1、YFT2 战术码或上传方案 JSON');
 }
 export function planTemplate(snapshot,scheme){
   const lookup=new Map(snapshot.roster.map(p=>[p.id,p]));

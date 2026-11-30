@@ -16,7 +16,7 @@
       </section>
       <section><h2>导入战术</h2>
         <label for="code">Agent 返回的战术码</label>
-        <textarea id="code" rows="3" maxlength="32768" placeholder="YFT1.…" spellcheck="false"></textarea>
+        <textarea id="code" rows="3" maxlength="131072" placeholder="粘贴战术码或服务器备份码" spellcheck="false"></textarea>
         <div class="actions"><button id="inspect" disabled>预览方案</button>
           <label class="file">上传方案文件<input type="file" id="file" accept=".json,.txt,text/plain,application/json"></label>
         </div>
@@ -25,6 +25,7 @@
     <p id="status" role="status" aria-live="polite"></p>
     <section id="preview" hidden>
       <h2 id="target"></h2><p id="bindings"></p><p id="reason"></p>
+      <div id="multi-board" hidden></div>
       <div class="comparison"><div><h3>当前首发</h3><div id="before"></div></div><div><h3>方案首发</h3><div id="after"></div></div></div>
       <dl id="changes"></dl>
       <details><summary>查看完整战术板数据</summary><div class="comparison"><pre id="before-data"></pre><pre id="after-data"></pre></div></details>

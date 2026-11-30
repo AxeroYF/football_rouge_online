@@ -1,4 +1,5 @@
 import { tacticalRadarMarkup, radarEvidenceMarkup } from "./team-tactical-radar.js";
+import {createLineupTransfer} from './lineup-transfer-dialog.js';
 import {showCardArtSettings, toggleCardArtDownload} from './card-art-download.js';
 import {createClubHistoryController} from "./club-history.js";
 import {spectatorCardPlayer} from './spirit-form.js';
@@ -264,6 +265,7 @@ let leagueMobileDutyPlayerId = null;
 let leagueAutoSaveTimer = null;
 let leagueAutoSaveRevision = 0;
 let leagueAutoSavePending = false;
+let leagueAutoSaveCompletion = null;
 let leagueTacticalShapePreviewPlaying = false;
 let leagueTacticalShapePreviewRequestId = 0;
 let disposeShapePreview = null;
@@ -2706,6 +2708,8 @@ async function saveLeagueTeamNow() {
   const revision = leagueAutoSaveRevision;
   const payload = leagueTeamSavePayload();
   leagueAutoSavePending = true;
+  let finishSave;
+  leagueAutoSaveCompletion=new Promise(resolve=>{finishSave=resolve;});
   leagueMutationPending = true;
   let autosaveConflict = false;
   setLeagueAutoSaveStatus("saving", "正在自动保存…");
@@ -2738,6 +2742,7 @@ async function saveLeagueTeamNow() {
     return false;
   } finally {
     leagueAutoSavePending = false;
+    leagueAutoSaveCompletion=null;finishSave();
     leagueMutationPending = false;
     if (revision !== leagueAutoSaveRevision && !autosaveConflict) leagueAutoSaveTimer = setTimeout(saveLeagueTeamNow, 180);
   }
@@ -2746,7 +2751,8 @@ async function saveLeagueTeamNow() {
 async function flushLeagueTeamAutoSave() {
   clearTimeout(leagueAutoSaveTimer);
   leagueAutoSaveTimer = null;
-  for (let attempt = 0; attempt < 40 && leagueAutoSavePending; attempt += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+  if(leagueAutoSaveCompletion)await leagueAutoSaveCompletion;
+  clearTimeout(leagueAutoSaveTimer);
   if (leagueAutoSavePending) throw new Error("当前阵容仍在保存，请稍后再试");
   if (leagueEditorDirty && !await saveLeagueTeamNow()) throw new Error("当前阵容尚未保存，暂时无法切换方案");
   if (leagueEditorDirty || leagueAutoSavePending) throw new Error("当前阵容仍在保存，请稍后再试");
@@ -2795,46 +2801,25 @@ async function mutateLineupScheme(body) {
   }
 }
 
-async function exportLeagueLineupShare() {
-  const button = document.querySelector("[data-lineup-share-export]");
-  if (button?.disabled) return;
-  if (button) button.disabled = true;
-  try {
-    await flushLeagueTeamAutoSave();
-    const value = await api("/api/versus/league/team/lineup-share/export", { method:"POST", body:leagueIdentity({}) });
-    const share = value.lineupShare;
-    const expiresAt = new Date(share.expiresAt).toLocaleString("zh-CN", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false });
-    const overlay = openLeagueDialog(`<header><div><small>LINEUP SHARE</small><h2>阵容码已生成</h2><p>包含当前方案的完整战术板、三个阶段站位与球员职责</p></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div class="league-lineup-share-result"><strong>${escapeHtml(share.code)}</strong><p>有效期至 ${escapeHtml(expiresAt)}，72小时后自动失效。</p><button type="button" class="button primary" data-lineup-share-copy>复制阵容码</button></div>`, "league-lineup-share-dialog");
-    overlay.querySelector("[data-lineup-share-copy]")?.addEventListener("click", async () => {
-      await navigator.clipboard?.writeText(share.code);
-      showToast("阵容码已复制");
-    });
-  } finally {
-    if (button?.isConnected) button.disabled = false;
-  }
-}
+const boardTransfer=createLineupTransfer({
+  open:openLeagueDialog,close:closeLeagueDialog,flush:flushLeagueTeamAutoSave,toast:showToast,
+  post:(route,body)=>api('/api/versus/league/'+route,{method:'POST',body:leagueIdentity(body)}),
+  scope:()=>JSON.stringify([account?.profile?.id,account?.accountToken,league?.ownTeam?.id]),
+  expected:()=>({lineupSchemeId:league.ownTeam.activeLineupSchemeId,lineupSchemeRevision:league.ownTeam.lineupSchemes.find(s=>s.id===league.ownTeam.activeLineupSchemeId)?.revision??0}),
+  applied:receipt=>{
+    adoptLineupSchemeReceipt(receipt);
+    if(leagueTab!=='squad')return;
+    const content=app.querySelector('.league-page-content');
+    if(!content)return renderLeague();
+    content.innerHTML=leagueSquadMarkup();bindLeagueSquad();
+    const context=leagueTacticalOutlookContext();
+    rememberMovementBaseline(context);syncTeamRadar(context);
+    tacticalWorkspaceLayout.mount(content.querySelector('#league-squad-form'));markReviewPlayer();
+  },
+});
 
-function openLeagueLineupImport() {
-  const overlay = openLeagueDialog(`<header><div><small>IMPORT LINEUP</small><h2>导入阵容方案</h2><p>请输入分享者提供的9位数字阵容码</p></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><form class="league-lineup-share-import" data-lineup-share-import-form><input name="code" inputmode="numeric" pattern="[0-9]{9}" maxlength="9" placeholder="000000000" autocomplete="off" required autofocus><footer><button type="button" class="button secondary" data-close-league-dialog>取消</button><button type="submit" class="button primary">确定</button></footer></form>`, "league-lineup-share-dialog");
-  overlay.querySelector("[data-lineup-share-import-form]")?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const code = String(new FormData(event.currentTarget).get("code") ?? "").trim();
-    if (!/^\d{9}$/.test(code)) return showToast("请输入有效的9位阵容码");
-    closeLeagueDialog();
-    openLeagueConfirm({
-      title:"确认导入阵容",
-      text:"导入阵容将自动覆盖当前方案。当前方案名称和赛事适配设置会保留，原有战术内容无法恢复。",
-      confirmText:"确认覆盖",
-      onConfirm:async () => {
-        await flushLeagueTeamAutoSave();
-        const value = await api("/api/versus/league/team/lineup-share/import", { method:"POST", body:leagueIdentity({ code, lineupSchemeId:league.ownTeam.activeLineupSchemeId, lineupSchemeRevision:league.ownTeam.lineupSchemes?.find(s => s.id === league.ownTeam.activeLineupSchemeId)?.revision ?? 0 }) });
-        adoptLineupSchemeReceipt(value.teamSave);
-        renderLeague();
-        showToast("阵容已导入并覆盖当前方案");
-      },
-    });
-  });
-}
+function exportLeagueLineupShare(){return boardTransfer.exportBoard();}
+function openLeagueLineupImport(){return boardTransfer.importBoard();}
 
 function scheduleLeagueTeamAutoSave(delay = 420, options = {}) {
   if (leagueTacticalShapePreviewPlaying) stopLeagueTacticalShapePreview();

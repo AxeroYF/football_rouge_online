@@ -12,15 +12,32 @@ const json=value=>JSON.stringify(value,null,2)+'\n';
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const pack=zip=>zip.generateAsync({type:'nodebuffer',compression:'DEFLATE'});
 export async function teamPackage(snapshot,schemeId){
-  const scheme=snapshot.schemes.find(s=>s.id===(schemeId??snapshot.activeSchemeId));
+  const all=schemeId==='all';
+  const scheme=snapshot.schemes.find(s=>s.id===(all?snapshot.activeSchemeId:schemeId??snapshot.activeSchemeId));
   if(!scheme)throw new Error('找不到本队方案');
   const zip=new JSZip();
   zip.file('team.json',json({...snapshot,engineVersion:pin.engineVersion,engineDigest:pin.sourceDigest}));
-  zip.file('plan.json',json(planTemplate(snapshot,scheme)));
+  const full={format:'YFT2',activeSchemeId:snapshot.activeSchemeId,assignments:snapshot.assignments,reason:'',
+    schemes:snapshot.schemes.map(({revision,positions,competitionScope,...board})=>board)};
+  zip.file('all-plans.json',json(full));
+  zip.file('plan.json',json(all?full:planTemplate(snapshot,scheme)));
   zip.file('tactics.json',json(tacticsDictionary));
-  zip.file('plan.schema.json',json(planSchema()));
+  zip.file('plan.schema.json',json(all?fullBoardSchema():planSchema()));
+  zip.file('all-plans.schema.json',json(fullBoardSchema()));
   for(const file of ['GUIDE.md','encode.mjs'])zip.file(file,await source('versus/agent-kit/'+file));
   return pack(zip);
+}
+
+function fullBoardSchema(){
+  const id={type:'string'},eleven={type:'array',minItems:11,maxItems:11,uniqueItems:true,items:id};
+  const requiredKeys=keys=>({type:'object',required:keys});
+  return {$schema:'https://json-schema.org/draft/2020-12/schema',title:'YFT2 全赛事战术板',
+    ...requiredKeys(['format','activeSchemeId','assignments','schemes']),properties:{format:{const:'YFT2'},activeSchemeId:id,
+    assignments:{...requiredKeys(['league','cup','friendly']),additionalProperties:id},
+    schemes:{type:'array',minItems:1,maxItems:3,items:{...requiredKeys(['id','name','preferredStarterIds','positionPresets','fitnessThreshold','tacticalPlans']),
+      properties:{id,name:{type:'string',minLength:1,maxLength:20},preferredStarterIds:eleven,
+      positionPresets:requiredKeys(['position1','position2','position3']),tacticalPlans:requiredKeys(['opening','leading','trailing']),
+      fitnessThreshold:{type:'integer',minimum:45,maximum:100}}}},reason:{type:'string',maxLength:500}}};
 }
 
 function planSchema(){
@@ -59,7 +76,8 @@ async function buildResearchPackage(){
   }
   if(bundleDigest(pin.files)!==pin.sourceDigest)throw new Error('正式内核清单校验失败');
   for(const name of ['versus/v4-adapter/compile-match.js','versus/v4-adapter/source-snapshot.js',
-    'versus/public/tactics-interface.js','versus/public/formation-rules.js','versus/public/position-preset-links.js']){
+    'versus/public/tactics-interface.js','versus/public/formation-rules.js','versus/public/position-preset-links.js',
+    'versus/lineup-slot-restore.js','versus/public/lineup-transfer-dialog.js']){
     await add(name,true);
   }
   for(const name of ['versus/public/app.js','versus/public/tactics-interface.css','versus/v2/match-parameters-v2.json','versus/v4-rollout/scheduled-kernel.json'])await add(name);

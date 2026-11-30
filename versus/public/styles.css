@@ -4072,6 +4072,14 @@ html[data-league-theme="light"] .hrv2-rtable td { border-bottom-color: rgba(15, 
   .hrv2-h-pitch { aspect-ratio: 1.5 / 1; min-height: 320px; }
 }
 .landing-more { margin-top: 14px; min-width: 0; }
+.board-transfer {display:grid;gap:12px;min-width:0}
+.board-transfer label {display:grid;gap:5px}
+.board-transfer textarea,.board-transfer select,.board-transfer input {width:100%;max-width:100%;box-sizing:border-box;font:inherit}
+.board-transfer textarea,.board-transfer input[readonly] {font-family:monospace}
+.board-transfer [hidden]{display:none!important}
+.board-transfer [data-preview] {max-height:42vh;overflow:auto;overflow-wrap:anywhere}
+.board-transfer [data-preview] section {padding:8px 0;border-top:1px solid var(--border,#435364)}
+.board-transfer pre,#multi-board pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 .landing-ai-manager {display:flex;align-items:center;justify-content:space-between;min-height:42px;margin-top:10px;padding:0 16px;border:1px solid #45645d;border-radius:8px;background:#172b2a;color:#baeadc;text-decoration:none;font-weight:650}
 .landing-ai-manager:hover,.landing-ai-manager:focus-visible {border-color:#47d2a7;color:white}
 .landing-more > summary { cursor: pointer; color: var(--muted); font-size: .86rem; }

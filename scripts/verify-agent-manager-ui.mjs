@@ -24,6 +24,7 @@ try{
   await page.evaluate(a=>localStorage.setItem('football_test1_versus_account_v1',JSON.stringify(a)),login);
   await page.goto(server.url+'/versus/');
   await page.getByRole('link',{name:/AI 球队管理/}).click();
+  await page.locator('#scheme').selectOption('lineup-1');
   const download=page.waitForEvent('download');
   await page.getByRole('button',{name:'下载交接包'}).click();
   const chunks=[];for await(const chunk of await (await download).createReadStream())chunks.push(chunk);
@@ -46,5 +47,31 @@ try{
   await page.getByText(/已应用「/).waitFor();
   const team=(await post('league',auth)).league.ownTeam;
   assert.equal(team.lineupSchemes.find(s=>s.id===plan.schemeId).tacticalPlans.leading.triggerGoalDifference,2);
-  assert.deepEqual(errors,[]);console.log('PASS: guest, landing, ZIP, JSON upload, cancel, mobile tactic code, preview and apply');
+  await page.evaluate(id=>localStorage.setItem('football_test1_versus_view_v1',JSON.stringify({playerId:id,mode:'league',leagueTab:'squad'})),auth.playerId);
+  await page.setViewportSize({width:1366,height:900});
+  await page.goto(server.url+'/versus/');
+  const exportButton=page.locator('[data-lineup-share-export]');
+  await exportButton.waitFor();
+  // Hold the HTTP response to check that the dialog paints immediately.
+  let release;
+  const held=new Promise(resolve=>{release=resolve;});
+  await page.route('**/lineup-share/export',async route=>{await held;await route.continue();},{times:1});
+  await exportButton.click();await page.getByText('正在保存…',{exact:true}).waitFor();release();
+  await page.locator('.board-transfer [data-copy]').waitFor();
+  const backup=await page.locator('.board-transfer [data-code]').inputValue();
+  assert.match(backup,/^YFS2-/);
+  await page.locator('#league-dialog-overlay [data-close-league-dialog]').click();
+  await page.locator('[data-lineup-share-import]').click();
+  await page.locator('.board-transfer select').selectOption(backup);
+  await page.locator('.board-transfer [data-inspect]').click();await page.locator('.board-transfer [data-apply]').waitFor();
+  const full=JSON.parse(await zip.file('all-plans.json').async('string'));
+  full.schemes[0].fitnessThreshold=71;
+  await page.locator('.board-transfer textarea').fill('YFT2.'+deflateRawSync(Buffer.from(JSON.stringify(full))).toString('base64url'));
+  assert.ok(await page.locator('.board-transfer [data-apply]').isHidden());
+  await page.locator('.board-transfer [data-inspect]').click();
+  await page.locator('.board-transfer [data-apply]').click();
+  await page.locator('#league-dialog-overlay').waitFor({state:'detached'});
+  assert.equal((await post('league',auth)).league.ownTeam.fitnessThreshold,71);
+  assert.ok(await exportButton.isVisible());
+  assert.deepEqual(errors,[]);console.log('PASS: both game entrances, immediate export feedback, backup history, YFT1/YFT2 preview and confirmed board updates');
 }finally{await browser?.close();await server.stop();}
