@@ -60,10 +60,15 @@ try{
   await page.locator('.league-match-centre').first().screenshot({path:out+'/fixtures-mobile.png'});
   await page.setViewportSize({width:1600,height:1100});
   await page.locator('[data-sidebar-open]').focus();await page.locator('[data-league-tab="cup"]').first().click();
+  await page.locator('.cup-swiss-panel').waitFor();
+  assert.equal(await page.locator('.cup-swiss-panel tbody tr').count(),16);
+  await page.locator('label[for="yffm-cup-view-tree"]').click();
   await page.locator('.ko-bracket-symmetric').waitFor();
+  assert.equal(await page.locator('.ko-col-qf .ko-card').count(),4);
+  assert.equal(await page.locator('.ko-col-r16').count(),0);
   await page.locator('label[for="yffm-cup-view-rounds"]').click();
   await page.locator('.ko-rounds-view').waitFor();
-  assert.equal(await page.locator('[data-cup-stage="roundOf16"] .competition-team-identity').count(),32);
+  assert.equal(await page.locator('[data-cup-stage="quarterfinals"]').count(),1);
   await page.screenshot({path:out+'/cup.png',fullPage:true});
   await page.locator('[data-league-tab="backpack"]').first().click();
   await page.locator('[data-backpack-page="items"]').click();

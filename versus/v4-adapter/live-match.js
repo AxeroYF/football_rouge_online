@@ -48,7 +48,7 @@ export function createLiveV4Match(seats,options={}){
   const forecast=seededConditions(options.seed,options);
   const environment=matchEnvironment(options.weather??forecast.weather.key,options.referee??forecast.referee.key);
   const spatial=createMatch({seed:String(seed),duration:options.duration??5400,format:'full',competitionMode:options.competitionMode??'quick',teams:compiled,
-    environment,matchIncidents:matchIncidentRules,passiveSubstitutions:true,playerEffects:true,competition:{resolution:options.regulationOnly?'draw':'extraTimeAndPenalties',
+    environment,matchIncidents:matchIncidentRules,passiveSubstitutions:true,playerEffects:true,competition:{resolution:options.regulationOnly?'draw':options.penaltiesOnly?'penalties':'extraTimeAndPenalties',
       aggregate:options.aggregateBaseScore??[0,0]}},{recording:false});
   // Existing panels and pause controls consume this presentation structure.
   const match=createVersusMatch(seats.map(seat=>({...seat,players:seat.players.filter(p=>p.active!==false).slice(0,11)})),

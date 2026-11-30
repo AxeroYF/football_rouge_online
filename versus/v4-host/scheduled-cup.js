@@ -1,3 +1,4 @@
+import {SWISS_CUP_FORMAT} from '../public/swiss-cup.js';
 import {cupConditions} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
 import {scheduledCoachSnapshot} from '../matchday-coach.js';
@@ -52,7 +53,10 @@ export function beginScheduledCupEvent({league:original,seasonId,eventId,at,crea
   if(teams.some(id=>!league.teams.some(t=>t.id===id))||new Set(teams).size!==teams.length)throw new Error('杯赛参赛球队缺失或重复');
   const snapshot=scheduledCoachSnapshot({league,catalog,traitCatalog,bondCatalog},fixtures,'cup',event.round),scheduleDigest=hash(scheduleIdentity(league,event));
   const tasks=fixtures.map((fixture,fixtureIndex)=>{
-    const id=`v4-cup-${key.slice(0,32)}-${fixtureIndex}`,resolution=event.stage==='league'||!['swiss','final'].includes(event.stage)&&event.leg===1?'draw':'extraTimeAndPenalties';
+    const id=`v4-cup-${key.slice(0,32)}-${fixtureIndex}`;
+    let resolution = 'extraTimeAndPenalties';
+    if (event.stage === 'swiss' && league.cup.format === SWISS_CUP_FORMAT) resolution = 'penalties';
+    else if (event.stage === 'league' || !['swiss','final'].includes(event.stage) && event.leg === 1) resolution = 'draw';
     const {weather,referee}=cupConditions(seasonId,fixture,event);
     return {fixture:{id,competition:'cup'},context:{competition:'cup',round:event.round,event:descriptor(event),binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:fixtureSeed?.()??`${seasonId}:${event.id}:${fixture.id}`,competition:'cup',resolution,aggregate:aggregateFor(league,event,fixture),duration})};
   });

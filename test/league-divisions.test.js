@@ -1,3 +1,4 @@
+import {startLegacyKnockoutCup} from './helpers/legacy-knockout-cup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -56,7 +57,7 @@ test('daily reset archives old division ranks, applies movement and rebuilds bot
  assert.equal(s.state.competitionFormat.movements[0].seasonId,old);assert.equal(s.state.season.currentRound,0);
 });
 
-test('16-team cup contains 29 matches across 7 events and no group stage',()=>{
+test('legacy knockout cup contains 29 matches across 7 events and no group stage',()=>{
  const s=service();
  for (let index = 0; index < 16; index++) {
    const owner = { id:`cup-owner-${index}`, nickname:`杯赛经理${index}` };
@@ -64,7 +65,7 @@ test('16-team cup contains 29 matches across 7 events and no group stage',()=>{
    s.autoDraft(owner);
    s.finishDraft(owner);
  }
- s.startCup();assert.equal(s.state.cup.participants.length,16);assert.equal(s.state.cup.leagueRounds.length,0);
+ startLegacyKnockoutCup(s);assert.equal(s.state.cup.participants.length,16);assert.equal(s.state.cup.leagueRounds.length,0);
  const events=[];let matches=0;
  while(s.state.cup.status!=='completed'){
   const e=s.state.cup.events.find(e=>e.status==='pending');assert.ok(e);events.push(e.stage+':'+e.leg);
@@ -142,5 +143,5 @@ test('both divisions receive rank rewards once and the next daily boundary moves
  time=Date.parse('2026-11-17T09:52:00+08:00');assert.equal(s.runDailyAutomation(),true);
  assert.equal(b.division,'A');assert.equal(s.state.competitionFormat.movements.length,1);assert.equal(s.state.season.currentRound,0);
  s.runDailyAutomation();assert.equal(s.state.competitionFormat.movements.length,1);
- time=Date.parse('2026-11-17T10:01:00+08:00');s.runDailyAutomation();assert.equal(s.state.cup.stage,'roundOf16');
+ time=Date.parse('2026-11-17T10:01:00+08:00');s.runDailyAutomation();assert.equal(s.state.cup.stage,'swiss');
 });

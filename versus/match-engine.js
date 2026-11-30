@@ -1296,7 +1296,7 @@ function beginPenaltyShootout(match, now) {
   match.phase = "penalties";
   match.segmentStartedAt = now;
   match.penalties = { score: [0, 0], kicks: [] };
-  event(match, "shootout", null, `加时赛仍是 ${match.teams[0].score}:${match.teams[1].score}，点球大战开始。`, { importance: "stage", score: [0, 0] });
+  event(match, "shootout", null, `${match.penaltiesOnly ? "常规时间战平" : "加时赛仍是"} ${match.teams[0].score}:${match.teams[1].score}，点球大战开始。`, { importance: "stage", score: [0, 0] });
 }
 
 function shootoutDecided(penalties) {
@@ -1427,6 +1427,7 @@ export function createVersusMatch(seats, options = {}) {
     competitionMode,
     legNumber: Number(options.legNumber ?? 1),
     regulationOnly: Boolean(options.regulationOnly),
+    ...(options.penaltiesOnly ? { penaltiesOnly:true } : {}),
     aggregateBaseScore: Array.isArray(options.aggregateBaseScore) ? options.aggregateBaseScore.map(Number) : null,
     weather: null,
     referee: null,
@@ -1512,6 +1513,10 @@ export function advanceVersusMatch(match, now = Date.now()) {
       ? match.teams.map((team, index) => team.score + match.aggregateBaseScore[index])
       : match.teams.map((team) => team.score);
     if (decidingScore[0] !== decidingScore[1]) return finishMatch(match);
+    if (match.penaltiesOnly) {
+      beginPenaltyShootout(match, now);
+      return match;
+    }
     match.segment = "extra";
     match.segmentStartedAt = now;
     event(match, "extra", null, match.aggregateBaseScore

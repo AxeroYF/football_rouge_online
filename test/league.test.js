@@ -1,3 +1,4 @@
+import {startLegacyKnockoutCup} from './helpers/legacy-knockout-cup.js';
 import { submitAdminGrant } from "../versus/infrastructure/admin-grant.js";
 import {addLegacyXPlayer} from "./helpers/legacy-x-player.js";
 import test from "node:test";
@@ -1618,7 +1619,7 @@ test("cup schedule follows the manually started league timeline", () => {
 test("杯赛赛程展示已排定的回合并在首回合结束后接入次回合", () => {
   let currentTime = NOW;
   const service = new YellowDogsLeagueService({statePath:null, now:() => currentTime, rng:() => .37});
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const cup = service.state.cup, team = service.state.teams[0];
   const schedule = () => service.teamSchedule(team.id).filter(fixture => fixture.competition === "cup");
   const [first] = schedule();
@@ -1640,7 +1641,7 @@ test("half-hour schedule interleaves all seven cup events between league rounds"
   const first = Date.parse("2026-11-21T10:00:00+08:00");
   let now = first - 60_000;
   const service = new YellowDogsLeagueService({statePath:null, now:() => now});
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const fixtures = service.teamSchedule(service.state.teams[0].id).filter(f => f.competition === "league");
   assert.deepEqual(fixtures.map(f => f.startsAt), Array.from({length:14}, (_, i) => first + i * 30 * 60_000));
   for (let i = 0; i < 7; i++) {
@@ -2498,13 +2499,14 @@ test("后台纪律处罚可扣除金币、全服通告并阻止联赛和杯赛�
   const balanceBeforeRound = service.wallet(punished.id).balance;
   service.simulateNextRound();
   const ticketIncome = service.state.ledger.filter(entry => entry.accountId === punished.id && entry.type === "home-ticket-income").reduce((sum, entry) => sum + entry.amount, 0);
-  assert.equal(service.wallet(punished.id).balance, balanceBeforeRound + ticketIncome);
+  const starterWages = service.state.ledger.filter(entry => entry.accountId === punished.id && entry.type === "starter-wage").reduce((sum, entry) => sum + entry.amount, 0);
+  assert.equal(service.wallet(punished.id).balance, balanceBeforeRound + ticketIncome + starterWages);
   assert.ok(!service.state.ledger.some(entry => entry.accountId === punished.id && entry.type === "league-match-reward"));
   assert.ok(service.state.discipline.withheldRewards.some((entry) => entry.accountId === punished.id && entry.competition === "league" && entry.rewardType === "round"));
 
   service.setRewardSuspensionFromAdmin({ accountId:punished.id, suspended:false, reason:"处罚期结束" });
   service.payRewards(1);
-  assert.equal(service.wallet(punished.id).balance, balanceBeforeRound + ticketIncome);
+  assert.equal(service.wallet(punished.id).balance, balanceBeforeRound + ticketIncome + starterWages);
   assert.ok(!service.state.ledger.some(entry => entry.accountId === punished.id && entry.type === "league-match-reward"));
 
   const team = service.accountTeam(punished.id);
@@ -3043,7 +3045,7 @@ test("scheduled player fixtures are broadcast live and finalize after match time
 
 test("杯赛十六强抽签覆盖全部球队并生成两个对调主客的回合", () => {
   const service = new YellowDogsLeagueService({statePath:null, now:() => NOW, rng:() => .37});
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const cup = service.state.cup;
   assert.equal(cup.format, "knockout-16-v1");
   assert.equal(cup.stage, "roundOf16");
@@ -3061,7 +3063,7 @@ test("十六强按两回合总比分或点球晋级，八强按签位配对", ()
   const service = new YellowDogsLeagueService({statePath:null, now:() => NOW, rng:() => .37});
   const user = account("cup-bracket", "Cup Manager");
   join(service, user);
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const cup = service.state.cup, ties = cup.knockout.roundOf16;
   const finishLeg = (leg) => {
     const event = cup.events.find(e => e.stage === "roundOf16" && e.leg === leg);
@@ -3087,6 +3089,7 @@ test("十六强按两回合总比分或点球晋级，八强按签位配对", ()
 test("杯赛联赛阶段允许平局且排名依次比较积分、净胜球、进球数和初始种子", () => {
   const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
   service.startCup();
+  service.state.cup.format = "league-v1";
   const [firstId, secondId, thirdId, fourthId] = service.state.cup.participants;
   Object.values(service.state.cup.table).forEach((table) => Object.assign(table, { played:9, won:0, drawn:9, lost:0, goalsFor:9, goalsAgainst:9, points:9 }));
   Object.assign(service.state.cup.table[firstId], { points:12, goalsFor:12, goalsAgainst:10 });

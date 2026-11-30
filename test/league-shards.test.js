@@ -119,7 +119,7 @@ test("分片每日重启归档后可以重载且既有归档不会重复写入",
   }
 });
 
-test("杯赛十六强直播轮次在分片存储重载后继续保留", () => {
+test("杯赛瑞士轮直播轮次在分片存储重载后继续保留", () => {
   const directory = mkdtempSync(path.join(process.cwd(), ".tmp-ydl-sharded-cup-live-"));
   const statePath = path.join(directory, "league-state");
   try {
@@ -135,7 +135,7 @@ test("杯赛十六强直播轮次在分片存储重载后继续保留", () => {
 
     assert.equal(reloaded.state.liveCupRound.eventId, eventId);
     assert.equal(reloaded.state.liveCupRound.matches.length, liveMatchCount);
-    assert.equal(reloaded.state.cup.format, "knockout-16-v1");
+    assert.equal(reloaded.state.cup.format, "swiss-16-three-wins-v1");
   } finally {
     rmSync(directory, { recursive:true, force:true });
   }

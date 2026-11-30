@@ -2460,7 +2460,7 @@ function finishContinuousPeriod(match) {
   } else if(f.period===1) {
     match.regulationScore=[...match.score];
     const totals=match.score.map((score,index)=>score+Number(match.aggregateBaseScore?.[index]??0));
-    if(match.regulationOnly!==false||totals[0]!==totals[1]) {finishV2Match(match,{minute:90});return;}
+    if(match.regulationOnly!==false||match.penaltiesOnly||totals[0]!==totals[1]) {finishV2Match(match,{minute:90});return;}
     match.extraTimeStarted=true;match.segment="extraTimeFirstHalf";
     addEvent(match,"extraTimeStart",null,"常规时间及总比分仍然相同，进入加时赛。",{importance:"stage",score:[...match.score]});
   } else if(f.period===2) {

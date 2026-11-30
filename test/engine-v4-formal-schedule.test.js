@@ -1,3 +1,4 @@
+import {startLegacyKnockoutCup} from './helpers/legacy-knockout-cup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -24,7 +25,7 @@ test('a pinned cup job failed by the old report writer resumes and the eight sec
   const now=()=>time,createService=options=>new YellowDogsLeagueService(options);
   const options={statePath:path.join(dir,'league.json'),backupDir:null,now};
   let service=createService(options);
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const getCatalog=()=>({catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS,bondCatalog:S4_BOND_CATALOG});
   const open=()=>openFormalSchedule({service,createService,getCatalog,now,duration:60,rooms:{account:id=>({id})}});
   let host=await open();

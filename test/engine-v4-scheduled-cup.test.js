@@ -1,3 +1,4 @@
+import {startLegacyKnockoutCup} from './helpers/legacy-knockout-cup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {YellowDogsLeagueService,S4_BOND_CATALOG} from '../versus/league-service.js';
@@ -5,9 +6,22 @@ import {REAL_PLAYERS} from '../versus/player-pool.js';
 import {VERSION} from '../versus/v4/world.js';
 import {beginScheduledCupEvent,finishScheduledCupEvent,scheduledCupFixtureBinding,scheduledCupField} from '../versus/v4-host/scheduled-cup.js';
 
+import {resolutionAfterPeriod} from '../versus/v4/competition.js';
+
 const at=1794934800000,createService=options=>new YellowDogsLeagueService(options),pin={engineVersion:VERSION,sourceDigest:'a'.repeat(64)};
-function setup(){const service=createService({statePath:null,backupDir:null,now:()=>at,rng:()=>.5});if(service.state.cup.status==='waiting')service.startCup();return service;}
+function setup(){const service=createService({statePath:null,backupDir:null,now:()=>at,rng:()=>.5});if(service.state.cup.status==='waiting')startLegacyKnockoutCup(service);return service;}
 const options=league=>({league,seasonId:league.season.id,eventId:league.cup.events.find(event=>event.status==='pending')?.id,at,createService,catalog:REAL_PLAYERS,traitCatalog:[],bondCatalog:S4_BOND_CATALOG,duration:60,enginePin:pin});
+
+test('all Swiss fixtures go straight from a tied second half to penalties', () => {
+  const service = createService({statePath:null, backupDir:null, now:()=>at});
+  service.startCup();
+  const started = beginScheduledCupEvent(options(structuredClone(service.state)));
+  for (const task of started.event.tasks) {
+    const input = task.envelope.input;
+    assert.equal(input.competition.resolution,'penalties');
+    assert.deepEqual(resolutionAfterPeriod({input,clock:{period:2},score:[1,1]}),{shootout:true});
+  }
+});
 
 test('cup event preparation is pure, locks the current first leg and rejects overlaps or changed schedules',()=>{
   const service=setup(),league=structuredClone(service.state),before=structuredClone(league),request=options(league),started=beginScheduledCupEvent(request);

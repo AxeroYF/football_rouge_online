@@ -1199,3 +1199,11 @@ html[data-league-theme="light"] .division-migration {
   color: #92400E;
   border: 1px solid #F59E0B;
 }
+
+.cup-swiss-panel {display:none;padding:clamp(12px,2vw,28px);background:var(--panel);border-radius:12px}
+.cup-swiss-panel details {padding:12px 0;border-top:1px solid var(--line)}
+.cup-swiss-panel details p {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#yffm-cup-view-swiss:checked ~ .cup-swiss-panel {display:block}
+#yffm-cup-view-swiss:checked ~ .ko-arena {display:none}
+#yffm-cup-view-swiss:checked ~ .ko-hero .ko-switch-swiss {background:var(--ko-emerald);color:#05130d}
+.ko-bracket-symmetric.ko-eight {min-width:860px;grid-template-columns:1fr 1fr 1.15fr 1fr 1fr}

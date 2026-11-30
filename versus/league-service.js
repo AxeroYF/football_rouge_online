@@ -6,6 +6,7 @@ import {completedRounds,historyDayStart,removeSeasonReplayFiles,removeInlineSeas
 import {retirePastSettlements} from './v4-host/season-settlement-index.js';
 import {assembleClubHistory, historyArchiveKey, summarizeClubSeason} from './club-history.js';
 import {readSettledReview,readSettledReplay,readSettledMetrics} from './v4-host/settled-tactical-review.js';
+import {SWISS_CUP_FORMAT,QUARTER_SEEDS,swissPairs,swissStandings} from "./public/swiss-cup.js";
 import {LEAGUE_FORMAT_VERSION,DIVISIONS,DIVISION_SIZE,LEAGUE_TEAM_COUNT,LEAGUE_ROUNDS,PROMOTION_COUNT,SEASON_FINAL_ENABLED,ROUND_INTERVAL_MS,CUP_OFFSET_MS,compareLeagueTeams,divisionStandings,assignInitialDivisions,buildDivisionRounds,divisionMovement,emptyKnockoutCup} from './league-format.js';
 import {scoutAiOpponent} from './ai-match-tactics.js';
 import {developAiClub,grantAiReward,PRIVATE_MIXED_LEGEND_RATE} from './ai-development.js';
@@ -493,7 +494,7 @@ const MIRROR_MARKETPLACE_PRICES = Object.freeze(new Map([
 ]));
 const IN_POSSESSION_PLANS = new Set(["balanced", "shortPassing", "vertical", "wideOverload", "centralCombination", "longBall"]);
 const OUT_OF_POSSESSION_PLANS = new Set(["balanced", "highPress", "midBlock", "lowBlock", "zonal", "manMark"]);
-const CUP_STAGE_NAMES = Object.freeze({ roundOf16:"十六强赛", quarterfinals:"四分之一决赛", semifinals:"半决赛", final:"决赛" });
+const CUP_STAGE_NAMES = Object.freeze({ swiss:"瑞士轮", roundOf16:"十六强赛", quarterfinals:"四分之一决赛", semifinals:"半决赛", final:"决赛" });
 
 const clone = (value) => structuredClone(unwrapTracked(value));
 
@@ -856,6 +857,13 @@ function nextSlot(now, offsetMs = 0) {
 // Both competitions repeat on the same half-hour clock, including across midnight.
 function nextRollingSlot(now, anchor) {
   return anchor + (Math.floor((now - anchor) / ROUND_INTERVAL_MS) + 1) * ROUND_INTERVAL_MS;
+}
+
+function cupMatchDecision(cup, event) {
+  return {
+    penaltiesOnly: event.stage === "swiss" && cup.format === SWISS_CUP_FORMAT,
+    regulationOnly: event.stage === "league" || (event.leg === 1 && !["swiss", "final"].includes(event.stage)),
+  };
 }
 
 function nextCupSlot(now, leagueFirstRoundAt = null) {
@@ -1559,7 +1567,10 @@ export class YellowDogsLeagueService {
     if (!options.preserveBootSchedule && cup.status === "active" && !this.state.v4LocalCupEvents?.active && !this.state.liveCupRound) {
       const previous = cup.nextRoundAt;
       const anchor = season.firstRoundAt ?? (!season.currentRound ? season.nextRoundAt : null);
-      cup.nextRoundAt = this.nextCupSlot(previous >= scheduleNow ? previous - 1 : scheduleNow, anchor);
+      const after = previous >= scheduleNow ? previous - 1 : scheduleNow;
+      if (cup.format === SWISS_CUP_FORMAT && previous) {
+        cup.nextRoundAt = this.anytimeSchedule ? nextRollingSlot(after, previous) : nextSlot(after, CUP_OFFSET_MS);
+      } else cup.nextRoundAt = this.nextCupSlot(after, anchor);
     }
     this.adoptState(this.state, false);
     if (this.cancelChangedCardListings()) this.save();
@@ -4778,10 +4789,12 @@ export class YellowDogsLeagueService {
 
   cupStandings() {
     const cup = this.state.cup;
-    return cup.participants.map((teamId) => {
+    const rows = cup.participants.map((teamId) => {
       const team = this.state.teams.find((entry) => entry.id === teamId);
       return { id:teamId, name:team?.name ?? "未知球队", seasonFinalStarCount:(team?.seasonFinalChampionStars ?? []).length, ...(cup.table[teamId] ?? { played:0, won:0, drawn:0, lost:0, goalsFor:0, goalsAgainst:0, points:0, seed:TEAM_COUNT, status:"active" }) };
-    }).sort((left, right) => right.points - left.points || (right.goalsFor - right.goalsAgainst) - (left.goalsFor - left.goalsAgainst) || right.goalsFor - left.goalsFor || left.seed - right.seed || left.name.localeCompare(right.name, "zh-CN"))
+    });
+    if (cup.format === SWISS_CUP_FORMAT) return swissStandings(rows,cup.swissRounds);
+    return rows.sort((left, right) => right.points - left.points || (right.goalsFor - right.goalsAgainst) - (left.goalsFor - left.goalsAgainst) || right.goalsFor - left.goalsFor || left.seed - right.seed || left.name.localeCompare(right.name, "zh-CN"))
       .map((entry, index) => ({ ...entry, rank:index + 1 }));
   }
 
@@ -4810,12 +4823,12 @@ export class YellowDogsLeagueService {
     if (this.state.cup.status !== "waiting") throw new Error("杯赛已经开启，请先完成或重置当前杯赛");
     const participants = this.state.teams.map((team) => team.id);
     if (participants.length !== TEAM_COUNT) throw new Error("杯赛需要16支球队");
-    const seedOrder = this.standings();
-    const table = Object.fromEntries(seedOrder.map((entry) => [entry.id, { played:0, won:0, drawn:0, lost:0, goalsFor:0, goalsAgainst:0, points:0, seed:entry.rank, status:"active" }]));
+    const seedOrder = seededShuffle(participants,`${this.state.season.id}:swiss-seeds`);
+    const table = Object.fromEntries(seedOrder.map((id,index) => [id, { played:0, won:0, drawn:0, lost:0, goalsFor:0, goalsAgainst:0, points:0, seed:index+1, status:"active" }]));
     const first = this.state.season.firstRoundAt ?? this.state.season.nextRoundAt;
     const cupClock = this.anytimeSchedule && !this.state.season.currentRound ? Math.max(this.now(), first ?? 0) : this.now();
-    this.state.cup = {...emptyKnockoutCup(),status:"active",stage:"roundOf16",participants,table,nextRoundAt:this.nextCupSlot(cupClock, first),startedAt:this.now()};
-    this.createKnockoutStage("roundOf16", seededShuffle(participants,`${this.state.season.id}:cup-draw`));
+    this.state.cup = {...emptyKnockoutCup(),format:SWISS_CUP_FORMAT,status:"active",stage:"swiss",participants,table,nextRoundAt:this.nextCupSlot(cupClock, first),startedAt:this.now()};
+    this.createRecordSwissRound();
     this.save();
     return this.adminView();
   }
@@ -4842,6 +4855,42 @@ export class YellowDogsLeagueService {
     cup.leagueRounds = rounds;
     rounds.forEach((round) => cup.events.push({ id:`cup-league-${round.number}`, stage:"league", round:round.number, leg:1, status:"pending", fixtureIds:round.fixtures.map((fixture) => fixture.id) }));
     return rounds;
+  }
+
+  createRecordSwissRound() {
+    const cup = this.state.cup;
+    const number = cup.swissRounds.length + 1;
+    const shuffled = seededShuffle(cup.participants, `${this.state.season.id}:swiss-draw:${number}`);
+    const fixtures = swissPairs(cup, this.state.teams, shuffled).map(([homeId, awayId]) => ({
+      id:`cup-swiss-${number}-${homeId}-${awayId}`, homeId, awayId, status:"pending", matchId:null,
+    }));
+    cup.swissRounds.push({number, status:"pending", fixtures});
+    cup.events.push({id:`cup-swiss-${number}`, stage:"swiss", round:number, leg:1, status:"pending", fixtureIds:fixtures.map(f => f.id)});
+  }
+
+  finishRecordSwissRound(event) {
+    const cup = this.state.cup;
+    cup.swissRounds.find(round => round.number === event.round).status = "complete";
+    const standings = this.cupStandings();
+    let nextSeed = 1 + standings.filter(row => row.swissSeed || row.forfeitSeed).length;
+    for (const row of standings) {
+      if (row.swissSeed || row.forfeitSeed || row.won + (row.drawAdvance ?? 0) < 3) continue;
+      // Retain the administrative slot for a walkover if both drawn teams were disqualified.
+      if (row.status === "eliminated") cup.table[row.id].forfeitSeed = nextSeed++;
+      else {
+        cup.table[row.id].swissSeed = nextSeed++;
+        this.grantCupReward(row.id, event, "advance");
+      }
+    }
+    if (event.round < 5) return this.createRecordSwissRound();
+    const seeds = new Map();
+    for (const [id, row] of Object.entries(cup.table)) {
+      const seed = row.swissSeed ?? row.forfeitSeed;
+      if (seed) seeds.set(seed, id);
+    }
+    if (seeds.size !== 8) throw new Error("瑞士轮结束时签位数异常");
+    this.createKnockoutStage("quarterfinals", QUARTER_SEEDS.flatMap(([high, low]) => [seeds.get(low), seeds.get(high)]));
+    cup.stage = "quarterfinals";
   }
 
   createSwissRound() {
@@ -5048,7 +5097,8 @@ export class YellowDogsLeagueService {
     const current = cup.events.find((event) => event.status === "running") ?? cup.events.find((event) => event.status === "pending");
     if (!current) return null;
     let slotsBeforeFinal = null;
-    if (current.stage === "league") {
+    if (current.stage === "swiss" && cup.format === SWISS_CUP_FORMAT) slotsBeforeFinal = 5 - current.round + 5;
+    else if (current.stage === "league") {
       const remainingLeagueEvents = cup.events.filter((event) => event.stage === "league" && ["pending", "running"].includes(event.status)).length;
       slotsBeforeFinal = Math.max(0, remainingLeagueEvents - 1) + 5;
     } else if (current.stage === "roundOf16") slotsBeforeFinal = current.leg === 1 ? 6 : 5;
@@ -6336,7 +6386,7 @@ export class YellowDogsLeagueService {
             competitionMode:"cup",
             legNumber:cupEvent.leg,
             allowSuperStorm:["league", "swiss"].includes(cupEvent.stage),
-            regulationOnly:cupEvent.stage === "league" ? true : cupEvent.stage === "swiss" || cupEvent.stage === "final" ? false : cupEvent.leg === 1,
+            ...cupMatchDecision(this.state.cup, cupEvent),
             aggregateBaseScore:cupEvent.leg === 2 && firstLeg ? [firstLeg.score[1], firstLeg.score[0]] : null,
           },
         });
@@ -9944,7 +9994,7 @@ export class YellowDogsLeagueService {
     this.state.dailyAutomation.initializedDate=localDateKey(new Date(now));
     this.upgradeAiClubs(true);
     this.syncForcedSeedMirrorUploads();
-    for(const team of this.state.teams.filter(t=>t.ownerId))this.pushInbox(team,{id:`division-migration:${this.state.season.id}:${team.id}`,type:'notice',title:'黄超/黄冠双级联赛已启用',summary:`你的球队进入${team.division === 'B' ? '黄冠联赛' : '黄超联赛'}。`,body:'首次分级真人球队优先进入黄超联赛，其余按旧积分排名分配。每级8队、双循环14轮，赛季结束后两升两降；16队共同参加淘汰制黄狗冠军杯。旧赛事已归档，未开赛预测本金已退回。',payload:{division:team.division}});
+    for(const team of this.state.teams.filter(t=>t.ownerId))this.pushInbox(team,{id:`division-migration:${this.state.season.id}:${team.id}`,type:'notice',title:'黄超/黄冠双级联赛已启用',summary:`你的球队进入${team.division === 'B' ? '黄冠联赛' : '黄超联赛'}。`,body:'首次分级真人球队优先进入黄超联赛，其余按旧积分排名分配。每级8队、双循环14轮，赛季结束后两升两降；16队共同参加黄狗冠军杯。旧赛事已归档，未开赛预测本金已退回。',payload:{division:team.division}});
     this.save();
     return true;
   }
@@ -10149,7 +10199,7 @@ export class YellowDogsLeagueService {
       const tacticalPlans = team.aiClub && !team.ownerId ? clone(team.tacticalPlans) : tacticalPlansWithInheritedDuties(unwrapTracked(team.tacticalPlans), selections[index].rotations);
       return { name:team.name, ...(sanctioned[index] ? {staffForfeit:true} : {}), headCoach:teamHeadCoach(team, this.state), players:[...starters, ...substitutes], positions:positions[index], positionPresets:positionPresets[index], formationLinePresets:formationLinePresets[index], tactic:tacticalPlans.opening?.tactic ?? team.tactic, style:tacticalPlans.opening?.style ?? team.style, tacticalPlans, bondCatalog:S4_BOND_CATALOG, attackFocus:team.attackFocus, defenseFocus:team.defenseFocus, captainId:starters.some((player) => player.id === team.captainId) ? team.captainId : null, captainStyle:normalizeCaptainStyle(team.captainStyle), preserveFitness:true };
     });
-    const matchOptions = { now:startedAt, seed:options.seed ?? this.fixtureSeed(fixture, roundNumber), weather:conditions.weather.key, referee:conditions.referee.key, regulationOnly:options.regulationOnly ?? true, competitionMode, legNumber:options.legNumber ?? 1, allowSuperStorm:options.allowSuperStorm, aggregateBaseScore:options.aggregateBaseScore ?? null, recordEvents:options.recordEvents ?? this.recordMatchEvents !== false, matchEngine, parameters:["v2", "v3"].includes(matchEngine) ? parametersForEngine(matchEngine) : undefined, engineProfile:engineProfile(parametersForEngine(matchEngine)), dotReplayEnabled:false };
+    const matchOptions = { now:startedAt, seed:options.seed ?? this.fixtureSeed(fixture, roundNumber), weather:conditions.weather.key, referee:conditions.referee.key, penaltiesOnly:options.penaltiesOnly, regulationOnly:options.regulationOnly ?? true, competitionMode, legNumber:options.legNumber ?? 1, allowSuperStorm:options.allowSuperStorm, aggregateBaseScore:options.aggregateBaseScore ?? null, recordEvents:options.recordEvents ?? this.recordMatchEvents !== false, matchEngine, parameters:["v2", "v3"].includes(matchEngine) ? parametersForEngine(matchEngine) : undefined, engineProfile:engineProfile(parametersForEngine(matchEngine)), dotReplayEnabled:false };
     return { home, away, seats:unwrapTracked(seats), matchOptions, selections, competitionMode };
   }
 
@@ -11900,6 +11950,7 @@ export class YellowDogsLeagueService {
         else if (fixture.winnerId || record.doubleForfeit) table.lost += 1;
         else { table.drawn += 1; table.points += 1; }
         if (event.stage === "swiss") {
+          if (cup.format===SWISS_CUP_FORMAT && !fixture.winnerId && record.doubleForfeit && index===0) table.drawAdvance=(table.drawAdvance??0)+1;
           if (table.won >= 3) table.status = "qualified";
           if (table.lost >= 3) table.status = "eliminated";
         }
@@ -11924,7 +11975,8 @@ export class YellowDogsLeagueService {
     const cup = this.state.cup;
     const ties = [];
     for (let index = 0; index < teamIds.length; index += 2) {
-      const first = teamIds[index]; const second = teamIds[index + 1];
+      let first = teamIds[index], second = teamIds[index + 1];
+      if (cup.format===SWISS_CUP_FORMAT && stage!=="final" && cup.table[first].swissSeed < cup.table[second].swissSeed) [first,second]=[second,first];
       const id = `cup-${stage}-${index / 2 + 1}`;
       const legs = [
         { id:`${id}-leg1`, number:1, homeId:first, awayId:second, status:"pending", matchId:null, score:null },
@@ -11939,6 +11991,7 @@ export class YellowDogsLeagueService {
 
   completeCupEvent(event) {
     if (event.transitionedAt) return;
+    if (this.state.cup.format===SWISS_CUP_FORMAT && this.cupEventFixtures(event).some(f=>f.status!=="complete")) return;
     const alreadySettled = event.status === "complete";
     const cup = this.state.cup;
     if (event.stage === "final") cup.finalStartedAt ??= this.cupFinalStartedAt();
@@ -11959,6 +12012,8 @@ export class YellowDogsLeagueService {
         this.createKnockoutStage("quarterfinals", [ids[0], ids[7], ids[3], ids[4], ids[2], ids[5], ids[1], ids[6]]);
         cup.stage = "quarterfinals";
       }
+    } else if (event.stage === "swiss" && cup.format === SWISS_CUP_FORMAT) {
+      this.finishRecordSwissRound(event);
     } else if (event.stage === "swiss") {
       const round = cup.swissRounds.find((entry) => entry.number === event.round); round.status = "complete";
       const standings = this.normalizeSwissField(round);
@@ -12016,7 +12071,11 @@ export class YellowDogsLeagueService {
       cup.nextRoundAt = null;
     } else {
       if (this.state.season.status === "active" && Number(this.state.season.nextRoundAt) <= this.now()) this.state.season.nextRoundAt = this.nextLeagueSlot(this.now());
-      cup.nextRoundAt = this.nextCupSlot(this.now(), this.state.season.nextRoundAt);
+      if (cup.format === SWISS_CUP_FORMAT) {
+        const kickoff = cup.nextRoundAt ?? this.now();
+        const after = Math.max(this.now(), kickoff);
+        cup.nextRoundAt = this.anytimeSchedule ? nextRollingSlot(after, kickoff) : nextSlot(after, CUP_OFFSET_MS);
+      } else cup.nextRoundAt = this.nextCupSlot(this.now(), this.state.season.nextRoundAt);
     }
     // Refresh the next fixture and availability after the whole event has advanced.
     for (const fixture of this.cupEventFixtures(event)) {
@@ -12044,7 +12103,7 @@ export class YellowDogsLeagueService {
       const tie = ["league", "swiss"].includes(event.stage) ? null : cup.knockout[event.stage].find((entry) => entry.legs.includes(fixture));
       const firstLeg = tie?.legs[0];
       const aggregateBaseScore = event.leg === 2 && firstLeg ? [firstLeg.score[1], firstLeg.score[0]] : null;
-      const created = measureRuntimeSync("league.cup.createFixtureMatch", () => this.createFixtureMatch(fixture, event.round, startedAt, { seed:`${this.state.season.id}:${event.id}:${fixture.id}`, competitionMode:"cup", legNumber:event.leg, allowSuperStorm:["league", "swiss"].includes(event.stage), regulationOnly:event.stage === "league" ? true : event.stage === "swiss" || event.stage === "final" ? false : event.leg === 1, aggregateBaseScore }));
+      const created = measureRuntimeSync("league.cup.createFixtureMatch", () => this.createFixtureMatch(fixture, event.round, startedAt, { seed:`${this.state.season.id}:${event.id}:${fixture.id}`, competitionMode:"cup", legNumber:event.leg, allowSuperStorm:["league", "swiss"].includes(event.stage), ...cupMatchDecision(this.state.cup, event), aggregateBaseScore }));
       if (created.home.ownerId || created.away.ownerId) liveMatches.push({ code:`YDL-CUP-${this.state.season.name}-${event.stage}-${event.leg}-M${index + 1}`, round:event.round, fixtureId:fixture.id, match:created.match, spectators:{} });
       else {
         measureRuntimeSync("league.cup.settleAutomatedMatch", () => settleAutomatedMatch(created.match, created.startedAt));
@@ -12076,7 +12135,7 @@ export class YellowDogsLeagueService {
         competitionMode:"cup",
         legNumber:event.leg,
         allowSuperStorm:["league", "swiss"].includes(event.stage),
-        regulationOnly:event.stage === "league" ? true : event.stage === "swiss" || event.stage === "final" ? false : event.leg === 1,
+        ...cupMatchDecision(this.state.cup, event),
         aggregateBaseScore,
       });
       settleAutomatedMatch(created.match, created.startedAt);
@@ -12328,7 +12387,8 @@ export class YellowDogsLeagueService {
   grantCupReward(teamId, event, kind) {
     this.ensureDisciplineState();
     const team = this.state.teams.find((entry) => entry.id === teamId);
-    const advanceReward = kind === "advance" && CUP_ADVANCE_REWARDS[event.stage];
+    const advanceStage = event.stage === "swiss" && this.state.cup.format === SWISS_CUP_FORMAT ? "roundOf16" : event.stage;
+    const advanceReward = kind === "advance" && CUP_ADVANCE_REWARDS[advanceStage];
     const finalPackType = event.stage === "final" ? FINAL_PLACEMENT_REWARD_PACK_TYPES[kind] ?? null : null;
     if (!advanceReward && !finalPackType) return null;
     if (!team?.ownerId) return grantAiReward(team,this.state.season.id,event.id+':'+kind,finalPackType??advanceReward.packType,finalPackType?1:advanceReward.quantity);
@@ -13813,7 +13873,7 @@ export class YellowDogsLeagueService {
         matchId:match.id,
         round:match.round ?? match.cupRound,
         competition:match.competition ?? "league",
-        label:match.competition === "cup" ? `${CUP_STAGE_NAMES[match.cupStage] ?? "杯赛"}${match.cupStage === "final" ? "" : ` · 第${match.legNumber ?? 1}回合`}` : match.competition === "friendly" ? "友谊赛" : `第${match.round}轮`,
+        label:match.cupStage === "swiss" ? `瑞士轮 · 第${match.cupRound}轮` : match.competition === "cup" ? `${CUP_STAGE_NAMES[match.cupStage] ?? "杯赛"}${match.cupStage === "final" ? "" : ` · 第${match.legNumber ?? 1}回合`}` : match.competition === "friendly" ? "友谊赛" : `第${match.round}轮`,
         opponentName:index === 0 ? match.awayName : match.homeName,
         venue:index === 0 ? "home" : "away",
         scoreFor:own,

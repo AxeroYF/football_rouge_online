@@ -14,7 +14,7 @@ import {inboxStructuredMarkup,inboxPlainBodyMarkup,inboxContext,inboxActionsMark
 import {computeLoanFeeBounds} from "./loan-market-rules.js";
 import {INBOX_CATEGORIES as LEAGUE_INBOX_CATEGORIES,INBOX_TYPE_META as LEAGUE_INBOX_TYPE_META,INBOX_ACTION_LABELS,inboxActionAt,inboxCategory,inboxMatchesCategory} from './inbox-rules.js';
 import {createInboxReadSync} from './inbox-read-sync.js';
-import {knockoutCupMarkup} from './division-ui.js';
+import {knockoutCupMarkup} from './division-ui.js?v=d0d28ef9ec7c';
 import {requestDirectPackBatch} from './direct-pack-batch.js';
 import {AI_CLUBS} from './ai-club-config.js';
 import {resolvePositionPresetLinks,samePositionMap,sameFormationLines} from './position-preset-links.js';
@@ -3735,9 +3735,9 @@ function openPredictionMarket(marketId) {
   });
 }
 
-let leagueCupView = 'tree';
+let leagueCupView = null;
 app.addEventListener('change', event => {
-  if (event.target.matches('.ko-view-radio')) leagueCupView = event.target.id === 'yffm-cup-view-tree' ? 'tree' : 'rounds';
+  if (event.target.matches('.ko-view-radio')) leagueCupView = event.target.id.replace('yffm-cup-view-','');
 });
 function leagueCupOverviewMarkup() {
   return knockoutCupMarkup(league,escapeHtml,competitionTeamNameMarkup,scheduleTimeText,leagueCupView);
