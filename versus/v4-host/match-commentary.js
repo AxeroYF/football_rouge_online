@@ -247,7 +247,10 @@ export function createMatchCommentary(saved) {
       const area = depth == null ? '' : depth >= 70 ? '进攻三区' : depth < 35 ? '后场' : '中场';
       const lane = Number.isFinite(y) ? (y < 18 || y > 50 ? '边路' : '中路') : '';
       const actor = e.actor && !['pass','carry'].includes(e.type) ? findPlayer(teams, side, e.actor) : null;
-      const actorName = actor?.name ?? team;
+      const keeperAction = ['save','parry','keeperSpill'].includes(e.type);
+      const actorName = keeperAction && actor?.spiritForm
+        ? `${actor.name}（请神：${actor.spiritForm.name} +4）`
+        : actor?.name ?? team;
 
       if (Array.isArray(e.score) && e.score.length===2) state.lastScore=e.score;
 

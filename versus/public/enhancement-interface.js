@@ -38,6 +38,7 @@ export function modernEnhancementMarkup(classicMarkup, {result, pendingTrait, hi
       <footer class="fusion-stage-footer"><span>${status}</span><button type="button" data-fusion-skip>跳过动画</button><span class="fusion-processing" role="status">正在合成…</span></footer>
     </section>
     <aside class="fusion-drawer" data-fusion-drawer>
+      <button type="button" class="fusion-drawer-pin" data-fusion-drawer-pin aria-pressed="false">固定仓库</button>
       <button type="button" class="fusion-drawer-handle" data-fusion-drawer-toggle aria-expanded="false" aria-controls="fusion-warehouse-content"><i aria-hidden="true">⌃</i><b>球员卡仓库</b></button>
       <div class="fusion-drawer-content" id="fusion-warehouse-content" inert>${html('.enhancement-warehouse')}</div>
     </aside>
@@ -48,7 +49,7 @@ export function modernEnhancementMarkup(classicMarkup, {result, pendingTrait, hi
 // a card does not collapse the drawer. The hidden content is not keyboard-focusable.
 export function createFusionWarehouseController(env = globalThis) {
   let root = null, drawer = null, open = false, hovering = false, dragging = false, timer = null;
-  let openedByHover = false;
+  let openedByHover = false, pinned = false;
   const doc = env.document;
   function clear() { if (timer !== null) env.clearTimeout(timer); timer = null; }
   function sync() {
@@ -56,6 +57,11 @@ export function createFusionWarehouseController(env = globalThis) {
     root.classList.toggle('fusion-warehouse-open', open);
     const button = root.querySelector('[data-fusion-drawer-toggle]');
     button?.setAttribute('aria-expanded', String(open));
+    const pin = root.querySelector('[data-fusion-drawer-pin]');
+    if (pin) {
+      pin.setAttribute('aria-pressed', String(pinned));
+      pin.textContent = pinned ? '取消固定' : '固定仓库';
+    }
     const content = root.querySelector('.fusion-drawer-content');
     if (content) content.inert = !open;
   }
@@ -68,6 +74,7 @@ export function createFusionWarehouseController(env = globalThis) {
   }
   function scheduleClose() {
     clear();
+    if (pinned) return;
     timer = env.setTimeout(() => { timer = null; if (!hovering && !dragging && !focusNeedsDrawer()) close(); }, 180);
   }
   const canHover = () => env.matchMedia?.('(min-width: 1051px) and (hover: hover) and (pointer: fine)')?.matches ?? true;
@@ -87,8 +94,12 @@ export function createFusionWarehouseController(env = globalThis) {
     if (event.relatedTarget && !drawer.contains(event.relatedTarget) && !hovering && !dragging) scheduleClose();
   }
   function click(event) {
-    if (event.target.closest('[data-fusion-drawer-toggle]')) {
+    if (event.target.closest('[data-fusion-drawer-pin]')) {
+      pinned = !pinned;
+      setOpen(true);
+    } else if (event.target.closest('[data-fusion-drawer-toggle]')) {
       // A mouse click can arrive immediately after the same pointer opened the drawer.
+      pinned = false;
       setOpen(!open || (event.detail > 0 && openedByHover));
     }
     else if (event.target.closest('[data-fusion-open-warehouse]')) {
@@ -98,7 +109,7 @@ export function createFusionWarehouseController(env = globalThis) {
   }
   function keydown(event) {
     if (event.key === 'Escape' && open) {
-      event.preventDefault(); close(); root.querySelector('[data-fusion-drawer-toggle]')?.focus({preventScroll:true});
+      event.preventDefault(); pinned = false; close(); root.querySelector('[data-fusion-drawer-toggle]')?.focus({preventScroll:true});
     } else if (event.key === 'ArrowUp' && event.target.matches('[data-fusion-drawer-toggle]')) {
       event.preventDefault(); setOpen(true); root.querySelector('.enhancement-tools input')?.focus({preventScroll:true});
     }
@@ -130,6 +141,8 @@ export function createFusionWarehouseController(env = globalThis) {
         if (root) env.addEventListener?.('resize', resize);
       }
       if (root?.classList.contains('phase-scanning')) open = false;
+      else if (!root) pinned = false;
+      else if (pinned) open = true;
       sync(); resize();
     },
     close,

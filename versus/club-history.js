@@ -86,10 +86,14 @@ export function summarizeClubSeason(source, standings, onlyOwner = null, replayU
 export function assembleClubHistory(team, snapshots, replayCutoff, currentBadges) {
   const seasons = new Map(), matches = new Map(), players = new Map(), opponents = new Map();
   const roster = new Set(team.rosterIds);
-  for (const {clubs, available} of snapshots) {
+  // Number the world's seasons before filtering for a club that may have joined later.
+  const seasonNumbers = new Map();
+  for (const {seasonId, clubs, available} of snapshots) {
+    if (!seasonNumbers.has(seasonId)) seasonNumbers.set(seasonId, seasonNumbers.size + 1);
     const club = clubs?.[team.ownerId];
     if (!club || club.teamId !== team.id) continue;
-    seasons.set(club.season.id,club.season);
+    const label = 'S' + seasonNumbers.get(seasonId);
+    seasons.set(club.season.id,{...club.season, name:label, shortName:label});
     for (const p of club.players) players.set(p.id,{...p,roleLabel:p.role,status:roster.has(p.id)?'active':'departed'});
     for (const row of club.matches) {
       if (row.playedAt && row.playedAt < (team.clubHistorySince ?? team.joinedAt)) continue;

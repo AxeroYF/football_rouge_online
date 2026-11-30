@@ -21,7 +21,7 @@ import {normalizeFitnessThreshold,belowFitnessThreshold} from './fitness-rules.j
 import {COMPETITION_LABELS,assignedLineupScheme,competitionAvailability,lineupPreviewCompetition,nextMatchLineupScheme} from './lineup-competition.js';
 import {aiClubBoardsMarkup,bindAiClubBoards} from './ai-club-ui.js';
 import { createUiMotion } from './ui-motion.js';
-import { modernEnhancementMarkup, createEnhancementPresentation, createFusionWarehouseController, matchesEnhancementMaterial } from './enhancement-interface.js';
+import { modernEnhancementMarkup, createEnhancementPresentation, createFusionWarehouseController, matchesEnhancementMaterial } from './enhancement-interface.js?v=b73c9f93b94d';
 import { createInteractionFeedback, leagueActionNotice } from './interaction-feedback.js';
 import {batchDraftMarkup,draftPreferencesMarkup,createBatchRevealController} from "./team-draft-ui.js";
 import {TEAM_DRAFT_FORMATIONS,TEAM_DRAFT_STYLES,X_PLAYER_FEATURE_ENABLED} from "./team-draft-config.js";
@@ -30,7 +30,7 @@ let batchDraftAnimate = false;
 const batchRevealController = createBatchRevealController();
 import {matchTacticalReviewMarkup,resolveReviewEvidence} from "./match-tactical-review.js";
 import {tacticalExecutionReviewMarkup} from "./tactical-execution-review.js";
-import { playerPreviewValues } from "./player-preview.js";
+import { playerPreviewValues } from "./player-preview.js?v=d32db8c67d26";
 import { createPackOpeningEffects } from "./pack-opening.js";
 import { createGameSettings, gameSettingsMarkup } from "./game-settings.js";
 import { applyTacticsCardDisplay } from "./tactics-card-display.js";
@@ -3349,8 +3349,8 @@ function refreshLeagueOverviewPlayerSearch() {
   panel.classList.toggle("has-comparison", leagueOverviewPlayerComparison.length > 0);
 }
 
-function overviewPlayerPreviewValues(player, upgradeLevel = 0, bondPercent = 0) {
-  return playerPreviewValues(player, upgradeLevel, bondPercent, { abilityBonuses:league.enhancement?.abilityBonuses, unlocked:offlineAttributeSettings.unlocked });
+function overviewPlayerPreviewValues(player, upgradeLevel = 0, bondPercent = 0, baseOverall = player.overall) {
+  return playerPreviewValues(player, upgradeLevel, bondPercent, { abilityBonuses:league.enhancement?.abilityBonuses, unlocked:offlineAttributeSettings.unlocked, baseOverall });
 }
 
 function addLeagueOverviewPlayerComparison(playerId) {
@@ -3439,12 +3439,12 @@ function overviewPlayerOwnershipMarkup(player, card = null) {
   if (!card) return `<div class="overview-player-ownership">${ownership}<section><small>持卡玩家 · ${player.cardCount ?? 0} 张</small><div>${player.holders?.length ? player.holders.map(leaguePlayerHolderMarkup).join("") : "<em>当前没有玩家持卡</em>"}</div></section></div>`;
   const traits = (card.traits ?? []).filter((trait) => trait?.name);
   const referenceValue = Number(card.referenceValue ?? player.referencePrice ?? 0);
-  return `<div class="overview-player-ownership is-card-asset">${ownership}<section class="overview-player-card-asset"><small>当前球员卡</small><div><span><b>${card.upgradeLevel ? `强化 +${card.upgradeLevel}` : "未强化"}</b><small>有效能力 ${card.effectiveOverall ?? player.overall} · 基础 ${card.baseOverall ?? player.overall}</small></span><span><b>参考价值</b><small>${referenceValue.toLocaleString("zh-CN")} 金币</small></span><span><b>获得方式</b><small>${escapeHtml(card.acquisitionSource ?? "未知")}</small></span><span class="wide"><b>强化特性</b><small>${traits.length ? traits.map((trait) => `${escapeHtml(trait.name)}${trait.summary ? `：${escapeHtml(trait.summary)}` : ""}`).join(" · ") : "暂无强化特性"}</small></span></div></section></div>`;
+  return `<div class="overview-player-ownership is-card-asset">${ownership}<section class="overview-player-card-asset"><small>当前球员卡</small><div><span><b>${card.upgradeLevel ? `强化 +${card.upgradeLevel}` : "未强化"}</b><small>有效能力 ${card.effectiveOverall ?? player.overall} · 基础 ${card.baseOverall ?? player.overall}</small></span><span><b>参考价值</b><small>${referenceValue.toLocaleString("zh-CN")} 金币</small></span>${card.acquisitionSource ? `<span><b>获得方式</b><small>${escapeHtml(card.acquisitionSource)}</small></span>` : ""}<span class="wide"><b>强化特性</b><small>${traits.length ? traits.map((trait) => `${escapeHtml(trait.name)}${trait.summary ? `：${escapeHtml(trait.summary)}` : ""}`).join(" · ") : "暂无强化特性"}</small></span></div></section></div>`;
 }
 
 function overviewPlayerDetailMarkup(player, { upgradeLevel = 0, bondPercent = 0, card = null } = {}) {
   const cardMode = Boolean(card);
-  const preview = overviewPlayerPreviewValues(player, cardMode ? card.upgradeLevel : upgradeLevel, cardMode ? 0 : bondPercent);
+  const preview = overviewPlayerPreviewValues(player, cardMode ? card.upgradeLevel : upgradeLevel, cardMode ? 0 : bondPercent, card?.baseOverall ?? player.overall);
   if (cardMode && Number.isFinite(Number(card.effectiveOverall))) preview.overall = Number(card.effectiveOverall);
   const coreGroup = player.role === "GK" ? "GK" : ["CB", "LB", "RB", "LWB", "RWB"].includes(player.role) ? "DEF" : ["ST", "LW", "RW"].includes(player.role) ? "ATT" : "MID";
   const coreAttributes = new Set(LEAGUE_ROLE_CORE_ATTRIBUTES[coreGroup] ?? []);
@@ -3468,13 +3468,14 @@ function overviewPlayerPreviewMarkup(player, upgradeLevel = 0, bondPercent = 0) 
   return overviewPlayerDetailMarkup(player, { upgradeLevel, bondPercent });
 }
 
-function openPlayerProfilePreview(playerId, { directory = false, upgradeLevel = 0, bondPercent = 0 } = {}) {
+function openPlayerProfilePreview(playerId, { directory = false, upgradeLevel = 0, bondPercent = 0, rankedCard = null } = {}) {
   const player = (league.playerDirectory?.players ?? []).find((entry) => entry.id === playerId);
   if (!player) return showToast("找不到该球员资料");
-  const heading = directory
+  const heading = rankedCard ? ["强化排行榜", rankedCard.ownerName + " · " + rankedCard.teamName] : directory
     ? ["PLAYER PROFILE · GLOBAL DIRECTORY", "球员资料、全服所有权与可调能力预览"]
     : ["PLAYER PROFILE", "默认球员资料与全服所有权信息"];
-  const overlay = openLeagueDialog(`<header><div><small>${heading[0]}</small><h2>${escapeHtml(player.name)}</h2><p>${heading[1]}</p></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div data-overview-player-preview>${overviewPlayerPreviewMarkup(player, upgradeLevel, bondPercent)}</div>`, "overview-player-dialog");
+  const preview = rankedCard ? overviewPlayerDetailMarkup(player, {card:rankedS4Card(rankedCard)}) : overviewPlayerPreviewMarkup(player, upgradeLevel, bondPercent);
+  const overlay = openLeagueDialog(`<header><div><small>${heading[0]}</small><h2>${escapeHtml(player.name)}</h2><p>${escapeHtml(heading[1])}</p></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div data-overview-player-preview>${preview}</div>`, "overview-player-dialog");
   overlay.classList.add("overview-player-dialog-overlay");
   overlay.querySelector(".league-dialog").dataset.overviewPlayerId = player.id;
   overlay.addEventListener("change", (event) => {
@@ -3489,8 +3490,9 @@ function openOverviewPlayerDetail(playerId) {
   openPlayerProfilePreview(playerId);
 }
 
-function openPlayerDirectoryDetail(playerId, upgradeLevel = 0) {
-  openPlayerProfilePreview(playerId, { directory:true, upgradeLevel });
+function openPlayerDirectoryDetail(playerId, upgradeLevel = 0, cardId) {
+  const rankedCard = cardId && league.playerDirectory?.enhancementRanking.find(entry => entry.cardId === cardId);
+  openPlayerProfilePreview(playerId, { directory:true, upgradeLevel, rankedCard });
 }
 
 function refreshOverviewPlayerPreview(control) {
@@ -6103,6 +6105,10 @@ function playerDirectoryViewToggle(view, attribute) {
   return `<div class="player-directory-view-toggle" aria-label="展示方式"><button type="button" class="${view === "list" ? "active" : ""}" ${attribute}="list">列表</button><button type="button" class="${view === "cards" ? "active" : ""}" ${attribute}="cards">卡片</button></div>`;
 }
 
+function rankedS4Card(entry) {
+  return {...entry, id:entry.cardId};
+}
+
 function playerDirectoryCard(player, upgradeLevel = 0, traits = []) {
   const level = Math.max(0, Math.min(8, Number(upgradeLevel ?? 0)));
   const bonus = [0, 1, 2, 3, 5, 7, 9, 11, 13][level];
@@ -6148,9 +6154,9 @@ function leagueEnhancementRankingMarkup() {
       || leagueEnhancementRankingLevel === "MAX" && level >= 8;
     return matchesSearch && matchesPosition && matchesGrade && matchesLevel;
   });
-  const rows = ranking.length ? ranking.map((entry) => `<tr><td><strong>${entry.rank}</strong></td><td><div class="enhancement-ranking-player"><i class="grade-${String(entry.player.grade).toLowerCase()}">${escapeHtml(entry.player.grade)}</i><span><b>${escapeHtml(entry.player.name)}</b><small>${escapeHtml(entry.player.club)} · ${escapeHtml(entry.player.nationality)}</small></span></div></td><td>${escapeHtml(ROLE_LABELS[entry.player.role] ?? entry.player.role)}</td><td>${entry.player.overall}</td><td><strong class="enhancement-ranking-level level-${Math.min(8, entry.upgradeLevel)}">+${entry.upgradeLevel}</strong></td><td><b>${escapeHtml(entry.ownerName)}</b><small class="ranking-team-name">${escapeHtml(entry.teamName)}</small></td></tr>`).join("") : `<tr><td colspan="6" class="league-empty">当前筛选条件下没有球员卡。</td></tr>`;
-  const cards = ranking.length ? ranking.map((entry) => `<article class="enhancement-ranking-card-item" data-player-directory-detail="${escapeHtml(entry.player.id)}" data-player-directory-upgrade="${entry.upgradeLevel}" tabindex="0" role="button"><strong class="enhancement-ranking-card-rank">#${entry.rank}</strong>${s4PlayerCardMarkup(entry.player, { card:playerDirectoryCard(entry.player, entry.upgradeLevel, entry.traits), compact:true })}<div><b>${escapeHtml(entry.ownerName)}</b><small>${escapeHtml(entry.teamName)}</small></div></article>`).join("") : `<p class="player-directory-empty">当前筛选条件下没有球员卡。</p>`;
-  const rankingMarkup = leagueEnhancementRankingView === "cards" ? `<div class="enhancement-ranking-card-grid">${cards}</div>` : `<div class="enhancement-ranking-table"><table><thead><tr><th>排名</th><th>球员</th><th>位置</th><th>默认能力</th><th>强化</th><th>持有玩家</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const rows = ranking.length ? ranking.map((entry) => `<tr><td><strong>${entry.rank}</strong></td><td><div class="enhancement-ranking-player"><i class="grade-${String(entry.player.grade).toLowerCase()}">${escapeHtml(entry.player.grade)}</i><span><b>${escapeHtml(entry.player.name)}</b><small>${escapeHtml(entry.player.club)} · ${escapeHtml(entry.player.nationality)}</small></span></div></td><td>${escapeHtml(ROLE_LABELS[entry.player.role] ?? entry.player.role)}</td><td>${entry.player.overall}</td><td title="耐受伤、体能、成长、忠诚">${escapeHtml(entry.specialAttributesCode || "无")}</td><td><strong class="enhancement-ranking-level level-${Math.min(8, entry.upgradeLevel)}">+${entry.upgradeLevel}</strong></td><td><b>${escapeHtml(entry.ownerName)}</b><small class="ranking-team-name">${escapeHtml(entry.teamName)}</small></td></tr>`).join("") : `<tr><td colspan="7" class="league-empty">当前筛选条件下没有球员卡。</td></tr>`;
+  const cards = ranking.length ? ranking.map((entry) => `<article class="enhancement-ranking-card-item" data-ranking-card-id="${escapeHtml(entry.cardId)}" data-player-directory-detail="${escapeHtml(entry.player.id)}" data-player-directory-upgrade="${entry.upgradeLevel}" tabindex="0" role="button"><strong class="enhancement-ranking-card-rank">#${entry.rank}</strong>${s4PlayerCardMarkup(entry.player, { card:rankedS4Card(entry), compact:true })}<div><b>${escapeHtml(entry.ownerName)}</b><small>${escapeHtml(entry.teamName)}</small></div></article>`).join("") : `<p class="player-directory-empty">当前筛选条件下没有球员卡。</p>`;
+  const rankingMarkup = leagueEnhancementRankingView === "cards" ? `<div class="enhancement-ranking-card-grid">${cards}</div>` : `<div class="enhancement-ranking-table"><table><thead><tr><th>排名</th><th>球员</th><th>位置</th><th>默认能力</th><th>四项属性</th><th>强化</th><th>持有玩家</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   return `<section class="player-info-shell enhancement-ranking-page"><header><button type="button" class="button secondary" data-player-info-section="back">返回球员信息</button><div><small>S4 ENHANCEMENT RANKING</small><h2>强化排行榜</h2></div><b>${ranking.length} 张卡</b></header><div class="enhancement-ranking-filters"><input type="search" value="${escapeHtml(leagueEnhancementRankingSearch)}" placeholder="搜索球员、持有玩家或球队" data-enhancement-ranking-search><select data-enhancement-ranking-position><option value="ALL" ${leagueEnhancementRankingPosition === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${leagueEnhancementRankingPosition === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${leagueEnhancementRankingPosition === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${leagueEnhancementRankingPosition === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${leagueEnhancementRankingPosition === "GK" ? "selected" : ""}>门将</option></select><select data-enhancement-ranking-grade><option value="ALL" ${leagueEnhancementRankingGrade === "ALL" ? "selected" : ""}>全部评级</option>${["X", "S", "A", "B", "C"].map((grade) => `<option value="${grade}" ${leagueEnhancementRankingGrade === grade ? "selected" : ""}>${grade}级</option>`).join("")}</select><select data-enhancement-ranking-level><option value="ALL" ${leagueEnhancementRankingLevel === "ALL" ? "selected" : ""}>全部等级</option><option value="ENHANCED" ${leagueEnhancementRankingLevel === "ENHANCED" ? "selected" : ""}>+1以上</option><option value="HIGH" ${leagueEnhancementRankingLevel === "HIGH" ? "selected" : ""}>+5以上</option><option value="MAX" ${leagueEnhancementRankingLevel === "MAX" ? "selected" : ""}>仅+8</option></select>${playerDirectoryViewToggle(leagueEnhancementRankingView, "data-enhancement-ranking-view")}</div>${rankingMarkup}</section>`;
 }
 
@@ -6165,8 +6171,8 @@ function leaguePlayerInfoMarkup() {
     `<button type="button" data-directory-role="${role}" aria-label="搜索${ROLE_LABELS[role]}">${role}</button>`
   ).join("")}</dd></div>`).join("");
   const ranking = league.playerDirectory?.enhancementRanking ?? [];
-  const leaders = ranking.slice(0,5).map((entry, index) => `<li><button type="button" data-player-directory-detail="${escapeHtml(entry.player.id)}" data-player-directory-upgrade="${Number(entry.upgradeLevel)}">
-    <span class="directory-place">${index+1}</span><span class="directory-ranked-player"><b>${escapeHtml(entry.player.name)}</b><small>${escapeHtml(entry.teamName)}</small></span><strong>+${Number(entry.upgradeLevel)}</strong></button></li>`).join("");
+  const leaders = ranking.slice(0,5).map((entry, index) => `<li><button type="button" data-ranking-card-id="${escapeHtml(entry.cardId)}" data-player-directory-detail="${escapeHtml(entry.player.id)}" data-player-directory-upgrade="${Number(entry.upgradeLevel)}">
+    <span class="directory-place">${index+1}</span><span class="directory-ranked-player"><b>${escapeHtml(entry.player.name)}</b><small>${escapeHtml(entry.teamName)} · 四项属性 ${escapeHtml(entry.specialAttributesCode || "无")}</small></span><strong>+${Number(entry.upgradeLevel)}</strong></button></li>`).join("");
   return `<section class="directory-home"><h1>球员信息</h1><div class="directory-columns">
     <section class="directory-panel"><h2>球员搜索</h2><form data-player-directory-search>
       <input type="search" aria-label="球员搜索" data-player-directory-search-input value="${escapeHtml(leaguePlayerSearchDraft)}" placeholder="输入球员、俱乐部、国家队或位置"><button type="submit" class="button primary">搜索</button></form>
@@ -6210,7 +6216,7 @@ function marketListingCard(item) {
     ? item.retainedUpgradeLevel == null
       ? "所有权 · 不保留基础卡"
       : `所有权 · 卖家留${item.retainedCardCount ?? 0}张+${item.retainedUpgradeLevel}`
-    : `${item.player.pool === "LEGEND" ? "传奇单卡" : "强化单卡"}${item.includesOwnership ? " · 附带所有权" : ""}`;
+    : item.player.legendary ? "传奇单卡" : "强化单卡";
   const actionBtn = item.sellerId === account.profile.id
     ? `<button type="button" class="button secondary" data-market-cancel="${item.id}">撤回挂牌</button>`
     : `<button type="button" class="button primary" data-market-buy="${item.id}">立即购买</button>`;
@@ -6220,6 +6226,7 @@ function marketListingCard(item) {
       <div class="exchange-player-meta">
         <strong>${escapeHtml(item.player.name)}</strong>
         <small>${escapeHtml(meta)}</small>
+        ${ownership ? "" : `<small title="耐受伤、体能、成长、忠诚">四项属性 ${escapeHtml(card?.specialAttributesCode || specialAttributesCode(card?.specialAttributes) || "无")}</small><small>附带所有权 ${item.includesOwnership ? "是" : "否"}</small>`}
       </div>
     </div>
     <div class="exchange-col-role">
@@ -6256,7 +6263,7 @@ function leagueCardTradeMarkup() {
   const playerOptions = league.teams.filter((team) => !team.isAi && team.ownerId && team.ownerId !== account.profile.id).map((team) => `<option value="${escapeHtml(team.ownerId)}" ${team.ownerId === leagueTradeTargetOwnerId ? "selected" : ""}>${escapeHtml(team.ownerName)} · ${escapeHtml(team.name)}</option>`).join("");
   const ownCards = league.ownTeam.roster.flatMap((player) => player.cards.filter((card) => (X_PLAYER_FEATURE_ENABLED && player.xPlayer) || Number(card.upgradeLevel ?? 0) >= 1).map((card) => ({ player, card })))
     .sort((left, right) => comparePlayerGrade(left, right) || right.card.upgradeLevel - left.card.upgradeLevel || right.player.overall - left.player.overall);
-  const targetCards = targetTeam ? (league.playerDirectory?.enhancementRanking ?? []).filter((entry) => entry.ownerId === targetTeam.ownerId && ((X_PLAYER_FEATURE_ENABLED && entry.player.xPlayer) || Number(entry.upgradeLevel ?? 0) >= 1)).map((entry) => ({ player:entry.player, card:{ id:entry.cardId, upgradeLevel:entry.upgradeLevel, traits:entry.traits ?? [] } }))
+  const targetCards = targetTeam ? (league.playerDirectory?.enhancementRanking ?? []).filter((entry) => entry.ownerId === targetTeam.ownerId && ((X_PLAYER_FEATURE_ENABLED && entry.player.xPlayer) || Number(entry.upgradeLevel ?? 0) >= 1)).map((entry) => ({ player:entry.player, card:rankedS4Card(entry) }))
     .sort((left, right) => comparePlayerGrade(left, right) || right.card.upgradeLevel - left.card.upgradeLevel || right.player.overall - left.player.overall) : [];
   const requestedEntries = targetCards.filter(({ card }) => leagueTradeRequestedCardIds.has(card.id));
   const offeredEntries = ownCards.filter(({ card }) => leagueTradeOfferedCardIds.has(card.id));
@@ -9845,7 +9852,7 @@ app.addEventListener("click", async (event) => {
   }
   const playerDirectoryDetail = event.target.closest("[data-player-directory-detail]");
   if (playerDirectoryDetail) {
-    openPlayerDirectoryDetail(playerDirectoryDetail.dataset.playerDirectoryDetail, playerDirectoryDetail.dataset.playerDirectoryUpgrade);
+    openPlayerDirectoryDetail(playerDirectoryDetail.dataset.playerDirectoryDetail, playerDirectoryDetail.dataset.playerDirectoryUpgrade, playerDirectoryDetail.dataset.rankingCardId);
     return;
   }
   const playerSearchView = event.target.closest("[data-player-search-view]");

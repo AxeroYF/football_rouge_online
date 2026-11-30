@@ -14,6 +14,7 @@ import { createGameSettings, DEFAULT_GAME_SETTINGS } from "../versus/public/game
 import { YellowDogsLeagueService } from "../versus/league-service.js";
 import { ATTRIBUTE_NAMES, PLAYER_OVERALL_ATTRIBUTE_KEYS, playerOverallFromAttributes } from "../shared/football/schema.js";
 import { assertS4AssetInvariants, ownershipOwner } from "../versus/s4-assets.js";
+import { s4EffectiveOverall } from "../versus/s4-balance.js";
 import { isXPlayer, normalizedGameAttributes, REAL_PLAYER_BY_ID, REAL_PLAYERS, S4_PLAYER_DEFAULT_ATTRIBUTE_CAP } from "../versus/player-pool.js";
 import { VERSUS_TRAIT_CARDS } from "../versus/trait-pool.js";
 import { A_PLAYER_PROFILE_BY_PLAYER_ID } from "../versus/public/a-player-profiles.js";
@@ -265,7 +266,7 @@ test("联赛 AI 在积分榜与档案佩戴本俱乐部徽章", () => {
 test("商店展柜随宽度排列并区分两类徽章包视觉", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
   const styles = readFileSync(new URL("../versus/public/styles.css", import.meta.url), "utf8");
-  assert.match(appSource, /shop:"礼包商店"/);
+  assert.match(appSource, /shop:"商店"/);
   assert.match(clubNavMarkup("shop"), /data-league-tab="shop"[^>]*aria-current="page"/);
   assert.ok(appSource.includes('tone === "country-badge" ? "NAT"'));
   assert.ok(appSource.includes('tone === "club-badge" ? "CLB"'));
@@ -423,9 +424,14 @@ test("球员信息目录公开所有权、持卡玩家和逐卡强化排名", ()
   const playerId = nonLegendBench(service, firstUser);
   const enhanced = service.grantS4Card(firstTeam, playerId, { grantOwnership:false, upgradeLevel:7, acquisitionSource:"repeat-pack" });
 
+  enhanced.specialAttributes={injury:"S", stamina:"A", growth:"B", loyalty:"C"};
+  enhanced.ballonDorWins=1;
   const directory = service.view(firstUser).playerDirectory;
   const player = directory.players.find((entry) => entry.id === playerId);
   const rankedCard = directory.enhancementRanking.find((entry) => entry.cardId === enhanced.id);
+  assert.equal(rankedCard.specialAttributesCode,"SABC");
+  assert.equal(rankedCard.effectiveOverall,s4EffectiveOverall(REAL_PLAYER_BY_ID[playerId], enhanced));
+  assert.equal(rankedCard.ballonDorWins,1);
 
   assert.equal(player.ownership.ownerName, firstUser.nickname);
   assert.equal(player.holders.find((holder) => holder.ownerId === firstUser.id).cardCount, 2);
@@ -874,7 +880,8 @@ test("单卡市场商品信息标记实际会同步转移的所有权", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
   const listingSource = appSource.slice(appSource.indexOf("function marketListingCard"), appSource.indexOf("function leagueCardTradeMarkup"));
 
-  assert.match(listingSource, /item\.includesOwnership \? " · 附带所有权" : ""/);
+  assert.match(listingSource, /附带所有权 \$\{item\.includesOwnership \? "是" : "否"\}/);
+  assert.match(listingSource, /card\?\.specialAttributesCode/);
 });
 
 test("所有权成交前保护十一人下限，保留强化卡则不误拦", () => {
@@ -1218,6 +1225,16 @@ test("强化记录保存主副卡、道具价格、概率与结果且仅本人�
   main.upgradeLevel = 5;
   const material = service.grantS4Card(team, playerId, { grantOwnership:false, upgradeLevel:5, acquisitionSource:"history-test" });
 
+  const wallet=service.wallet(user.id);
+  const initialBalance=wallet.balance;
+  for (const balance of [1,-300]) {
+    wallet.balance=balance;
+    assert.throws(()=>service.enhanceS4Card(user,main.id,material.id,true,{compact:true}),/金币不足/);
+    assert.equal(wallet.balance,balance);
+    assert.equal(main.upgradeLevel,5);
+    assert.equal(service.state.s4Assets.cards[material.id].id,material.id);
+  }
+  wallet.balance=initialBalance;
   const result = service.enhanceS4Card(user, main.id, material.id, true, { compact:true });
   const record = result.enhancementHistory[0];
 
@@ -1234,6 +1251,13 @@ test("强化记录保存主副卡、道具价格、概率与结果且仅本人�
   assert.equal(record.afterLevel, result.enhancementResult.afterLevel);
   assert.equal(service.view(user).enhancement.history.length, 1);
   assert.equal(service.view(other).enhancement.history.length, 0);
+
+  wallet.balance=-300;
+  const freeMain=service.grantS4Card(team,playerId,{grantOwnership:false});
+  const freeMaterial=service.grantS4Card(team,playerId,{grantOwnership:false});
+  const free=service.enhanceS4Card(user,freeMain.id,freeMaterial.id,false,{compact:true});
+  assert.equal(free.enhancementResult.protectionCost,0);
+  assert.equal(wallet.balance,-300);
 
   const serviceSource = readFileSync(new URL("../versus/league-service.js", import.meta.url), "utf8");
   const historySource = serviceSource.match(/  enhancementHistory\(accountId, limit = 50\) \{[\s\S]*?\n  \}/)?.[0] ?? "";
@@ -1929,8 +1953,8 @@ test("球员搜索与强化排行榜支持独立切换列表和球员卡展示",
   assert.match(appSource, /leaguePlayerSearchView === "cards"[\s\S]*player-directory-card-grid/);
   assert.match(appSource, /leagueEnhancementRankingView === "cards"[\s\S]*enhancement-ranking-card-grid/);
   assert.match(appSource, /s4PlayerCardMarkup\(player, \{ card:playerDirectoryCard\(player, player\.highestUpgradeLevel\)/);
-  assert.match(appSource, /s4PlayerCardMarkup\(entry\.player, \{ card:playerDirectoryCard\(entry\.player, entry\.upgradeLevel, entry\.traits\)/);
-  assert.match(appSource, /class="enhancement-ranking-card-item" data-player-directory-detail="\$\{escapeHtml\(entry\.player\.id\)\}" data-player-directory-upgrade="\$\{entry\.upgradeLevel\}"/);
+  assert.match(appSource, /s4PlayerCardMarkup\(entry\.player, \{ card:rankedS4Card\(entry\)/);
+  assert.match(appSource, /class="enhancement-ranking-card-item" data-ranking-card-id="\$\{escapeHtml\(entry\.cardId\)\}" data-player-directory-detail="\$\{escapeHtml\(entry\.player\.id\)\}"/);
   assert.match(styles, /\.player-directory-card-grid,\.enhancement-ranking-card-grid\{min-height:0;[^}]*overflow:auto/);
   assert.match(styles, /\.enhancement-ranking-page \.enhancement-ranking-card-grid\{min-height:0;overflow:auto\}/);
   assert.match(styles, /\.player-search-page>\.player-directory-card-grid\{overflow:visible;overscroll-behavior:auto;scrollbar-gutter:auto\}/);
@@ -1964,9 +1988,9 @@ test("YOOGLE与球员信息搜索统一使用强化及羁绊能力预览", () =>
   assert.match(sharedPreview, /data-overview-preview-upgrade/);
   assert.match(sharedPreview, /data-overview-preview-bond/);
   assert.match(sharedPreview, /function openOverviewPlayerDetail\(playerId\) \{\s*openPlayerProfilePreview\(playerId\);/);
-  assert.match(sharedPreview, /function openPlayerDirectoryDetail\(playerId, upgradeLevel = 0\) \{\s*openPlayerProfilePreview\(playerId, \{ directory:true, upgradeLevel \}\);/);
+  assert.match(sharedPreview, /openPlayerProfilePreview\(playerId, \{ directory:true, upgradeLevel, rankedCard \}\);/);
   assert.doesNotMatch(sharedPreview, /playerDirectoryCard\(player, player\.highestUpgradeLevel\)/);
-  assert.match(appSource, /openPlayerDirectoryDetail\(playerDirectoryDetail\.dataset\.playerDirectoryDetail, playerDirectoryDetail\.dataset\.playerDirectoryUpgrade\)/);
+  assert.match(appSource, /openPlayerDirectoryDetail\(playerDirectoryDetail\.dataset\.playerDirectoryDetail, playerDirectoryDetail\.dataset\.playerDirectoryUpgrade, playerDirectoryDetail\.dataset\.rankingCardId\)/);
 });
 test("背包所有权回收支持多选且传奇基础卡进入单卡市场", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");

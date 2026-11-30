@@ -4,9 +4,10 @@ import {TACTICAL_BONDS,evaluateTacticalBonds,applyTacticalBondBonuses} from '../
 import {createS4BondCatalog,S4_REGIONAL_BONDS} from '../versus/public/bond-rules.js';
 import {REAL_PLAYERS} from '../versus/player-pool.js';
 import {compileInput,demoInput} from '../versus/v4/fixtures.js';
-import {createMatch,advanceMatch,awardRestart,injurePlayer,penalizeFoul,exportCheckpoint,restoreCheckpoint} from '../versus/v4/engine.js';
+import {createMatch,advanceMatch,awardRestart,injurePlayer,penalizeFoul,exportCheckpoint,restoreCheckpoint,refreshMatchPlayerEffects} from '../versus/v4/engine.js';
 import {playerByKey} from '../versus/v4/world.js';
 import {YDL_TRAIT_BY_ID} from '../versus/trait-pool.js';
+import {applyMatchCoach} from '../versus/v4-adapter/head-coach.js';
 
 const barca='club:巴塞罗那',spain='nationality:西班牙';
 const allStyles=key=>({possessionStyle:key,transitionStyle:key,defensiveBlock:key,duelIntensity:key});
@@ -24,6 +25,7 @@ const clubCases = [
   ['托特纳姆热刺','wingPlay','offBall','crossing'], ['本菲卡','highPress','tackling','acceleration'],
   ['阿斯顿维拉','retain','composure','passing'], ['加拉塔萨雷','roughPlay','aggression','heading'],
   ['勒沃库森','vertical','offBall','firstTouch'], ['利雅得新月','wingPlay','heading','positioning'],
+  ['广州恒大','highPress','workRate','stamina'], ['上海申花','wingPlay','crossing','offBall'],
 ];
 const nationCases = [
   ['西班牙','possession','vision','composure'], ['法国','counterAttack','acceleration','firstTouch'],
@@ -32,6 +34,7 @@ const nationCases = [
   ['荷兰','highPress','positioning','acceleration'], ['葡萄牙','wingPlay','finishing','offBall'],
   ['英格兰','wingPlay','heading','strength'], ['比利时','longBall','firstTouch','strength'],
   ['克罗地亚','retain','composure','firstTouch'], ['哥伦比亚','counterAttack','vision','dribbling'],
+  ['中国','longBall','heading','strength'],
 ];
 const regionCases = [
   ['africa','counterAttack','pace','dribbling','摩洛哥'], ['asia-oceania','vertical','offBall','workRate','澳大利亚'],
@@ -60,6 +63,27 @@ function matchInput() {
   }
   return input;
 }
+
+test('瓜迪奥拉的中路出球指令可与中国队长传羁绊同时生效，切换预案仍重新判定',()=>{
+  const input=matchInput(),team=input.teams[0],id='nationality:中国';
+  for(const p of team.players.slice(0,7)) p.nationality='中国';
+  team.headCoach={id:'pep',tacticEnabled:true};
+  const {name,...instructions}=team.tactics;
+  team.instructions=instructions;
+  team.scorePlans={leading:instructions,trailing:instructions};
+  team.sourcePlans.normal={...neutralPlan,possessionStyle:'longBall',bondIds:[id]};
+  team.sourcePlans.leading={...neutralPlan,possessionStyle:'possession',bondIds:[id]};
+  input.teams[0]=applyMatchCoach(team,input.teams[1],'league');
+  assert.equal(input.teams[0].instructions.buildUpRoute,'center');
+  const match=createMatch(input,{recording:false}),state=match.state;
+  const member=state.players.find(p=>p.side===0&&p.nationality==='中国');
+  assert.ok(state.activeBonds[0].some(b=>b.id===id));
+  const heading=member.attributes.heading;
+  state.activePlans[0]='leading';
+  refreshMatchPlayerEffects(match);
+  assert.ok(!state.activeBonds[0].some(b=>b.id===id));
+  assert.equal(heading-member.attributes.heading,5);
+});
 
 function checkOnPitch(input, id, style, members, expectedBonus, fits) {
   const axis = Object.keys(axes).find(key => axes[key].includes(style));
@@ -123,9 +147,9 @@ for (const [key, styles, count, primary, secondary, points] of structureCases) {
     checkOnPitch(input, id, wrongStyle, ids, bonus, false);
   });
 }
-test('39 identity bonds cover each tier, eligible players and the attribute cap',()=>{
+test('identity bonds cover each tier, eligible players and the attribute cap',()=>{
   const identities=TACTICAL_BONDS.filter(b=>b.type!=='structure');
-  assert.equal(identities.length,39);assert.equal(new Set(TACTICAL_BONDS.map(b=>b.id)).size,45);
+  assert.equal(identities.length,42);assert.equal(new Set(TACTICAL_BONDS.map(b=>b.id)).size,48);
   for(const b of identities){
     const region=S4_REGIONAL_BONDS.find(r=>'nationality-region:'+r.id===b.id);
     const entry={id:b.id,memberNationalities:region?.memberNationalities};
@@ -143,6 +167,20 @@ test('39 identity bonds cover each tier, eligible players and the attribute cap'
       }
     }
   }
+});
+
+test('旧对局切换战术时保留原有地域羁绊，不补发新的中国球队羁绊',()=>{
+  const input=matchInput(),team=input.teams[0];
+  for(const p of team.players){p.nationality='中国';p.club='广州恒大';}
+  team.sourcePlans.normal={...neutralPlan,possessionStyle:'vertical'};
+  team.sourcePlans.leading={...neutralPlan,possessionStyle:'longBall',defensiveBlock:'highPress'};
+  const match=createMatch(input,{recording:false}),state=match.state;
+  delete state.chinaTeamBonds; // Missing on a match saved before prototype.17.
+  assert.deepEqual(state.activeBonds[0].map(b=>b.id),['nationality-region:asia-oceania']);
+  state.activePlans[0]='leading';
+  refreshMatchPlayerEffects(match);
+  assert.deepEqual(state.activeBonds[0],[]);
+  for(const p of state.players.filter(p=>p.side===0))assert.deepEqual(p.attributes,p.baseAttributes);
 });
 
 test('all six structure bonuses use actual height, level and assigned role, with eleven on field',()=>{

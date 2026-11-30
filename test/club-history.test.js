@@ -28,6 +28,18 @@ function fixture(t) {
   return {service,team,rival,match,reopen,dir,options};
 }
 
+test('队史以全服首季为 S1，晚加入、旧摘要和同季多次存档保持编号一致',t=>{
+  const {service}=fixture(t), state=service.state;
+  state.clubHistory[JSON.stringify(['opening',midnight-10000,'reset'])]={};
+  state.season.name='S1';
+  const second=state.season.id;
+  service.archiveSeason('finished');
+  service.archiveSeason('reset');
+  state.season={...state.season,id:'third',name:'S1'};
+  const seasons=service.clubHistoryView(account).seasons;
+  assert.deepEqual(seasons.map(s=>[s.id,s.name,s.shortName]),[[second,'S2','S2'],['third','S3','S3']]);
+});
+
 test('完整继承俱乐部时，队史可追溯至指定日期，账号接管时间仍保留',t=>{
   const {service,team,match}=fixture(t);
   team.clubHistorySince=midnight-70_000;

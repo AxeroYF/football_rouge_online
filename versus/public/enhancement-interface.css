@@ -93,6 +93,9 @@ html[data-ui-motion="off"] .fusion-workspace *,html[data-ui-motion="off"] .fusio
 .fusion-workspace .fusion-empty-pick:hover{color:#c4ffed;background:#9cecd008}
 .fusion-workspace .fusion-drawer{position:absolute;inset:auto 0 0;height:var(--fusion-drawer-height);z-index:8;display:grid;grid-template-rows:34px minmax(0,1fr);transform:translateY(calc(100% - 34px));border-top:1px solid #a4dccb30;background:linear-gradient(180deg,#102730cc,#08151dea);backdrop-filter:blur(16px);box-shadow:0 -14px 40px #0002;overflow:visible}
 .fusion-workspace.fusion-warehouse-open .fusion-drawer{transform:translateY(0)}
+.fusion-drawer-pin{display:none;position:absolute;left:12px;top:3px;z-index:1;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);color:var(--ink);cursor:pointer}
+.fusion-warehouse-open .fusion-drawer-pin{display:block}
+.fusion-drawer-pin[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .fusion-workspace .fusion-drawer-handle{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;margin:0;padding:0 16px;border:0;border-radius:0;background:transparent;color:#d6edea;cursor:pointer;touch-action:manipulation}
 .fusion-workspace .fusion-drawer-handle i{font-size:22px;font-style:normal;line-height:1;transform:translateY(4px)}
 .fusion-workspace.fusion-warehouse-open .fusion-drawer-handle i{transform:rotate(180deg) translateY(2px)}

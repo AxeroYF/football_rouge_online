@@ -94,6 +94,16 @@ test('warehouse supports touch toggle, Escape and keeps focused filters availabl
   f.dispatch(f.root,'keydown',{key:'Escape',target:f.input});assert.equal(f.content.inert,true);assert.equal(f.env.document.activeElement,f.button);
   f.controller.destroy();
 });
+test('固定仓库后移出和重新渲染保持展开，取消固定后恢复自动收起',()=>{
+  const f=drawerFixture();
+  const togglePin=()=>f.dispatch(f.root,'click',{target:{closest:s=>s==='[data-fusion-drawer-pin]'?{}:null}});
+  f.dispatch(f.drawer,'pointerenter',{pointerType:'mouse'});togglePin();
+  f.dispatch(f.drawer,'pointerleave',{pointerType:'mouse'});f.flush();
+  f.controller.mount(f.root);assert.equal(f.content.inert,false);
+  f.dispatch(f.drawer,'pointerenter',{pointerType:'mouse'});togglePin();
+  f.dispatch(f.drawer,'pointerleave',{pointerType:'mouse'});f.flush();
+  assert.equal(f.content.inert,true);f.controller.destroy();
+});
 test('warehouse remains open during drag and resets when leaving the new interface',()=>{
   const f=drawerFixture();f.dispatch(f.root,'dragstart');
   f.dispatch(f.drawer,'pointerleave',{pointerType:'mouse'});f.flush();assert.equal(f.content.inert,false);

@@ -663,11 +663,17 @@ const publicS4PlayerDirectory = (state) => {
     .map((card) => {
       const player = REAL_PLAYER_BY_ID[card.playerId];
       const team = teamByOwner.get(card.ownerId);
+      const instance = publicLeagueS4Card(state, card);
       return {
         cardId:card.id,
         player:playerDirectorySummary(player),
         upgradeLevel:Number(card.upgradeLevel ?? 0),
-        traits:publicLeagueS4Card(state, card).traits,
+        traits:instance.traits,
+        specialAttributesCode:instance.specialAttributesCode,
+        baseOverall:instance.baseOverall,
+        effectiveOverall:instance.effectiveOverall,
+        referenceValue:instance.referenceValue,
+        ballonDorWins:instance.ballonDorWins,
         ownerId:card.ownerId,
         ownerName:team?.ownerName ?? "未知玩家",
         teamId:team?.id ?? null,
@@ -6209,14 +6215,14 @@ export class YellowDogsLeagueService {
     if (!team) throw new Error('请先创建俱乐部');
     const retained = new Map((this.state.archives ?? []).map(a => [historyArchiveKey(a),a]));
     const saved = this.state.clubHistory ?? {};
-    const snapshots = Object.entries(saved).map(([key,clubs]) => ({clubs,available:retained.has(key)}));
-    for (const [key,archive] of retained) {
-      if (!Object.hasOwn(saved,key)) snapshots.push({clubs:this.clubHistoryArchive(archive),available:true});
-    }
+    const snapshots = [...new Set([...Object.keys(saved), ...retained.keys()])].map(key => {
+      const [seasonId, archivedAt] = JSON.parse(key);
+      return {seasonId, archivedAt, clubs:saved[key] ?? this.clubHistoryArchive(retained.get(key)), available:retained.has(key)};
+    }).sort((a,b) => a.archivedAt - b.archivedAt);
     const teams = new Map(this.state.teams.map(t => [t.id,t]));
     const standings = this.standings().map(s => ({...s,team:teams.get(s.id)}));
     const current=summarizeClubSeason(this.state,standings,account.id,this.scheduledHost?.replayUnavailable);
-    snapshots.push({clubs:current,available:true});
+    snapshots.push({seasonId:this.state.season.id,clubs:current,available:true});
     const badges = new Map(this.state.teams.map(t => [t.ownerId ? 'club-'+t.ownerId : 'ai-'+t.id,{
       equippedBadge:this.equippedTeamBadge(t.ownerId),
       equippedClubBadge:t.ownerId ? this.equippedClubBadge(t.ownerId) : aiClubBadge(t),
