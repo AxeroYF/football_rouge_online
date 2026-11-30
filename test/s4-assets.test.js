@@ -880,7 +880,9 @@ test("单卡市场商品信息标记实际会同步转移的所有权", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");
   const listingSource = appSource.slice(appSource.indexOf("function marketListingCard"), appSource.indexOf("function leagueCardTradeMarkup"));
 
-  assert.match(listingSource, /附带所有权 \$\{item\.includesOwnership \? "是" : "否"\}/);
+  assert.match(listingSource, /class="exchange-col-rights"[^}]*item\.includesOwnership \? "是" : "否"/);
+  assert.match(listingSource, /class="exchange-col-grades"/);
+  assert.doesNotMatch(listingSource.match(/class="exchange-player-meta">([\s\S]*?)<\/div>/)[1], /四项属性|附带所有权/);
   assert.match(listingSource, /card\?\.specialAttributesCode/);
 });
 

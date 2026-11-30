@@ -6211,6 +6211,7 @@ function marketListingCard(item) {
   const ownership = item.kind === "ownership";
   const card = ownership ? { upgradeLevel:0, traits:[] } : item.card;
   const upgrade = Number(card?.upgradeLevel ?? 0);
+  const grades = card?.specialAttributesCode || specialAttributesCode(card?.specialAttributes);
   const roleLabel = ROLE_LABELS[item.player.role] ?? item.player.role;
   const meta = ownership
     ? item.retainedUpgradeLevel == null
@@ -6226,15 +6227,16 @@ function marketListingCard(item) {
       <div class="exchange-player-meta">
         <strong>${escapeHtml(item.player.name)}</strong>
         <small>${escapeHtml(meta)}</small>
-        ${ownership ? "" : `<small title="耐受伤、体能、成长、忠诚">四项属性 ${escapeHtml(card?.specialAttributesCode || specialAttributesCode(card?.specialAttributes) || "无")}</small><small>附带所有权 ${item.includesOwnership ? "是" : "否"}</small>`}
       </div>
     </div>
+    ${ownership ? "" : `<div class="exchange-col-grades" title="耐受伤、体能、成长、忠诚"><span class="exchange-mobile-label">四项属性</span>${/^[SABC]{4}$/.test(grades) ? `<span class="exchange-grade-strip">${Array.from(grades,grade => `<b data-grade="${grade}">${grade}</b>`).join("")}</span>` : "无"}</div>`}
     <div class="exchange-col-role">
       <span class="exchange-role-pill">${escapeHtml(roleLabel)}</span>
       ${!ownership ? `<span class="exchange-upgrade-pill yffm-num">+${upgrade}</span>` : `<span class="exchange-owner-pill">所有权</span>`}
     </div>
     <div class="exchange-col-ovr yffm-num">${item.player.overall}</div>
     <div class="exchange-col-seller">${escapeHtml(item.sellerTeamName)}</div>
+    ${ownership ? "" : `<div class="exchange-col-rights"><span class="exchange-mobile-label">附带所有权</span><b>${item.includesOwnership ? "是" : "否"}</b></div>`}
     <div class="exchange-col-price yffm-num">${Number(item.price).toLocaleString("zh-CN")} <small>金币</small></div>
     <div class="exchange-col-action">${actionBtn}</div>
   </article>`;
@@ -6378,7 +6380,7 @@ function leagueMarketMarkup() {
       </section>`
     : `<section class="s4-market-board is-fullwidth" data-market-drop-zone="${ownership ? "ownership" : "card"}">
         ${marketFilterMarkup("listing", leagueMarketListingSearch, leagueMarketListingPosition)}
-        <div class="exchange-table-head"><span>球员与资产类型</span><span>位置 / 强化</span><span>总评</span><span>卖家俱乐部</span><span>一口价</span><span>操作</span></div>
+        <div class="exchange-table-head"><span>球员与资产类型</span>${ownership ? "" : "<span>四项属性</span>"}<span>位置 / 强化</span><span>总评</span><span>卖家俱乐部</span>${ownership ? "" : "<span>附带所有权</span>"}<span>一口价</span><span>操作</span></div>
         <div class="exchange-table-body">${listingCards}</div>
         ${marketPagerMarkup("listing", listingPage)}
       </section>`;
