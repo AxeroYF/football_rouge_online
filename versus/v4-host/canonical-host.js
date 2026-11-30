@@ -20,12 +20,13 @@ export function createCanonicalStreamHost({enabled=false,rooms,league,...limits}
     if(owned.length>1)return null;
     const ownerSide=owned[0]??null;
     if(ownerSide===null&&!match.publicWatch&&!match.allowedAccountIds.includes(account.id))return null;
-    return {subject:account.id,ownerSide};
+    return {subject:account.id,name:account.nickname,ownerSide};
   }
   const service=createStreamService({...limits,authorize:(request,id)=>access(authenticate(request),id)});
   return {
     enabled:true,
     handle:service.handle,
+    broadcastAudience:service.broadcastAudience,
     async scoreboards(request,ids){
       const account=authenticate(request);
       if(!account)throw Object.assign(new Error('请登录后观看比分'),{statusCode:403});

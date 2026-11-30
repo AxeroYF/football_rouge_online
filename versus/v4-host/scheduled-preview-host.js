@@ -127,6 +127,7 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
       await Promise.allSettled([...registration.readers]);
     },
     unregisterRound(key){for(const id of rounds.get(key)?.ids??[])host.unregister(id);rounds.delete(key);},
+    broadcastAudience:host.broadcastAudience,
     async scoreboards(request,ids){
       const active=[...rounds.values()].filter(round=>round.ids.some(id=>ids.includes(id)));
       const reading=host.scoreboards(request,ids);

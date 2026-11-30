@@ -12859,6 +12859,7 @@ export class YellowDogsLeagueService {
         segment:snapshot.segment,
         weather:snapshot.weather,
         spectatorCount:Object.keys(live.spectators ?? {}).length,
+        spectators:Object.values(live.spectators??{}).map(({name})=>({name})),
         competition:live.code.startsWith("YDL-FRIENDLY-") ? "YFFM1 友谊赛" : live.code.startsWith("YDL-WC-") ? "黄狗世界杯" : live.code.startsWith("YDL-CUP-") ? "黄狗冠军杯" : live.code.startsWith("YDL-FINAL-") ? "赛季总决赛" : "YFFM1",
       };
     }));
@@ -12927,7 +12928,7 @@ export class YellowDogsLeagueService {
     return clone(upcoming.sort((left, right) => Number(left.startsAt) - Number(right.startsAt) || left.competition.localeCompare(right.competition)).slice(0, 24));
   }
 
-  broadcastView(live) {
+  broadcastView(live, spectatorToken) {
     this.cleanupLiveSpectators(live);
     const homeTeam = live.aiTraining
       ? this.accountTeam(live.ownerId)
@@ -12974,6 +12975,7 @@ export class YellowDogsLeagueService {
       round:live.round ?? this.state.liveRound?.roundNumber ?? this.state.cup?.stage ?? 0,
       live:!live.completed && !live.match.report,
       spectators:Object.values(live.spectators ?? {}).map(({ name }) => ({ name })),
+      spectatorSelfIndex:Object.keys(live.spectators??{}).indexOf(spectatorToken),
       match,
       competition:live.aiTraining ? "AI 战术训练赛" : live.code.startsWith("YDL-FRIENDLY-") ? "YFFM1 友谊赛" : live.code.startsWith("YDL-WC-") ? "黄狗世界杯" : live.code.startsWith("YDL-CUP-") ? "黄狗冠军杯" : "YFFM1",
       aiTraining:Boolean(live.aiTraining),
@@ -12987,7 +12989,7 @@ export class YellowDogsLeagueService {
     live.spectators ??= {};
     const spectatorToken = existingToken && Object.hasOwn(live.spectators, existingToken) ? existingToken : makeId("viewer", code);
     live.spectators[spectatorToken] = { name:String(spectatorName ?? "匿名观众").trim().slice(0, 30) || "匿名观众", lastSeenAt:this.now() };
-    return { spectatorToken, broadcast:this.broadcastView(live) };
+    return { spectatorToken, broadcast:this.broadcastView(live,spectatorToken) };
   }
 
   watchView(code, spectatorToken) {
@@ -12996,7 +12998,7 @@ export class YellowDogsLeagueService {
     if (live) {
       if (!Object.hasOwn(live.spectators ?? {}, spectatorToken)) throw Object.assign(new Error("观赛会话已过期，请重新进入直播"), { code:"BROADCAST_SESSION_EXPIRED" });
       live.spectators[spectatorToken].lastSeenAt = this.now();
-      return this.broadcastView(live);
+      return this.broadcastView(live,spectatorToken);
     }
     const completed = this.completedBroadcast(code);
     if (completed && !Object.hasOwn(completed.spectators ?? {}, spectatorToken)) throw Object.assign(new Error("观赛会话已过期，请重新进入直播"), { code:"BROADCAST_SESSION_EXPIRED" });
@@ -13007,6 +13009,7 @@ export class YellowDogsLeagueService {
       matchId:completed.matchId,
       live:false,
       spectators:Object.values(completed.spectators).map(({ name }) => ({ name })),
+      spectatorSelfIndex:Object.keys(completed.spectators).indexOf(spectatorToken),
       match:completed.match,
       competition:completed.competition ?? (completed.code.startsWith("YDL-CUP-") ? "YellowDogs Champion Cup" : "YFFM1"),
     }));
@@ -13025,7 +13028,7 @@ export class YellowDogsLeagueService {
     const spectatorToken = known ? existingToken : makeId("viewer", codeKey);
     target.spectators[spectatorToken] = { name:known?.name ?? (String(spectatorName ?? "匿名观众").trim().slice(0, 30) || "匿名观众"), lastSeenAt:this.now() };
     if (target.spectatorRecoveries) delete target.spectatorRecoveries[spectatorToken];
-    return { spectatorToken, broadcast:live ? this.broadcastView(live) : this.watchView(codeKey, spectatorToken) };
+    return { spectatorToken, broadcast:live ? this.broadcastView(live,spectatorToken) : this.watchView(codeKey, spectatorToken) };
   }
 
   leaveWatch(code, spectatorToken) {

@@ -526,7 +526,7 @@ export class VersusRoomService {
     for (const room of this.rooms.values()) {
       this.advanceRoom(room);
       if (room.phase !== "match" || !room.match) continue;
-      this.cleanupSpectators(room);
+      const spectators = this.spectatorList(room);
       broadcasts.push({
         code: room.code,
         round: Number(room.round ?? 1),
@@ -535,20 +535,21 @@ export class VersusRoomService {
         minute: room.match.minute,
         segment: room.match.segment,
         weather: room.match.weather,
-        spectatorCount: Object.keys(room.spectators ?? {}).length,
+        spectatorCount: spectators.length,
+        spectators,
       });
     }
     return clone(broadcasts);
   }
 
-  broadcastView(room) {
+  broadcastView(room, spectatorToken) {
     if (!room.match || !["match", "report"].includes(room.phase)) throw new Error("这场比赛尚未开始或已经结束");
-    this.cleanupSpectators(room);
     return clone({
       code: room.code,
       round: Number(room.round ?? 1),
       live: room.phase === "match",
       spectators: this.spectatorList(room),
+      spectatorSelfIndex:Object.keys(room.spectators??{}).indexOf(spectatorToken),
       match: (room.match.version===4?publicLiveV4Match:publicMatch)(room.match, this.now(), null, true),
     });
   }
@@ -562,7 +563,7 @@ export class VersusRoomService {
       name: cleanName(spectatorName, "匿名观众"),
       lastSeenAt: this.now(),
     };
-    return { spectatorToken, broadcast: this.broadcastView(room) };
+    return { spectatorToken, broadcast: this.broadcastView(room,spectatorToken) };
   }
 
   watchView(codeValue, spectatorToken) {
@@ -570,7 +571,7 @@ export class VersusRoomService {
     const spectator = Object.hasOwn(room.spectators ?? {}, spectatorToken) ? room.spectators[spectatorToken] : null;
     if (!spectator) throw Object.assign(new Error("观赛会话已过期，请重新进入直播"), { code:"BROADCAST_SESSION_EXPIRED" });
     spectator.lastSeenAt = this.now();
-    return this.broadcastView(room);
+    return this.broadcastView(room,spectatorToken);
   }
 
   leaveWatch(codeValue, spectatorToken) {
@@ -588,7 +589,7 @@ export class VersusRoomService {
     const spectatorToken = known ? existingToken : token(18);
     room.spectators[spectatorToken] = { name:cleanName(spectatorName, "匿名观众"), lastSeenAt:this.now() };
     if (room.spectatorRecoveries) delete room.spectatorRecoveries[spectatorToken];
-    return { spectatorToken, broadcast:this.broadcastView(room) };
+    return { spectatorToken, broadcast:this.broadcastView(room,spectatorToken) };
   }
 
   create(playerName, customCode = null, playerId = null, accountToken = null, competitionMode = "quick") {

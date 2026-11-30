@@ -94,7 +94,7 @@ test('broadcast summary endpoint requires authorization and rejects caller relea
   }
   assert.equal((await get('broadcast','invalid')).status,403);assert.equal(called,0);
   assert.equal((await get('broadcast?until=99999')).status,400);assert.equal(called,0);
-  assert.deepEqual(await get('broadcast'),{status:200,body:{score:[0,0]}});assert.equal(refreshed,1);
+  assert.deepEqual(await get('broadcast'),{status:200,body:{score:[0,0],spectatorCount:0,spectators:[],spectatorSelfIndex:-1}});assert.equal(refreshed,1);
 });
 
 test('commentary describes released phases, a turnover, a corner and the scorer without repeating routine touches',()=>{

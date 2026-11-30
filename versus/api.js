@@ -180,6 +180,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
   }
   else if (request.method === "GET" && pathname === "/api/versus/broadcasts") {
     const listings=yellowDogsLeague.scheduledBroadcasts();
+    for(const row of listings)Object.assign(row,yellowDogsLeague.scheduledHost?.broadcastAudience?.(row.v4MatchId));
     if(new URL(request.url,"http://localhost").searchParams.get("scores")==="1" && yellowDogsLeague.scheduledHost?.scoreboards){
       const scores=await yellowDogsLeague.scheduledHost.scoreboards(request,listings.map(row=>row.v4MatchId));
       for(const row of listings)Object.assign(row,scores.get(row.v4MatchId));

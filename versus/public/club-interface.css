@@ -1492,6 +1492,9 @@ html:not([data-league-theme="light"]) .tv-hub-v2 .tv-crest img{
   line-height:1.1;
 }
 .broadcast-card>.tv-own-cta{display:flex;align-items:center;justify-content:flex-end}
+.tv-audience{min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:12px}
+.broadcast-card.is-own-live>.tv-audience{grid-column:1/-1}
+.broadcast-card .tv-card-foot>.tv-watch-cta:only-child{margin-left:auto}
 
 /* Compact 3-Column Live Broadcast Grid */
 :root[data-league-theme] body .tv-hub-v2 .broadcast-list{

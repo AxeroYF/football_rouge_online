@@ -1060,6 +1060,12 @@ async function openHistoryMatch(matchId) {
   }
 }
 
+function tvAudienceMarkup(broadcast) {
+  const viewers=broadcast.spectators??[];
+  if(!viewers.length)return '';
+  return '<span class="tv-audience">'+viewers.length+' 人观看 · '+viewers.map(v=>escapeHtml(v.name)).join('、')+'</span>';
+}
+
 function broadcastListMarkup(leagueOnly = false) {
   const rawBroadcasts = leagueOnly ? [...scheduledTvListings, ...liveBroadcasts.filter((broadcast) => String(broadcast.code).startsWith("YDL-"))] : liveBroadcasts;
   const ownId = leagueOnly ? league?.ownTeam?.id : null;
@@ -1158,7 +1164,6 @@ function broadcastListMarkup(leagueOnly = false) {
         <div class="tv-live-meta">
           <span class="yffm-num">${ownLive.minute == null ? "" : ownLive.minute + "′"}</span>
           <small>${ownLive.weather ? weatherIcon(ownLive.weather) : ""} ${escapeHtml(ownLive.weather?.name ?? "比赛中")}</small>
-          ${ownLive.spectatorCount == null ? "" : `<small class="yffm-num">· ${ownLive.spectatorCount} 人正在观看</small>`}
         </div>
       </div>
       <div class="tv-card-score is-own-matchup">
@@ -1167,6 +1172,7 @@ function broadcastListMarkup(leagueOnly = false) {
         <div class="tv-side is-away">${tvCrest(t1.id ?? t1.teamId ?? t1, t1.name)}<b>${escapeHtml(t1.name)}</b></div>
       </div>
       <div class="tv-own-cta"><em class="tv-watch-cta is-primary">进入直播 →</em></div>
+      ${tvAudienceMarkup(ownLive)}
     </button>`;
   })() : "";
 
@@ -1185,7 +1191,7 @@ function broadcastListMarkup(leagueOnly = false) {
           <div class="tv-side">${tvCrest(t1.id ?? t1.teamId ?? t1, t1.name)}<b>${escapeHtml(t1.name)}</b></div>
         </div>
         <div class="tv-card-foot">
-          <span class="tv-viewers yffm-num">${broadcast.spectatorCount == null ? "公开转播" : broadcast.spectatorCount + " 人观看"}</span>
+          ${tvAudienceMarkup(broadcast)}
           <em class="tv-watch-cta">进入直播 →</em>
         </div>
       </button>`;
@@ -1446,12 +1452,13 @@ function restoreEventFeedScroll(root, snapshot) {
 function broadcastScreenMarkup(broadcast, highlight) {
   const match = broadcast.match;
   const centerValue = match.segment === "penalties" ? `${match.penalties?.score?.[0] ?? 0}:${match.penalties?.score?.[1] ?? 0}` : `${match.clock?.display ?? match.minute}'`;
-  const viewerNames = broadcast.spectators.length ? broadcast.spectators.map((viewer) => escapeHtml(viewer.name)).join("、") : "暂无其他观众";
+  const others=broadcast.spectators.filter((_,index)=>index!==broadcast.spectatorSelfIndex);
+  const viewerNames=others.length ? '其他观众：'+others.map(viewer=>escapeHtml(viewer.name)).join('、') : '';
   const toolbarTitle = broadcast.aiTraining ? "AI 战术训练赛" : "YFFM电视台";
   const toolbarMeta = broadcast.aiTraining
     ? `${escapeHtml(broadcast.aiTrainingConfig?.formation ?? "AI")} · AI 均值 ${escapeHtml(broadcast.aiTrainingConfig?.actualAverageOverall ?? "-")}`
     : broadcast.scheduled ? "正式比赛直播" : `房间 ${escapeHtml(broadcast.code)} · 第 ${broadcast.round} 轮`;
-  return `<section class="broadcast-screen ${broadcast.aiTraining ? "ai-training-broadcast" : ""}"><header class="broadcast-toolbar"><button class="button secondary" data-leave-broadcast>${broadcast.aiTraining ? "结束 AI 对战" : broadcast.live ? "退出观赛" : "关闭详情"}</button><div><i>${broadcast.live ? "LIVE" : "FT"}</i><b>${toolbarTitle}</b><small>${toolbarMeta}</small></div><span><b>${broadcast.aiTraining ? "不计正式消耗" : `${broadcast.spectators.length} 人观看`}</b><small>${broadcast.aiTraining ? "不记录体力、伤停与纪律" : viewerNames}</small><button type="button" class="button secondary broadcast-display-settings" data-broadcast-settings>显示设置</button></span></header>${broadcast.live ? "" : `<div class="broadcast-ended">${broadcast.aiTraining ? "训练赛已经结束，可查看最终赛况或关闭对战。" : "比赛已经结束，正在显示最终比赛详情。"}</div>`}<section class="match-shell broadcast-match-shell"><header class="scoreboard"><div><small>${escapeHtml(match.teams[0].name)}</small><b data-motion-score="0">${match.score[0]}</b><em>${match.teams[0].activeCount} 人 · ${escapeHtml(match.teams[0].formation)}</em></div><span><small>${broadcast.live ? matchPhaseLabel(match) : "比赛结束"}</small><strong>${centerValue}</strong><em>${weatherIcon(match.weather)} ${escapeHtml(match.weather.name)}${match.referee ? escapeHtml(` · ⚖ ${refereeText(match.referee)}`) : ""}</em></span><div><small>${escapeHtml(match.teams[1].name)}</small><b data-motion-score="1">${match.score[1]}</b><em>${match.teams[1].activeCount} 人 · ${escapeHtml(match.teams[1].formation)}</em></div></header>${broadcastV2MatchLayoutMarkup(match, broadcast, highlight)}</section></section>`;
+  return `<section class="broadcast-screen ${broadcast.aiTraining ? "ai-training-broadcast" : ""}"><header class="broadcast-toolbar"><button class="button secondary" data-leave-broadcast>${broadcast.aiTraining ? "结束 AI 对战" : broadcast.live ? "退出观赛" : "关闭详情"}</button><div><i>${broadcast.live ? "LIVE" : "FT"}</i><b>${toolbarTitle}</b><small>${toolbarMeta}</small></div><span><b>${broadcast.aiTraining ? "不计正式消耗" : broadcast.spectators.length ? `${broadcast.spectators.length} 人观看` : ""}</b><small>${broadcast.aiTraining ? "不记录体力、伤停与纪律" : viewerNames}</small><button type="button" class="button secondary broadcast-display-settings" data-broadcast-settings>显示设置</button></span></header>${broadcast.live ? "" : `<div class="broadcast-ended">${broadcast.aiTraining ? "训练赛已经结束，可查看最终赛况或关闭对战。" : "比赛已经结束，正在显示最终比赛详情。"}</div>`}<section class="match-shell broadcast-match-shell"><header class="scoreboard"><div><small>${escapeHtml(match.teams[0].name)}</small><b data-motion-score="0">${match.score[0]}</b><em>${match.teams[0].activeCount} 人 · ${escapeHtml(match.teams[0].formation)}</em></div><span><small>${broadcast.live ? matchPhaseLabel(match) : "比赛结束"}</small><strong>${centerValue}</strong><em>${weatherIcon(match.weather)} ${escapeHtml(match.weather.name)}${match.referee ? escapeHtml(` · ⚖ ${refereeText(match.referee)}`) : ""}</em></span><div><small>${escapeHtml(match.teams[1].name)}</small><b data-motion-score="1">${match.score[1]}</b><em>${match.teams[1].activeCount} 人 · ${escapeHtml(match.teams[1].formation)}</em></div></header>${broadcastV2MatchLayoutMarkup(match, broadcast, highlight)}</section></section>`;
 }
 
 function renderBroadcast(broadcast) {
@@ -1547,20 +1554,34 @@ function mountHistoryClips(dialog,detail){
     };
   });
 }
-async function fetchScheduledBroadcast(id){
-  const identity=leagueIdentity(),response=await fetch(`/v4/matches/${encodeURIComponent(id)}/broadcast`,{headers:{Authorization:`Bearer ${identity.accountToken}`,'X-Player-Id':encodeURIComponent(identity.playerId)},cache:'no-store'});
+function scheduledWatchHeaders(){
+  const identity=leagueIdentity();
+  return {Authorization:`Bearer ${identity.accountToken}`,'X-Player-Id':encodeURIComponent(identity.playerId)};
+}
+function leaveScheduledWatching(active){
+  return fetch(`/v4/matches/${encodeURIComponent(active.code)}/leave-watch`,{method:'POST',headers:active.headers,keepalive:true}).catch(()=>{});
+}
+function leaveWatchOnPageHide(){
+  if(spectatorSession?.scheduled)leaveScheduledWatching(spectatorSession);
+  else if(spectatorSession?.token&&!spectatorSession.aiTraining)fetch(`/api/versus/watch/${encodeURIComponent(spectatorSession.code)}/leave-watch`,{
+    method:'POST',headers:{Authorization:`Bearer ${spectatorSession.token}`},keepalive:true,
+  }).catch(()=>{});
+}
+async function fetchScheduledBroadcast(id,headers=scheduledWatchHeaders()){
+  const response=await fetch(`/v4/matches/${encodeURIComponent(id)}/broadcast`,{headers,cache:'no-store'});
   if(!response.ok)throw Object.assign(new Error(response.status===403?'无权观看此比赛':'直播暂不可用，请稍后重试'),{status:response.status});
   return response.json();
 }
 async function startScheduledWatching(id){
   await closeBroadcast();
-  const session={code:id,scheduled:true};spectatorSession=session;
-  try{const value=await fetchScheduledBroadcast(id);if(spectatorSession!==session)return;renderBroadcast(value);if(value.live||value.replaysPending)scheduleSpectatorPolling();}
+  const session={code:id,scheduled:true,headers:{...scheduledWatchHeaders(),
+    'X-Watch-Session':Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}};spectatorSession=session;
+  try{const value=await fetchScheduledBroadcast(id,session.headers);if(spectatorSession!==session)return;renderBroadcast(value);if(value.live||value.replaysPending)scheduleSpectatorPolling();}
   catch(error){if(spectatorSession===session){closeBroadcast(false);showToast(error.message);}}
 }
 async function startWatching(code) {
   if (spectatorJoinPending) return;
-  const name = ownPlayer()?.name ?? document.querySelector("#player-name")?.value.trim() ?? account?.profile?.nickname ?? "匿名观众";
+  const name = account?.profile?.nickname || ownPlayer()?.name || document.querySelector("#player-name")?.value.trim() || "匿名观众";
   spectatorJoinPending = true;
   spectatorPollingFailures = 0;
   lastBroadcastRenderFingerprint = null;
@@ -1595,7 +1616,7 @@ async function refreshBroadcast() {
   try {
     let value;
     try {
-      value = active.scheduled ? {broadcast:await fetchScheduledBroadcast(active.code)} : await api(`/api/versus/watch/${active.code}`, { token:active.token });
+      value = active.scheduled ? {broadcast:await fetchScheduledBroadcast(active.code,active.headers)} : await api(`/api/versus/watch/${active.code}`, { token:active.token });
     } catch (error) {
       if (spectatorSession !== active) return;
       if (error.code !== "BROADCAST_SESSION_EXPIRED" && error.message !== "观赛会话已过期，请重新进入直播") throw error;
@@ -1654,7 +1675,9 @@ async function closeBroadcast(notifyServer = true) {
   clearTimeout(broadcastHighlightTimer);
   clearTimeout(spectatorPolling);
   document.querySelector("#broadcast-overlay")?.remove();
-  if (notifyServer && active && !active.scheduled) {
+  if(active?.scheduled) {
+    leaveScheduledWatching(active);
+  } else if (notifyServer && active) {
     try {
       if (active.aiTraining) await api("/api/versus/league/ai-training/end", { method:"POST", body:leagueIdentity({ code:active.code }) });
       else await api(`/api/versus/watch/${active.code}/leave-watch`, { method:"POST", token:active.token });
@@ -1963,7 +1986,7 @@ function yellowDogsTvHistoryMarkup() {
 
 function yellowDogsTvBroadcastMarkup() {
   const broadcasts = yellowDogsTv.broadcasts.filter((entry) => String(entry.code).startsWith("YDL-"));
-  const cards = broadcasts.map((broadcast) => `<button type="button" class="ydtv-broadcast" data-watch-room="${escapeHtml(broadcast.code)}"><header><b>LIVE</b><small>${escapeHtml(broadcast.competition)} · ${broadcast.minute}'</small></header><div><span>${escapeHtml(broadcast.teams[0].name)}</span><strong>${broadcast.score[0]} : ${broadcast.score[1]}</strong><span>${escapeHtml(broadcast.teams[1].name)}</span></div><footer><span>${broadcast.spectatorCount} 人观看</span><b>进入直播 ›</b></footer></button>`).join("");
+  const cards = broadcasts.map((broadcast) => `<button type="button" class="ydtv-broadcast" data-watch-room="${escapeHtml(broadcast.code)}"><header><b>LIVE</b><small>${escapeHtml(broadcast.competition)} · ${broadcast.minute}'</small></header><div><span>${escapeHtml(broadcast.teams[0].name)}</span><strong>${broadcast.score[0]} : ${broadcast.score[1]}</strong><span>${escapeHtml(broadcast.teams[1].name)}</span></div><footer>${tvAudienceMarkup(broadcast)}<b>进入直播 ›</b></footer></button>`).join("");
   return `<section class="ydtv-panel"><header><div><small>YFFM TELEVISION</small><h2>YFFM电视台</h2></div><b>${broadcasts.length} 场直播</b></header><div class="ydtv-broadcast-grid">${cards || `<p class="league-empty">当前没有正在进行的联赛直播。</p>`}</div></section>`;
 }
 
@@ -8797,6 +8820,23 @@ function updateLiveTeamPanel(panel, team, options = {}) {
   if (pauseClock && room.match.pause) pauseClock.textContent = clockText(room.match.pause.remainingMs);
 }
 
+function updateMatchAudience(shell, spectators = []) {
+  if (!shell) return;
+  let audience = shell.querySelector(".match-audience");
+  if (!spectators.length) {
+    audience?.remove();
+    return;
+  }
+  if (!audience) {
+    audience = document.createElement("aside");
+    audience.className = "match-audience";
+    audience.innerHTML = "<i>LIVE</i><span><b></b><small></small></span>";
+    shell.prepend(audience);
+  }
+  audience.querySelector("b").textContent = spectators.length + " 人观战";
+  audience.querySelector("small").textContent = spectators.map(viewer => viewer.name).join("、");
+}
+
 function updateMatchInPlace(match) {
   const shell = app.querySelector(".match-shell");
   if (!shell) return false;
@@ -8813,12 +8853,7 @@ function updateMatchInPlace(match) {
   if (phase) phase.textContent = matchPhaseLabel(match);
   if (clock) clock.textContent = match.segment === "penalties" ? `${match.penalties?.score?.[0] ?? 0}:${match.penalties?.score?.[1] ?? 0}` : `${match.clock?.display ?? match.minute}'`;
 
-  const audienceNames = (room.spectators ?? []).map((spectator) => spectator.name);
-  const audience = shell.querySelector(".match-audience");
-  const audienceCount = audience?.querySelector("b");
-  const audienceList = audience?.querySelector("small");
-  if (audienceCount) audienceCount.textContent = `${audienceNames.length} 人观战`;
-  if (audienceList) audienceList.textContent = audienceNames.length ? audienceNames.join("、") : "当前暂无观众";
+  updateMatchAudience(shell, room.spectators);
 
   const adjusting = Boolean(match.pause);
   updateLiveTeamPanel(shell.querySelector(".own-team-panel"), ownTeam, { own:true, adjusting });
@@ -8881,8 +8916,7 @@ function renderMatch(options = {}) {
   if (pauseHint) pauseHint.textContent = "拖动球员并调整双方策略；双方都提交后立即继续";
   if (latestEvent && latestEvent.id !== lastAnimatedEventId && ["goal", "butterFingers", "ownGoal", "superWorldie", "red", "penalty", "penaltyAwarded", "lightning", "blackWhistle"].includes(latestEvent.type)) document.querySelector(".latest-event")?.classList.add("critical-arrival");
   if (latestEvent) lastAnimatedEventId = latestEvent.id;
-  const spectatorNames = (room.spectators ?? []).map((spectator) => escapeHtml(spectator.name));
-  document.querySelector(".match-shell")?.insertAdjacentHTML("afterbegin", `<aside class="match-audience"><i>LIVE</i><span><b>${spectatorNames.length} 人观战</b><small>${spectatorNames.length ? spectatorNames.join("、") : "当前暂无观众"}</small></span></aside>`);
+  updateMatchAudience(document.querySelector(".match-shell"), room.spectators);
   const matchLayout = document.querySelector(".match-triple-layout");
   if (matchLayout) {
     matchLayout.classList.add(`match-view-${mobileMatchView}`);
@@ -10999,6 +11033,7 @@ async function bootstrap() {
   else if (!(await restoreAppView())) renderLanding();
 }
 
+window.addEventListener('pagehide',leaveWatchOnPageHide);
 bootstrap().then(checkLoginReleaseNotice);
 setInterval(() => {
   if (!spectatorSession && (!room || room.phase === "lobby")) refreshBroadcasts();
