@@ -178,8 +178,7 @@ let exportedLineupCode = "";
 function applyEnvironment(config = {}) {
   const configuredAttributes = config.offlineAttributeSettings ?? {};
   offlineAttributeSettings = Object.freeze({
-    unlocked:Boolean(config.offlineYdl && configuredAttributes.unlocked),
-    overflowRate:[1, 0.5, 0.3].includes(Number(configuredAttributes.overflowRate)) ? Number(configuredAttributes.overflowRate) : 0,
+    unlocked:!config.offlineYdl || Boolean(configuredAttributes.unlocked),
   });
   document.documentElement.dataset.attributeUncap = offlineAttributeSettings.unlocked ? "1" : "0";
   if (config.offlineYdl) {
@@ -193,7 +192,7 @@ function applyEnvironment(config = {}) {
 }
 let publicHosting = false;
 let offlineYdl = false;
-let offlineAttributeSettings = Object.freeze({ unlocked:false, overflowRate:0 });
+let offlineAttributeSettings = Object.freeze({ unlocked:false });
 let toastTimer = null;
 let renderedPhase = null;
 let mobileMatchView = "own";
@@ -3469,8 +3468,7 @@ function overviewPlayerDetailMarkup(player, { upgradeLevel = 0, bondPercent = 0,
     : [["预览综合能力", preview.overall], ["默认能力", player.overall], ["评级", player.grade], ["位置", role], ["身高", `${Number(player.heightCm) || "-"} cm`], ["惯用脚", foot], ["俱乐部 / 国家队", `${player.club} / ${player.nationality}`]];
   const factMarkup = facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("");
   const displayedCard = cardMode ? { ...card, effectiveOverall:preview.overall } : { upgradeLevel:preview.level, effectiveOverall:preview.overall };
-  const capNote = offlineAttributeSettings.unlocked ? ` · 99上限已解除，超限部分按 ${Math.round(offlineAttributeSettings.overflowRate * 100)}% 参与模拟` : "";
-  return `<div class="overview-player-detail ${cardMode ? "is-card-detail" : "is-preview"}"><div class="overview-player-card-column"><div class="overview-player-card yffm-card-slot size-l">${s4PlayerCardMarkup(player, { card:displayedCard })}</div>${controls}</div><section class="overview-player-profile"><dl class="overview-player-facts">${factMarkup}</dl><div class="overview-player-attributes"><header><h3>${cardMode ? "当前26项能力值" : "预览26项能力值"}</h3><span>${cardMode ? `已计入此卡 +${preview.level} 强化，不含阵容羁绊` : "强化与羁绊均已计入"}${capNote}</span></header><dl>${attributeMarkup}</dl></div>${overviewPlayerOwnershipMarkup(player, card)}</section></div>`;
+  return `<div class="overview-player-detail ${cardMode ? "is-card-detail" : "is-preview"}"><div class="overview-player-card-column"><div class="overview-player-card yffm-card-slot size-l">${s4PlayerCardMarkup(player, { card:displayedCard })}</div>${controls}</div><section class="overview-player-profile"><dl class="overview-player-facts">${factMarkup}</dl><div class="overview-player-attributes"><header><h3>${cardMode ? "当前26项能力值" : "预览26项能力值"}</h3><span>${cardMode ? `已计入此卡 +${preview.level} 强化，不含阵容羁绊` : "强化与羁绊均已计入"}</span></header><dl>${attributeMarkup}</dl></div>${overviewPlayerOwnershipMarkup(player, card)}</section></div>`;
 }
 
 function overviewPlayerPreviewMarkup(player, upgradeLevel = 0, bondPercent = 0) {

@@ -12,7 +12,7 @@ import {applyPassiveExit} from './availability.js';
 import {captainModifiers} from './captaincy.js';
 import {positionExecution} from './execution.js';
 import {applyKickoffTraits,kickoffTraitAnnouncements} from './kickoff-traits.js';
-import {refreshPlayerEffects} from './player-effects.js';
+import {refreshPlayerEffects,resolveMatchAttributes} from './player-effects.js';
 import {resolutionAfterPeriod,createShootout,recordShootoutKick,aggregateScore} from './competition.js';
 import {shotOpportunity,decisionTrace} from './opportunity.js';
 import {tacticalMode,effectiveTactics} from './tactical-plan.js';
@@ -28,7 +28,7 @@ function freeze(value) {
 
 export function createMatch(input,{recording=true,frameInterval=input.format==='full'||input.duration===5400?1:STEP}={}) {
   const locked=freeze(compileInput(input));
-  const state={version:VERSION,chinaTeamBonds:true,input:locked,inputFingerprint:seedState(JSON.stringify(locked)),tick:0,time:0,score:[0,0],phase:'playing',restartSerial:0,
+  const state={version:VERSION,uncappedAttributes:true,chinaTeamBonds:true,input:locked,inputFingerprint:seedState(JSON.stringify(locked)),tick:0,time:0,score:[0,0],phase:'playing',restartSerial:0,
     clock:createClock(locked),activePlans:['normal','normal'],progress:null,pendingPenalty:null,shootout:null,result:null,lastOwner:0,restart:null,nextEventId:1,transition:null,transitionSerial:0,contestSerial:0,coordination:[{},{}],rules:{offside:null,restartTouch:null},
     random:Object.fromEntries(['decision','execution','availability','competition'].map(name=>[name,{value:seedState(`${locked.seed}:${name}`),draws:0}])),
     stats:[0,1].map(()=>({passes:0,completed:0,shots:0,interceptions:0,tackles:0,distance:0,pressSeconds:0,
@@ -45,7 +45,8 @@ export function createMatch(input,{recording=true,frameInterval=input.format==='
   }
   if(locked.matchIncidents)state.incidents=planMatchIncidents(state);
   if (locked.playerEffects) state.players = state.players.map(p =>
-    applyKickoffTraits(p, p.traitDefinitions ?? [], locked.seed, p.side, locked.competitionMode, p.active));
+    applyKickoffTraits(p, p.traitDefinitions ?? [], locked.seed, p.side, locked.competitionMode, p.active, Infinity));
+  else for (const player of state.players) resolveMatchAttributes(player.attributes);
   if (locked.playerEffects) planChinaTraits(match,emit);
   refreshEffectsWithBroadcast(match,0);
   const carrier=state.players.find(p=>p.side===0&&p.active&&p.role==='DM')??state.players.find(p=>p.side===0&&p.active&&p.role!=='GK');

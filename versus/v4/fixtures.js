@@ -65,9 +65,9 @@ export function compileInput(input) {
       }
       if(p.positionFitByRole&&(typeof p.positionFitByRole!=='object'||Array.isArray(p.positionFitByRole)||Object.values(p.positionFitByRole).some(n=>!Number.isFinite(n)||n<.35||n>1.04)))throw new Error('位置适应数据无效');
       for (const key of ['pace','acceleration','passing','decisions','finishing','tackling','goalkeeping','firstTouch','reflexes','stamina','heading','jumping','crossing','longShots','dribbling','setPieces','marking','positioning','vision','composure','offBall','discipline','strength','agility','workRate','aggression'])
-        if (!Number.isFinite(p.attributes?.[key]) || p.attributes[key]<1 || p.attributes[key]>100) throw new Error(`属性无效：${key}`);
+        if (!Number.isFinite(p.attributes?.[key]) || p.attributes[key]<1) throw new Error(`属性无效：${key}`);
       if(out.playerEffects){
-        if(!p.baseAttributes||Object.keys(p.attributes).some(k=>!Number.isFinite(p.baseAttributes[k])||p.baseAttributes[k]<1||p.baseAttributes[k]>100)||!Number.isFinite(p.baseHeightCm)||p.baseHeightCm<140||p.baseHeightCm>230||!Array.isArray(p.traitDefinitions))throw new Error('球员基础效果数据无效');
+        if(!p.baseAttributes||Object.keys(p.attributes).some(k=>!Number.isFinite(p.baseAttributes[k])||p.baseAttributes[k]<1)||!Number.isFinite(p.baseHeightCm)||p.baseHeightCm<140||p.baseHeightCm>230||!Array.isArray(p.traitDefinitions))throw new Error('球员基础效果数据无效');
         for(const trait of p.traitDefinitions){
           if(typeof trait.id!=='string'||!Array.isArray(trait.rules))throw new Error('球员特性定义无效');
           for(const rule of trait.rules){

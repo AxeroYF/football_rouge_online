@@ -265,6 +265,7 @@ const LEAGUE_RANKING_GIFT_QUANTITIES = { A:[5,4,3,3,2,2,1,1], B:[4,3,2,2,1,1,1,1
 const LEAGUE_RANKING_COINS = { A:[14000,12000,11000,10000,9000,8000,7000,6000], B:[10000,8000,8000,8000,6000,6000,6000,6000] };
 const BALLON_DOR_MINIMUM_APPEARANCES = 12;
 const BALLON_DOR_OWNER_REWARD = 10000;
+const BALLON_DOR_B_LEAGUE_ATTACK_WEIGHT = 0.7;
 const BALLON_DOR_CUP_WEIGHT = 1.25;
 const BALLON_DOR_RECONCILIATION_VERSION = 2;
 const BALLON_DOR_SCORING = Object.freeze({ goal:4, assist:3, rating:20, appearance:0.25, leagueChampion:35, leagueRunnerUp:15, cupChampion:30, cupRunnerUp:10, seasonFinalChampion:50, seasonFinalRunnerUp:25 });
@@ -13105,7 +13106,7 @@ export class YellowDogsLeagueService {
     return clone(settlement);
   }
 
-  ballonDorCandidates(minimumAppearances = BALLON_DOR_MINIMUM_APPEARANCES) {
+  ballonDorCandidates(minimumAppearances = BALLON_DOR_MINIMUM_APPEARANCES, leagueBAttackWeight = BALLON_DOR_B_LEAGUE_ATTACK_WEIGHT) {
     const candidates = new Map();
     const collect = (source, competition, weight) => {
       Object.values(source ?? {}).forEach((entry) => {
@@ -13143,8 +13144,9 @@ export class YellowDogsLeagueService {
         current.assists += assists;
         current.ratingTotal += ratingTotal;
         current.weightedAppearances += appearances * weight;
-        current.weightedGoals += goals * weight;
-        current.weightedAssists += assists * weight;
+        const attackWeight = competition === "league" && team.division === "B" ? leagueBAttackWeight : weight;
+        current.weightedGoals += goals * attackWeight;
+        current.weightedAssists += assists * attackWeight;
         current.weightedRatingTotal += ratingTotal * weight;
         current[competition].appearances += appearances;
         current[competition].goals += goals;
@@ -13204,6 +13206,7 @@ export class YellowDogsLeagueService {
   }
 
   archivedBallonDorCandidates(archive, previousResult, minimumAppearances) {
+    const leagueBAttackWeight = previousResult?.leagueBAttackWeight ?? 1;
     const standings = [...(archive?.standings ?? [])].sort((left, right) => Number(left.overallRank ?? left.rank ?? TEAM_COUNT) - Number(right.overallRank ?? right.rank ?? TEAM_COUNT));
     const teams = new Map(standings.map((standing) => {
       const archivedTeam = standing.team ?? {};
@@ -13211,6 +13214,7 @@ export class YellowDogsLeagueService {
       return [standing.id, {
         id:standing.id,
         name:archivedTeam.name ?? standing.name ?? currentTeam?.name ?? standing.id,
+        division:standing.division ?? archivedTeam.division,
         ownerId:archivedTeam.ownerId ?? currentTeam?.ownerId ?? null,
         ownerName:archivedTeam.ownerName ?? currentTeam?.ownerName ?? null,
       }];
@@ -13254,8 +13258,9 @@ export class YellowDogsLeagueService {
         current.assists += assists;
         current.ratingTotal += ratingTotal;
         current.weightedAppearances += appearances * weight;
-        current.weightedGoals += goals * weight;
-        current.weightedAssists += assists * weight;
+        const attackWeight = competition === "league" && team.division === "B" ? leagueBAttackWeight : weight;
+        current.weightedGoals += goals * attackWeight;
+        current.weightedAssists += assists * attackWeight;
         current.weightedRatingTotal += ratingTotal * weight;
         current[competition].appearances += appearances;
         current[competition].goals += goals;
@@ -13357,7 +13362,7 @@ export class YellowDogsLeagueService {
       const candidates = archive
         ? this.archivedBallonDorCandidates(archive, previousResult, minimumAppearances)
         : previousResult.seasonId === this.state.season.id && this.state.season.status === "completed"
-          ? this.ballonDorCandidates(minimumAppearances)
+          ? this.ballonDorCandidates(minimumAppearances, previousResult.leagueBAttackWeight ?? 1)
           : [];
       if (!candidates.length) {
         audits.push({ seasonId:previousResult.seasonId, seasonName:previousResult.seasonName, seasonLabel, status:"insufficient-data", previousWinner:clone(previousResult.winner) });
@@ -13501,6 +13506,7 @@ export class YellowDogsLeagueService {
       status:"completed",
       minimumAppearances:BALLON_DOR_MINIMUM_APPEARANCES,
       cupWeight:BALLON_DOR_CUP_WEIGHT,
+      leagueBAttackWeight:BALLON_DOR_B_LEAGUE_ATTACK_WEIGHT,
       scoring:{ ...BALLON_DOR_SCORING },
       awardedAt:this.now(),
       winner:{ ...winner, awardNumber },

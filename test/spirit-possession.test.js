@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {matchAbility} from '../versus/v4/world.js';
 import {YellowDogsLeagueService, S4_BOND_CATALOG} from '../versus/league-service.js';
 import {REAL_PLAYERS, REAL_PLAYER_BY_ID} from '../versus/player-pool.js';
 import {YDL_TRAIT_CARDS} from '../versus/trait-pool.js';
@@ -121,7 +122,7 @@ test('请神上身后 V4 用原卡的俱乐部和强化等级判定羁绊，加�
     assert.equal(row.id, bond);
     assert.equal(row.count, count);
     assert.ok(row.memberIds.includes(id));
-    assert.equal(player.attributes[attr], Math.min(99, player.baseAttributes[attr] + points));
+    assert.equal(player.attributes[attr], matchAbility(player.baseAttributes[attr] + points));
   }
 });
 

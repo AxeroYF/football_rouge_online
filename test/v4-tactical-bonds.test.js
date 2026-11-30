@@ -232,7 +232,7 @@ test('V4 carries a wildcard through a real injury substitution, score-plan switc
   const resumed=restoreCheckpoint(exportCheckpoint(match));advanceMatch(match);advanceMatch(resumed);assert.deepEqual(match,resumed);
 });
 
-test('同一属性叠加两项羁绊封顶99，掉一项后按剩余档位重算', () => {
+test('同一属性叠加两项羁绊后折算超出99的部分，掉一项后按剩余档位重算', () => {
   const input = matchInput(), team = input.teams[0];
   const club = 'club:阿森纳', nation = 'nationality:阿根廷';
   team.sourcePlans.normal = {possessionStyle:'possession',bondIds:[club,nation]};
@@ -243,7 +243,7 @@ test('同一属性叠加两项羁绊封顶99，掉一项后按剩余档位重算
   }
   const match = createMatch(input), state = match.state;
   const passing = i => playerByKey(state,'0:' + team.players[i].id).attributes.passing;
-  assert.deepEqual([0,3,7,8].map(passing), [97,99,97,94]);
+  assert.deepEqual([0,3,7,8].map(passing), [97,99.3,97,94]);
   const defender = playerByKey(state,'0:' + team.players[1].id);
   penalizeFoul(match, defender, playerByKey(state,'1:p9'), {speed:0}, {card:'red'});
   assert.deepEqual(state.activeBonds[0].map(b => b.id), [nation]);

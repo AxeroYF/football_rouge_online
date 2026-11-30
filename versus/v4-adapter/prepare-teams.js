@@ -11,7 +11,7 @@ import {planAiClub} from '../ai-clubs.js';
 import {roleGroup,playerOverallFromAttributes} from '../../shared/football/schema.js';
 
 const clone=value=>structuredClone(value);
-const attributeSettings=Object.freeze({unlocked:false,overflowRate:0,baseMaximum:99});
+const attributeSettings=Object.freeze({unlocked:true});
 function competitionTeam(source,competition){
   const team=clone(source),scheme=team.humanOwned?team.lineupSchemes?.find(s=>s.id===team.lineupSchemeAssignments?.[competition]):null;
   if(!scheme)return team;
@@ -35,7 +35,7 @@ function chemistryPlayers(team,players,positions,roles){
   }
   return players.map(p=>{
     const ns=values.get(p.id)??[],bonus=ns.length?Math.min(.015,ns.reduce((a,b)=>a+b,0)/ns.length/100*.015):0;
-    const attributes=Object.fromEntries(Object.entries(p.attributes).map(([key,n])=>[key,Math.min(99,Number((n*(1+bonus)).toFixed(2)))]));
+    const attributes=Object.fromEntries(Object.entries(p.attributes).map(([key,n])=>[key,Number((n*(1+bonus)).toFixed(2))]));
     return {...p,attributes,ydlBondBaseAttributes:clone(attributes),leagueChemistryBonus:bonus};
   });
 }
@@ -90,7 +90,7 @@ export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPl
   for(const plan of Object.values(plans??{}))for(const rotation of selection.rotations??[])if(plan.playerDuties?.[rotation.outId]&&!plan.playerDuties?.[rotation.inId])plan.playerDuties[rotation.inId]=plan.playerDuties[rotation.outId];
   return {schema:'yffm-v4-prepared-team-1',sourceFingerprint:snapshot.fingerprint,id:team.id,name:team.name,competition,...(team.staffBans?.includes(competition)?{staffForfeit:true}:{}),...(team.headCoach?{headCoach:team.headCoach}:{}),
     lineupSchemeId:team.humanOwned?team.activeLineupSchemeId??null:null,
-    players:applyTacticalBondBonuses(starters,bonds),substitutes:selection.substitutes.map(enhance),positions,positionPresets,formationLinePresets:clone(team.formationLinePresets),
+    players:applyTacticalBondBonuses(starters,bonds,{maximumAttribute:Infinity}),substitutes:selection.substitutes.map(enhance),positions,positionPresets,formationLinePresets:clone(team.formationLinePresets),
     tactic:team.tactic,style:team.style,attackFocus:team.attackFocus,defenseFocus:team.defenseFocus,tacticalPlans:plans,captainId:starters.some(p=>p.id===team.captainId)?team.captainId:null,captainStyle:team.captainStyle,
     rotations:clone(selection.rotations??[]),rotationNotes:clone(selection.rotationNotes??[]),bonds};
 }

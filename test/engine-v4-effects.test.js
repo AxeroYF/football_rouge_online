@@ -5,7 +5,7 @@ import {createMatch,advanceMatch,awardRestart,injurePlayer,penalizeFoul,exportCh
 import {YDL_TRAIT_BY_ID} from '../versus/trait-pool.js';
 import {createMatchMetrics} from '../versus/v4-host/match-metrics.js';
 import {refreshPlayerEffects} from '../versus/v4/player-effects.js';
-import {playerByKey,assertWorld} from '../versus/v4/world.js';
+import {playerByKey,assertWorld,matchAbility} from '../versus/v4/world.js';
 import {positionExecution} from '../versus/v4/execution.js';
 import {publicEvent} from '../versus/v4-stream/codec.js';
 
@@ -15,15 +15,40 @@ function config(options={}){
     for(const p of team.players){p.baseAttributes={...p.attributes};p.baseHeightCm=p.heightCm;p.traitDefinitions=[];p.upgradeLevel=0;}}
   return input;
 }
+test('raw over-99 abilities survive kickoff, effect refresh, bench selection and checkpoint restore', () => {
+  for (const effects of [false, true]) {
+    const input = config();
+    input.playerEffects = effects;
+    const starter = input.teams[0].players[9];
+    for (const attributes of [starter.attributes, starter.baseAttributes]) {
+      Object.assign(attributes, {finishing:109, passing:100, acceleration:99, longShots:98});
+    }
+    input.teams[0].bench.push({...structuredClone(starter), id:'overcap-bench'});
+    const match = createMatch(input);
+    for (const current of [match, restoreCheckpoint(exportCheckpoint(match))]) {
+      current.state.effectKeys = [null, null];
+      refreshPlayerEffects(current.state);
+      for (const id of [starter.id, 'overcap-bench']) {
+        const player = playerByKey(current.state, '0:'+id);
+        assert.equal(player.baseAttributes.finishing, 109);
+        assert.equal(player.attributes.finishing, 102);
+        assert.equal(player.attributes.passing, 99.3);
+        assert.equal(player.attributes.acceleration, 99);
+        assert.equal(player.attributes.longShots, 98);
+      }
+    }
+  }
+});
+
 test('conditional attributes recompute from the base and active bonds disappear when the eleven is reduced',()=>{
   const input=config();input.teams[0].players[9].traitDefinitions=[{id:'late',rules:[{hook:'allAttributes',multiply:1.1,when:{minuteGte:60}}]}];
   input.teams[0].sourcePlans.normal.possessionStyle='balanced';
   const s=createMatch(input).state,p=playerByKey(s,'0:p10'),initial=p.attributes.finishing;
   s.clock.elapsed=3600;refreshPlayerEffects(s);const enhanced=p.attributes.finishing;assert.ok(enhanced>initial);
   assert.deepEqual(refreshPlayerEffects(s),[]);assert.equal(p.attributes.finishing,enhanced);
-  assert.equal(p.attributes.workRate,Math.min(99,p.baseAttributes.workRate*1.1+5));
-  playerByKey(s,'0:p2').active=false;refreshPlayerEffects(s);assert.equal(p.attributes.workRate,Math.min(99,p.baseAttributes.workRate*1.1));
-  assert.equal(s.activeBonds[0].length,0);assert.equal(p.attributes.finishing,Math.min(99,p.baseAttributes.finishing*1.1));
+  assert.equal(p.attributes.workRate,matchAbility(p.baseAttributes.workRate*1.1+5));
+  playerByKey(s,'0:p2').active=false;refreshPlayerEffects(s);assert.equal(p.attributes.workRate,matchAbility(p.baseAttributes.workRate*1.1));
+  assert.equal(s.activeBonds[0].length,0);assert.equal(p.attributes.finishing,matchAbility(p.baseAttributes.finishing*1.1));
 });
 test('fixed fitness, conditional position familiarity and injury transfer operate on actual current players',()=>{
   const input=config();input.teams[0].players[6].traitDefinitions=[{id:'fixed',rules:[{hook:'fixedFitness',value:94},{hook:'position',familiarRoles:['ST'],when:{scoreState:'leading'}}]}];

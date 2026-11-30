@@ -3,7 +3,7 @@ import {chinaTraitLine} from './china-trait-commentary.js';
 import {isSpecialAttributeEligible,loyaltyRuleForAttributes,normalizeSpecialAttributes} from '../public/s4-special-attributes.js';
 
 // Resolve once on the match copy, after enhancements and borrowed forms.
-export function applyKickoffTraits(player, definitions, seed, side, competition, starter) {
+export function applyKickoffTraits(player, definitions, seed, side, competition, starter, maximumAttribute = 99) {
   let multiplier = 1;
   const effects = {};
   for (const trait of definitions) {
@@ -45,7 +45,7 @@ export function applyKickoffTraits(player, definitions, seed, side, competition,
   const extra = effects.redemption ? {aggression:15,workRate:15,discipline:-15} : {};
   for (const field of ['attributes','ydlBondBaseAttributes','baseAttributes']) {
     if (player[field]) adjusted[field] = Object.fromEntries(Object.entries(player[field]).map(([key,value]) =>
-      [key, Math.max(1, Math.min(99, value * multiplier + (extra[key] ?? 0)))]));
+      [key, Math.max(1, Math.min(maximumAttribute, value * multiplier + (extra[key] ?? 0)))]));
   }
   return adjusted;
 }

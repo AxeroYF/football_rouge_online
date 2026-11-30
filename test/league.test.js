@@ -1883,6 +1883,26 @@ test("player cards render cumulative persisted Ballon d'Or golden globes without
   assert.match(styles, /\.s4-player-card-ballon-dor i::after/);
 });
 
+test("Ballon d'Or weights only second-division league goals and assists", () => {
+  const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
+  const owner = account("ballon-weight", "金球评分");
+  join(service, owner, "分级测试队");
+  const team = service.accountTeam(owner.id);
+  const playerId = team.rosterIds.find(id => !isXPlayer(id));
+  const stat = {teamId:team.id, playerId, appearances:12, ratingTotal:84, goals:10, assists:5};
+  service.state.playerStats = {league:stat};
+  service.state.cup.playerStats = {cup:{...stat, appearances:1, ratingTotal:7, goals:2, assists:1}};
+  team.division = "A";
+  const [top] = service.ballonDorCandidates();
+  team.division = "B";
+  const [second] = service.ballonDorCandidates();
+  assert.deepEqual([top.breakdown.goals, top.breakdown.assists], [50, 18.75]);
+  assert.deepEqual(second.breakdown, {...top.breakdown, goals:38, assists:14.25});
+  assert.deepEqual(second.league, top.league);
+  assert.deepEqual(second.cup, top.cup);
+  assert.deepEqual(service.ballonDorCandidates(12, 1)[0].breakdown, top.breakdown);
+});
+
 test("season Ballon d'Or selects one player's specific card without merging the same player across managers", () => {
   const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
   const owner = account("ballon-owner", "金球持有人");

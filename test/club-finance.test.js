@@ -24,9 +24,9 @@ test('finance brackets, broadcast rewards and attendance use the division and la
   }
   assert.deepEqual(['league','swiss','roundOf16','quarterfinals','semifinals','final'].map(cupAppearanceFeeForStage),[1200,1200,1500,2000,2500,3500]);
   assert.deepEqual(computeHomeTicketIncome({division:'A',form:['L','W','W','W','W','W']},.4),
-    {capacity:30000,attendanceRate:1,attendance:30000,unitPrice:.10,amount:4200});
-  assert.equal(computeHomeTicketIncome({division:'B',form:['W','L','L','L','L','L']}).amount,1050);
-  assert.equal(computeHomeTicketIncome({division:'B',form:['D']}).amount,1491);
+    {capacity:30000,attendanceRate:1,attendance:30000,unitPrice:.15,amount:6300});
+  assert.equal(computeHomeTicketIncome({division:'B',form:['W','L','L','L','L','L']}).amount,1575);
+  assert.equal(computeHomeTicketIncome({division:'B',form:['D']}).amount,2236);
 });
 
 test('only the actual starting eleven incur wages, using effective ratings, with a single capped debit', () => {
@@ -64,6 +64,9 @@ test('a played cup tie reconciles both cash entries and the ticket receipt in on
   const wallet=service.wallet(user.id), before=wallet.balance;
   const record=service.finalizeCupFixture(matchFixture,event,match);
   const actual=service.state.ledger.filter(e=>e.matchId===record.id && e.accountId===user.id);
+  const tickets = actual.find(e=>e.type==='home-ticket-income');
+  assert.equal(tickets.unitPrice, home.division === 'A' ? .15 : .105);
+  assert.equal(tickets.amount, Math.floor(tickets.attendance * (home.division === 'A' ? 150 : 105) / 1000));
   assert.equal(actual.find(e=>e.type==='cup-appearance-fee').amount,2000);
   assert.equal(actual.find(e=>e.type==='starter-wage').amount,-estimateLineupMatchWage(teams[0].players,home.division));
   assert.equal(wallet.balance,before+actual.reduce((sum,e)=>sum+e.amount,0));

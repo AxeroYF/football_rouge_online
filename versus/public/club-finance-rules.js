@@ -1,7 +1,7 @@
 // YFFM1 Club Finance Rules (v2.4): Fixed-Capacity Dynamic Ticketing, Starting-11 Player Wages,
 // Division-Tiered League Match Rewards & Cup Appearance Fees
 // - Fixed stadium capacity (30,000 seats) for all clubs; meteor stand is cosmetic only.
-// - Home ticket income scales with recent 5-match form (attendance 45%-100%) and league division (A: 0.10 / B: 0.07).
+// - Home ticket income scales with recent 5-match form (attendance 45%-100%) and league division (A: 0.15 / B: 0.105).
 // - Starting-11 player wages scale with final effectiveOverall and league division (Division A = 1.35x Division B).
 // - Only post-match starter wages can overdraw the wallet.
 // - Division A league match rewards include top-flight broadcast premium (2,200 / 1,900 / 1,600 vs B 1,600 / 1,400 / 1,200).
@@ -23,8 +23,8 @@ export const MIN_ATTENDANCE_RATE = 0.45;
 export const MAX_ATTENDANCE_RATE = 1.00;
 
 export const TICKET_UNIT_PRICE_BY_DIVISION = Object.freeze({
-  A: 0.10, // 黄超联赛
-  B: 0.07, // 黄冠联赛
+  A: 0.15, // 黄超联赛
+  B: 0.105, // 黄冠联赛
 });
 
 export const LEAGUE_MATCH_REWARDS_BY_DIVISION = Object.freeze({
@@ -87,7 +87,7 @@ export function computeHomeTicketIncome(team, ticketBonusRate = 0) {
   const attendanceRate = dynamicAttendanceRate(team?.form ?? []);
   const attendance = Math.round(FIXED_STADIUM_CAPACITY * attendanceRate);
   const unitPrice = ticketUnitPriceForDivision(team?.division);
-  const amount = Math.floor(attendance * Math.round(unitPrice * 100) * Math.round(100 + 100 * Math.max(0, Number(ticketBonusRate) || 0)) / 10_000);
+  const amount = Math.floor(attendance * Math.round(unitPrice * 1000) * Math.round(100 + 100 * Math.max(0, Number(ticketBonusRate) || 0)) / 100_000);
   return { capacity: FIXED_STADIUM_CAPACITY, attendanceRate, attendance, unitPrice, amount };
 }
 
