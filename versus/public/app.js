@@ -317,7 +317,7 @@ let leagueBackpackCompact = initialGameSettings.compactCards;
 let leagueBackpackStacked = initialGameSettings.stackCards;
 let leagueBackpackPage = "packs";
 let leagueCosmeticSearch = "";
-let leagueCosmeticSlot = "ALL";
+let leagueCosmeticCategory = "ALL";
 let leagueBackpackPackSearch = "";
 let leagueBackpackPackKind = "ALL";
 let leagueBackpackPackPool = "ALL";
@@ -3047,13 +3047,12 @@ function leagueStandingRows(teams = league.teams) {
 
 function teamBadgeMarkup(teamOrId, className = "") {
   const team = typeof teamOrId === "string" ? league?.teams?.find((entry) => entry.id === teamOrId) : teamOrId;
-  return [
-    [team?.equippedBadge, "team-country-badge"],
-    [team?.equippedClubBadge, "team-club-badge"],
-  ].filter(([badge]) => badge?.imageUrl).map(([badge, typeClass]) => {
-    const displayName = badge.displayName ?? badge.countryName ?? badge.clubName ?? "球队";
-    return `<img class="team-cosmetic-badge ${typeClass} ${escapeHtml(className)}" src="${escapeHtml(badge.imageUrl)}" alt="${escapeHtml(displayName)}徽章" title="${escapeHtml(`${displayName}徽章 · ${badge.grade}级`)}">`;
-  }).join("");
+  const badge = team?.equippedClubBadge ?? team?.equippedBadge;
+  if (!badge?.imageUrl) return "";
+  const typeClass = badge.category === "llm" ? "team-llm-badge" : badge.slot === "clubBadge" ? "team-club-badge" : "team-country-badge";
+  const name = badge.name ?? `${badge.displayName ?? "球队"}徽章`;
+  const title = badge.grade ? `${name} · ${badge.grade}级` : name;
+  return `<img class="team-cosmetic-badge ${typeClass} ${escapeHtml(className)}" src="${escapeHtml(badge.imageUrl)}" alt="${escapeHtml(name)}" title="${escapeHtml(title)}">`;
 }
 
 function competitionTeamNameMarkup(teamId, teamName) {
@@ -4412,23 +4411,28 @@ function leagueBackpackPackSectionMarkup(inventory = league.s4Packs?.inventory ?
 
 function leagueBackpackItemSectionMarkup() {
   const allItems = [...(league.cosmetics?.items ?? [])];
-  const collection = league.cosmetics?.collection ?? { ownedUnique:allItems.length, total:85 };
+  const collection = league.cosmetics?.collection ?? { ownedUnique:allItems.length, total:allItems.length };
   const q = leagueCosmeticSearch.trim().toLocaleLowerCase("zh-CN");
-  const groupMarkup = ({ slot, title, kicker, fallbackTotal }) => {
-    if (leagueCosmeticSlot !== "ALL" && leagueCosmeticSlot !== slot) return "";
+  const groups = [
+    {category:"llm", title:"LLM 徽章", label:"LLM", kicker:"LLM BADGES"},
+    {category:"country", title:"国家徽章", label:"国家", kicker:"NATIONAL BADGES"},
+    {category:"club", title:"俱乐部徽章", label:"俱乐部", kicker:"CLUB BADGES"},
+  ];
+  const groupMarkup = ({ category, title, kicker }) => {
+    if (leagueCosmeticCategory !== "ALL" && leagueCosmeticCategory !== category) return "";
     const items = allItems
-      .filter((item) => item.slot === slot)
+      .filter((item) => item.category === category)
       .filter((item) => !q || String(item.displayName ?? item.countryName ?? item.clubName ?? item.name ?? "").toLocaleLowerCase("zh-CN").includes(q))
       .sort((left, right) => Number(Boolean(right.equipped)) - Number(Boolean(left.equipped)) || (PLAYER_GRADE_ORDER[left.grade] ?? 99) - (PLAYER_GRADE_ORDER[right.grade] ?? 99) || String(left.displayName ?? "").localeCompare(String(right.displayName ?? ""), "zh-CN"));
-    const groupCollection = collection[slot === "clubBadge" ? "club" : "country"] ?? { ownedUnique:items.length, total:fallbackTotal };
+    const groupCollection = collection[category] ?? { total:items.length };
     const cards = items.length ? items.map((item) => {
       const displayName = item.displayName ?? item.countryName ?? item.clubName ?? item.name;
-      return `<article class="cosmetic-item-card grade-${String(item.grade).toLowerCase()} ${item.equipped ? "is-equipped" : ""}"><div class="cosmetic-item-art"><span>${escapeHtml(item.grade)}</span><img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async"></div><div class="cosmetic-item-copy"><small>${escapeHtml(item.grade)}级${item.equipped ? " · 已佩戴" : ""}</small><h3>${escapeHtml(displayName)}</h3></div><button type="button" class="button ${item.equipped ? "secondary" : "primary"}" data-cosmetic-slot="${slot}" data-cosmetic-equip="${item.equipped ? "" : escapeHtml(item.id)}">${item.equipped ? "卸下" : "佩戴"}</button></article>`;
+      return `<article class="cosmetic-item-card ${item.grade ? "grade-"+String(item.grade).toLowerCase() : ""} ${item.equipped ? "is-equipped" : ""}"><div class="cosmetic-item-art">${item.grade ? `<span>${escapeHtml(item.grade)}</span>` : ""}<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async"></div><div class="cosmetic-item-copy"><small>${item.grade ? escapeHtml(item.grade)+"级" : "免费"}${item.equipped ? " · 已佩戴" : ""}</small><h3>${escapeHtml(displayName)}</h3></div><button type="button" class="button ${item.equipped ? "secondary" : "primary"}" data-cosmetic-slot="${escapeHtml(item.slot)}" data-cosmetic-equip="${item.equipped ? "" : escapeHtml(item.id)}">${item.equipped ? "卸下" : "佩戴"}</button></article>`;
     }).join("") : `<div class="backpack-item-empty"><b>未找到匹配徽章</b></div>`;
     return `<section class="cosmetic-item-group"><header><div><small>${escapeHtml(kicker)}</small><h3>${escapeHtml(title)}</h3></div><b>${items.length}/${groupCollection.total}</b></header><div class="cosmetic-item-grid">${cards}</div></section>`;
   };
-  const tools = `<div class="backpack-pack-tools"><input type="search" value="${escapeHtml(leagueCosmeticSearch)}" placeholder="搜索国家或俱乐部徽章" data-cosmetic-search><div class="backpack-density"><button type="button" class="${leagueCosmeticSlot === "ALL" ? "active" : ""}" data-cosmetic-filter="ALL">全部</button><button type="button" class="${leagueCosmeticSlot === "teamBadge" ? "active" : ""}" data-cosmetic-filter="teamBadge">国家</button><button type="button" class="${leagueCosmeticSlot === "clubBadge" ? "active" : ""}" data-cosmetic-filter="clubBadge">俱乐部</button></div></div>`;
-  return `<section class="backpack-item-section"><header><div><small>COSMETICS</small><h2>装饰徽章</h2></div><b>${collection.ownedUnique}/${collection.total}</b></header>${tools}<div class="cosmetic-item-groups">${groupMarkup({ slot:"teamBadge", title:"国家徽章", kicker:"NATIONAL BADGES", fallbackTotal:34 })}${groupMarkup({ slot:"clubBadge", title:"俱乐部徽章", kicker:"CLUB BADGES", fallbackTotal:51 })}</div></section>`;
+  const tools = `<div class="backpack-pack-tools"><input type="search" value="${escapeHtml(leagueCosmeticSearch)}" placeholder="搜索装饰徽章" data-cosmetic-search><div class="backpack-density"><button type="button" class="${leagueCosmeticCategory === "ALL" ? "active" : ""}" data-cosmetic-filter="ALL">全部</button>${groups.map(g => `<button type="button" class="${leagueCosmeticCategory === g.category ? "active" : ""}" data-cosmetic-filter="${g.category}">${g.label}</button>`).join("")}</div></div>`;
+  return `<section class="backpack-item-section"><header><div><small>COSMETICS</small><h2>装饰徽章</h2><small>所有品类共用一个佩戴位</small></div><b>${collection.ownedUnique}/${collection.total}</b></header>${tools}<div class="cosmetic-item-groups">${groups.map(groupMarkup).join("")}</div></section>`;
 }
 
 function leagueBackpackMarkup() {
@@ -4750,7 +4754,7 @@ async function openLeaguePlayerPack(packId, trigger = null) {
 
 function openS4PackResult(result) {
   if (result?.item) {
-    openLeagueDialog(`<header><div><small>COSMETIC ITEM ACQUIRED</small><h2>获得 ${escapeHtml(result.item.name)}</h2><p>${result.item.equipped ? "这是该类别的第一枚徽章，已自动佩戴。" : "徽章已收入背包的道具栏。"}</p></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div class="cosmetic-pack-result grade-${String(result.item.grade).toLowerCase()}"><img src="${escapeHtml(result.item.imageUrl)}" alt="${escapeHtml(result.item.name)}"><section><small>${escapeHtml(result.item.grade)} GRADE ${result.item.slot === "clubBadge" ? "CLUB" : "COUNTRY"} BADGE</small><h3>${escapeHtml(result.item.displayName ?? result.item.countryName ?? result.item.clubName)}</h3><p>当前持有 ×${Number(result.item.count ?? 1)}</p><button type="button" class="button primary wide" data-close-league-dialog>收入道具栏</button></section></div>`);
+    openLeagueDialog(`<header><div><small>COSMETIC ITEM ACQUIRED</small><h2>获得 ${escapeHtml(result.item.name)}</h2><p>${result.item.equipped ? "已佩戴这枚徽章。" : "徽章已收入背包的道具栏。"}</p></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div class="cosmetic-pack-result grade-${String(result.item.grade).toLowerCase()}"><img src="${escapeHtml(result.item.imageUrl)}" alt="${escapeHtml(result.item.name)}"><section><small>${escapeHtml(result.item.grade)} GRADE ${result.item.slot === "clubBadge" ? "CLUB" : "COUNTRY"} BADGE</small><h3>${escapeHtml(result.item.displayName ?? result.item.countryName ?? result.item.clubName)}</h3><p>当前持有 ×${Number(result.item.count ?? 1)}</p><button type="button" class="button primary wide" data-close-league-dialog>收入道具栏</button></section></div>`);
     return;
   }
   if (!result?.player || !result?.card) return;
@@ -9917,8 +9921,7 @@ app.addEventListener("click", async (event) => {
   if (cosmeticEquip) {
     const itemId = cosmeticEquip.dataset.cosmeticEquip;
     const slot = cosmeticEquip.dataset.cosmeticSlot;
-    const label = slot === "clubBadge" ? "俱乐部徽章" : "国家徽章";
-    leagueRequest("/cosmetics/equip", { itemId, slot }, {trigger:cosmeticEquip}).then(() => showToast(itemId ? `${label}已佩戴` : `已取消佩戴${label}`)).catch((error) => showToast(error.message));
+    leagueRequest("/cosmetics/equip", { itemId, slot }, {trigger:cosmeticEquip}).then(() => showToast(itemId ? "徽章已佩戴" : "徽章已卸下")).catch((error) => showToast(error.message));
     return;
   }
   const inboxPageButton=event.target.closest('[data-inbox-page]');
@@ -10173,7 +10176,7 @@ app.addEventListener("click", async (event) => {
   }
   const cosFilterBtn = event.target.closest("[data-cosmetic-filter]");
   if (cosFilterBtn) {
-    leagueCosmeticSlot = cosFilterBtn.dataset.cosmeticFilter || "ALL";
+    leagueCosmeticCategory = cosFilterBtn.dataset.cosmeticFilter || "ALL";
     renderLeague();
     return;
   }

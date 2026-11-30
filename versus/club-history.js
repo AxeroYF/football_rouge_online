@@ -105,8 +105,8 @@ export function assembleClubHistory(team, snapshots, replayCutoff, currentBadges
       opp.short = String(opp.name).slice(0,2);
       const badges = club.opponentBadges?.[opp.id];
       if (badges) {
-        opp.equippedBadge = COSMETIC_BADGE_BY_ID[badges[0]] ?? null;
         opp.equippedClubBadge = COSMETIC_BADGE_BY_ID[badges[1]] ?? null;
+        opp.equippedBadge = opp.equippedClubBadge ? null : COSMETIC_BADGE_BY_ID[badges[0]] ?? null;
       }
       opponents.set(opp.id,opp);
       matches.set(row.id,{...row,hasDetail:available && row.hasDetail,hasReplay:available && row.hasReplay && row.playedAt >= replayCutoff});

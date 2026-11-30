@@ -116,7 +116,7 @@ test('队史随玩家换徽更新；席位更换主人后按身份取归档队�
   assert.equal(data.club.equippedClubBadge.id,CLUB_BADGES[0].id);
   assert.equal(data.opponents.find(o=>o.id.startsWith('ai-')).equippedClubBadge.clubName,'巴塞罗那');
   const byOwner=()=>data.opponents.find(o=>o.id==='club-'+other.id);
-  assert.equal(byOwner().equippedBadge.id,COUNTRY_BADGES[0].id);
+  assert.equal(byOwner().equippedBadge,null);
   assert.equal(byOwner().equippedClubBadge.id,CLUB_BADGES[1].id);
   service.archiveSeason('completed');
   service.state.matches=[];
@@ -126,7 +126,7 @@ test('队史随玩家换徽更新；席位更换主人后按身份取归档队�
   rival.ownerId='new-owner';
   data=service.clubHistoryView(account);
   assert.equal(byOwner().equippedClubBadge.id,CLUB_BADGES[1].id);
-  assert.equal(byOwner().equippedBadge.id,COUNTRY_BADGES[0].id);
+  assert.equal(byOwner().equippedBadge,null);
 });
 
 test('分片重启后回填旧赛季，超过十二条归档后仍保留逐场摘要和球员贡献',t=>{

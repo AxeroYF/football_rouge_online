@@ -79,7 +79,7 @@ import {
 } from "./mirror-batch-worker-protocol.js";
 import { createSeasonFinalState, positionLine, SEASON_FINAL_RULES, SEASON_FINAL_SCHEDULE_MINUTES, validateFinalBanSelection } from "./season-final-tournament.js";
 import { HONOR_ROOM_SEED } from "./honor-room-seed.js";
-import { CLUB_BADGE_PACK, COSMETIC_BADGE_BY_ID, COSMETIC_BADGE_MINIMUM_LISTING_PRICE, COSMETIC_BADGES, COUNTRY_BADGE_BY_ID, COUNTRY_BADGE_PACK, COUNTRY_BADGES, GRANTED_CLUB_BADGES, drawCosmeticBadgeChoices } from "./cosmetic-items.js";
+import { CLUB_BADGE_PACK, COSMETIC_BADGE_BY_ID, COSMETIC_BADGE_MINIMUM_LISTING_PRICE, COSMETIC_BADGES, COUNTRY_BADGE_PACK, COUNTRY_BADGES, GRANTED_CLUB_BADGES, drawCosmeticBadgeChoices } from "./cosmetic-items.js";
 import {
   assertS4AssetInvariants,
   cardsForOwner,
@@ -2269,7 +2269,7 @@ export class YellowDogsLeagueService {
         const inventory = this.cosmeticInventory(listing.sellerId);
         inventory[item.id] = Number(inventory[item.id] ?? 0) + 1;
         const equipped = this.equippedCosmeticIds(listing.sellerId);
-        if (listing.wasEquipped && !equipped[item.slot]) equipped[item.slot] = item.id;
+        if (listing.wasEquipped && !equipped.clubBadge && !equipped.teamBadge) equipped[item.slot] = item.id;
       }
       listing.status = "cancelled";
       listing.closedAt = this.now();
@@ -2286,7 +2286,7 @@ export class YellowDogsLeagueService {
 
   equippedTeamBadge(accountId) {
     const itemId = accountId ? this.state.s4Assets.cosmetics?.equipped?.[accountId]?.teamBadge : null;
-    return itemId && COUNTRY_BADGE_BY_ID[itemId] ? COUNTRY_BADGE_BY_ID[itemId] : null;
+    return COSMETIC_BADGE_BY_ID[itemId]?.slot === "teamBadge" && !this.equippedClubBadge(accountId) ? COSMETIC_BADGE_BY_ID[itemId] : null;
   }
 
   equippedClubBadge(accountId) {
@@ -2297,11 +2297,12 @@ export class YellowDogsLeagueService {
   cosmeticsView(accountId) {
     const inventory = this.cosmeticInventory(accountId);
     const equipped = this.equippedCosmeticIds(accountId);
-    // Free access is derived from the catalog, not 85 inventory writes per account.
+    // Free access is derived from the catalog, not individual inventory writes per account.
     const granted = GRANTED_CLUB_BADGES.filter(item => Number(inventory[item.id]) > 0);
     const items = [...COSMETIC_BADGES, ...granted]
       .map((item) => ({ ...item, count:Math.max(1, Number(inventory[item.id] ?? 0)), equipped:equipped[item.slot] === item.id, unlocked:true, tradable:false }));
-    const countryOwned = items.filter((item) => item.slot === "teamBadge").length;
+    const countryOwned = items.filter((item) => item.category === "country").length;
+    const llmOwned = items.filter(item => item.category === "llm").length;
     const clubOwned = items.filter((item) => item.slot === "clubBadge").length;
     return {
       schemaVersion:2,
@@ -2314,6 +2315,7 @@ export class YellowDogsLeagueService {
         total:items.length,
         country:{ ownedUnique:countryOwned, total:COUNTRY_BADGES.length },
         club:{ ownedUnique:clubOwned, total:clubOwned },
+        llm:{ ownedUnique:llmOwned, total:llmOwned },
       },
     };
   }
@@ -2327,9 +2329,9 @@ export class YellowDogsLeagueService {
     if (!itemId) delete equipped[requestedSlot];
     else {
       const item = COSMETIC_BADGE_BY_ID[itemId];
-      if (!item) throw new Error("请选择有效的国家队或俱乐部装饰");
+      if (!item || !Object.hasOwn(COSMETIC_BADGE_BY_ID, itemId)) throw new Error("请选择有效的装饰徽章");
       if (GRANTED_CLUB_BADGES.includes(item) && !(Number(this.cosmeticInventory(account.id)[item.id]) > 0)) throw new Error("尚未获得该俱乐部队徽");
-      equipped[item.slot] = item.id;
+      this.state.s4Assets.cosmetics.equipped[account.id] = { [item.slot]:item.id };
     }
     this.save();
     const teamBadgeDelta = this.equippedTeamBadge(account.id);
@@ -2985,7 +2987,7 @@ export class YellowDogsLeagueService {
     const inventory = this.cosmeticInventory(account.id);
     inventory[itemId] = Math.max(0, Number(inventory[itemId] ?? 0)) + 1;
     const equipped = this.equippedCosmeticIds(account.id);
-    if (!equipped[cosmetic.slot]) equipped[cosmetic.slot] = itemId;
+    if (!equipped.clubBadge && !equipped.teamBadge) equipped[cosmetic.slot] = itemId;
     offer.status = "selected";
     offer.selectedItemId = itemId;
     offer.closedAt = this.now();
@@ -8490,7 +8492,7 @@ export class YellowDogsLeagueService {
       const inventory = this.cosmeticInventory(account.id);
       inventory[item.id] = Number(inventory[item.id] ?? 0) + 1;
       const equipped = this.equippedCosmeticIds(account.id);
-      if (listing.wasEquipped && !equipped[item.slot]) equipped[item.slot] = item.id;
+      if (listing.wasEquipped && !equipped.clubBadge && !equipped.teamBadge) equipped[item.slot] = item.id;
     }
     listing.status = "cancelled";
     listing.closedAt = this.now();

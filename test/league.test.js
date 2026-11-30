@@ -15,7 +15,7 @@ import { inferElevenBoardRoles } from "../versus/rules.js";
 import { automaticSubstitutionRank } from "../versus/automatic-substitution.js";
 import { buildV2TeamSnapshots } from "../versus/v2/team-snapshot-v2.js";
 import { publicYdlLeagueV2Match, advanceYdlLeagueV2Match } from "../versus/v2/ydl-league-engine-adapter.js";
-import { CLUB_BADGES, CLUB_BADGE_GRADE_RATES, COUNTRY_BADGES, COUNTRY_BADGE_GRADE_RATES } from "../versus/cosmetic-items.js";
+import { CLUB_BADGES, CLUB_BADGE_GRADE_RATES, COUNTRY_BADGES, COUNTRY_BADGE_GRADE_RATES, COSMETIC_BADGES } from "../versus/cosmetic-items.js";
 
 const NOW = Date.parse("2026-07-23T10:01:00+08:00");
 const account = (id, nickname) => ({ id, nickname });
@@ -919,7 +919,7 @@ test("历史国家徽章包仍可开启并佩戴，全部装饰已免费解锁",
   assert.deepEqual(COUNTRY_BADGE_GRADE_RATES, { S:.05, A:.15, B:.30, C:.50 });
 });
 
-test("历史俱乐部徽章包兼容开启，并可与国家徽章同时佩戴", () => {
+test("历史俱乐部徽章包兼容开启，已有佩戴时新徽章只收入收藏", () => {
   const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
   const user = account("dual-badge-owner", "Dual Badge Owner");
   join(service, user, "Dual Badge FC");
@@ -941,15 +941,15 @@ test("历史俱乐部徽章包兼容开启，并可与国家徽章同时佩戴",
 
   assert.equal(chosen.wallet.balance, balanceBefore);
   assert.equal(chosen.cosmetics.equipped.teamBadge.id, countryChoice.id);
-  assert.equal(chosen.cosmetics.equipped.clubBadge.id, clubChoice.id);
+  assert.equal(chosen.cosmetics.equipped.clubBadge, null);
   assert.equal(chosen.ownTeam.equippedBadge.id, countryChoice.id);
-  assert.equal(chosen.ownTeam.equippedClubBadge.id, clubChoice.id);
+  assert.equal(chosen.ownTeam.equippedClubBadge, null);
   assert.equal(chosen.cosmetics.collection.country.total, 34);
   assert.equal(chosen.cosmetics.collection.club.total, 51);
 
   const publicEntry = service.view(user).teams.find((team) => team.ownerId === user.id);
   assert.equal(publicEntry.equippedBadge.id, countryChoice.id);
-  assert.equal(publicEntry.equippedClubBadge.id, clubChoice.id);
+  assert.equal(publicEntry.equippedClubBadge, null);
   const unequipped = service.equipCosmetic(user, "", "clubBadge", { compact:true });
   assert.equal(unequipped.clubBadgeDelta, null);
   assert.equal(unequipped.teamBadgeDelta.id, countryChoice.id);
@@ -996,10 +996,10 @@ test("历史国家与俱乐部徽章包保留连续批量开启兼容", () => {
 
   const finalView = service.view(user);
   assert.equal(finalView.s4Packs.inventory.length, 0);
-  assert.equal(finalView.cosmetics.items.length, COUNTRY_BADGES.length + CLUB_BADGES.length);
+  assert.equal(finalView.cosmetics.items.length, COSMETIC_BADGES.length);
   assert.equal(Object.values(service.cosmeticInventory(user.id)).reduce((sum, count) => sum + count, 0), 6);
   assert.ok(finalView.cosmetics.equipped.teamBadge);
-  assert.ok(finalView.cosmetics.equipped.clubBadge);
+  assert.equal(finalView.cosmetics.equipped.clubBadge, null);
 });
 
 test("国家与俱乐部装饰已免费使用，禁止挂牌和购买旧道具挂牌", () => {
