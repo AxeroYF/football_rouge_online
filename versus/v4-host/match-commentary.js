@@ -277,9 +277,10 @@ export function createMatchCommentary(saved) {
       // 3. Polish dramatic & core events
       if (e.type === 'spiritPossession' && actor?.spiritForm) {
         const legend=actor.spiritForm.name;
+        const carrier=team+(teams[side].bench?.some(p=>p.id===actor.id) ? '替补席上的' : '的 ')+actorName;
         text=pick([
-          `开局开挂！${team}的 ${actorName}本场成功「请神」，摇来传奇【${legend} +4】代打出战！`,
-          `法力无边！${team}的 ${actorName}请神降临化身【${legend} +4】体验卡，对面防线开始冒冷汗了！`,
+          `开局开挂！${carrier}本场成功「请神」，摇来传奇【${legend} +4】代打出战！`,
+          `法力无边！${carrier}请神降临化身【${legend} +4】体验卡，对面防线开始冒冷汗了！`,
         ],e.id);
         importance='major';level='critical';
       } else if (['bondActive','captainBoost','tactical'].includes(e.type)) {

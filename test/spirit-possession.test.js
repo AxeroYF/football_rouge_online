@@ -16,6 +16,7 @@ import {positionExecution} from '../versus/v4/execution.js';
 import {createPlayerReportLedger} from '../versus/v4-host/player-report.js';
 import {publicEvent,encodeFrames} from '../versus/v4-stream/codec.js';
 import {createBroadcastSummary} from '../versus/v4-host/broadcast-summary.js';
+import {hydrateHistoricalMatchDetail} from '../versus/history-detail.js';
 
 const now = Date.parse('2026-11-19T10:01:00+08:00');
 function setup() {
@@ -145,10 +146,24 @@ test('友谊赛首发与替补开赛时各抽一次，同场两名球员抽中�
   assert.deepEqual(players.map(p=>p.id).sort(),[id,bench.id].sort());
   assert.equal(players[0].spiritForm.id,players[1].spiritForm.id);
   assert.equal(match.events.filter(e=>e.type==='spiritPossession').length,2);
+  const opening=match.events.filter(e=>e.type==='spiritPossession');
+  assert.ok(opening.find(e=>e.actorId===bench.id).text.includes('替补席上的'+bench.name));
+  assert.ok(!opening.find(e=>e.actorId===id).text.includes('替补席上的'));
   const first = publicLiveV4Match(match,now,null,false);
   const second = publicLiveV4Match(match,now,null,false);
   const get = view => spectatorCardPlayer(view.teams[side].players.find(p=>p.id===id));
   assert.deepEqual(get(first),get(second));
   assert.equal(get(first).id,players.find(p=>p.id===id).spiritForm.id);
   assert.ok(seats[side].players.every(p=>!p.spiritForm));
+});
+
+test('第12轮旧战报回看时标明两名未出场请神球员的位置',()=>{
+  const teams=['超级小黄','Claude'].map(name=>({name,players:[{id:'starter',name:'首发',startedMatch:true}],stats:{}}));
+  const detail={schema:'v4-legacy-player-report-1',score:[0,1],teams,importantEvents:[
+    {type:'spiritPossession',teamIndex:0,actorId:'s4-dlc-20260731-011',text:'开局开挂！超级小黄的 麦孔本场成功「请神」，摇来传奇【大罗 +4】代打出战！'},
+    {type:'spiritPossession',teamIndex:1,actorId:'s4-dlc3-20260808-013',text:'法力无边！Claude的 帕科·布约请神降临化身【姆巴佩 +4】体验卡，对面防线开始冒冷汗了！'}
+  ]};
+  const view=hydrateHistoricalMatchDetail(detail);
+  assert.deepEqual(view.importantEvents.map(e=>e.text),detail.importantEvents.map(e=>e.text.replace('的 ','替补席上的')));
+  assert.deepEqual(hydrateHistoricalMatchDetail(view).importantEvents,view.importantEvents);
 });

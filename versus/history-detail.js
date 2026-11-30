@@ -894,6 +894,20 @@ export function buildMatchReview(detail, viewerIndexValue = detail?.viewerIndex 
 export function hydrateHistoricalMatchDetail(detail) {
   const hydrated = structuredClone(detail);
   if (!Array.isArray(hydrated.teams)) return hydrated;
+  // Settled V4 reports list every player who appeared, including substitutes.
+  if(hydrated.schema==='v4-legacy-player-report-1'){
+    for(const events of [hydrated.importantEvents,hydrated.events]){
+      for(const e of events??[]){
+        if(e.type!=='spiritPossession'||typeof e.text!=='string'||e.text.includes('替补席上的'))continue;
+        const roster=hydrated.teams[e.teamIndex]?.players;
+        if(!roster?.length)continue;
+        const actor=roster.find(p=>p.id===e.actorId);
+        if(actor&&actor.startedMatch!==false)continue;
+        const name=actor?.name??REAL_PLAYER_BY_ID[e.actorId]?.name;
+        if(name)e.text=e.text.replace('的 '+name,'替补席上的'+name);
+      }
+    }
+  }
   hydrated.teams = (hydrated.teams ?? []).map((team) => {
     const players = (team.players ?? []).map((player) => {
       const catalogPlayer = REAL_PLAYER_BY_ID[player.id];
