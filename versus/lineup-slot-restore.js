@@ -8,10 +8,6 @@ export function fillLineupSlots(scheme,candidates){
   const ids=scheme.preferredStarterIds;
   if(!Array.isArray(ids)||ids.length!==11||new Set(ids).size!==11||ids.some(id=>typeof id!=='string'||!id))
     throw new Error(scheme.name+' 需要 11 个不同的首发槽位');
-  if(scheme.captainId&&!ids.includes(scheme.captainId))throw new Error(scheme.name+' 的队长须引用首发槽位');
-  for(const plan of Object.values(scheme.tacticalPlans??{})){
-    if(Object.keys(plan?.playerDuties??{}).some(id=>!ids.includes(id)))throw new Error(scheme.name+' 的球员职责须引用首发槽位');
-  }
   const positions=scheme.positionPresets?.position1??scheme.positions??{};
   const roles=inferElevenBoardRoles(ids.map(id=>({id,position:positions[id]})),scheme.formationLinePresets?.position1);
   if(ids.some(id=>!roles[id])||Object.values(roles).filter(r=>r==='GK').length!==1)throw new Error(scheme.name+' 的站位须含一个门将和十个外场位置');
