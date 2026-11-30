@@ -31,7 +31,7 @@ function noLegacyLive(league){
 // Pure transitions for a marked local storage adapter. No singleton, scheduler,
 // queue writer or storage backend is imported here. A caller commits the entire
 // returned league and receipt atomically before publishing/enqueuing its tasks.
-export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null}){
+export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null,fixtureSeed=null}){
   instant(at);
   if(typeof seasonId!=='string'||!seasonId||!Number.isSafeInteger(roundNumber)||roundNumber<1||!Number.isFinite(releaseRate)||releaseRate<.25||releaseRate>64)throw new Error('隔离轮次请求无效');
   const league=copy(original),key=roundKey(seasonId,roundNumber),prior=metadata(league)?.rounds[key];
@@ -57,7 +57,7 @@ export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,
     const id=`v4-${key.slice(0,32)}-${fixtureIndex}`;
     const {weather,referee}=fixtureConditions(seasonId,fixture,roundNumber);
     return {fixture:{id,competition:'league'},context:{competition:'league',round:roundNumber,binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},
-      envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:`${seasonId}:R${roundNumber}:${fixtureIndex}`,duration})};
+      envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:fixtureSeed?.()??`${seasonId}:R${roundNumber}:${fixtureIndex}`,duration})};
   });
   // Compilation and coverage checks finish before changing the round status.
   round.status='running';

@@ -1,6 +1,8 @@
 import { versusRooms } from "./room-service.js";
 import { yellowDogsLeague } from "./league-service.js";
 import { measureRuntimeSync } from "../src/runtime-metrics.js";
+import {readTacticCode} from './agent-tactics.js';
+import {researchPackage,teamPackage,sendPackage} from './agent-packages.js';
 
 
 function bearerToken(request) {
@@ -14,6 +16,9 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
   const body = request.method === "POST" ? await readJson(request) : {};
   const code = body.code ?? pathname.split("/")[4];
   const playerToken = bearerToken(request) || body.token;
+  if(request.method==='GET'&&pathname==='/api/versus/ai-research.zip'){
+    return sendPackage(response,await researchPackage(),'YFFM1-engine-and-tactics.zip',false);
+  }
   if (request.method === "GET" && pathname === "/api/versus/release-notices") {
     return sendJson(response, 200, {ok:true, notices:versusRooms.readReleaseNotices()});
   }
@@ -40,6 +45,24 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     }
     if (request.method !== "POST") return sendJson(response, 405, { ok:false, error:"league API requires POST" });
     const account = versusRooms.account(body.playerId, body.accountToken);
+    if(pathname.startsWith('/api/versus/league/ai-manager/')){
+      response.setHeader('Cache-Control','private, no-store');
+      if(pathname.endsWith('/handoff')){
+        const snapshot=yellowDogsLeague.agentTeamSnapshot(account);
+        return sendPackage(response,await teamPackage(snapshot,body.schemeId),'YFFM1-team-handoff.zip',true);
+      }
+      if(pathname.endsWith('/context')){
+        const {teamName,seasonId,activeSchemeId,schemes,assignments}=yellowDogsLeague.agentTeamSnapshot(account);
+        return sendJson(response,200,{ok:true,teamName,seasonId,activeSchemeId,schemes:schemes.map(({id,name})=>({id,name})),assignments});
+      }
+      const apply=pathname==='/api/versus/league/ai-manager/apply';
+      if(apply||pathname==='/api/versus/league/ai-manager/preview'){
+        if(apply&&(typeof body.signature!=='string'||!body.signature))throw new Error('请先预览并确认战术方案');
+        const result=yellowDogsLeague.agentTacticPreview(account,readTacticCode(body.code),apply?body.signature:null);
+        return sendJson(response,200,{ok:true,result});
+      }
+      return sendJson(response,404,{ok:false,error:'没有这个球队管理操作'});
+    }
     const developer = process.env.VERSUS_PUBLIC_ONLY !== "1";
     if (pathname === "/api/versus/league") result = { league:measureRuntimeSync("league.view", () => yellowDogsLeague.view(account, { developer, includePlayerDirectory:false })) };
     else if (pathname === "/api/versus/league/standings") result = { standings:yellowDogsLeague.landingStandings(account) };

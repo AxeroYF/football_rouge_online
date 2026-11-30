@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 球队管理 · YFFM1</title><link rel="stylesheet" href="./ai-manager.css">
+</head>
+<body>
+  <header><nav><a class="brand" href="/versus/">YFFM1</a><a href="/versus/">返回游戏 ↗</a></nav></header>
+  <main>
+    <h1>AI 球队管理</h1>
+    <p id="club" role="status">正在读取俱乐部…</p>
+    <div class="workspace">
+      <section><h2>本队交接包</h2><p>选择阵容方案，把名册、站位和战术模板交给你的 Agent。</p>
+        <label for="scheme">阵容方案</label><select id="scheme" disabled></select>
+        <button id="download" disabled>下载交接包</button>
+      </section>
+      <section><h2>导入战术</h2>
+        <label for="code">Agent 返回的战术码</label>
+        <textarea id="code" rows="3" maxlength="32768" placeholder="YFT1.…" spellcheck="false"></textarea>
+        <div class="actions"><button id="inspect" disabled>预览方案</button>
+          <label class="file">上传方案文件<input type="file" id="file" accept=".json,.txt,text/plain,application/json"></label>
+        </div>
+      </section>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="preview" hidden>
+      <h2 id="target"></h2><p id="bindings"></p><p id="reason"></p>
+      <div class="comparison"><div><h3>当前首发</h3><div id="before"></div></div><div><h3>方案首发</h3><div id="after"></div></div></div>
+      <dl id="changes"></dl>
+      <details><summary>查看完整战术板数据</summary><div class="comparison"><pre id="before-data"></pre><pre id="after-data"></pre></div></details>
+      <div class="actions"><button id="apply">确认应用到球队</button><button class="secondary" id="cancel">取消</button></div>
+    </section>
+    <section class="research"><div><h2>比赛引擎与战术板源码</h2>
+      <p>下载当前版本的源码，用 Node.js 22 或更高版本运行 <code>node example.mjs</code>，模拟两支示例球队的完整比赛。</p></div>
+      <a class="file" href="/api/versus/ai-research.zip" download>下载源码与示例 ↓</a>
+    </section>
+  </main>
+  <script type="module" src="./ai-manager.js"></script>
+</body>
+</html>

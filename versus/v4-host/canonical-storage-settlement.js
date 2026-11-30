@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {createHash} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {LeagueShardStore,unwrapTracked} from '../league-shard-store.js';
 import {readCompletedShadowJob,applyCanonicalShadowResult} from './shadow-settlement.js';
 import {acquireDispatchLock,recoverDispatchLock} from './dispatch-store.js';
@@ -38,6 +38,8 @@ export function openScheduledStorageSettlement(options){
 }
 
 async function openStorageSettlement({root,service,createService,now=Date.now,sourceCatalog=null},scheduled){
+  // Draw once while locking a production fixture. Retries reuse the persisted envelope.
+  const fixtureSeed=scheduled&&process.env.APP_ENV==='production'?randomUUID:null;
   sourceCatalog=sourceCatalog?copy(sourceCatalog):null;
   const directory=fs.realpathSync.native(root);
   if(!scheduled&&JSON.parse(fs.readFileSync(path.join(directory,'v4-local-storage.json'),'utf8')).format!==format)throw new Error('缺少原存储隔离标记');
@@ -153,7 +155,7 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
       if(!sourceCatalog)throw new Error('启动杯赛需要已解析的球员目录');
       const release=await acquireDispatchLock(lock,{wait:true});
       try{
-        noTransientWork();const applied=beginScheduledCupEvent({league:assertCurrent().state,seasonId,eventId,duration,releaseRate,enginePin,at:now(),createService,catalog:sourceCatalog.catalog,traitCatalog:sourceCatalog.traitCatalog,bondCatalog:sourceCatalog.bondCatalog});
+        noTransientWork();const applied=beginScheduledCupEvent({league:assertCurrent().state,seasonId,eventId,duration,releaseRate,enginePin,fixtureSeed,at:now(),createService,catalog:sourceCatalog.catalog,traitCatalog:sourceCatalog.traitCatalog,bondCatalog:sourceCatalog.bondCatalog});
         if(applied.duplicate)return {...applied.event,duplicate:true};
         const identity={fixtureId:applied.event.key,identityDigest:digest({competition:'cup',seasonId,eventId,duration,releaseRate,enginePin,sourceFingerprint:applied.event.sourceFingerprint})};
         applied.league[scheduledCupField].events[applied.event.key].identityDigest=identity.identityDigest;
@@ -175,7 +177,7 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
       const release=await acquireDispatchLock(lock,{wait:true});
       try{
         noTransientWork();const original=assertCurrent().state;
-        const applied=beginScheduledLeagueRound({league:original,seasonId,roundNumber,duration,releaseRate,enginePin,at:now(),createService,catalog:sourceCatalog.catalog,traitCatalog:sourceCatalog.traitCatalog,bondCatalog:sourceCatalog.bondCatalog});
+        const applied=beginScheduledLeagueRound({league:original,seasonId,roundNumber,duration,releaseRate,enginePin,fixtureSeed,at:now(),createService,catalog:sourceCatalog.catalog,traitCatalog:sourceCatalog.traitCatalog,bondCatalog:sourceCatalog.bondCatalog});
         if(applied.duplicate)return {...applied.round,duplicate:true};
         const identity={fixtureId:applied.round.key,identityDigest:digest({seasonId,roundNumber,duration,releaseRate,enginePin,sourceFingerprint:applied.round.sourceFingerprint})};
         applied.league[scheduledLeagueField].rounds[applied.round.key].identityDigest=identity.identityDigest;

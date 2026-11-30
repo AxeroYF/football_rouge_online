@@ -33,7 +33,7 @@ function memoryService(createService,league,at,key){
   service.state=league;const refuse=()=>{throw new Error('杯赛事务禁止外部持久化');};service.save=refuse;service.scheduleLiveSettlementSave=refuse;service.backupFile=refuse;return service;
 }
 
-export function beginScheduledCupEvent({league:original,seasonId,eventId,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null}){
+export function beginScheduledCupEvent({league:original,seasonId,eventId,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null,fixtureSeed=null}){
   instant(at);
   if(typeof seasonId!=='string'||!seasonId||typeof eventId!=='string'||!eventId||eventId.length>200||!Number.isFinite(releaseRate)||releaseRate<.25||releaseRate>64)throw new Error('隔离杯赛请求无效');
   const league=copy(original),key=eventKey(seasonId,eventId),prior=metadata(league)?.events[key],event=league.cup?.events.find(entry=>entry.id===eventId);
@@ -54,7 +54,7 @@ export function beginScheduledCupEvent({league:original,seasonId,eventId,at,crea
   const tasks=fixtures.map((fixture,fixtureIndex)=>{
     const id=`v4-cup-${key.slice(0,32)}-${fixtureIndex}`,resolution=event.stage==='league'||!['swiss','final'].includes(event.stage)&&event.leg===1?'draw':'extraTimeAndPenalties';
     const {weather,referee}=cupConditions(seasonId,fixture,event);
-    return {fixture:{id,competition:'cup'},context:{competition:'cup',round:event.round,event:descriptor(event),binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:`${seasonId}:${event.id}:${fixture.id}`,competition:'cup',resolution,aggregate:aggregateFor(league,event,fixture),duration})};
+    return {fixture:{id,competition:'cup'},context:{competition:'cup',round:event.round,event:descriptor(event),binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:fixtureSeed?.()??`${seasonId}:${event.id}:${fixture.id}`,competition:'cup',resolution,aggregate:aggregateFor(league,event,fixture),duration})};
   });
   event.status='running';event.startedAt=at;if(event.stage==='final')league.cup.finalStartedAt=at;
   const meta=league[scheduledCupField]??={format,revision:0,active:null,events:{}};

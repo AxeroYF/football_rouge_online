@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {deflateRawSync} from 'node:zlib';
+import JSZip from 'jszip';
+import {startLocalServer} from '../test/helpers/local-server.js';
+
+const {chromium}=createRequire(process.env.PLAYWRIGHT_PACKAGE_PATH??import.meta.url)('playwright');
+const server=await startLocalServer({publicOnly:false});
+let browser;
+try{
+  const post=async(route,body)=>{
+    const r=await fetch(server.url+'/api/versus/'+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const data=await r.json();assert.ok(data.ok,data.error);return data;
+  };
+  const login=await post('register',{nickname:'战术板验证',password:'local-test-password'});
+  const auth={playerId:login.profile.id,accountToken:login.accountToken};
+  for(const step of ['start','auto','finish'])await post('league/draft/'+step,{...auth,teamName:'离线验证队'});
+  browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+  const page=await browser.newPage({viewport:{width:1200,height:850}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(server.url+'/versus/ai-manager.html');
+  await page.getByText('请先返回游戏登录账号。').waitFor();
+  assert.ok(await page.getByRole('link',{name:/下载源码与示例/}).isVisible());
+  await page.evaluate(a=>localStorage.setItem('football_test1_versus_account_v1',JSON.stringify(a)),login);
+  await page.goto(server.url+'/versus/');
+  await page.getByRole('link',{name:/AI 球队管理/}).click();
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'下载交接包'}).click();
+  const chunks=[];for await(const chunk of await (await download).createReadStream())chunks.push(chunk);
+  const zip=await JSZip.loadAsync(Buffer.concat(chunks));
+  const plan=JSON.parse(await zip.file('plan.json').async('string'));
+  plan.phases.leading={preset:'protect',triggerGoalDifference:2};plan.reason='领先两球时降低压迫';
+  const serialized=JSON.stringify(plan);
+  await page.locator('#file').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(serialized)});
+  await page.getByRole('button',{name:'预览方案'}).click();
+  await page.getByText('Agent 说明：'+plan.reason).waitFor();
+  assert.equal(await page.locator('#after .marker').count(),11);
+  await page.getByRole('button',{name:'取消',exact:true}).click();
+  const code='YFT1.'+deflateRawSync(Buffer.from(serialized)).toString('base64url');
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#code').fill(code);
+  await page.getByRole('button',{name:'预览方案'}).click();
+  await page.locator('#preview').waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.getByRole('button',{name:'确认应用到球队'}).click();
+  await page.getByText(/已应用「/).waitFor();
+  const team=(await post('league',auth)).league.ownTeam;
+  assert.equal(team.lineupSchemes.find(s=>s.id===plan.schemeId).tacticalPlans.leading.triggerGoalDifference,2);
+  assert.deepEqual(errors,[]);console.log('PASS: guest, landing, ZIP, JSON upload, cancel, mobile tactic code, preview and apply');
+}finally{await browser?.close();await server.stop();}

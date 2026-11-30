@@ -22,6 +22,7 @@ import { assertLineupRevision } from "./lineup-revision.js";
 import {recommendTactics} from './lineup-recommendation.js';
 import {DEFAULT_FORMATION_LINES} from './public/formation-rules.js';
 import {resolvePositionPresetLinks,samePositionMap,sameFormationLines} from './public/position-preset-links.js';
+import {agentPreviewSignature,fingerprint,proposalBody} from './agent-tactics.js';
 import { withBroadcastRevision } from "./broadcast-revision.js";
 import { ADMIN_SEASON_ACTIONS } from "../admin/public/season-controls.js";
 import { closeSync, copyFileSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
@@ -7918,6 +7919,58 @@ export class YellowDogsLeagueService {
     syncActiveLineupScheme(team);
     const savedScheme = team.lineupSchemes?.find((scheme) => scheme.id === team.activeLineupSchemeId);
     if (savedScheme) savedScheme.revision = currentRevision + 1;
+  }
+
+  agentTeamSnapshot(account) {
+    const team=this.accountTeam(account.id);
+    if(!team)throw new Error('请先在游戏中创建俱乐部');
+    const roster=team.rosterIds.map(id=>{
+      const player=REAL_PLAYER_BY_ID[id], card=this.representativeCard(account.id,id);
+      const loan=this.activeLoanInForOwnerPlayer(account.id,id);
+      const config=isXPlayer(player)?this.xPlayerConfig(id):null;
+      const source=config?.attributes?{...player,role:config.role,attributes:config.attributes,
+        overall:playerOverallFromAttributes(config.attributes,config.role)}:player;
+      const state=team.playerState?.[id]??{};
+      return {id,name:player.name,role:source.role,secondaryRole:config?.secondaryRole??player.secondaryRole,
+        grade:player.grade,nationality:player.nationality,club:player.club,preferredFoot:player.preferredFoot,
+        heightCm:config?.heightCm??player.heightCm,overall:s4EffectiveOverall(source,card),
+        attributes:applyS4Enhancement(source,card).attributes,traits:[...(card?.traitIds??[])],
+        fitness:state.fitness??100,injuryRounds:state.injuryRounds??0,suspension:state.suspension??0,cupSuspension:state.cupSuspension??0,
+        locked:this.rosterOverlimitLocked(team,id),loanedOut:!loan&&!card&&this.playerCards(account.id,id).length>0};
+    });
+    const saved=this.teamSaveMutationView(team).team;
+    const fixtures=this.teamSchedule(team.id).map(({competition,label,opponentName,venue,status,score})=>({competition,label,opponentName,venue,status,score}));
+    const snapshot={teamId:team.id,teamName:team.name,seasonId:this.state.season.id,round:this.state.season.currentRound,fixtures,
+      activeSchemeId:saved.activeLineupSchemeId,assignments:saved.lineupSchemeAssignments,schemes:saved.lineupSchemes,roster};
+    return {...snapshot,revision:fingerprint(snapshot)};
+  }
+
+  agentTacticPreview(account,plan,confirmation=null) {
+    const snapshot=this.agentTeamSnapshot(account);
+    const scheme=snapshot.schemes.find(s=>s.id===plan?.schemeId);
+    const body=proposalBody(snapshot,scheme,plan);
+    const team=this.accountTeam(account.id);
+    const original=this.teamSaveMutationView(team).team;
+    const draft={...team,...clone(original),activeLineupSchemeId:scheme.id};
+    applyLineupScheme(draft,scheme);
+    this.writeTeamLineup(draft,body);
+    const after=draft.lineupSchemes.find(s=>s.id===scheme.id);
+    for(const [phase,edit] of Object.entries(plan.phases)){
+      for(const [id,duty] of Object.entries(edit.playerDuties??{})){
+        if(after.tacticalPlans[phase]?.playerDuties?.[id]!==duty)throw new Error('职责与该预案中的场上位置不兼容：'+id);
+      }
+    }
+    const signature=agentPreviewSignature({revision:snapshot.revision,after,reason:plan.reason});
+    if(confirmation!==null){
+      if(!confirmation||confirmation!==signature)throw new Error('预览已失效，请重新预览');
+      draft.activeLineupSchemeId=original.activeLineupSchemeId;
+      applyLineupScheme(draft,draft.lineupSchemes.find(s=>s.id===draft.activeLineupSchemeId));
+      Object.assign(team,this.teamSaveMutationView(draft).team);
+      try {this.save();} catch(error){Object.assign(team,original);throw error;}
+    }
+    return {signature,teamName:team.name,before:scheme,after,reason:plan.reason,
+      competitions:Object.keys(snapshot.assignments).filter(k=>snapshot.assignments[k]===scheme.id),
+      names:Object.fromEntries(snapshot.roster.map(p=>[p.id,p.name]))};
   }
 
   recommendedLineups(account, mode, locks = {}) {

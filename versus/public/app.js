@@ -1883,6 +1883,7 @@ function renderLanding() {
               <span>开始执教</span>
               <span aria-hidden="true">→</span>
             </button>
+            <a class="landing-ai-manager" href="/versus/ai-manager.html">AI 球队管理 <span aria-hidden="true">↗</span></a>
             <details class="landing-more">
               <summary>更多模式与历史对局</summary>
               <div class="landing-more-content">
