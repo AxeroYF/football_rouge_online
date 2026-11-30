@@ -4797,6 +4797,13 @@ export class YellowDogsLeagueService {
       .map((entry, index) => ({ ...entry, rank:index + 1 }));
   }
 
+  cupNavigationStage() {
+    const {cup, season} = this.state;
+    if (season.status !== "active" || cup.status !== "active") return null;
+    if (!cup.events.some(event => event.status === "running" || event.status === "complete")) return null;
+    return cup.stage;
+  }
+
   cupView() {
     const launch = this.state.swissLaunchDraw;
     const preview = launch && ((this.state.season.id === launch.fromSeason && this.state.cup.status === "completed")
@@ -4819,6 +4826,7 @@ export class YellowDogsLeagueService {
     return clone({
       status:cup.status,
       stage:cup.stage,
+      navigationStage:this.cupNavigationStage(),
       startedAt:cup.startedAt,
       completedAt:cup.completedAt,
       nextRoundAt:cup.nextRoundAt,
@@ -5998,6 +6006,7 @@ export class YellowDogsLeagueService {
       serverTime:this.now(),
       seasonStatus:this.state.season?.status ?? null,
       seasonCurrentRound:Number(this.state.season?.currentRound ?? 0),
+      cupNavigationStage:this.cupNavigationStage(),
       walletBalance:this.wallet(account.id).balance,
       inboxUnreadCount:team ? (this.state.inbox[team.id] ?? []).filter((message) => !message.readAt).length : 0,
     };

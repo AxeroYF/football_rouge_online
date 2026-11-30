@@ -1,4 +1,4 @@
-import {swissGroupMarkup} from './swiss-group-ui.js?v=a02db42fed8b';
+import {swissGroupMarkup} from './swiss-group-ui.js?v=7601cc37d195';
 import {SWISS_CUP_FORMAT,QUARTER_SEEDS} from './swiss-cup.js';
 export function divisionStandingsMarkup(league, rows, escape) {
   const format=league.competitionFormat??{};
@@ -244,7 +244,7 @@ export function knockoutCupMarkup(league,escape,teamName,timeText,view=null,sele
         const penText=leg.penalties?`<em class="ko-pen-pill">点 ${leg.penalties[0]}:${leg.penalties[1]}</em>`:'';
         const inner=`<small class="ko-leg-tag">${stage==='final'?'决赛':(leg.number===1?'首回合':'次回合')}</small>
           <span class="ko-leg-side is-home"><i class="ko-ha">主</i>${teamName(leg.homeId,leg.homeName)}</span>
-          <b class="ko-leg-score">${scoreText}${penText}</b>
+          <b class="ko-leg-score">${scoreText}${penText}${leg.matchId?'<small class="cup-report-link">查看战报</small>':''}</b>
           <span class="ko-leg-side is-away">${teamName(leg.awayId,leg.awayName)}<i class="ko-ha">客</i></span>`;
         return leg.matchId
           ?`<button type="button" class="ko-round-leg is-clickable" data-league-match-detail="${escape(leg.matchId)}">${inner}</button>`

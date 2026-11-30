@@ -14,7 +14,7 @@ import {inboxStructuredMarkup,inboxPlainBodyMarkup,inboxContext,inboxActionsMark
 import {computeLoanFeeBounds} from "./loan-market-rules.js";
 import {INBOX_CATEGORIES as LEAGUE_INBOX_CATEGORIES,INBOX_TYPE_META as LEAGUE_INBOX_TYPE_META,INBOX_ACTION_LABELS,inboxActionAt,inboxCategory,inboxMatchesCategory} from './inbox-rules.js';
 import {createInboxReadSync} from './inbox-read-sync.js';
-import {knockoutCupMarkup} from './division-ui.js?v=3bd6c02f7ada';
+import {knockoutCupMarkup} from './division-ui.js?v=601101f96efa';
 import {requestDirectPackBatch} from './direct-pack-batch.js';
 import {AI_CLUBS} from './ai-club-config.js';
 import {resolvePositionPresetLinks,samePositionMap,sameFormationLines} from './position-preset-links.js';
@@ -2931,6 +2931,10 @@ async function refreshLeagueSilently({honorsOnly=false, shelfOnly=false} = {}) {
     if (!stillCurrent()) return;
     const head = headValue.head;
     league.serverTime = head.serverTime;
+    if (league.cup && Object.hasOwn(head,"cupNavigationStage") && head.cupNavigationStage !== league.cup.navigationStage) {
+      league.cup.navigationStage = head.cupNavigationStage;
+      syncCupNavBadges(app);
+    }
     if (head.limitedCards && leagueTab === "shop" && league.shop.limitedCards === visibleShelf && !leagueMutationPending) {
       league.shop.limitedCards = head.limitedCards;
       const shelf = app.querySelector(".limited-shop");
@@ -3737,7 +3741,9 @@ function openPredictionMarket(marketId) {
 
 let leagueCupView = null;
 app.addEventListener('change', event => {
-  if (event.target.matches('.ko-view-radio')) leagueCupView = event.target.id.replace('yffm-cup-view-','');
+  if (event.target.matches('.ko-view-radio')) {
+    leagueCupView = {cup:league.cup.startedAt, stage:league.cup.stage, tab:event.target.id.replace('yffm-cup-view-','')};
+  }
 });
 let swissSelection;
 function selectSwissTab(tab) {
@@ -3768,7 +3774,8 @@ app.addEventListener('keydown', event => {
 });
 function leagueCupOverviewMarkup() {
   const round = swissSelection?.cup === league.cup?.startedAt ? swissSelection?.number : null;
-  return knockoutCupMarkup(league,escapeHtml,competitionTeamNameMarkup,scheduleTimeText,leagueCupView,round);
+  const tab = leagueCupView?.cup === league.cup?.startedAt && leagueCupView?.stage === league.cup?.stage ? leagueCupView?.tab : null;
+  return knockoutCupMarkup(league,escapeHtml,competitionTeamNameMarkup,scheduleTimeText,tab,round);
 }
 
 function seasonFinalTournamentMarkup() {
@@ -7583,6 +7590,16 @@ function syncLeagueNavBadge(button, selector, markup) {
   else button.insertAdjacentHTML("beforeend", markup);
 }
 
+function syncCupNavBadges(shell) {
+  const label = {swiss:"小组赛", league:"小组赛", roundOf16:"1/8决赛", quarterfinals:"1/4决赛", semifinals:"半决赛", final:"决赛"}[league.cup?.navigationStage];
+  const markup = label ? `<span class="cup-nav-badge">${label}</span>` : "";
+  for (const button of shell.querySelectorAll('nav [data-league-tab="cup"]')) {
+    syncLeagueNavBadge(button, ":scope > .cup-nav-badge", markup);
+    button.setAttribute("aria-label", label ? `冠军杯 · ${label}` : "冠军杯");
+    button.title = button.getAttribute("aria-label");
+  }
+}
+
 function refreshLeagueInboxBadge(shell) {
   const inboxButton = shell.querySelector('.league-nav [data-league-tab="inbox"]');
   syncLeagueNavBadge(inboxButton, ":scope > .nav-count", league.inboxUnreadCount ? `<span class="nav-count">${league.inboxUnreadCount}</span>` : "");
@@ -7609,6 +7626,7 @@ function syncLeagueShellChrome() {
   if(bottom)patchHtmlElement(bottom,clubMobileNavMarkup(leagueTab));
   shell.querySelectorAll('.league-nav [data-league-tab]').forEach(b=>{if(b.dataset.leagueTab===leagueTab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
   refreshLeagueInboxBadge(shell);
+  syncCupNavBadges(shell);
   const growthButton = shell.querySelector('[data-league-tab="x-growth"]');
   const xGrowthPoints = Number(league.xGrowth?.points ?? 0);
   syncLeagueNavBadge(growthButton, ':scope > span[title="可用加成点数"]', xGrowthPoints > 0 ? `<span title="可用加成点数">${xGrowthPoints}</span>` : "");
@@ -9846,6 +9864,10 @@ app.addEventListener("click", async (event) => {
     else if (nextTab === "players" && leagueTab !== "players") leaguePlayerInfoSection = null;
     leagueEditorDirty = false;
     const tabChanged=leagueTab !== nextTab;
+    if (nextTab === "cup") {
+      leagueCupView = null;
+      swissSelection = null;
+    }
     leagueTab = nextTab;
     leagueMobileNavOpen = false;
     if (nextTab === "club" && leagueClubPage === "honorRoom" && !league.honorRoom) leagueHonorRoomLoading = true;
