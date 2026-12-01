@@ -25,6 +25,7 @@ export function planTasks(state,groups=planCoordination(state)) {
     const own=activePlayers(state).filter(p=>p.side===side), opponent=activePlayers(state).filter(p=>p.side!==side);
     const tactics=effectiveTactics(state,side), ball=localPoint(state.ball,side), attacking=side===owner;
     const group=groups[side];
+    const handoff=group.farPost?.handoff?group.farPost:group.centralMarks?.find(mark=>mark.handoff);
     const blockDepth=Math.max(3,ball.x*.5+Math.max(0,ball.x-40)*.35+(tactics.lineHeight-.5)*10);
     const lineSpacing=4+7*tactics.lineHeight+3*(1-tactics.compactness);
     const nearGoal=clamp((50-ball.x)/35,0,1);
@@ -47,7 +48,7 @@ export function planTasks(state,groups=planCoordination(state)) {
         if(nearest<3.5)continue;
         const shade={x:at.x+(ball.x-at.x)*2.8/gap,y:at.y+(ball.y-at.y)*2.8/gap};
         const point=worldPoint(shade,side);
-        const marker=own.filter(q=>!['GK','ST','LW','RW'].includes(q.role)&&q.key!==group.press?.presser&&q.key!==group.farPost?.marker&&
+        const marker=own.filter(q=>!['GK','ST','LW','RW'].includes(q.role)&&q.key!==group.press?.presser&&q.key!==handoff?.relief&&q.key!==group.farPost?.marker&&
           !group.centralMarks?.some(mark=>mark.marker===q.key))
           .sort((a,b)=>distance(a,point)-distance(b,point))[0];
         const reach=marker?distance(marker,point):Infinity;
@@ -61,7 +62,8 @@ export function planTasks(state,groups=planCoordination(state)) {
         // Once the pass is struck the offside line is fixed. One nearby player
         // can meet the pass goal-side without pulling the far-post marker out.
         markPoint=worldPoint({x:Math.max(1,point.x-2.4),y:point.y+(34-point.y)*.045},side);
-        receiverMarker=own.filter(q=>q.role!=='GK'&&q.key!==group.farPost?.marker&&distance(q,markPoint)<12)
+        receiverMarker=own.filter(q=>q.role!=='GK'&&q.key!==group.farPost?.marker&&distance(q,markPoint)<12&&
+          (!handoff||handoff.runner!==delivery.to&&handoff.marker!==q.key&&handoff.relief!==q.key))
           .sort((a,b)=>distance(a,markPoint)-distance(b,markPoint)||a.key.localeCompare(b.key))[0];
         markedReceiver=delivery.to;
       }
@@ -174,7 +176,8 @@ export function planTasks(state,groups=planCoordination(state)) {
           type='mark';targetPlayer=runner.key;
           target={x:clamp(q.x-1.5,2,28),y:q.y+Math.sign(ball.y-q.y)*(tactics.marking==='zonal'?2.5:1.2)};
           reason='球侧队友压迫，远侧后卫留在后点接应人与球门之间';
-        }else if ((p.role==='CB'&&tactics.marking!=='zonal')||tactics.marking==='man'&&['DM','CM'].includes(p.role)) {
+        }else if (!group.centralMarks?.some(mark=>mark.handoff&&mark.marker===p.key)&&
+          ((p.role==='CB'&&tactics.marking!=='zonal')||tactics.marking==='man'&&['DM','CM'].includes(p.role))) {
           const threat=opponent.filter(q=>q.role!=='GK'&&!marks.has(q.key)).sort((a,b)=>distance(a,p)-distance(b,p)||a.key.localeCompare(b.key))[0];
           if(threat){const q=localPoint(threat,side);
             if(q.x<(tactics.marking==='man'?50:35)){type='mark';target={x:clamp(q.x-(2+(75-p.attributes.marking)*.015),5,tactics.marking==='man'?49:34),y:clamp(q.y,6,62)};targetPlayer=threat.key;marks.add(threat.key);reason='分担不同进攻人，保持球门侧跟防';}
@@ -245,15 +248,23 @@ export function planTasks(state,groups=planCoordination(state)) {
       if(receiverMarker?.key===p.key){type='mark';target=localPoint(markPoint,side);targetPlayer=markedReceiver;reason=delivery?'危险区域地面球已发出，从球门侧接近落点':'中路接应人无人照看，提前封住其脚下接球线路';}
       const centralMark=group.centralMarks?.find(mark=>mark.marker===p.key);
       const boxMark=centralMark??(group.farPost?.marker===p.key?group.farPost:null);
-      const incoming=boxMark&&delivery?.kind==='pass'&&delivery.trajectory==='loft'&&delivery.to===boxMark.runner;
-      if(centralMark||incoming){
+      const tight=boxMark?.handoff;
+      const incoming=boxMark&&delivery?.kind==='pass'&&delivery.to===boxMark.runner&&
+        (delivery.trajectory==='loft'||tight&&delivery.trajectory==='ground'&&markPoint);
+      if(centralMark||incoming||tight){
         const runner=playerByKey(state,boxMark.runner);
         const at=localPoint(incoming?delivery.receivePoint??delivery.target:runner,side);
         const flank=localPoint(incoming&&delivery.start?delivery.start:state.ball,side);
         type='mark';targetPlayer=runner.key;partners=[];
-        target={x:clamp(at.x-(incoming ? .6 : 1.3),1,25),y:clamp(at.y+Math.sign(flank.y-at.y)*(incoming ? .5 : 1),1,67)};
+        target={x:clamp(at.x-(incoming||tight ? .6 : 1.3),1,25),y:clamp(at.y+Math.sign(flank.y-at.y)*(incoming||tight ? .5 : 1),1,67)};
+        if(incoming&&delivery.trajectory==='loft'&&tight){
+          // Meet the cross on its incoming path, within actual contact reach.
+          const dx=flank.x-at.x,dy=flank.y-at.y,span=Math.max(1,Math.hypot(dx,dy));
+          target={x:clamp(at.x+.5*dx/span-.15,1,25),y:clamp(at.y+.5*dy/span,1,67)};
+        }
         if(!incoming&&tactics.lineStrategy==='offside'&&linePlayers.length===3)target.x=Math.max(target.x,linePlayers[1].x-.6);
-        reason=incoming?'传中已经离脚，沿球门侧接近落点争顶':'边路进攻时保护门前，贴住中路接应人';
+        reason=incoming?(delivery.trajectory==='loft'?'传中已经离脚，沿球门侧接近落点争顶':'贴身跟防接球人，从球门侧封住接球点'):
+          tight?'跟住门前接应人的移动，队友负责向球施压':'边路进攻时保护门前，贴住中路接应人';
       }
       tasks.set(p.key,{type,target:worldPoint(target,side),reason,source:state.input.teams[side].preset,plan:tacticalMode(state,side),partners,targetPlayer,
         transitionId:transition?.id??null});
@@ -414,7 +425,7 @@ export function actionCandidates(state,carrier,{allowTargetBall=true}={}) {
     const receiver=playerByKey(state,ground.to),at=localPoint(receiver,carrier.side),d=distance(carrier,receiver);
     if(at.x<75||Math.abs(at.y-34)>17||d<14||d>46)continue;
     const aerialSpace=Math.min(...opponents.map(p=>distance(p,receiver)));
-    let utility=ground.utility-Math.max(0,-ground.margin)*.1-.45+clamp(-ground.margin,0,2)*.9+(receiver.attributes.heading-65)*.008-Math.max(0,4-aerialSpace)*.08+(tactics.crossing==='increase'?.4:tactics.crossing==='reduce'?-.6:0);
+    let utility=ground.utility-Math.max(0,-ground.margin)*.1-.45+clamp(-ground.margin,0,2)*.9+(receiver.attributes.heading-65)*.008-Math.max(0,4-aerialSpace)*.08+(tactics.crossing==='increase'?.35:tactics.crossing==='reduce'?-.6:0);
     let reason='边路比较高球传中：越过地面封线，接应者仍须实际到达落点并争顶';
     if(!state.legacyTacticalDecisions){
       // Only players close enough to challenge the landing point affect the aerial matchup.

@@ -86,6 +86,70 @@ for(const period of [1,2])test('a wide delivery keeps distinct central and far-p
   assert.equal(planCoordination(s)[0].centralMarks,undefined);
 });
 
+for(const period of [1,2])test('a tight marker tracks the striker through a switch to the wing and the return delivery, period '+period,()=>{
+  const input=demoInput({home:'press'});input.teams[0].instructions={marking:'man'};
+  const s=createMatch(input).state;s.clock.period=period;
+  const at=(x,y)=>worldPoint({x,y},0,s);
+  for(const p of s.players)Object.assign(p,at(65,55));
+  const cb=playerByKey(s,'0:p3'),runner=playerByKey(s,'1:p10'),wing=playerByKey(s,'1:p9');
+  const fullback=playerByKey(s,'0:p2'),helper=playerByKey(s,'0:p6');
+  Object.assign(runner,at(13,32));Object.assign(cb,at(11,32));Object.assign(wing,at(17,8));
+  Object.assign(fullback,at(18,10));Object.assign(helper,at(18,28));
+  function plan(){
+    const groups=planCoordination(s),tasks=planTasks(s,groups);s.coordination=groups;commitTasks(s,tasks);
+    return groups[0];
+  }
+  function pass(from,to,trajectory){
+    s.ball={...s.ball,mode:'flight',holder:null,flight:{kind:'pass',side:1,from:from.key,to:to.key,
+      start:{x:from.x,y:from.y},target:{x:to.x,y:to.y},receivePoint:{x:to.x,y:to.y},trajectory}};
+  }
+  setHolder(s,wing.key,wing.x,wing.y);plan();
+  assert.equal(cb.task.targetPlayer,runner.key);
+  const passer=playerByKey(s,'1:p8');Object.assign(passer,at(29,34));
+  pass(passer,wing,'ground');Object.assign(s.ball,at(25,26));
+  assert.ok(plan().centralMarks.some(mark=>mark.handoff&&mark.marker===cb.key&&mark.runner===runner.key));
+  assert.equal(cb.task.type,'mark');
+  const alone=structuredClone(s);
+  for(const p of alone.players.filter(p=>p.side===0&&p.key!==cb.key))Object.assign(p,at(65,55));
+  assert.ok(!planCoordination(alone)[0].centralMarks?.some(mark=>mark.handoff));
+  setHolder(s,wing.key,wing.x,wing.y);
+  const group=plan();
+  assert.equal(group.press.presser,fullback.key);
+  assert.ok(![group.press.cover,group.press.screen].includes(cb.key));
+  for(const trajectory of ['ground','loft']){
+    pass(wing,runner,trajectory);Object.assign(s.ball,at(17,23));plan();
+    assert.equal(cb.task.targetPlayer,runner.key);
+    assert.ok(distance(cb.task.target,runner)<(trajectory==='loft'?.72:1));
+    assert.deepEqual(s.players.filter(p=>p.side===0&&p.task.type==='mark'&&p.task.targetPlayer===runner.key).map(p=>p.key),[cb.key]);
+  }
+  setHolder(s,cb.key,cb.x,cb.y);
+  assert.equal(plan().centralMarks,undefined);
+});
+
+test('a marked runner keeps his marker when a nearby free teammate can take the press',()=>{
+  const input=demoInput({home:'press'});input.teams[0].instructions={marking:'man'};
+  const s=createMatch(input).state;
+  for(const p of s.players)Object.assign(p,{x:65,y:50});
+  const marker=playerByKey(s,'0:p6'),runner=playerByKey(s,'1:p10');
+  Object.assign(marker,{x:21,y:30,task:{type:'mark',targetPlayer:runner.key}});
+  Object.assign(runner,{x:20,y:32});
+  for(const [i,key] of ['0:p7','0:p8','0:p9','0:p11'].entries())Object.assign(playerByKey(s,key),{x:22+i*.2,y:31});
+  s.lastOwner=1;
+  s.ball={mode:'flight',holder:null,x:21,y:30,flight:{kind:'pass',side:1,trajectory:'ground',
+    from:'1:p8',to:'1:p9',start:{x:25,y:34},target:{x:17,y:8},receivePoint:{x:17,y:8}}};
+  s.legacyTacticalDecisions=true;
+  assert.equal(planCoordination(s)[0].press.presser,marker.key);
+  s.legacyTacticalDecisions=false;
+  const groups=planCoordination(s),press=groups[0].press,tasks=planTasks(s,groups);
+  assert.ok(press.presser&&press.presser!==marker.key);
+  assert.equal(new Set([press.presser,press.screen,press.cover]).size,3);
+  assert.equal(tasks.get(press.presser).type,'press');
+  assert.equal(tasks.get(marker.key).targetPlayer,runner.key);
+  assert.equal(tasks.get(marker.key).type,'mark');
+  for(const p of s.players.filter(p=>p.side===0&&p!==marker))Object.assign(p,{x:80,y:60});
+  assert.equal(planCoordination(s)[0].press.presser,marker.key);
+});
+
 for(const period of [1,2])test('a central ground delivery attracts one goal-side marker, period '+period,()=>{
   const s=createMatch(demoInput()).state;s.clock.period=period;
   const at=(x,y)=>worldPoint({x,y},0,s);

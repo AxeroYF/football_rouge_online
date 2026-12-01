@@ -1,6 +1,6 @@
 {
   "format": "yffm-v4-engine-bundle-1",
-  "engineVersion": "4.0.0-prototype.20",
+  "engineVersion": "4.0.0-prototype.21",
   "entry": "versus/v4/engine.js",
   "files": {
     "versus/public/bond-rules.js": "1e210861dcbc6c34fbe8093b26b96042d41cb71db80d31c352138f2296635a0c",
@@ -15,7 +15,7 @@
     "versus/v4/china-trait-commentary.js": "96072b1b25d167e91a6eb57e64d10a9a0a75167d7cc51f2704dacc57f35ca76e",
     "versus/v4/china-traits.js": "bd80426b0f13bf534713abc4f2a3f92a8000942fda85746b7747c4814e664855",
     "versus/v4/competition.js": "0e685283bf1d8e29f2bc46478ec51c4408176079076d902ad7eee90121ae093c",
-    "versus/v4/coordination.js": "9d8a2bab270890c1882e11f9d164a339bae0a8798f9e5e7d65a9af27efa8a691",
+    "versus/v4/coordination.js": "6e403bebd9d524de32b494a209dd93e8578e6e73f26353733168a27deaa91b76",
     "versus/v4/engine.js": "b8d035e67e5ce890b54839c633e3132eb67b004e109fd74701aaa068b70cd880",
     "versus/v4/execution.js": "a56304146f87a7df9e91b1e8a96b6d81c3a16d25c6602534735762404c1cf395",
     "versus/v4/fixtures.js": "5e844fb23db4768771e413e374c05c466e140f942be7f276e76b96bc2ef68132",
@@ -28,9 +28,9 @@
     "versus/v4/rules.js": "f54a67cfb9b145be08f96974671e81a9c708898149738512e65e0fff2f3c6cbe",
     "versus/v4/special-goal-rules.js": "db3ee812fe311479740d73381cd68180d19ee296870f44953e57a667cd3f2cbe",
     "versus/v4/tactical-plan.js": "20a9156d660ba16f96553a8503acf2536c111f79d329e92b732cf5d3e4025dc8",
-    "versus/v4/tasks.js": "2442c4642e95f958a4a9a798ca65859173ef15d18d4b2d2edff751606118856a",
+    "versus/v4/tasks.js": "2bcf8dd992a1f539dcdc3729c3044c1b27edbfb27408ff7035675ed48e1eb534",
     "versus/v4/tempo.js": "63701ab1cecb78bc96d3fc5508dc97b6078554a4143f09af4db39a7e2358f289",
-    "versus/v4/world.js": "d1f8146775c07635434ac174ee01cce99afd0663b8900336c05cb42103edcd77"
+    "versus/v4/world.js": "7ad6e15186463436601429c8e8a902b71f8da3ec2483242dfdeaa113599c63cd"
   },
-  "sourceDigest": "dc1bf02aead35aba8c1a6a8edbf590505348d5665e82e0b5605f35d8e6da13da"
+  "sourceDigest": "7e192f3d3e2e5b18fa7a29472b4f9677fe38469bd1145c2f54a3d410d7475fc0"
 }

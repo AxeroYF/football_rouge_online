@@ -162,6 +162,51 @@ export function planCoordination(state) {
           lane,until:same?old.press.until:state.time+1.2,counterPress,source:counterPress?'lossTransition':'defensiveBlock'};
       }
     }
+    if(tactics.marking==='man'&&!attacking&&!state.legacyTacticalDecisions){
+      const previous=old.farPost?.handoff?old.farPost:old.centralMarks?.find(mark=>mark.handoff);
+      if(previous){
+        const retained=[farPost,...centralMarks].find(mark=>mark?.marker===previous.marker&&mark.runner===previous.runner);
+        if(retained)retained.handoff=true;
+      }
+      const groundSwitch=flight?.kind==='pass'&&flight.trajectory==='ground'&&!flight.restartType;
+      const points=holder?[holder]:groundSwitch||aerial?[flight.start,flight.receivePoint??flight.target]:[];
+      const flank=points.find(point=>{
+        if(!point)return false;
+        const at=localPoint(point,side);
+        return at.x<42&&Math.abs(at.y-34)>10;
+      });
+      if(flank&&!farPost?.handoff&&!centralMarks.some(mark=>mark.handoff)){
+        const jobs=['presser','screen','cover'];
+        const available=outfield.filter(p=>!reserved.has(p.key));
+        for(const marker of available){
+          if(marker.task?.type!=='mark'||!['CB','DM','CM'].includes(marker.role))continue;
+          const runner=opponents.find(p=>p.key===marker.task.targetPlayer);
+          if(!runner||runner===holder||runner.role==='GK'||runner.key===farPost?.runner||
+            centralMarks.some(mark=>mark.runner===runner.key))continue;
+          const at=localPoint(runner,side);
+          if(at.x>=25||Math.abs(at.y-34)>=18||distance(marker,runner)>6)continue;
+          const job=jobs.find(job=>press?.[job]===marker.key);
+          const handoff={marker:marker.key,runner:runner.key,handoff:true};
+          if(job){
+            // Transfer the actual job only if a free teammate can reach its
+            // destination about as soon. Never leave the carrier unopposed.
+            const point=job==='presser'?state.ball:job==='screen'?press.lane:
+              worldPoint({x:clamp(ball.x-12,5,90),y:clamp(34+(ball.y-34)*.3,10,58)},side);
+            const relief=ranked(available.filter(p=>p.role!=='CB'&&!jobs.some(key=>press[key]===p.key)),point)[0];
+            if(!relief||distance(relief,point)>Math.min(14,distance(marker,point)+3))continue;
+            press[job]=relief.key;
+            handoff.relief=relief.key;
+          }else{
+            const continuing=previous?.marker===marker.key&&previous.runner===runner.key;
+            if(!continuing&&!(groundSwitch&&marker.role==='CB'))continue;
+            if(!available.some(p=>p!==marker&&distance(p,flank)<14))continue;
+          }
+          centralMarks.push(handoff);
+          reserved.add(marker.key);
+          break;
+        }
+      }
+    }
     const landing={x:clamp(state.ball.x+state.ball.vx*.45,1,104),y:clamp(state.ball.y+state.ball.vy*.45,1,67)};
     // A loose ball must not pull the temporary fullback cover out of its responsibility.
     const chasers=ranked(own.filter(p=>!reserved.has(p.key)&&(p.role!=='GK'||localPoint(state.ball,side).x<17)),landing);
