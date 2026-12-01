@@ -3,7 +3,7 @@ const THEME_KEY = 'yellowdogs_league_desktop_theme_v1';
 const MOTION_KEY = 'yffm1_pack_opening_motion_v1';
 
 export const DEFAULT_GAME_SETTINGS = Object.freeze({
-  theme:'dark', uiMotion:'system', packMotion:'system', compactCards:true, stackCards:false,
+  theme:'dark', uiMotion:'system', packMotion:'system', compactCards:true,
   tacticsPieceDisplay:'magnets', broadcastPieceDisplay:'magnets', enhancementInterface:'modern', sidebarPinned:true,
   chemistryLines:true, bondBonuses:false, positionZones:false,
 });
@@ -17,7 +17,7 @@ export function normalizeGameSettings(value = {}) {
   if (['magnets','cards'].includes(value.tacticsPieceDisplay)) result.tacticsPieceDisplay = value.tacticsPieceDisplay;
   if (['magnets','cards'].includes(value.broadcastPieceDisplay)) result.broadcastPieceDisplay = value.broadcastPieceDisplay;
   if (['modern','classic'].includes(value.enhancementInterface)) result.enhancementInterface = value.enhancementInterface;
-  for (const key of ['compactCards','stackCards','chemistryLines','bondBonuses','positionZones','sidebarPinned']) {
+  for (const key of ['compactCards','chemistryLines','bondBonuses','positionZones','sidebarPinned']) {
     if (typeof value[key] === 'boolean') result[key] = value[key];
   }
   return result;
@@ -81,7 +81,7 @@ export function gameSettingsMarkup(value, {reducedMotion = false, showAccount = 
         <div><span role="status">正在检查资源大小…</span><button type="button" class="button secondary" data-toggle-card-art disabled>下载全部卡画</button></div>
       </section>
       <section><h3>显示与主题</h3><label class="game-setting-row"><span><b>界面主题</b><small>切换深色或浅色，选择会保存在当前浏览器。</small></span><select data-game-setting="theme" aria-label="界面主题"><option value="light" ${selected('theme','light')}>浅色</option><option value="dark" ${selected('theme','dark')}>深色</option></select></label>
-      ${checkbox('sidebarPinned','固定侧边导航','关闭后，电脑端鼠标移入左侧时展开导航。')}${checkbox('compactCards','紧凑球员卡','背包中同时显示更多球员卡。')}${checkbox('stackCards','叠放重复卡片','同名、同强化等级的卡片合并展示；回收时逐张显示。')}</section>
+      ${checkbox('sidebarPinned','固定侧边导航','关闭后，电脑端鼠标移入左侧时展开导航。')}${checkbox('compactCards','紧凑球员卡','背包中同时显示更多球员卡。')}</section>
       <section><h3>比赛直播</h3><label class="game-setting-row"><span><b>直播球员显示</b><small>切换直播球场上的球员样式，独立于战术板设置。</small></span><select data-game-setting="broadcastPieceDisplay" aria-label="直播球员显示"><option value="magnets" ${selected('broadcastPieceDisplay','magnets')}>磁贴</option><option value="cards" ${selected('broadcastPieceDisplay','cards')}>球员卡片</option></select></label></section>
       <section><h3>合卡界面</h3><label class="game-setting-row"><span><b>合卡界面版本</b><small>新版为上方合成舞台、下方仓库；经典保留原有布局。</small></span><select data-game-setting="enhancementInterface" aria-label="合卡界面版本"><option value="modern" ${selected('enhancementInterface','modern')}>新版界面</option><option value="classic" ${selected('enhancementInterface','classic')}>经典界面</option></select></label></section>
       <section><h3>界面动画</h3><label class="game-setting-row"><span><b>操作与比赛反馈</b><small>切页、弹窗、保存、合卡及直播事件动效。</small></span><select data-game-setting="uiMotion" aria-label="界面动画"><option value="system" ${selected('uiMotion','system')}>跟随系统</option><option value="on" ${selected('uiMotion','on')}>开启</option><option value="off" ${selected('uiMotion','off')}>关闭</option></select></label></section>

@@ -30,6 +30,8 @@ test('display and animation changes persist together and retain the existing key
   });
   const result = settings.update({theme:'dark',uiMotion:'off',packMotion:'on',compactCards:false,stackCards:true,tacticsPieceDisplay:'cards',broadcastPieceDisplay:'cards',sidebarPinned:true});
   assert.equal(result.saved, true);
+  assert.equal(Object.hasOwn(settings.value,'stackCards'),false);
+  assert.doesNotMatch(gameSettingsMarkup(settings.value),/叠放重复卡片/);
   assert.equal(changes, 1);
   assert.equal(values.get('yellowdogs_league_desktop_theme_v1'), 'dark');
   assert.equal(values.get('yffm1_pack_opening_motion_v1'), 'on');

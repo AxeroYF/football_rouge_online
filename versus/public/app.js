@@ -33,7 +33,7 @@ import {matchTacticalReviewMarkup,resolveReviewEvidence} from "./match-tactical-
 import {tacticalExecutionReviewMarkup} from "./tactical-execution-review.js";
 import { playerPreviewValues } from "./player-preview.js?v=d32db8c67d26";
 import { createPackOpeningEffects } from "./pack-opening.js";
-import { createGameSettings, gameSettingsMarkup } from "./game-settings.js";
+import { createGameSettings, gameSettingsMarkup } from "./game-settings.js?v=d605fe7bfa78";
 import { applyTacticsCardDisplay } from "./tactics-card-display.js?v=0782f10e2307";
 import { broadcastCommentaryRows, broadcastDataMarkup } from "./broadcast-data.js";
 import {isReplayEvent,replayClipDetails} from "./goal-event.js";
@@ -314,7 +314,6 @@ function activePlayerCardFilters() {
 }
 let leagueBackpackSort = "upgrade";
 let leagueBackpackCompact = initialGameSettings.compactCards;
-let leagueBackpackStacked = initialGameSettings.stackCards;
 let leagueBackpackPage = "packs";
 let leagueCosmeticSearch = "";
 let leagueCosmeticCategory = "ALL";
@@ -325,7 +324,7 @@ let leagueBackpackPackSource = "ALL";
 let leagueBackpackSearchTimer = null;
 let leagueBackpackRecoveryMode = null;
 let editingCardFavorites = false;
-const pendingFavoriteCards = new Set();
+const pendingFavoriteCards = new Map();
 const favoriteRevisions = new WeakMap();
 let leagueBackpackSelectedCardIds = new Set();
 let leagueBackpackSelectedOwnershipIds = new Set();
@@ -483,7 +482,6 @@ gameSettings.subscribe((settings, previous) => {
   if (!uiMotion.enabled || settings.enhancementInterface !== previous.enhancementInterface) enhancementPresentation.skip();
   leagueDesktopTheme = settings.theme;
   leagueBackpackCompact = settings.compactCards;
-  leagueBackpackStacked = settings.stackCards;
   leagueShowChemistry = settings.chemistryLines;
   leagueShowBondBonuses = settings.bondBonuses;
   leagueShowRoleZones = settings.positionZones;
@@ -494,7 +492,7 @@ gameSettings.subscribe((settings, previous) => {
   }
   const toggle = document.querySelector('[data-league-theme-toggle]');
   if (toggle) toggle.outerHTML = leagueThemeToggleMarkup();
-  const displayChanged = ['compactCards','stackCards','chemistryLines','bondBonuses','positionZones'].some(key => settings[key] !== previous[key]);
+  const displayChanged = ['compactCards','chemistryLines','bondBonuses','positionZones'].some(key => settings[key] !== previous[key]);
   if (displayChanged && leagueMode && league?.ownTeam) renderLeague();
   if (settings.enhancementInterface !== previous.enhancementInterface && leagueMode && leagueTab === "enhancement") renderLeagueEnhancementInPlace();
   if (settings.tacticsPieceDisplay !== previous.tacticsPieceDisplay) {
@@ -3169,6 +3167,7 @@ function s4PlayerCardMarkup(player, options = {}) {
   const tag = options.interactive === false ? "div" : "button";
   return `<${tag} ${tag === "button" ? 'type="button"' : 'aria-hidden="true"'} class="s4-player-card ydl-player-card player-card-shield grade-${String(player.grade ?? "C").toLowerCase()} band-${band} ${upgradeLevel >= 10 ? "enhancement-10" : upgradeLevel >= 9 ? "enhancement-9" : ""} ${playerProfile ? "has-player-profile" : ""} ${ballonDorWins ? "has-ballon-dor" : ""} ${options.compact ? "compact" : ""} ${options.animated ? "animated" : ""} ${escapeHtml(options.className ?? "")}" data-player-card-skin="shield-v1" data-player-card-id="${escapeHtml(player.id)}" style="${profileStyle}--delay:${delay}ms" ${attributes} aria-label="${escapeHtml(`${player.name}，能力${displayedOverall}，${ROLE_LABELS[player.role] ?? player.role ?? "待选择位置"}，${player.grade ?? "C"}级${upgradeLevel ? `，强化+${upgradeLevel}` : ""}${ballonDorWins ? `，${ballonDorWins}次赛季金球奖` : ""}${traits.length ? `，特性：${traits.join("、")}` : ""}，${player.club ?? "无俱乐部"} / ${player.nationality ?? "无国家队"}`)}">
     ${shield}${ballonDorMarkup}${card?.favorite ? '<span class="card-favorite-mark" title="已收藏" aria-label="已收藏">★</span>' : ""}
+    ${options.favoriteSelection ? '<span class="card-favorite-check" aria-hidden="true"></span>' : ""}
   </${tag}>`;
 }
 
@@ -4282,13 +4281,15 @@ function cardSCountFilter(current, disabled = false) {
     `<option value="${value}" ${value === current ? "selected" : ""}>${label}</option>`).join("")}</select>`;
 }
 
-async function changeCardFavorite(input) {
-  const id = input.dataset.cardFavorite;
+async function changeCardFavorite(button) {
+  const id = button.dataset.cardFavorite;
   if (pendingFavoriteCards.has(id)) return;
-  pendingFavoriteCards.add(id);
-  input.disabled = true;
+  const favorite = button.getAttribute("aria-checked") !== "true";
+  pendingFavoriteCards.set(id, favorite);
+  button.setAttribute("aria-checked", String(favorite));
+  button.setAttribute("aria-disabled", "true");
   try {
-    const {cardFavorite} = await api("/api/versus/league/card/favorite", {method:"POST",body:leagueIdentity({cardId:id,favorite:input.checked})});
+    const {cardFavorite} = await api("/api/versus/league/card/favorite", {method:"POST",body:leagueIdentity({cardId:id,favorite})});
     const entry = leagueBackpackCardEntries().find(({card}) => card.id === id);
     if (entry) {
       entry.card.favorite = cardFavorite.favorite;
@@ -4335,21 +4336,9 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
       return matchesSearch && (backpackPlayerFilters.position === "ALL" || player.pool === backpackPlayerFilters.position);
     }).map((player) => ({ player, card:{ ...(player.cards[0] ?? {}), id:`ownership-${player.id}`, upgradeLevel:0 } }))
     : filteredCards;
-  const displayCardEntries = leagueBackpackStacked && !leagueBackpackRecoveryMode && !editingCardFavorites
-    ? [...cardGridEntries.reduce((groups, entry) => {
-      const key = `${entry.player.id}:${entry.card.upgradeLevel ?? 0}:${entry.card.specialAttributesCode ?? ""}:${entry.card.growthBonus ?? 0}:${Boolean(entry.card.favorite)}`;
-      const group = groups.get(key) ?? { ...entry, stackCount:0 };
-      group.stackCount += 1;
-      groups.set(key, group);
-      return groups;
-    }, new Map()).values()]
-    : cardGridEntries.map((entry) => ({ ...entry, stackCount:1 }));
-  const cardGrid = displayCardEntries.length
-    ? displayCardEntries.map(({ player, card, stackCount }) => {
+  const cardGrid = cardGridEntries.length
+    ? cardGridEntries.map(({ player, card }) => {
       const rosterLocked = leagueRosterOverlimitLocked(player);
-      if (editingCardFavorites) {
-        return `<label class="card-favorite-choice" data-render-key="${escapeHtml(card.id)}">${s4PlayerCardMarkup(player,{card,compact:leagueBackpackCompact,interactive:false})}<span><input type="checkbox" data-card-favorite="${escapeHtml(card.id)}" aria-label="收藏${escapeHtml(player.name)} +${card.upgradeLevel ?? 0}" ${card.favorite ? "checked" : ""} ${pendingFavoriteCards.has(card.id) ? "disabled" : ""}>收藏</span></label>`;
-      }
       if (leagueBackpackRecoveryMode === "single") {
         const listed = activeListings.some((item) => item.cardId === card.id || item.kind === "ownership" && item.playerId === player.id);
         const lastOwnershipCard = player.ownsRights && player.cards.length === 1;
@@ -4367,9 +4356,13 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
         return `<div data-render-key="${escapeHtml(card.id)}" class="backpack-recovery-card ownership ${listed ? "disabled" : ""} ${selected ? "selected" : ""}">${s4PlayerCardMarkup(player, { card, compact:leagueBackpackCompact, attributes })}<span>${listed ? "资产已挂牌" : selected ? "已选择所有权" : `预计 ${player.ownershipReturnPreview?.totalAmount ?? 0}金币`}</span></div>`;
       }
       const backpackTooltip = escapeHtml(leaguePlayerTooltipPayload(player, player.role, true, false, card));
-      const cardMarkup = s4PlayerCardMarkup(player, { card, compact:leagueBackpackCompact, attributes:`data-s4-card-detail="${card.id}" data-s4-player-id="${player.id}" data-tooltip-card="${backpackTooltip}"` });
-      const content = stackCount > 1 ? `<div data-render-key="${escapeHtml(card.id)}" class="backpack-card-stack">${cardMarkup}<b>×${stackCount}</b></div>` : cardMarkup;
-      return rosterLocked ? `<div class="backpack-card-locked">${content}<span>超限锁定 · 无法上场/合卡</span></div>` : content;
+      const id = escapeHtml(card.id);
+      const action = editingCardFavorites
+        ? `data-card-favorite="${id}" role="checkbox" aria-checked="${pendingFavoriteCards.get(card.id) ?? Boolean(card.favorite)}" aria-disabled="${pendingFavoriteCards.has(card.id)}"`
+        : `data-s4-card-detail="${id}"`;
+      const cardMarkup = s4PlayerCardMarkup(player, {card, compact:leagueBackpackCompact, favoriteSelection:editingCardFavorites,
+        attributes:`data-render-key="${id}" ${action} data-s4-player-id="${player.id}" data-tooltip-card="${backpackTooltip}"`});
+      return rosterLocked ? `<div class="backpack-card-locked">${cardMarkup}<span>超限锁定 · 无法上场/合卡</span></div>` : cardMarkup;
     }).join("")
     : `<p class="league-empty backpack-card-empty">${leagueBackpackRecoveryMode === "ownership" ? "当前没有可回收的非传奇球员所有权。" : "没有符合当前筛选条件的球员卡。"}</p>`;
 
@@ -4379,7 +4372,7 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
   const selectedOwnershipAmount = selectedOwnershipPlayers.reduce((sum, player) => sum + Number(player.ownershipReturnPreview?.totalAmount ?? 0), 0);
   const lockedPlayers = (league.ownTeam?.roster ?? []).filter(leagueRosterOverlimitLocked);
   const lockedNotice = lockedPlayers.length ? `<div class="backpack-roster-lock-notice"><b>大名单超限</b><span>${lockedPlayers.length} 名球员已被锁定，无法上场或合卡。请使用“所有权回收”将名单降至33人以内后解除锁定。</span><strong>${lockedPlayers.map((player) => escapeHtml(player.name)).join("、")}</strong></div>` : "";
-  const recoveryActions = `<div class="backpack-recovery-actions"><button type="button" data-edit-card-favorites aria-pressed="${editingCardFavorites}" class="${editingCardFavorites ? "active" : ""}"><b>${editingCardFavorites ? "完成收藏" : "设为收藏"}</b></button><label class="backpack-stack-toggle"><input type="checkbox" data-backpack-stack ${leagueBackpackStacked ? "checked" : ""} ${(leagueBackpackRecoveryMode || editingCardFavorites) ? "disabled" : ""}><span>叠放同名</span></label><button type="button" class="${leagueBackpackRecoveryMode === "single" ? "active" : ""}" data-backpack-recovery-mode="single"><b>单卡回收</b></button><button type="button" class="${leagueBackpackRecoveryMode === "ownership" ? "active" : ""}" data-backpack-recovery-mode="ownership"><b>所有权回收</b></button>${leagueBackpackRecoveryMode ? `<button type="button" class="backpack-recovery-cancel" data-backpack-recovery-cancel>取消</button>` : ""}</div>`;
+  const recoveryActions = `<div class="backpack-recovery-actions"><button type="button" data-edit-card-favorites aria-pressed="${editingCardFavorites}" class="${editingCardFavorites ? "active" : ""}"><b>${editingCardFavorites ? "完成收藏" : "设为收藏"}</b></button><button type="button" class="${leagueBackpackRecoveryMode === "single" ? "active" : ""}" data-backpack-recovery-mode="single"><b>单卡回收</b></button><button type="button" class="${leagueBackpackRecoveryMode === "ownership" ? "active" : ""}" data-backpack-recovery-mode="ownership"><b>所有权回收</b></button>${leagueBackpackRecoveryMode ? `<button type="button" class="backpack-recovery-cancel" data-backpack-recovery-cancel>取消</button>` : ""}</div>`;
   const recCount = leagueBackpackRecoveryMode === "single" ? selectedSingleCards.length : selectedOwnershipPlayers.length;
   const recAmount = leagueBackpackRecoveryMode === "single" ? selectedSingleAmount : selectedOwnershipAmount;
   const recUnit = leagueBackpackRecoveryMode === "single" ? "张" : "人";
@@ -10214,6 +10207,11 @@ app.addEventListener("click", async (event) => {
     }).catch((error) => showToast(error.message)).finally(() => { leagueMutationPending = false; });
     return;
   }
+  const favoriteCard = event.target.closest("[data-card-favorite]");
+  if (favoriteCard) {
+    void changeCardFavorite(favoriteCard);
+    return;
+  }
   const s4CardDetail = event.target.closest("[data-s4-card-detail]");
   if (s4CardDetail) openS4CardDetail(s4CardDetail.dataset.s4CardDetail, s4CardDetail.dataset.s4PlayerId);
   const backpackRecoveryCard = event.target.closest("[data-backpack-recovery-card]");
@@ -10804,10 +10802,6 @@ app.addEventListener("change", (event) => {
     renderLeague();
     return;
   }
-  if (event.target.matches("[data-backpack-stack]")) {
-    gameSettings.update({ stackCards:event.target.checked });
-    return;
-  }
   if (event.target.matches("[data-enhancement-listing-filter]")) {
     leagueEnhancementListingFilter = event.target.value === "ALL" ? "ALL" : "UNLISTED";
     renderLeague();
@@ -10816,10 +10810,6 @@ app.addEventListener("change", (event) => {
   if (event.target.matches("[data-backpack-position]")) {
     activePlayerCardFilters().position = event.target.value;
     renderLeague();
-    return;
-  }
-  if (event.target.matches("[data-card-favorite]")) {
-    void changeCardFavorite(event.target);
     return;
   }
   if (event.target.matches("[data-card-s-count]")) {

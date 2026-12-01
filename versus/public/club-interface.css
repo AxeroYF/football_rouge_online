@@ -985,7 +985,7 @@ html[data-league-theme="light"] .club-dossier-hero .comp-b{color:#0e7490}
 :root[data-league-theme] body .backpack-density button{background:var(--panel);color:var(--muted);font-weight:700}
 :root[data-league-theme] body .backpack-density button.active{background:var(--yffm-brand-pitch);color:#0B0F17}
 :root.theme-light[data-league-theme] body .backpack-density button.active{color:#ffffff}
-:root[data-league-theme] body .backpack-stack-toggle{background:var(--panel);border-color:var(--line);color:var(--ink);font-size:12px;font-weight:700}
+
 :root[data-league-theme] body .backpack-recovery-actions>button{background:var(--panel-2);border-color:var(--line);color:var(--ink);font-weight:700}
 :root[data-league-theme] body .backpack-recovery-actions>button:hover,
 :root[data-league-theme] body .backpack-recovery-actions>button.active{background:var(--yffm-brand-pitch);border-color:var(--yffm-brand-pitch);color:#0B0F17}
