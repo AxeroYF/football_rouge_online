@@ -4,9 +4,9 @@ import {createMatch,advanceMatch,exportCheckpoint,restoreCheckpoint,simulateMatc
 import {demoInput} from '../versus/v4/fixtures.js';
 import {createScenario} from '../versus/v4/scenarios.js';
 import {planCoordination,changePossession} from '../versus/v4/coordination.js';
-import {planTasks,commitTasks,actionCandidates} from '../versus/v4/tasks.js';
+import {planTasks,commitTasks,movePlayers,actionCandidates} from '../versus/v4/tasks.js';
 import {controlProfile} from '../versus/v4/ball-control.js';
-import {playerByKey,distance,worldPoint,assertWorld} from '../versus/v4/world.js';
+import {playerByKey,distance,worldPoint,coordinates,assertWorld} from '../versus/v4/world.js';
 import {sampleReplay,eventsAt,playbackRate} from '../versus/v4/replay.js';
 
 function setHolder(s,key,x,y) {
@@ -14,6 +14,46 @@ function setHolder(s,key,x,y) {
   s.ball={mode:'held',holder:key,x,y,z:0,vx:0,vy:0,flight:null};s.lastOwner=p.side;
 }
 function until(match,predicate,limit=200){for(let i=0;i<limit&&!predicate(match);i++)advanceMatch(match);assert.ok(predicate(match),'expected event/state reached');return match;}
+
+for(const period of [1,2])test('the front and midfield recover with the ball and leave the block on regaining possession, period '+period,()=>{
+  const s=createMatch(demoInput({home:'press'})).state;
+  s.clock.period=period;
+  const {localPoint,worldPoint}=coordinates(s),at=(x,y)=>worldPoint({x,y},0);
+  for(const p of s.players)Object.assign(p,at(p.side===0?p.anchor.x:95,p.anchor.y));
+  const carrier=playerByKey(s,'1:p10');
+  const view=(x,y)=>{
+    const spot=at(x,y);setHolder(s,carrier.key,spot.x,spot.y);
+    const tasks=planTasks(s);
+    return key=>localPoint(tasks.get('0:'+key).target,0);
+  };
+  const high=view(82,17),deep=view(12,17);
+  assert.ok(high('p10').x>52.5);
+  assert.ok(deep('p10').x<52.5&&deep('p9').x<42&&deep('p11').x<42);
+  assert.ok(deep('p8').x<deep('p11').x&&deep('p11').x<deep('p10').x);
+  assert.ok(Math.abs(deep('p11').y-34)<Math.abs(high('p11').y-34));
+  const winger=playerByKey(s,'0:p9');
+  setHolder(s,winger.key,winger.x,winger.y);
+  assert.ok(localPoint(planTasks(s).get('0:p10').target,0).x>52.5);
+});
+
+test('a compact dropping side can physically recover all ten outfield players into the box under sustained central pressure',()=>{
+  const input=demoInput({home:'counter'});
+  input.teams[0].instructions={lineHeight:.15,compactness:.95,lineStrategy:'drop',marking:'zonal',pressAssignment:'screen',defensiveWidth:'protectCenter'};
+  const s=createMatch(input).state;
+  const rivals=s.players.filter(p=>p.side===1);
+  for(const p of rivals)Object.assign(p,{x:83,y:p.anchor.y});
+  setHolder(s,'1:p10',7,34);
+  const settledAttack=rivals.map(p=>({key:p.key,x:p.x,y:p.y}));
+  for(let i=0;i<110;i++){
+    const groups=planCoordination(s),tasks=planTasks(s,groups);
+    s.coordination=groups;movePlayers(s,tasks);
+    for(const saved of settledAttack)Object.assign(playerByKey(s,saved.key),saved,{vx:0,vy:0});
+    s.time+=.2;
+  }
+  const defenders=s.players.filter(p=>p.side===0&&p.role!=='GK');
+  assert.equal(defenders.length,10);
+  assert.ok(defenders.every(p=>p.x<=16.5&&Math.abs(p.y-34)<=20.16));
+});
 
 for(const period of [1,2])test('a wide delivery keeps distinct central and far-post markers through flight, period '+period,()=>{
   const s=createMatch(demoInput()).state;

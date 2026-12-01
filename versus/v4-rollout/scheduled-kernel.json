@@ -1,6 +1,6 @@
 {
   "format": "yffm-v4-engine-bundle-1",
-  "engineVersion": "4.0.0-prototype.19",
+  "engineVersion": "4.0.0-prototype.20",
   "entry": "versus/v4/engine.js",
   "files": {
     "versus/public/bond-rules.js": "1e210861dcbc6c34fbe8093b26b96042d41cb71db80d31c352138f2296635a0c",
@@ -28,9 +28,9 @@
     "versus/v4/rules.js": "f54a67cfb9b145be08f96974671e81a9c708898149738512e65e0fff2f3c6cbe",
     "versus/v4/special-goal-rules.js": "db3ee812fe311479740d73381cd68180d19ee296870f44953e57a667cd3f2cbe",
     "versus/v4/tactical-plan.js": "20a9156d660ba16f96553a8503acf2536c111f79d329e92b732cf5d3e4025dc8",
-    "versus/v4/tasks.js": "3e8b2ced54367037727bf1407c64175f26e86c6ab4824f6f09387213b04ed18d",
+    "versus/v4/tasks.js": "2442c4642e95f958a4a9a798ca65859173ef15d18d4b2d2edff751606118856a",
     "versus/v4/tempo.js": "63701ab1cecb78bc96d3fc5508dc97b6078554a4143f09af4db39a7e2358f289",
-    "versus/v4/world.js": "36508714180c92c7ddab06021abaf12d73ef20f20aa72aafa919cf67923d23ef"
+    "versus/v4/world.js": "d1f8146775c07635434ac174ee01cce99afd0663b8900336c05cb42103edcd77"
   },
-  "sourceDigest": "294512b60d890e56909fca5b47884de5df0538c2fbd9ec34a3677e5db1614792"
+  "sourceDigest": "dc1bf02aead35aba8c1a6a8edbf590505348d5665e82e0b5605f35d8e6da13da"
 }

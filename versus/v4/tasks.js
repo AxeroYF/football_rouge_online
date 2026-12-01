@@ -10,6 +10,10 @@ export const TASK_LABELS = Object.freeze({keeper:'守门保护',press:'上抢',s
   support:'回接',width:'拉开',run:'前插',overlap:'套上',hold:'留守',carry:'持球推进',receive:'接球',chase:'争夺自由球',
   coverOverlap:'套上补位',recoverOverlap:'套上回追',pressCover:'压迫保护',counterPress:'丢球反抢',outlet:'转换出口',secondSupport:'二点保护',dismissed:'已被罚下',sentOff:'已被罚下',bench:'替补待命',injured:'受伤离场',substituted:'已被替换',setPiece:'定位球',secure:'控制与观察',interval:'阶段休息',shootoutWait:'点球大战等待'});
 
+// Line spacing is measured from the back of the block in team-local metres.
+// Wide forwards defend alongside midfield; the striker screens one line higher.
+const defensiveLine = {CB:0, LB:.3, RB:.3, DM:.9, CM:1.55, LW:1.95, RW:1.95, ST:2.85};
+
 // Both sides plan from the same pre-movement world. No movement is committed here.
 export function planTasks(state,groups=planCoordination(state)) {
   const {localPoint,worldPoint}=coordinates(state);
@@ -21,6 +25,11 @@ export function planTasks(state,groups=planCoordination(state)) {
     const own=activePlayers(state).filter(p=>p.side===side), opponent=activePlayers(state).filter(p=>p.side!==side);
     const tactics=effectiveTactics(state,side), ball=localPoint(state.ball,side), attacking=side===owner;
     const group=groups[side];
+    const blockDepth=Math.max(3,ball.x*.5+Math.max(0,ball.x-40)*.35+(tactics.lineHeight-.5)*10);
+    const lineSpacing=4+7*tactics.lineHeight+3*(1-tactics.compactness);
+    const nearGoal=clamp((50-ball.x)/35,0,1);
+    const retreat=clamp((60-ball.x)/35,0,1);
+    const outletSpace=tactics.lineStrategy==='drop'?0:12*tactics.lineHeight;
     const delivery=state.ball.flight;
     let receiverMarker=null,markPoint=null;
     let markedReceiver=null;
@@ -138,6 +147,21 @@ export function planTasks(state,groups=planCoordination(state)) {
       } else {
         // Press intensity controls who engages; it must not drag the entire back line excessively forward.
         target={x:clamp(p.anchor.x-10+(ball.x-50)*.28+(tactics.lineHeight-.45)*30,7,85),y:clamp(34+(p.anchor.y-34)*(1-.36*tactics.compactness)+(ball.y-34)*.12,5,63)};
+        if(!state.legacyTacticalDecisions){
+          // Keep the formation's preferred positions while limiting the space
+          // between units once the opposition plays through the first press.
+          const line=defensiveLine[p.role];
+          const depthLimit=blockDepth+line*(lineSpacing+outletSpace/defensiveLine.ST);
+          // The back line can hold its height until the ball threatens the box.
+          // Front players start tracking back earlier, as the press is bypassed.
+          const weight=tactics.lineStrategy==='drop'?retreat:
+            line>=defensiveLine.LW?retreat*(1-.28*tactics.lineHeight):nearGoal*(1-.85*tactics.lineHeight);
+          target.x-=Math.max(0,target.x-depthLimit)*weight;
+          const weakSide=(p.anchor.y-34)*(ball.y-34)<0;
+          const tuck=nearGoal*tactics.compactness*(weakSide ? .32 : .08);
+          target.y+=(34-target.y)*tuck;
+          reason='随球回收，与相邻一线保持距离并保护中路';
+        }
         if(tactics.defensiveWidth==='protectCenter')target.y=34+(target.y-34)*.8;
         if(tactics.defensiveWidth==='forceWide')target.y=clamp(34+(target.y-34)*1.15,4,64);
         if(tactics.lineStrategy==='drop')target.x=Math.max(4,target.x-4);
