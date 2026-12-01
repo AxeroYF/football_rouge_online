@@ -1,5 +1,5 @@
 import {REAL_PLAYER_BY_ID} from './player-pool.js';
-import {isGoalEvent} from './public/goal-event.js';
+import {isReplayEvent} from './public/goal-event.js';
 import {aiClubBadge} from './ai-clubs.js';
 import {COSMETIC_BADGE_BY_ID} from './cosmetic-items.js';
 
@@ -68,7 +68,7 @@ export function summarizeClubSeason(source, standings, onlyOwner = null, replayU
       const penalties = m.penalties ?? report?.penalties ?? report?.penaltyShootout?.scores;
       const hasInlineReplay = report?.keyPlays?.some(c => c.frames?.length >= 2 || c.actions?.length);
       const hasStoredReplay = !source.archivedAt && report?.v4ReviewArchive && !replayUnavailable?.(report.fixtureId)
-        && report?.importantEvents?.some(e=>isGoalEvent(e) && Number.isFinite(e.replayTime));
+        && report?.importantEvents?.some(e=>isReplayEvent(e) && Number.isFinite(e.replayTime));
       rows.push({id:m.id,seasonId:season.id,playedAt,date:playedAt ? new Date(playedAt).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}) : '—',
         competition,division:d,competitionName:competitions[competition] ?? (d === 'B' ? '黄冠联赛' : d === 'A' ? '黄超联赛' : '联赛'),
         round:stages[m.cupStage] ?? m.seasonFinalNodeId ?? (m.round || m.cupRound ? '第 '+(m.round || m.cupRound)+' 轮' : '—'),

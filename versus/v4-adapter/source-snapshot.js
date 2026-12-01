@@ -7,7 +7,7 @@ export const SOURCE_SCHEMA='yffm-v4-league-source-1';
 const copy=value=>structuredClone(value);
 const fields=(value,keys)=>Object.fromEntries(keys.filter(key=>value[key]!==undefined).map(key=>[key,copy(value[key])]));
 const freeze=value=>{if(value&&typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;};
-const playerFields=['id','name','grade','role','secondaryRole','preferredFoot','pool','overall','baseOverall','heightCm','nationality','club','attributes','legendary','xPlayer'];
+const playerFields=['id','name','grade','role','secondaryRole','preferredFoot','pool','overall','baseOverall','heightCm','nationality','club','attributes','keeperPassingOffsets','legendary','xPlayer'];
 const teamFields=['id','name','division','rosterIds','preferredStarterIds','positions','positionPresets','formationLinePresets','tactic','style','attackFocus','defenseFocus',
   'fitnessThreshold','captainId','captainStyle','tacticalPlans','playerState','chemistry','lineupSchemes','activeLineupSchemeId','lineupSchemeAssignments','aiClub','rosterEnforcement'];
 

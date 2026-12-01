@@ -10,9 +10,22 @@ import {
   GOALKEEPER_LINE_MINIMUM_Y,
   inferElevenBoardRoles as inferTacticalBoardRoles,
   moveFormationLine,
+  naturalPositionFit,
   sanitizeFormationLines,
 } from "../versus/public/formation-rules.js";
 import { analyzeElevenFormation, defaultElevenPositions, formationStructureProfile, inferElevenBoardRoles } from "../versus/rules.js";
+import { positionFitScore } from "../shared/football/schema.js";
+
+test("same-flank wing-back familiarity follows the card's primary or secondary fullback role", () => {
+  for (const [back, wing, opposite] of [["LB","LWB","RWB"], ["RB","RWB","LWB"]]) {
+    for (const [role,secondaryRole,expected] of [[back,"CB","primary"],["CB",back,"secondary"]]) {
+      const player = {role,secondaryRole,preferredFoot:"both"};
+      assert.equal(naturalPositionFit(player,wing),expected);
+      assert.equal(positionFitScore(player,wing),positionFitScore(player,back));
+      assert.equal(naturalPositionFit(player,opposite),"unfamiliar");
+    }
+  }
+});
 
 test("position recognition uses balanced pitch zones and wide channels", () => {
   const roles = inferElevenBoardRoles([

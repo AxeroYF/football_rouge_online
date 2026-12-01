@@ -223,6 +223,7 @@ export function transferS4Card(state, cardIdValue, buyerId, source = "market", a
   if (card.ownerId === buyerId) throw new Error("不能把球员卡转移给当前持有人");
   card.previousOwnerId = card.ownerId;
   card.ownerId = buyerId;
+  delete card.favorite;
   card.acquisitionSource = source;
   card.externalAcquisition = true;
   card.acquiredAt = Number(acquiredAt);
@@ -347,6 +348,7 @@ export function publicS4Card(state, card) {
     growthBonus:Number(card.growthBonus ?? 0),
     specialAttributes:card.specialAttributes ? clone(card.specialAttributes) : null,
     specialAttributesCode:specialAttributesCode(card.specialAttributes),
+    favorite:card.favorite === true,
     ballonDorWins:Number(card.ballonDorWins ?? 0),
     upgradeLevel:Number(card.upgradeLevel ?? 0),
     traitIds:clone(card.traitIds ?? []),

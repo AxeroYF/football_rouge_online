@@ -1,9 +1,14 @@
-import {isGoalEvent} from './goal-event.js';
+import {isGoalEvent,isRedCardEvent,replayClipDetails} from './goal-event.js';
 const isShootout = event => event.type === 'penaltyShootoutKick' || event.type === 'shootoutResult';
 const goalLabel = event => isShootout(event) ? '点球大战进球' : event.type==='ownGoal'||event.ownGoal ? '乌龙球' : '进球';
 const scoringSide = event => event.scoringSide ?? event.teamIndex ?? event.side ?? event.attackingTeamIndex;
 
 export function scoringTeamLabel(event, teams) {
+  if(isRedCardEvent(event)){
+    const team=teams?.[event.teamIndex??event.side],actor=team?.players?.find(p=>p.id===event.actorId);
+    const label=replayClipDetails(event).cardKind==='secondYellow'?'两黄变红':'直接红牌';
+    return [team?.name,actor?.name,label].filter(Boolean).join(' · ');
+  }
   const side = scoringSide(event);
   const label = goalLabel(event);
   if (side !== 0 && side !== 1) return label;
@@ -40,8 +45,20 @@ function sameReplayPositions(a, b) {
 // Drop dead time at the ends and keep a short pause for a restart within the move.
 // Use a separate playback clock so saved frames and the engine event time stay intact.
 export function prepareGoalPlayback(clip) {
-  const frames = clip?.frames;
+  let frames = clip?.frames;
   if (!frames || frames.length < 2) return clip;
+  if(isRedCardEvent(clip)){
+    // A restart or automatic replacement may already occupy the next sampled frame.
+    const before=frames.filter(f=>f.time<clip.replayTime);
+    if(before.length){
+      const last=before.at(-1),players=last.players.map(p=>{
+        const at=p.teamIndex===clip.teamIndex&&p.id===clip.actorId?clip.cardPoint:
+          p.teamIndex===1-clip.teamIndex&&p.id===clip.victimId?clip.victimPoint:null;
+        return at?{...p,...at}:p;
+      });
+      frames=[...before,{time:clip.replayTime,players,ball:clip.victimPoint??last.ball}];
+    }
+  }
   const goalIndex = Number.isFinite(clip.replayTime) ? frames.findIndex(f => f.time >= clip.replayTime) : -1;
   const last = goalIndex > 0 ? goalIndex : frames.length - 1;
   let first = 0;
@@ -84,7 +101,8 @@ export function sampleKeyPlay(clip, progress) {
     const index=frames.findIndex(f=>f.time>=time),b=frames[index<0?frames.length-1:index],a=frames[Math.max(0,index-1)];
     const t=b.time>a.time?clamp((time-a.time)/(b.time-a.time),0,1):1;
     return {players:b.players.map(p=>({...p,...mix(find(a.players,p.teamIndex,p.id)??p,p,t)})),
-      ball:mix(a.ball,b.ball,t),from:a.ball,to:b.ball,label:'进球回放',progress};
+      ball:mix(a.ball,b.ball,t),from:a.ball,to:b.ball,teamIndex:clip.teamIndex,actorId:clip.actorId,
+      label:isRedCardEvent(clip)?(progress>=1?(clip.cardKind==='secondYellow'?'两黄变红':'直接红牌'):'判罚前'):'进球回放',progress};
   }
   const actions=clip.actions, span=1/(actions.length+1), index=Math.min(actions.length,Math.floor(progress/span));
   const a=actions[Math.min(index,actions.length-1)], terminal=index===actions.length;
@@ -126,9 +144,13 @@ export function keyPlayEntries(match) {
     if(clip.frames?.length>=2 || clip.actions?.length)clips.set(String(clip.eventId),clip);
     else if(match.v4Replay && Number.isFinite(clip.replayTime))clips.set(String(clip.eventId),{...clip,frames:null});
   }
-  return (match.events??[]).filter(e=>isGoalEvent(e)&&(match.engineProfile!=='v4-spatial'||clips.has(String(e.id)))).map(event=>{
+  return (match.events??[]).filter(e=>{
+    const clip=clips.get(String(e.id));
+    if(isRedCardEvent(e))return clip?.frames?.length>=2||match.v4Replay&&Number.isFinite(clip?.replayTime);
+    return isGoalEvent(e)&&(match.engineProfile!=='v4-spatial'||clip);
+  }).map(event=>{
     const clip=clips.get(String(event.id));
-    return {event,clip:clip?{...clip,zone:clip.zone??event.zone,attackType:clip.attackType??event.attackType}:null};
+    return {event,clip:clip?{...(isRedCardEvent(event)?replayClipDetails(event):{}),...clip,zone:clip.zone??event.zone,attackType:clip.attackType??event.attackType}:null};
   });
 }
 
@@ -168,7 +190,7 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
       const label = esc(replayCaption(event, teams));
       return `<button data-kp-replay="${esc(event.id)}" aria-label="回看 ${label}">${label}${clip ? '' : ' · 球员卡'}</button>`;
     }).join('');
-    root.innerHTML=`<div class="key-play-toolbar"><div role="tablist" aria-label="直播画面"><button role="tab" data-kp-view="lineup" aria-selected="${selected==='lineup'}" tabindex="${selected==='lineup'?0:-1}">阵容</button><button role="tab" data-kp-view="plays" aria-selected="${selected==='plays'}" tabindex="${selected==='plays'?0:-1}">进球回放</button></div><label><input type="checkbox" data-kp-auto ${auto?'checked':''}>自动播放</label></div><div class="key-play-stage" role="tabpanel" aria-label="进球回放" ${selected==='plays'?'':'hidden'}>${active?`${coachLine ? `<div class="key-play-coaches">${coachLine}</div>` : ''}<div class="key-play-caption"><span>${caption}</span><b data-kp-action></b><button data-kp-stop>跳过</button></div><svg class="key-play-field" viewBox="0 0 100 130" role="img" aria-label="${caption}回放"><defs><pattern id="kp-grass" width="100" height="20" patternUnits="userSpaceOnUse"><rect width="100" height="10" fill="#ffffff" opacity=".025"/></pattern></defs><rect width="100" height="130" fill="#103d32"/><rect width="100" height="130" fill="url(#kp-grass)"/><g class="key-play-lines" fill="none"><rect x="2" y="2" width="96" height="126"/><path d="M2 65H98M27 2V22H73V2M27 128V108H73V128M39 2V10H61V2M39 128V120H61V128"/><circle cx="50" cy="65" r="10"/></g><path data-kp-trail fill="none"/><g data-kp-players></g><circle data-kp-ball r=".9" fill="white" stroke="#0d1f25" stroke-width=".3"/></svg><div class="key-play-celebration" data-kp-celebration hidden></div><div class="key-play-progress"><i data-kp-progress></i></div>`:`<div class="key-play-idle"><span>进球回放</span><strong>${archive().length?'选择进球回看':'等待进球'}</strong></div>`}</div><div class="key-play-archive" ${selected==='plays'?'':'hidden'}>${buttons}</div>`;
+    root.innerHTML=`<div class="key-play-toolbar"><div role="tablist" aria-label="直播画面"><button role="tab" data-kp-view="lineup" aria-selected="${selected==='lineup'}" tabindex="${selected==='lineup'?0:-1}">阵容</button><button role="tab" data-kp-view="plays" aria-selected="${selected==='plays'}" tabindex="${selected==='plays'?0:-1}">进球与红牌</button></div><label><input type="checkbox" data-kp-auto ${auto?'checked':''}>自动播放</label></div><div class="key-play-stage" role="tabpanel" aria-label="进球与红牌回放" ${selected==='plays'?'':'hidden'}>${active?`${coachLine ? `<div class="key-play-coaches">${coachLine}</div>` : ''}<div class="key-play-caption"><span>${caption}</span><b data-kp-action></b><button data-kp-stop>跳过</button></div><svg class="key-play-field" viewBox="0 0 100 130" role="img" aria-label="${caption}回放"><defs><pattern id="kp-grass" width="100" height="20" patternUnits="userSpaceOnUse"><rect width="100" height="10" fill="#ffffff" opacity=".025"/></pattern></defs><rect width="100" height="130" fill="#103d32"/><rect width="100" height="130" fill="url(#kp-grass)"/><g class="key-play-lines" fill="none"><rect x="2" y="2" width="96" height="126"/><path d="M2 65H98M27 2V22H73V2M27 128V108H73V128M39 2V10H61V2M39 128V120H61V128"/><circle cx="50" cy="65" r="10"/></g><path data-kp-trail fill="none"/><g data-kp-players></g><circle data-kp-ball r=".9" fill="white" stroke="#0d1f25" stroke-width=".3"/></svg><div class="key-play-celebration" data-kp-celebration hidden></div><div class="key-play-progress"><i data-kp-progress></i></div>`:`<div class="key-play-idle"><span>进球与红牌</span><strong>${archive().length?'选择片段回看':'等待进球或红牌'}</strong></div>`}</div><div class="key-play-archive" ${selected==='plays'?'':'hidden'}>${buttons}</div>`;
     if(loadMessage)root.querySelector('.key-play-idle strong').textContent=loadMessage;
     root.closest('.broadcast-v2-field-column')?.classList.toggle('is-key-play-view',selected==='plays');
     root.querySelectorAll('[data-kp-view]').forEach((button,index,buttons)=>{
@@ -191,7 +213,8 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
       // Keep the label in marker-local coordinates throughout this clip.
       const anchor = p.x < 15 ? 'start' : p.x > 85 ? 'end' : 'middle';
       const above = p.y > 95 || (p.teamIndex === 1 && p.y > 5);
-      return `<g data-kp-player="${esc(p.teamIndex+':'+p.id)}" class="key-play-player side-${p.teamIndex}"><circle r="1.25"/><text text-anchor="${anchor}" y="${above ? -2.1 : 3.9}">${esc(name)}</text></g>`;
+      const offender=isRedCardEvent(clip)&&p.teamIndex===clip.teamIndex&&p.id===clip.actorId;
+      return `<g data-kp-player="${esc(p.teamIndex+':'+p.id)}" class="key-play-player side-${p.teamIndex}"><circle r="1.25"/>${offender?'<rect data-kp-red-icon x="1.6" y="-3.5" width="1.8" height="2.6" fill="#e33139" stroke="white" stroke-width=".18" visibility="hidden"/>':''}<text text-anchor="${anchor}" y="${above ? -2.1 : 3.9}">${esc(name)}</text></g>`;
     }).join('');
     active.nodes=[...root.querySelectorAll('[data-kp-player]')];
   }
@@ -205,7 +228,9 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
     }
     const ball=root.querySelector('[data-kp-ball]');ball.setAttribute('cx',sample.ball.x);ball.setAttribute('cy',sample.ball.y*1.3);
     root.querySelector('[data-kp-trail]').setAttribute('d',`M${sample.from.x} ${sample.from.y*1.3} L${sample.ball.x} ${sample.ball.y*1.3}`);
-    root.querySelector('[data-kp-action]').textContent=sample.label;
+    const card=root.querySelector('[data-kp-red-icon]');
+    if(card)card.setAttribute('visibility',progress>=1?'visible':'hidden');
+    root.querySelector('[data-kp-action]').textContent=isRedCardEvent(clip)&&progress>=1&&clip.reason?sample.label+' · '+clip.reason:sample.label;
     root.querySelector('[data-kp-progress]').style.width=`${progress*100}%`;
   }
   function celebrate(){
@@ -223,7 +248,7 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
     if(!entry||doc.hidden)return;
     if(entry.clip?.replayTime!=null&&!entry.clip.frames?.length&&!entry.clip.actions?.length){
       cancel();loading=true;const request=serial,matchCode=code;
-      loadMessage='正在读取进球片段…';draw();
+      loadMessage='正在读取回放片段…';draw();
       try{entry={...entry,clip:await loadClip(broadcast.match.v4Replay,entry.clip)};}
       catch(error){if(request===serial){loading=false;loadMessage=error.message;draw();pump();}return;}
       if(request!==serial||matchCode!==code||!root?.isConnected)return;
@@ -232,7 +257,7 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
     cancel();active={entry,start:null,celebrated:false};draw();
     const still = !manual && reduced();
     const playMs = entry.clip && still ? 200 : keyPlayDurationMs(entry.clip);
-    const goal = isGoalEvent(entry.event), endMs = playMs + (goal ? 3500 : 650);
+    const goal = isGoalEvent(entry.event), endMs = playMs + (goal ? 3500 : 2200);
     if (entry.clip) paint(still ? 1 : 0);
     const tick=now=>{
       if(!active||!root?.isConnected)return;

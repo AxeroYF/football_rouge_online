@@ -1,5 +1,6 @@
 import {evaluateTacticalBonds,applyTacticalBondBonuses} from '../public/tactical-bonds.js';
 import {clamp,clockSnapshot,distance,matchAbility} from './world.js';
+import {effectiveTactics} from './tactical-plan.js';
 
 export const SUPPORTED_TRAIT_HOOKS=['attribute','allAttributes','fixedFitness','height','position','chemistry','affinityWildcard','injury','penaltyDraw','firstPenaltySave','redCardImmune','teamInjuryTransfer','teamLightningProtection','argentinaCount','spiritPossession','sponsorEntry','allInGamble','extraTimeRecovery','captainAmplify','nineDragonsCoffin','chinaKungfu','wageDispute','redemption','warmupKing'];
 export const TRAIT_CONDITIONS=['weather','teamStyle','teamTactic','minuteGte','minuteLte','scoreState','activeRole','activeRoleNot','precipitationGte','roleIsWide','inExtraOrShootout'];
@@ -11,7 +12,8 @@ export function matchesTraitCondition(when,context,p){
   if(!when)return true;
   if(when.inExtraOrShootout && !context.decidingPeriod)return false;
   if(when.weather&&!includes(when.weather,context.weather))return false;
-  if(when.teamStyle&&![context.plan.style,context.plan.possessionStyle,context.plan.defensiveBlock,context.plan.transitionStyle,context.plan.duelIntensity].some(style=>includes(when.teamStyle,style)))return false;
+  const plan=context.plan;
+  if(when.teamStyle&&![plan.style==='roughPlay'&&plan.duelIntensity?plan.duelIntensity:plan.style,plan.possessionStyle,plan.defensiveBlock,plan.transitionStyle,plan.duelIntensity].some(style=>includes(when.teamStyle,style)))return false;
   if(when.teamTactic&&!includes(when.teamTactic,context.plan.tactic))return false;
   if(when.minuteGte!=null&&context.minute<when.minuteGte||when.minuteLte!=null&&context.minute>when.minuteLte)return false;
   if(when.scoreState&&!includes(when.scoreState,context.scoreState))return false;
@@ -33,6 +35,7 @@ export function refreshPlayerEffects(state,announce){
   for(const side of [0,1]){
     const team=state.input.teams[side],mode=state.activePlans[side],players=state.players.filter(p=>p.side===side),active=players.filter(p=>p.active);
     const context={minute,decidingPeriod:state.clock.period>2 || state.phase==='shootout' || Boolean(state.shootout),plan:team.sourcePlans[mode],scoreState:state.score[side]>state.score[1-side]?'leading':state.score[side]<state.score[1-side]?'trailing':'level',weather:state.input.environment?.weather??'sunny',precipitation:state.input.environment?.precipitation??0};
+    if(!state.legacyDiscipline)context.plan={...context.plan,duelIntensity:effectiveTactics(state,side).duelIntensity};
     const rules=players.map(p=>(p.traitDefinitions??[]).flatMap(t=>(t.rules??[]).filter(r=>(r.hook!=='sponsorEntry'||p.sponsorEntry)&&matchesTraitCondition(r.when,context,p)).map(r=>({traitId:t.id,...r}))));
     // Cache only stable effect inputs. Nearby chemistry depends on formation
     // anchors, not current positions, so refresh does not grant moving bonuses.

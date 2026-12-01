@@ -1,3 +1,25 @@
+import {specialAttributesCode} from './s4-special-attributes.js';
+
+const attributeCode = card => card.specialAttributesCode || specialAttributesCode(card.specialAttributes);
+
+export function matchesCardSCount(card,count) {
+  return count == null || count === 'ALL' || [...attributeCode(card)].filter(tier => tier === 'S').length === Number(count);
+}
+
+export async function submitEnhancementWithFavorites(send, confirm, body) {
+  let confirmedFavoriteIds = [];
+  for (;;) {
+    try {
+      return await send({...body,confirmedFavoriteIds});
+    } catch (error) {
+      if (error.code !== 'FAVORITE_MATERIAL_CONFIRMATION' || !error.details?.length) throw error;
+      const cards = error.details;
+      if (!confirm(`是否将 ${cards.length} 张收藏球员卡作为副卡合成？\n${cards[0].name} +${cards[0].level} · 确认后将消耗所选副卡。`)) return null;
+      confirmedFavoriteIds = [...new Set([...confirmedFavoriteIds,...cards.map(card => card.id)])];
+    }
+  }
+}
+
 export function matchesEnhancementMaterial(main, player) {
   return !player.xPlayer && (main.xPlayer ? player.role === main.role : player.id === main.id);
 }

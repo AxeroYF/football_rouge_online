@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {rollInjuryRounds} from '../versus/v4/injury.js';
+import {classifyFoulContact, contactInjuryRisk, rollInjuryRounds} from '../versus/v4/injury.js';
+import {foulSanction} from '../versus/v4/rules.js';
 import {createMatch, advanceMatch, awardRestart, injurePlayer, penalizeFoul} from '../versus/v4/engine.js';
 import {createSourceSnapshot} from '../versus/v4-adapter/source-snapshot.js';
 import {compileRealMatch} from '../versus/v4-adapter/compile-match.js';
@@ -61,10 +62,10 @@ test('联赛结算沿用比赛播报中的伤停场数，红牌停赛从下一�
   }
 });
 
-function distribution(player, cause = 'contact', impact = 0) {
+function distribution(player, cause = 'contact', impact = 0, contactLevel) {
   const counts = [0, 0, 0, 0];
   for (let i = 0; i < 10000; i++) {
-    const rounds = rollInjuryRounds(player, cause, impact, (i + 0.5) / 10000);
+    const rounds = rollInjuryRounds(player, cause, impact, (i + 0.5) / 10000, contactLevel);
     counts[rounds - 1]++;
   }
   return counts;
@@ -89,6 +90,72 @@ function stoppedMatch(coach) {
   awardRestart(match, 'directFreeKick', 0, {x:60,y:34}, '伤停测试');
   return match;
 }
+
+test('rough play increases dangerous contacts while ordinary tactical contact stays low risk', () => {
+  const profile = {ballChallenge:false, speed:8, behind:false};
+  const dangerCount = roughPlay => Array.from({length:1000}, (_, i) =>
+    classifyFoulContact({...profile, roughPlay}, (i + .5) / 1000)
+  ).filter(level => ['dangerous','highImpact'].includes(level)).length;
+  assert.ok(dangerCount(false) < 50);
+  assert.ok(dangerCount(true) > 350);
+  assert.ok(contactInjuryRisk('lowImpact',14,0) <= .003);
+  const levels = ['lowImpact','routine','dangerous','highImpact'];
+  const risks = levels.map(level => contactInjuryRisk(level,8,75));
+  assert.ok(risks.every((risk, i) => i === 0 || risk > risks[i-1]));
+  const player = {fitness:100, specialAttributes:{injury:'B'}};
+  const ordinary = distribution(player,'contact',4,'routine');
+  assert.deepEqual(distribution(player,'contact',4,'lowImpact'), ordinary);
+  const dangerous = distribution(player,'contact',4,'dangerous');
+  const high = distribution(player,'contact',4,'highImpact');
+  for (const length of [1,2,3]) {
+    const cumulative = [ordinary,dangerous,high].map(bins => bins.slice(0,length).reduce((a,b) => a+b,0));
+    assert.ok(cumulative[0] > cumulative[1] && cumulative[1] > cumulative[2]);
+  }
+  assert.deepEqual(distribution(player,'weather',4,'highImpact'),distribution(player,'weather',4));
+});
+
+test('only dangerous rough-play contact uses the increased withdrawal risk', () => {
+  for (const [level, ordinary, rough] of [
+    ['lowImpact',.001,.001], ['routine',.0028,.0028], ['dangerous',.06,.405], ['highImpact',.15,.5325]
+  ]) {
+    assert.equal(contactInjuryRisk(level,4,100,false),ordinary);
+    assert.ok(Math.abs(contactInjuryRisk(level,4,100,true)-rough)<1e-10);
+  }
+  const risk = (roughPlay,legacyRoughInjuryRisk) => {
+    const match=stoppedMatch(null), state=match.state;
+    state.legacyRoughInjuryRisk=legacyRoughInjuryRisk;
+    state.random.contact.value=1216;
+    const profile={roughPlay,ballChallenge:false,speed:8};
+    penalizeFoul(match,playerByKey(state,'1:p7'),playerByKey(state,'0:p7'),profile,foulSanction(profile,.99));
+    const foul=match.events.find(e=>e.type==='foul');
+    assert.equal(foul.contactLevel,'highImpact');
+    return foul.contactInjuryChance;
+  };
+  const normal=risk(false,false);
+  assert.ok(normal>0);
+  assert.equal(risk(true,true),normal);
+  assert.ok(Math.abs(risk(true,false)-3.55*normal)<1e-10);
+});
+
+test('the same physical foul keeps its injury outcome across different disciplinary decisions', () => {
+  const outcomes = [false,true].map(dogso => {
+    const match = stoppedMatch(null), state = match.state;
+    const defender = playerByKey(state,'1:p7'), victim = playerByKey(state,'0:p7');
+    // Fixed stream positions give a high-impact contact and trigger its injury check.
+    state.random.contact.value = 35;
+    state.random.availability.value = 1216;
+    const profile = {roughPlay:true,ballChallenge:false,speed:8,penalty:false,dogso};
+    penalizeFoul(match,defender,victim,profile,foulSanction(profile,.99));
+    const foul = match.events.find(e => e.type === 'foul');
+    const injury = match.events.find(e => e.type === 'injury');
+    assert.equal(injury.injury.foulId,foul.id);
+    assert.equal(injury.injury.contactLevel,'highImpact');
+    assert.equal(foul.contactLevel,injury.injury.contactLevel);
+    assert.equal(Boolean(match.events.find(e => e.type === 'redCard')),dogso);
+    return [foul.contactInjuryChance,injury.injury.injuryRounds,injury.injury.rawInjuryRounds];
+  });
+  assert.deepEqual(outcomes[0],outcomes[1]);
+});
 
 test('broadcast and player report carry the kickoff medical result through the final whistle', () => {
   const match = stoppedMatch(medicalCoach);

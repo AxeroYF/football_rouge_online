@@ -15,6 +15,84 @@ function setHolder(s,key,x,y) {
 }
 function until(match,predicate,limit=200){for(let i=0;i<limit&&!predicate(match);i++)advanceMatch(match);assert.ok(predicate(match),'expected event/state reached');return match;}
 
+for(const period of [1,2])test('a counterattacking wing hands off its short outlet only when the replacement is playable, period '+period,()=>{
+  const s=createMatch(demoInput({home:'counter'})).state;s.clock.period=period;
+  const at=(x,y)=>worldPoint({x,y},0,s),place=(key,x,y)=>Object.assign(playerByKey(s,key),at(x,y));
+  for(const p of s.players)Object.assign(p,at(88,60));
+  playerByKey(s,'0:p8').active=false;
+  place('0:p9',42,30);place('0:p7',44,30);
+  const point=at(42,31);setHolder(s,'0:p10',point.x,point.y);
+  s.lastOwner=1;changePossession(s,0,s.time,'tackle');
+  const wing=playerByKey(s,'0:p9');wing.dutyPlans={normal:'bylineWinger'};
+  const plan=()=>{
+    const groups=planCoordination(s);s.coordination=groups;
+    return {g:groups[0],tasks:planTasks(s,groups)};
+  };
+  let {g,tasks}=plan();
+  assert.equal(g.support[0],wing.key);assert.equal(tasks.get(wing.key).type,'support');
+  const slot=tasks.get(wing.key).target;
+  assert.deepEqual(slot,at(34,41));
+  assert.equal(tasks.get('0:p11').type,'outlet');
+  Object.assign(playerByKey(s,'0:p2'),slot);
+  place('1:p10',38,36);
+  assert.equal(plan().g.support[0],wing.key);
+  place('1:p10',88,60);
+  ({g,tasks}=plan());
+  assert.deepEqual(g.support,['0:p2','0:p7']);assert.equal(tasks.get('0:p2').type,'support');
+  assert.deepEqual(tasks.get('0:p2').target,slot);assert.equal(tasks.get(wing.key).type,'outlet');
+  assert.deepEqual(plan().g.support,g.support);
+  playerByKey(s,'0:p2').active=false;
+  assert.equal(plan().tasks.get(wing.key).type,'support');
+});
+
+for(const period of [1,2])test('blocked shots leave distinct jobs for the first challenger, shooter marker and far-post marker, period '+period,()=>{
+  const s=createMatch(demoInput()).state;s.clock.period=period;
+  const at=(x,y)=>worldPoint({x,y},0,s),place=(key,x,y)=>Object.assign(playerByKey(s,key),at(x,y));
+  for(const p of s.players)Object.assign(p,at(70,60));
+  place('1:p9',12,25);place('1:p11',6,42);
+  place('0:p7',9,30);place('0:p3',10,25);place('0:p5',6,41);
+  s.lastOwner=1;
+  s.ball={...at(9,30),mode:'loose',holder:null,flight:null,vx:0,vy:0,z:0,
+    contest:{kind:'block',createdAt:s.time,shot:{side:1,from:'1:p9',start:at(12,25)}}};
+  const groups=planCoordination(s),g=groups[0],tasks=planTasks(s,groups);
+  assert.equal(g.secondBall.primary,'0:p7');assert.equal(tasks.get('0:p7').type,'chase');
+  for(const [marker,runner] of [['0:p3','1:p9'],['0:p5','1:p11']]){
+    assert.equal(tasks.get(marker).targetPlayer,runner);assert.equal(tasks.get(marker).type,'mark');
+    assert.notEqual(g.secondBall.backup,marker);
+  }
+  s.time+=3.2;assert.equal(planCoordination(s)[0].farPost,undefined);
+});
+
+test('a fullback beyond the offside line cannot take over the second outlet',()=>{
+  const s=createMatch(demoInput({home:'counter'})).state;
+  for(const p of s.players)Object.assign(p,{x:52,y:60});
+  playerByKey(s,'0:p8').active=false;
+  Object.assign(playerByKey(s,'0:p9'),{x:59,y:28});
+  Object.assign(playerByKey(s,'0:p11'),{x:62,y:32});
+  Object.assign(playerByKey(s,'0:p5'),{x:68,y:36});
+  setHolder(s,'0:p7',60,28);s.lastOwner=1;changePossession(s,0,s.time,'tackle');
+  s.coordination=planCoordination(s);assert.equal(s.coordination[0].support[1],'0:p11');
+  for(const key of ['1:p3','1:p4'])playerByKey(s,key).x=78;
+  assert.equal(planCoordination(s)[0].support[1],'0:p5');
+});
+
+test('a pressured defender kicks a low shot rebound on contact, with space to control an uncontested one',()=>{
+  const make=underPressure=>{
+    const m=createMatch(demoInput({duration:20})),s=m.state;s.phase='playing';s.restart=null;
+    for(const p of s.players)Object.assign(p,{x:65,y:48,vx:0,vy:0});
+    Object.assign(playerByKey(s,'0:p3'),{x:8,y:34});
+    if(underPressure)Object.assign(playerByKey(s,'1:p9'),{x:9.8,y:34});
+    s.lastOwner=1;
+    s.ball={mode:'loose',holder:null,flight:null,x:8,y:34,z:0,vx:1,vy:0,lastTouch:'0:p4',
+      contest:{id:++s.contestSerial,kind:'block',createdAt:0,touches:1,shot:{side:1,from:'1:p9',start:{x:12,y:35}}}};
+    advanceMatch(m,1);return m;
+  };
+  const m=make(true),clear=m.events.find(e=>e.intent==='clearance'&&e.bodyPart==='foot');
+  assert.equal(clear.actor,'0:p3');assert.ok(distance(clear.contact.point,clear.contact.playerPoint)<=clear.contact.radius);
+  assert.equal(m.state.ball.holder,null);assert.ok(clear.target.x>clear.contact.point.x);
+  assert.ok(!make(false).events.some(e=>e.intent==='clearance'));
+});
+
 for(const period of [1,2])test('the front and midfield recover with the ball and leave the block on regaining possession, period '+period,()=>{
   const s=createMatch(demoInput({home:'press'})).state;
   s.clock.period=period;
@@ -370,9 +448,10 @@ test('parry starts a physical rebound and second-ball race with no automatic kee
   const e=m.events.find(e=>e.type==='parry');assert.equal(e.actor,'1:p1');assert.equal(m.state.lastOwner,0);
   assert.equal(m.state.ball.mode,'loose');assert.equal(m.state.ball.holder,null);assert.ok(e.rebound.vx<0);
   const group=planCoordination(m.state);assert.ok(group.every(g=>g.secondBall?.primary));
-  until(m,m=>m.events.some(x=>x.type==='secondBall'&&x.contest.id===e.contest.id));
-  const recovered=m.events.find(x=>x.type==='secondBall'&&x.contest.id===e.contest.id);
-  assert.ok(recovered.time>e.time);assert.ok(recovered.contact);assert.equal(recovered.contest.originEventId,e.id);
+  until(m,m=>m.events.some(x=>x.intent==='clearance'&&x.contest?.id===e.contest.id));
+  const clearance=m.events.find(x=>x.intent==='clearance'&&x.contest?.id===e.contest.id);
+  assert.ok(clearance.time>e.time);assert.ok(clearance.contact);assert.equal(clearance.contest.originEventId,e.id);
+  until(m,m=>m.events.some(x=>x.type==='interception'&&x.side!==clearance.side));
 });
 
 function race(nearSide,seed='race') {
@@ -407,8 +486,11 @@ test('checkpoint during rebound, persistent cover and conversion state resumes t
 });
 
 test('rebound replay uses recorded velocities/contact points and does not expose later control',()=>{
-  const m=createScenario('parry',{seed:'v4-scene-1',duration:20});advanceMatch(m,100);
+  const m=createScenario('parry',{seed:'v4-scene-1',duration:20});
+  // The attacker reaches this rebound first, giving the replay a later control frame.
+  Object.assign(playerByKey(m.state,'1:p3'),{x:96,y:38});advanceMatch(m,100);
   const parry=m.events.find(e=>e.type==='parry'),recovery=m.events.find(e=>e.type==='secondBall'&&e.contest.id===parry.contest.id);
+  assert.equal(recovery.actor,'0:p8');
   const frame=sampleReplay(m.frames,parry.time);assert.equal(frame.ball.mode,'loose');assert.ok(frame.ball.vx<0);
   assert.equal(frame.ball.contest.originEventId,parry.id);
   assert.ok(!eventsAt(m.events,parry.time).some(e=>e.id===recovery.id));

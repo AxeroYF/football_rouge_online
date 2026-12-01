@@ -4,7 +4,8 @@ import {createMatchMetrics,estimateShotXg} from '../versus/v4-host/match-metrics
 import {createMatchCommentary} from '../versus/v4-host/match-commentary.js';
 import {createPlayerReportLedger} from '../versus/v4-host/player-report.js';
 import {createBroadcastSummary} from '../versus/v4-host/broadcast-summary.js';
-import {createMatch,advanceMatch,awardRestart,injurePlayer} from '../versus/v4/engine.js';
+import {createMatch,advanceMatch,awardRestart,injurePlayer,penalizeFoul} from '../versus/v4/engine.js';
+import {collectGoalClips} from '../versus/v4-host/goal-clips.js';
 import {demoInput} from '../versus/v4/fixtures.js';
 import {publicEvent,publicFrame,encodeFrames} from '../versus/v4-stream/codec.js';
 import {broadcastCommentaryRows,broadcastShotSeries,broadcastDataMarkup} from '../versus/public/broadcast-data.js';
@@ -253,6 +254,28 @@ test('同一个进球在公开直播、完场战报与回看入口具有相同�
   const replay=keyPlayEntries(live.match).find(entry=>entry.event.id===goal.id);
   assert.equal(replay.event.text,goal.text);
   assert.ok(replay.clip.frames.length>=2);
+});
+
+for(const secondYellow of [false,true])test('红牌在公开直播与赛后压缩录像使用同一事件和触球坐标，第二黄牌 '+secondYellow,async()=>{
+  const m=createMatch(demoInput({duration:40,format:'full'})),s=m.state;
+  advanceMatch(m,35);
+  const offender=s.players.find(p=>p.side===0&&p.role==='CB'),victim=s.players.find(p=>p.side===1&&p.role==='ST');
+  const give=card=>penalizeFoul(m,offender,victim,{speed:1,penalty:false,behind:false},{severity:card==='red'?'excessive':'reckless',card});
+  if(secondYellow)give('yellow');
+  give(secondYellow?'yellow':'red');
+  while(s.phase!=='finished')advanceMatch(m,100);
+  const ledger=createPlayerReportLedger(s.input,s.version);ledger.consume(m.events);
+  const report=ledger.finish(s),row=report.importantEvents.find(e=>e.type==='red');
+  assert.equal(row.cardKind,secondYellow?'secondYellow':'direct');assert.equal(row.victimId,victim.id);
+  const packet={events:m.events.map(e=>publicEvent(e)).filter(Boolean),frames:encodeFrames(m.frames.map(f=>publicFrame(f)))};
+  const head={segments:[{index:0,through:s.time}],complete:true,engineVersion:s.version};
+  const reader={read:async()=>packet,publishUntil(){},publishedHead:()=>head,producedThrough:s.time};
+  const live=await createBroadcastSummary(s.input)(reader,head);
+  const clip=keyPlayEntries(live.match).find(e=>e.event.id===row.id).clip;
+  const archived=(await collectGoalClips(reader,report.importantEvents)).find(c=>c.eventId===row.id);
+  assert.deepEqual(clip.cardPoint,archived.cardPoint);assert.deepEqual(clip.frames,archived.frames);
+  assert.equal(clip.actorId,offender.id);assert.equal(clip.replayTime,row.replayTime);
+  assert.ok(clip.frames[0].time<row.replayTime);assert.equal(clip.type,'red');
 });
 
 test('连续补射按封堵和二点证据合并，跨分段同步，完场保留每脚 xG',()=>{

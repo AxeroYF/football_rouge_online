@@ -21,7 +21,7 @@ import {EXECUTION_GROUPS} from "./public/tactical-execution.js";
 import { resolveMatchEngines } from "../src/runtime-config.js";
 import { assertLineupRevision } from "./lineup-revision.js";
 import {recommendTactics} from './lineup-recommendation.js';
-import {DEFAULT_FORMATION_LINES} from './public/formation-rules.js';
+import {DEFAULT_FORMATION_LINES,naturalPositionFit} from './public/formation-rules.js';
 import {resolvePositionPresetLinks,samePositionMap,sameFormationLines} from './public/position-preset-links.js';
 import {agentPreviewSignature,fingerprint,proposalBody,readTacticCode} from './agent-tactics.js';
 import {LineupBackups,backupPattern} from './lineup-backups.js';
@@ -623,6 +623,15 @@ const publicLeagueS4Card = (state, card, recoveryBonus = staffRecoveryBonus(stat
     })),
   };
 };
+function requireFavoriteMaterialConfirmation(materials, confirmedIds) {
+  const confirmed = new Set(Array.isArray(confirmedIds) ? confirmedIds : []);
+  const missing = materials.filter(card => card.favorite && !confirmed.has(card.id));
+  if (!missing.length) return;
+  throw Object.assign(new Error("收藏球员卡作为副卡合成前需要确认"), {
+    code:"FAVORITE_MATERIAL_CONFIRMATION",
+    details:missing.map(card => ({id:card.id, name:REAL_PLAYER_BY_ID[card.playerId].name, level:card.upgradeLevel ?? 0})),
+  });
+}
 const publicS4PlayerDirectory = (state) => {
   const teamByOwner = new Map(state.teams.filter((team) => team.ownerId).map((team) => [team.ownerId, team]));
   const activeCards = Object.values(state.s4Assets.cards ?? {}).filter((card) => card.status === "active" && REAL_PLAYER_BY_ID[card.playerId]);
@@ -1086,9 +1095,9 @@ function seededUnitInterval(seed) {
 }
 
 function playerRoleFit(player, assignedRole) {
-  if (player.role === assignedRole) return 4;
-  if (player.secondaryRole === assignedRole) return 3;
-  if ((assignedRole === "LWB" && [player.role, player.secondaryRole].includes("LB")) || (assignedRole === "RWB" && [player.role, player.secondaryRole].includes("RB"))) return 3;
+  const fit = naturalPositionFit(player, assignedRole);
+  if (fit === "primary") return 4;
+  if (fit === "secondary") return 3;
   return roleGroup(player.role) === roleGroup(assignedRole) ? 2 : 0;
 }
 
@@ -2704,7 +2713,7 @@ export class YellowDogsLeagueService {
     const source = REAL_PLAYER_BY_ID[playerId];
     if (!source) return null;
     const cards = this.playerCards(accountId, playerId);
-    const activeCard = selectLineupCard(cards);
+    const activeCard = this.representativeCard(accountId, playerId);
     const ownsRights = ownershipOwner(this.state, playerId) === accountId;
     let ownershipReturnPreview = null;
     if (ownsRights && !hasSharedS4Rights(source) && cards.length) {
@@ -8753,6 +8762,17 @@ export class YellowDogsLeagueService {
       });
   }
 
+  setS4CardFavorite(account, cardId, favorite) {
+    const card = this.state.s4Assets.cards[cardId];
+    if (!card || card.status !== "active" || card.ownerId !== account.id) throw new Error("请选择自己持有的球员卡");
+    if (typeof favorite !== "boolean") throw new Error("收藏状态无效");
+    if (Boolean(card.favorite) !== favorite) {
+      card.favorite = favorite;
+      this.save({scopes:["core","assets"],skipDailyBackup:true,skipLiveBackupCopy:true,compact:true});
+    }
+    return {id:card.id,favorite,updatedAt:this.state.updatedAt,s4PlayerDeltas:[this.s4PlayerAssetDelta(account.id,card.playerId)]};
+  }
+
   enhanceS4Card(account, mainCardIdValue, materialCardIdValue, useProtection = false, options = {}) {
     this.pruneInvalidS4EnhancementTraitOffers();
     const team = this.accountTeam(account.id);
@@ -8817,6 +8837,7 @@ export class YellowDogsLeagueService {
         || item.kind === "ownership" && item.playerId === mainCard.playerId));
     if (blockedByListing) throw new Error("请先撤回相关球员资产挂牌");
 
+    requireFavoriteMaterialConfirmation([materialCard], options.confirmedFavoriteIds);
     const chance = s4EnhancementChance(mainLevel, materialLevel);
     const protectionUsed = Boolean(useProtection) && chance < 100;
     const activeCoach = teamHeadCoach(team, this.state);
@@ -8950,6 +8971,21 @@ export class YellowDogsLeagueService {
     const maximumQuantity = mainLevel === materialLevel ? Math.floor(Math.min(mainCount, materialCount) / 2) : Math.min(mainCount, materialCount);
     if (!maximumQuantity) throw new Error("没有足够的指定等级卡片可供批量合卡");
     const quantity = Math.min(requestedQuantity, maximumQuantity);
+    // Reserve exact pairs before the first roll when the material pool contains favorites.
+    // A cancellation must leave the entire batch intact, including earlier ordinary pairs.
+    let reservedPairs;
+    if (activeCards.some(card => card.favorite && card.upgradeLevel === materialLevel)) {
+      const listed = this.state.listings.filter(item => item.status === "active" && item.sellerId === account.id);
+      const eligible = activeCards.filter(card => !listed.some(item => item.cardId === card.id || (item.kind === "ownership" && item.playerId === playerId)));
+      const mains = eligible.filter(card => card.upgradeLevel === mainLevel && !pendingTraitCardIds.has(card.id))
+        .sort((a,b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite))).slice(0,quantity);
+      const mainIds = new Set(mains.map(card => card.id));
+      const materials = eligible.filter(card => card.upgradeLevel === materialLevel && !card.ownershipAnchorRequired && !mainIds.has(card.id))
+        .sort((a,b) => Number(Boolean(a.favorite)) - Number(Boolean(b.favorite))).slice(0,quantity);
+      if (mains.length < quantity || materials.length < quantity) throw new Error("可用库存已变化，请检查挂牌或减少批量合卡数量");
+      requireFavoriteMaterialConfirmation(materials, options.confirmedFavoriteIds);
+      reservedPairs = mains.map((main,index) => ({main,material:materials[index]}));
+    }
     const chance = s4EnhancementChance(mainLevel, materialLevel);
     let successCount = 0;
     let failureCount = 0;
@@ -8957,10 +8993,10 @@ export class YellowDogsLeagueService {
     for (let index = 0; index < quantity; index += 1) {
       const currentCards = availableCards();
       const currentPendingTraitCardIds = new Set(Object.values(this.state.s4Assets.traitOffers ?? {}).filter((offer) => offer.ownerId === account.id && offer.status === "pending").map((offer) => offer.cardId));
-      const mainCard = currentCards.find((card) => Number(card.upgradeLevel ?? 0) === mainLevel && !currentPendingTraitCardIds.has(card.id));
-      const materialCard = currentCards.find((card) => Number(card.upgradeLevel ?? 0) === materialLevel && !card.ownershipAnchorRequired && card.id !== mainCard?.id);
+      const mainCard = reservedPairs?.[index].main ?? currentCards.find((card) => Number(card.upgradeLevel ?? 0) === mainLevel && !currentPendingTraitCardIds.has(card.id));
+      const materialCard = reservedPairs?.[index].material ?? currentCards.find((card) => Number(card.upgradeLevel ?? 0) === materialLevel && !card.ownershipAnchorRequired && card.id !== mainCard?.id);
       if (!mainCard || !materialCard) break;
-      const result = this.enhanceS4Card(account, mainCard.id, materialCard.id, false, { compact:true, skipSave:true, skipNotify:true, skipAudit:true, skipHistory:true });
+      const result = this.enhanceS4Card(account, mainCard.id, materialCard.id, false, { compact:true, skipSave:true, skipNotify:true, skipAudit:true, skipHistory:true, confirmedFavoriteIds:options.confirmedFavoriteIds });
       outcomes.push({ mainCardId:mainCard.id, materialCardId:materialCard.id, beforeLevel:mainLevel, materialLevel, afterLevel:result.enhancementResult.afterLevel, success:result.enhancementResult.success, resultId:result.enhancementResult.id });
       if (result.enhancementResult.success) successCount += 1;
       else failureCount += 1;

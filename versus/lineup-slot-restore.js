@@ -1,4 +1,4 @@
-import {inferElevenBoardRoles} from './public/formation-rules.js';
+import {inferElevenBoardRoles,naturalPositionFit} from './public/formation-rules.js';
 import {v2OptimalLineupAssignment} from './public/v2-tactical-guidance.js';
 import {positionFitScore} from '../shared/football/schema.js';
 
@@ -18,7 +18,8 @@ export function fillLineupSlots(scheme,candidates){
     const role=roles[id];
     if(role==='GK'?!canKeep(player):player.role==='GK')return -1e8;
     const fit=positionFitScore(player,role);
-    return (id===player.id?10000:0)+(player.role===role?300:player.secondaryRole===role?170:0)+fit*100+player.overall/10+player.fitness/100;
+    const familiarity=naturalPositionFit(player,role);
+    return (id===player.id?10000:0)+(familiarity==='primary'?300:familiarity==='secondary'?170:0)+fit*100+player.overall/10+player.fitness/100;
   });
   if(rows.some(row=>row.score<0))throw new Error(scheme.name+' 无法配齐门将和十名外场球员');
   const map=new Map(rows.map(({slot,player})=>[slot,player.id]));

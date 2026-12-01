@@ -28,6 +28,7 @@ function instructions(plan,fallback){
     tempo:d.tempo/100,mentality:(d.mentality??({parkBus:20,defensive:34,balanced:50,positive:66,allOutAttack:92})[merged.tactic]??50)/100,counterAttack:d.counterAttack/100,
     route:merged.inPossessionDetails?.attackDirection&&merged.inPossessionDetails.attackDirection!=='balanced'?merged.inPossessionDetails.attackDirection:merged.attackFocus??'balanced',lossReaction:merged.lossTransition??'balanced',restDefense:merged.restDefense??'balanced',clockManagement:plan.clockManagement??(d.timeWasting>=30?'slow':d.timeWasting<=8?'quick':merged.clockManagement??'normal')};
   for(const key of instructionKeys)if(merged[key]!==undefined)out[key]=merged[key];
+  if(!isPrinciplesPlan(plan)&&plan.style==='roughPlay'&&plan.duelIntensity==null)out.duelIntensity='roughPlay';
   for(const key of ['chanceCreation','longShots','crossing'])if(merged.inPossessionDetails?.[key])out[key]=merged.inPossessionDetails[key];
   for(const key of ['defensiveWidth','defenseDirection','marking','lineStrategy'])if(merged.outOfPossessionDetails?.[key])out[key]=merged.outOfPossessionDetails[key];
   if((!out.defenseDirection||out.defenseDirection==='balanced')&&merged.defenseFocus)out.defenseDirection=merged.defenseFocus;
@@ -49,6 +50,12 @@ export function compileTeam(team,coverage){
       if(duty&&!resolveBoardDuty(sourceRole,duty)){coverage.warnings.push(`不适用的职责已按原位置规则忽略：${p.id}/${mode}/${duty}`);return [mode,null];}
       return [mode,duty];
     }));
+    const attributes=structuredClone(p.ydlBondBaseAttributes??p.attributes);
+    if(role==='GK'){
+      for(const [key,offset] of Object.entries(p.keeperPassingOffsets??{})){
+        if(Number.isFinite(offset))attributes[key]??=Math.max(1,attributes.passing+offset);
+      }
+    }
     const positionRules=(p.traitDefinitions??[]).flatMap(t=>t.rules??[]).filter(r=>r.hook==='position'&&!r.when);
     const positionFitByRole=Object.fromEntries(Object.keys(roles).map(assigned=>{
       const fit=positionRules.some(r=>r.familiarRoles?.includes(assigned)||r.ignoreOutOfPositionPenalty&&r.eligibleRoleGroups?.includes(roleGroup(assigned)))?1:positionFitScore(p,assigned);
@@ -57,14 +64,14 @@ export function compileTeam(team,coverage){
     return {id:p.id,name:p.name,grade:p.grade,...(p.spiritForm ? {spiritForm:p.spiritForm} : {}),number:index+1,role,sourceRole:assigned,naturalRole:p.role,secondaryRole:roles[p.secondaryRole]??null,
       anchor:starter?point(boards.normal[p.id]):{x:role==='GK'?5:45,y:34},
       ...(starter?{anchorPlans:Object.fromEntries(Object.entries(boards).map(([mode,board])=>[mode,point(board[p.id])])),rolePlans:Object.fromEntries(Object.keys(modes).map(mode=>[mode,roles[rolePlans[mode][p.id]]])),sourceRolePlans:Object.fromEntries(Object.keys(modes).map(mode=>[mode,rolePlans[mode][p.id]])),dutyPlans}:{}),
-      attributes:structuredClone(p.ydlBondBaseAttributes??p.attributes),heightCm:p.heightCm??180,baseHeightCm:p.heightCm??180,fitness:p.state.fitness,overall:p.overall,positionFitByRole,
+      attributes,heightCm:p.heightCm??180,baseHeightCm:p.heightCm??180,fitness:p.state.fitness,overall:p.overall,positionFitByRole,
       ...(p.lastOfficialAppearance ? {lastOfficialAppearance:p.lastOfficialAppearance} : {}),
       carrierBaseOverall:p.carrierBaseOverall ?? p.baseOverall ?? p.overall,matchCardId:p.matchCardId ?? p.card?.id,
       specialAttributes:p.card?.specialAttributes ? structuredClone(p.card.specialAttributes) : (p.specialAttributes ? structuredClone(p.specialAttributes) : null),
       injuryRateMultiplier:injuryRateMultiplierForAttributes(p.card?.specialAttributes ?? p.specialAttributes),
       injuryMaxRounds:injuryMaxRoundsForAttributes(p.card?.specialAttributes ?? p.specialAttributes),
       nationality:p.nationality,club:p.club,upgradeLevel:p.upgradeLevel??0,...(p.bondIdentity?{bondIdentity:{...p.bondIdentity}}:{}),
-      traitDefinitions:structuredClone(p.traitDefinitions??[]),sourceCard:structuredClone(p.card),baseAttributes:structuredClone(p.ydlBondBaseAttributes??p.attributes)};
+      traitDefinitions:structuredClone(p.traitDefinitions??[]),sourceCard:structuredClone(p.card),baseAttributes:structuredClone(attributes)};
   };
   const keepers=team.substitutes.filter(p=>p.role==='GK'),outfield=team.substitutes.filter(p=>p.role!=='GK').sort((a,b)=>b.overall-a.overall||a.id.localeCompare(b.id));
   const bench=[...keepers.slice(0,2),...outfield,...keepers.slice(2)].slice(0,12);

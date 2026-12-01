@@ -140,15 +140,26 @@ test('old stored clips inherit shot metadata from their matching event',()=>{
   assert.equal(stored.zone,undefined);
 });
 
-test('late V4 goal frames enter autoplay exactly once; old non-goal clips and missed penalties stay out',()=>{
+test('V4 goals and red cards enter autoplay once; ordinary shots and missed penalties stay out',()=>{
   const queue=createKeyPlayQueue();
   const events=[{id:'s',type:'shot',goal:true},{id:'g',type:'goal'},{id:'r',type:'red'},{id:'p',type:'penaltyShootoutKick',shootoutGoal:true},{id:'m',type:'penaltyShootoutKick',shootoutGoal:false}];
   const poll=ids=>({code:'v4',live:true,match:{engineProfile:'v4-spatial',events,keyPlays:ids.map(eventId=>({eventId,frames:[{time:1},{time:2}]}))}});
   queue.update(poll(['s','m']));assert.equal(queue.next(),null);
   const ready=poll(['s','r','g','m','p']);
-  assert.deepEqual(keyPlayEntries(ready.match).map(x=>x.event.id),['g','p']);
-  queue.update(ready);assert.equal(queue.next().event.id,'g');assert.equal(queue.next().event.id,'p');
+  assert.deepEqual(keyPlayEntries(ready.match).map(x=>x.event.id),['g','r','p']);
+  queue.update(ready);assert.equal(queue.next().event.id,'g');assert.equal(queue.next().event.id,'r');assert.equal(queue.next().event.id,'p');
   queue.update(ready);assert.equal(queue.next(),null);
+});
+
+test('the dismissal replay ends on the measured contact before the offender disappears at the restart',()=>{
+  const p={id:'d',teamIndex:1,x:54,y:22},victim={id:'a',teamIndex:0,x:52,y:21};
+  const event={id:'r',type:'red',teamIndex:1,actorId:'d',victimId:'a',cardKind:'secondYellow',
+    cardPoint:{x:50,y:20},victimPoint:{x:51,y:20}};
+  const frames=[{time:12,players:[p,victim],ball:victim},{time:13,players:[victim],ball:{x:50,y:50}}];
+  const [entry]=keyPlayEntries({engineProfile:'v4-spatial',events:[event],keyPlays:[{eventId:'r',frames,replayTime:12.8}]});
+  const sample=sampleKeyPlay(prepareGoalPlayback(entry.clip),1);
+  assert.deepEqual(sample.players[0],{...p,...event.cardPoint});assert.deepEqual(sample.ball,event.victimPoint);
+  assert.equal(sample.label,'两黄变红');assert.equal(sample.actorId,'d');
 });
 
 test('queue deduplicates polls, skips join history/background, prioritizes new goals and resets matches',()=>{

@@ -59,6 +59,10 @@ export function compileInput(input) {
         p.anchorPlans.normal??={...p.anchor};
       }
       if(p.dutyPlans&&(!p.dutyPlans||typeof p.dutyPlans!=='object'||Array.isArray(p.dutyPlans)||Object.entries(p.dutyPlans).some(([mode,duty])=>!['normal','leading','trailing'].includes(mode)||duty!==null&&!DUTIES.includes(duty))))throw new Error('球员职责预案无效');
+      for(const key of ['shortPassing','longPassing','goalkeeperKicking']){
+        if(Object.hasOwn(p.attributes,key)&&(!Number.isFinite(p.attributes[key])||p.attributes[key]<1))throw new Error(`属性无效：${key}`);
+      }
+      if(p.role!=='GK'&&Object.values(p.dutyPlans??{}).some(duty=>['ballPlayingGoalkeeper','sweeperKeeper'].includes(duty)))throw new Error('门将职责只适用于门将');
       if(p.rolePlans){
         if(typeof p.rolePlans!=='object'||Array.isArray(p.rolePlans)||Object.entries(p.rolePlans).some(([mode,role])=>!['normal','leading','trailing'].includes(mode)||!['GK','LB','RB','CB','DM','CM','LW','RW','ST'].includes(role)||(role==='GK')!==(p.role==='GK')))throw new Error('预案位置无效或改变门将身份');
         p.rolePlans.normal??=p.role;

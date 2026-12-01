@@ -48,7 +48,7 @@ export function tacticalMode(state,side){
   if(mode==='normal')return mode;
   const team=state.input.teams[side],trigger=team.scoreTriggers?.[mode]??{goalDifference:1,afterMinute:0};
   const minute=matchMinute(state.clock);
-  return Math.abs(gap)>=trigger.goalDifference&&minute>=trigger.afterMinute&&(Object.keys(team.scorePlans?.[mode]??{}).length||team.players.some(p=>p.anchorPlans?.[mode]))?mode:'normal';
+  return Math.abs(gap)>=trigger.goalDifference&&minute>=trigger.afterMinute&&(Object.keys(team.scorePlans?.[mode]??{}).length||team.players.some(p=>p.anchorPlans?.[mode]||Object.hasOwn(p.dutyPlans??{},mode)&&p.dutyPlans[mode]!==p.dutyPlans.normal))?mode:'normal';
 }
 export function usesLongBallPlan(state,side){
   const plan=state.input.teams[side].sourcePlans?.[tacticalMode(state,side)];

@@ -5,6 +5,8 @@ const deepFreeze = (value) => {
 };
 
 export const V2_PLAYER_DUTY_OPTIONS = deepFreeze({
+  ballPlayingGoalkeeper:{ label:"组织型门将", roles:["GK"], description:"短传控制时斜后方接应回传，纵向或直接打法下寻找前场长传出口。" },
+  sweeperKeeper:{ label:"出击型门将", roles:["GK"], description:"跟随高位防线保护身后，后卫来不及回追时出击拦截或封堵单刀角度。" },
   advancedForward:{ label:"突前前锋", roles:["ST"], description:"持续攻击防线身后，获得更多射门机会，但越位风险更高。" },
   targetForward:{ label:"支点中锋", roles:["ST"], description:"接应直接传球、护球并为队友做球，减少单纯冲击身后的次数。" },
   deepLyingForward:{ label:"回撤前锋", roles:["ST"], description:"主动回撤参与串联和创造机会，降低禁区内的终结占比。" },
@@ -34,6 +36,8 @@ export const V2_PLAYER_ATTRIBUTE_KEYS = Object.freeze([
 ]);
 
 export const V2_PLAYER_DUTY_ATTRIBUTE_WEIGHTS = deepFreeze({
+  ballPlayingGoalkeeper:{ passing:.32, vision:.16, firstTouch:.12, composure:.15, decisions:.15, goalkeeping:.1 },
+  sweeperKeeper:{ positioning:.2, decisions:.18, acceleration:.15, pace:.12, reflexes:.15, goalkeeping:.2 },
   advancedForward:{ finishing:.24, offBall:.23, pace:.14, acceleration:.14, composure:.1, firstTouch:.06, decisions:.09 },
   targetForward:{ strength:.19, heading:.17, jumping:.13, firstTouch:.14, passing:.1, decisions:.08, composure:.09, offBall:.1 },
   deepLyingForward:{ passing:.2, vision:.18, firstTouch:.16, decisions:.16, composure:.12, dribbling:.09, offBall:.09 },
@@ -106,6 +110,6 @@ export function v2PlayerDutyOptionsForRole(role, { includeDefault = true } = {})
     .filter(([, definition]) => definition.roles.includes(normalizedRole))
     .map(([id, definition]) => ({ id, ...definition }));
   return includeDefault
-    ? [{ id:"", label:"默认职责", roles:[normalizedRole], description:"按照当前位置执行标准攻守行为，不附加专项倾向。" }, ...options]
+    ? [{ id:"", label:normalizedRole === "GK" ? "门线门将" : "默认职责", roles:[normalizedRole], description:normalizedRole === "GK" ? "以守住门线和调整扑救角度为先。" : "按照当前位置执行标准攻守行为，不附加专项倾向。" }, ...options]
     : options;
 }

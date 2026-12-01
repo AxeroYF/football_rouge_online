@@ -4,12 +4,31 @@ import {positionExecution} from './execution.js';
 
 export const keeperContactRadius=(player,penalty=false)=>penalty?.65+player.attributes.goalkeeping*.006:.9+player.attributes.goalkeeping*.014;
 
+// A deliberate kick or direct throw-in from a teammate must be played with the feet.
+export function mayHandle(player,ball){
+  const flight=ball.flight;
+  return player.role==='GK'&&ball.handsRestrictedFor!==player.side&&!(flight?.side===player.side&&flight.kind==='pass'&&flight.trajectory!=='header');
+}
+
+// Restrict handling reach to the portion of a moving ball's path inside the box.
+export function penaltyAreaInterval(start,end,side,state){
+  const a=localPoint(start,side,state),b=localPoint(end,side,state);
+  let enter=0,leave=1;
+  for(const [v,delta,min,max] of [[a.x,b.x-a.x,0,16.5],[a.y,b.y-a.y,13.84,54.16]]){
+    if(Math.abs(delta)<1e-10){if(v<min||v>max)return null;continue;}
+    const t1=(min-v)/delta,t2=(max-v)/delta;
+    enter=Math.max(enter,Math.min(t1,t2));leave=Math.min(leave,Math.max(t1,t2));
+    if(enter>leave)return null;
+  }
+  return [enter,leave];
+}
+
 // Physical contact is checked by the engine before this quality model is used.
 export function controlProfile(state,player,ball) {
   const speed=Math.hypot(ball.vx,ball.vy),relative=Math.hypot(ball.vx-player.vx,ball.vy-player.vy);
   const pressure=Math.min(...activePlayers(state).filter(p=>p.side!==player.side).map(p=>distance(p,player)));
   const incoming=Math.atan2(-ball.vy,-ball.vx),alignment=(1+Math.cos(player.facing-incoming))/2;
-  const keeper=player.role==='GK'&&inPenaltyArea(player,player.side,state);
+  const keeper=mayHandle(player,ball)&&inPenaltyArea(ball,player.side,state);
   const shot=ball.flight?.kind==='shot';
   const skill=clamp((keeper&&shot?player.attributes.goalkeeping:player.attributes.firstTouch)*positionExecution(player),1,100);
   let probability=.86+skill*.002-relative*.004-(1-alignment)*.07-(pressure<3?(3-pressure)*.025:0)-(100-player.fitness)*.0006;

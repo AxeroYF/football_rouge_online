@@ -1,6 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createEnhancementPresentation,createFusionWarehouseController,matchesEnhancementMaterial} from '../versus/public/enhancement-interface.js';
+import {matchesCardSCount,submitEnhancementWithFavorites} from '../versus/public/enhancement-interface.js';
+import {specialAttributeTotal} from '../versus/public/s4-card-priority.js';
+
+test('four-tier inventory filters use the exact instance and equal-weight totals', () => {
+  for (const [n,code] of ['ABBC','ASBC','ASSC','SSSB','SSSS'].entries()) {
+    for (let wanted=0; wanted<=4; wanted++) assert.equal(matchesCardSCount({specialAttributesCode:code},String(wanted)),n===wanted);
+  }
+  assert.ok(matchesCardSCount({},'0') && matchesCardSCount({},'ALL'));
+  const rolled={specialAttributes:{injury:'S',stamina:'A',growth:'A',loyalty:'A'}};
+  assert.equal(specialAttributeTotal(rolled),13);
+  assert.ok(specialAttributeTotal(rolled)>specialAttributeTotal({specialAttributesCode:'SSCC'}));
+});
+
+test('favorite material dialog retries only after approval and only with the named instance IDs',async()=>{
+  const calls=[];
+  const send=async body=>{
+    calls.push(body);
+    if(!body.confirmedFavoriteIds.includes('copy-2'))throw Object.assign(new Error(),{code:'FAVORITE_MATERIAL_CONFIRMATION',details:[{id:'copy-2',name:'测试球员',level:1}]});
+    return 'done';
+  };
+  assert.equal(await submitEnhancementWithFavorites(send,()=>false,{}),null);
+  assert.equal(calls.length,1);
+  assert.equal(await submitEnhancementWithFavorites(send,text=>text.includes('收藏球员卡'),{}),'done');
+  assert.deepEqual(calls.map(c=>c.confirmedFavoriteIds),[[],[],['copy-2']]);
+});
 import {createGameSettings,normalizeGameSettings,DEFAULT_GAME_SETTINGS} from '../versus/public/game-settings.js';
 
 function environment() {

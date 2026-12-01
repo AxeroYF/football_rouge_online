@@ -50,15 +50,57 @@ export function foulProfile(state,defender,carrier) {
   const behind=Math.cos(approach-carrier.facing)<-.4;
   const probability=clamp((.025+(100-defender.attributes.tackling)*.001+speed*.008+(behind?.055:0))*(1+(75-defender.attributes.discipline)*.006),.02,.25);
   const goal=worldPoint({x:105,y:34},carrier.side),local=localPoint(carrier,carrier.side);
-  const covering=activePlayers(state).filter(p=>p.side===defender.side&&p.key!==defender.key&&p.role!=='GK'&&
-    (localPoint(p,carrier.side).x>local.x&&Math.abs(p.y-carrier.y)<12||distance(p,carrier)<9));
-  const dogso=distance(carrier,goal)<22&&Math.abs(local.y-34)<10&&covering.length===0&&Math.cos(carrier.facing-(direction(carrier.side)===1?0:Math.PI))>.7;
-  return {probability,speed:round(speed),behind,dogso,penalty:inPenaltyArea(carrier,defender.side,state)};
+  if(state.legacyDiscipline){
+    const covered=activePlayers(state).some(p=>p.side===defender.side&&p.key!==defender.key&&p.role!=='GK'&&
+      (localPoint(p,carrier.side).x>local.x&&Math.abs(p.y-carrier.y)<12||distance(p,carrier)<9));
+    const dogso=distance(carrier,goal)<22&&Math.abs(local.y-34)<10&&!covered&&Math.cos(carrier.facing)*direction(carrier.side)>.7;
+    return {probability,speed:round(speed),behind,dogso,penalty:inPenaltyArea(carrier,defender.side,state)};
+  }
+  const players=activePlayers(state),depth=105-local.x,range=distance(carrier,goal);
+  const lane=players.filter(p=>p!==defender&&p.key!==carrier.key&&p.active!==false).filter(p=>{
+    const at=localPoint(p,carrier.side),ahead=at.x-local.x;
+    if(ahead<0||ahead>depth)return false;
+    const lineY=local.y+(34-local.y)*ahead/Math.max(.1,depth);
+    return Math.abs(at.y-lineY)<3+Math.min(3,ahead*.16);
+  });
+  const covering=lane.filter(p=>p.side===defender.side&&p.role!=='GK').length;
+  const support=lane.filter(p=>p.side===carrier.side&&distance(p,carrier)<16&&
+    localPoint(p,carrier.side).x<=local.x+2).length;
+  const moving=Math.hypot(carrier.vx,carrier.vy)>1.5;
+  const heading=moving?Math.atan2(carrier.vy,carrier.vx):carrier.facing;
+  const toward=Math.cos(heading-Math.atan2(goal.y-carrier.y,goal.x-carrier.x));
+  const control=state.ball.holder===carrier.key||distance(carrier,state.ball)<1.45;
+  // A covering defender may block the carrier's shot while leaving an onside
+  // teammate a clear finish across goal. Require an open pass as well.
+  const openSquareOption=control&&range<24&&covering===1&&players.some(p=>{
+    if(p.side!==carrier.side||p===carrier||p.role==='GK')return false;
+    const at=localPoint(p,carrier.side),gap=distance(carrier,p);
+    if(at.x<90||at.x>local.x||Math.abs(at.y-34)>9||gap<4||gap>15)return false;
+    return !players.some(q=>{
+      if(q.side===carrier.side||q===defender)return false;
+      const dx=p.x-carrier.x,dy=p.y-carrier.y;
+      const t=clamp(((q.x-carrier.x)*dx+(q.y-carrier.y)*dy)/(gap*gap),0,1);
+      return distance(q,p)<3||Math.hypot(q.x-carrier.x-t*dx,q.y-carrier.y-t*dy)<1.8;
+    });
+  });
+  const breakaway=range>20&&toward>.8&&moving&&!players.some(p=>{
+    if(p.side!==defender.side||p===defender||p.role==='GK')return false;
+    const at=localPoint(p,carrier.side);
+    return at.x>=local.x-2&&Math.abs(at.y-local.y)<8;
+  });
+  const dogso=control&&toward>.55&&(range<=20||range<32&&breakaway)&&Math.abs(local.y-34)<Math.min(16,depth*.6+4)&&(covering===0||openSquareOption);
+  const promising=control&&toward>.35&&range<42&&covering<=Math.min(2,1+support);
+  return {probability,speed:round(speed),behind,dogso,promising,goalDistance:round(range),covering,support,openSquareOption,control,
+    penalty:inPenaltyArea(carrier,defender.side,state)};
 }
 export function foulSanction(profile,severityRoll) {
-  // Severity is independent from the foul/no-foul draw. All generated challenges attempt the ball.
-  const severity=profile.speed>11.5&&severityRoll<.01*(profile.directRedMultiplier??1)?'excessive':severityRoll<(.09+Math.min(14,profile.speed)*.006+(profile.behind?.04:0))*(profile.cardMultiplier??1)?'reckless':'careless';
-  const card=severity==='excessive'?'red':profile.dogso?(profile.penalty?'yellow':'red'):severity==='reckless'?'yellow':null;
+  const rough=profile.roughPlay,ballChallenge=profile.ballChallenge!==false;
+  const excessive=(ballChallenge?(profile.speed>11.5?.01:0)+(rough?.009:0):(rough?.07:.035))*(profile.directRedMultiplier??1);
+  const reckless=(.09+Math.min(14,profile.speed)*.006+(profile.behind?.04:0)+(rough?.12:0))*(profile.cardMultiplier??1);
+  const severity=severityRoll<excessive?'excessive':severityRoll<reckless?'reckless':'careless';
+  const penaltyMitigation=profile.penalty&&ballChallenge;
+  const card=severity==='excessive'?'red':profile.dogso?(penaltyMitigation?'yellow':'red'):
+    severity==='reckless'||profile.promising&&!penaltyMitigation?'yellow':null;
   return {severity,card};
 }
 

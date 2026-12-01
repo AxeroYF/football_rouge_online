@@ -7,6 +7,141 @@ import {planTasks,actionCandidates,movePlayers} from '../versus/v4/tasks.js';
 import {foulProfile} from '../versus/v4/rules.js';
 import {playerByKey,coordinates} from '../versus/v4/world.js';
 import {captainModifiers} from '../versus/v4/captaincy.js';
+import {passIntentBonus} from '../versus/v4/execution.js';
+import {controlPlan} from '../versus/v4/tempo.js';
+
+function dutyScene(period=1,instructions={}){
+  const input=demoInput({home:'balanced',away:'balanced'});
+  input.teams[0].instructions={marking:'zonal',...instructions};
+  const s=createMatch(input).state;s.clock.period=period;s.coordination=[{},{}];s.transition=null;
+  const {worldPoint,localPoint}=coordinates(s);
+  const place=(key,x,y)=>{
+    const p=playerByKey(s,key);Object.assign(p,worldPoint({x,y},0),{vx:0,vy:0,control:null});return p;
+  };
+  for(const p of s.players)place(p.key,85,56);
+  const hold=(key,x,y)=>{
+    const p=place(key,x,y);s.ball={x:p.x,y:p.y,z:0,vx:0,vy:0,holder:key,mode:'held',flight:null};s.lastOwner=p.side;
+  };
+  const duty=(key,value)=>{playerByKey(s,key).dutyPlans={normal:value};};
+  const task=key=>planTasks(s).get(key);
+  const point=key=>localPoint(task(key).target,0);
+  return {s,place,hold,duty,task,point};
+}
+
+for(const period of [1,2])test('a striker prepares an open close-range finish after a real touch, half '+period,()=>{
+  const {s,place,hold,duty}=dutyScene(period);
+  for(const p of s.players)place(p.key,51,60);
+  hold('0:p10',93,34);place('1:p1',104,37);
+  const striker=playerByKey(s,'0:p10');
+  striker.facing=period===1?0:Math.PI;
+  const prep=()=>controlPlan(s,striker,3).duration;
+  const shotBias=()=>actionCandidates(s,striker).find(c=>c.type==='shot').tacticalBias;
+  const ordinary=prep(),defaultShot=shotBias();
+  duty(striker.key,'advancedForward');
+  assert.ok(prep()>=.55&&prep()<ordinary);const prepared=prep();
+  assert.ok(shotBias()>defaultShot+.4);
+  striker.facing+=Math.PI;assert.ok(prep()>prepared);
+  hold(striker.key,77,34);const distanceBias=shotBias();duty(striker.key,null);
+  assert.ok(Math.abs(distanceBias-shotBias()-.15)<1e-6);
+});
+
+test('a second pivot can cover a fullback while the anchor stays and the playmaker is available',()=>{
+  const {s,place,hold,duty,task}=dutyScene(1,{overlap:true,route:'left'});
+  const pivot=place('0:p6',43,30),partner=place('0:p7',41,20);
+  partner.role='DM';duty(pivot.key,'anchor');duty(partner.key,'deepLyingPlaymaker');
+  hold('0:p9',59,10);
+  const groups=planCoordination(s)[0];
+  assert.equal(groups.overlap.cover,partner.key);
+  assert.ok(groups.restDefense.includes(pivot.key));assert.equal(task(pivot.key).type,'hold');
+  hold('0:p11',63,54);
+  assert.ok(planCoordination(s)[0].support.includes(partner.key));
+});
+
+for(const period of [1,2])test('central runners have distinct markers before a final pass and through its flight, half '+period,()=>{
+  const {s,place,hold}=dutyScene(period);
+  const keeper=place('0:p1',3,34),cb=place('0:p3',11,32),mid=place('0:p6',15,39);
+  const runner=place('1:p9',13,32),late=place('1:p10',16,40);
+  const carrier=place('1:p8',32,34);hold(carrier.key,32,34);
+  const planned=planCoordination(s);s.coordination=planned;
+  assert.ok(planned[0].centralMarks.some(m=>m.runner===runner.key&&m.marker===cb.key));
+  assert.ok(planned[0].centralMarks.some(m=>m.runner===late.key&&m.marker===mid.key));
+  const point=coordinates(s).worldPoint({x:14,y:41},0);
+  s.ball={...s.ball,mode:'flight',holder:null,flight:{kind:'pass',trajectory:'ground',side:1,
+    from:carrier.key,to:late.key,start:{x:carrier.x,y:carrier.y},target:point,receivePoint:point}};
+  const tasks=planTasks(s);
+  assert.equal(tasks.get(cb.key).targetPlayer,runner.key);assert.equal(tasks.get(mid.key).targetPlayer,late.key);
+  assert.equal(tasks.get(keeper.key).type,'keeper');
+});
+
+for(const period of [1,2])test('cover shades the stepping centre-back, retains a separate runner and respects the offside line, half '+period,()=>{
+  const setup=(options={})=>{
+    const scene=dutyScene(period,options);
+    scene.hold('1:p10',38,34);scene.place('0:p3',33,31);scene.place('0:p4',36,35);
+    scene.duty('0:p3','stopper');scene.duty('0:p4','coverDefender');
+    return scene;
+  };
+  const scene=setup();
+  const first=scene.point('0:p4');
+  assert.deepEqual(scene.task('0:p4').partners,['0:p3']);
+  scene.place('0:p3',33,43);
+  assert.ok(scene.point('0:p4').y>first.y+3);
+  scene.place('0:p1',4,34);scene.place('0:p4',19,35);
+  scene.place('1:p9',21,33);scene.place('1:p11',12,34);
+  assert.equal(scene.task('0:p4').targetPlayer,'1:p9');
+  scene.place('0:p5',21,34);
+  assert.deepEqual(scene.task('0:p4').partners,['0:p3']);
+  const line=setup({lineStrategy:'offside'});
+  const depth=line.point('0:p4').x;
+  line.duty('0:p4',null);assert.equal(line.point('0:p4').x,depth);
+  const marked=setup({marking:'man'});
+  marked.place('1:p9',34,38);
+  const t=marked.task('0:p4');
+  assert.equal(t.targetPlayer,'1:p9');assert.equal(t.type,'mark');
+  marked.duty('0:p4',null);assert.deepEqual(t.target,marked.task('0:p4').target);
+});
+
+test('wingers use their designated lane on the ball and a far-side winger still attacks the back post',()=>{
+  const {s,place,hold,duty,point}=dutyScene();
+  hold('0:p9',73,10);
+  duty('0:p9','bylineWinger');const wide=point('0:p9');
+  duty('0:p9','insideForward');assert.ok(point('0:p9').y>wide.y+4);
+  place('0:p11',72,53);hold('0:p9',80,9);
+  const post=point('0:p11');
+  duty('0:p11','bylineWinger');assert.deepEqual(point('0:p11'),post);
+  place('0:p10',76,32);duty('0:p10','advancedForward');
+  assert.ok(point('0:p10').x<=78,'striker remains available behind a wide carrier');
+  assert.equal(s.players.find(p=>p.key==='0:p11').role,'RW');
+});
+
+test('a marked target can offer a direct outlet and a short layoff; a playmaker prefers progression',()=>{
+  const {s,hold,place,duty}=dutyScene();
+  hold('0:p7',31,34);place('1:p5',32,34);place('0:p10',74,34);
+  const carrier=playerByKey(s,'0:p7');
+  const targetBall=()=>actionCandidates(s,carrier).some(c=>c.intent==='targetBall'&&c.to==='0:p10');
+  assert.equal(targetBall(),false);duty('0:p10','targetForward');assert.equal(targetBall(),true);
+  const t=s.input.teams[0].tactics;
+  const bias=(d,x,pressure=3)=>passIntentBonus(t,carrier,carrier,{x,y:34},{x:55,y:34},pressure,d);
+  assert.ok(bias('targetForward',50)>bias('targetForward',50,10));
+  for(const d of ['ballPlayingDefender','deepLyingPlaymaker','advancedPlaymaker'])assert.ok(bias(d,65)>bias(d,50));
+  hold('0:p7',55,34);place('1:p5',82,57);duty('0:p10',null);
+  const feed=()=>actionCandidates(s,carrier).find(c=>c.to==='0:p10'&&!c.trajectory);
+  const open=feed();duty('0:p10','advancedForward');
+  assert.ok(open.onside&&open.margin>0&&feed().utility>open.utility);
+  place('0:p10',92,34);const offside=feed();
+  duty('0:p10',null);assert.ok(!offside.onside);assert.equal(feed().utility,offside.utility);
+});
+
+test('anchor yields a routine press to a nearby midfielder, inverted fullback keeps the inside job',()=>{
+  const {s,hold,place,duty,task}=dutyScene(1,{overlap:true,route:'left'});
+  hold('1:p10',38,34);place('0:p6',36,34);place('0:p7',38,38);
+  assert.equal(planCoordination(s)[0].press.presser,'0:p6');
+  duty('0:p6','anchor');assert.equal(planCoordination(s)[0].press.presser,'0:p7');
+  place('0:p6',15,34);place('0:p7',20,38);hold('1:p10',16,34);
+  assert.equal(planCoordination(s)[0].press.presser,'0:p6');
+  hold('0:p9',58,12);duty('0:p2','invertedFullback');
+  assert.equal(planCoordination(s)[0].overlap,null);
+  assert.equal(task('0:p2').type,'hold');
+});
 
 function heldMatch(instructions={}){
   const input=demoInput({home:'balanced',away:'balanced',duration:180});input.teams[1].instructions=instructions;
@@ -97,4 +232,98 @@ test('keeper tracks a released shot after the reflex delay, without anticipating
   const before=planTasks(s).get(keeper.key),position={x:keeper.x,y:keeper.y};s.time=10.2;
   const after=planTasks(s).get(keeper.key);assert.notEqual(before.target.y,after.target.y);assert.match(after.reason,/反应时间/);
   assert.deepEqual({x:keeper.x,y:keeper.y},position);
+});
+for(const period of [1,2])test('goalkeeper and back line hand over the striker and protect the far post, half '+period,()=>{
+  const {s,place,hold,duty,task,point}=dutyScene(period,{lineHeight:.8,press:.9});
+  place('0:p1',9,34);place('0:p3',37,31);place('0:p4',35,45);
+  hold('1:p10',19,38);
+  const line=point('0:p1').x;
+  duty('0:p1','ballPlayingGoalkeeper');assert.equal(point('0:p1').x,line);
+  duty('0:p1','sweeperKeeper');
+  const plans=()=>planCoordination(s)[0],job=plans().keeperDefense;
+  assert.equal(job.kind,'contain');assert.equal(plans().press,null);
+  assert.deepEqual(task('0:p1').partners,[job.cover]);assert.deepEqual(task(job.cover).partners,['0:p1']);
+  assert.ok(point(job.cover).x<point('0:p1').x&&point('0:p1').x>line+4);
+  place('0:p3',17,38);
+  assert.equal(plans().keeperDefense,undefined);assert.ok(point('0:p1').x<6);
+  place('0:p3',36,34);hold('1:p10',17,45);place('1:p11',9,28);place('0:p4',9,26);
+  const team=plans();assert.equal(team.keeperDefense.kind,'contain');
+  assert.equal(team.farPost.runner,'1:p11');assert.notEqual(team.farPost.marker,team.keeperDefense.cover);
+  assert.equal(task(team.farPost.marker).targetPlayer,'1:p11');
+});
+
+for(const period of [1,2])test('sweeper meets the pass only when first to the path, half '+period,()=>{
+  const {s,place,hold,duty}=dutyScene(period,{press:.9,lineHeight:.8});
+  const c=coordinates(s),reset=()=>{hold('1:p10',33,34);const dest=c.worldPoint({x:4,y:34},0);
+    s.ball={...s.ball,holder:null,mode:'flight',vx:-16*c.direction(0),vy:0,flight:{kind:'pass',trajectory:'ground',side:1,from:'1:p10',to:'1:p9',start:{x:s.ball.x,y:s.ball.y},target:dest,receivePoint:dest,endsAt:s.time+1.82}};
+    place('1:p10',40,34);place('1:p9',22,45);
+  };
+  reset();place('0:p1',12,34);place('0:p3',32,44);place('0:p4',35,47);
+  duty('0:p1','sweeperKeeper');const read=()=>planCoordination(s)[0].keeperDefense;
+  assert.equal(read().kind,'intercept');assert.ok(c.localPoint(read().target,0).x>12);
+  place('0:p3',27,34);assert.equal(read(),undefined);
+  place('0:p3',32,44);place('1:p9',24,34);assert.equal(read(),undefined);
+  reset();s.ball.flight.kind='shot';assert.equal(read(),undefined);
+});
+
+test('build-up keeper changes the winning outlet with the team plan and offers a safe return',()=>{
+  const {s,place,hold,duty,point}=dutyScene(1,{directness:.3});
+  hold('0:p1',6,34);place('0:p3',19,24);place('0:p10',63,35);place('0:p9',58,40);place('1:p1',102,34);
+  duty('0:p1','ballPlayingGoalkeeper');
+  const g=playerByKey(s,'0:p1'),choice=()=>actionCandidates(s,g)[0];
+  assert.equal(choice().to,'0:p3');
+  // The locked inputs are immutable. Compare the same geometry with a direct plan.
+  const direct=structuredClone(s);direct.input.teams[0].tactics.directness=.8;
+  const long=actionCandidates(direct,playerByKey(direct,g.key))[0];assert.equal(long.intent,'targetBall');
+  hold('0:p3',24,24);assert.ok(point('0:p1').x>8);
+  place('1:p9',25,26);const back=()=>actionCandidates(s,playerByKey(s,'0:p3')).find(x=>x.to===g.key);
+  const available=back().utility;duty(g.key,null);assert.ok(available>back().utility+.5);
+});
+
+test('goal kicks resolve the chosen distance with the actual short or long passing skill',()=>{
+  function kick(direct,short,long){
+    const input=demoInput({home:'balanced'}),team=input.teams[0];
+    team.instructions={directness:direct?.86:.26};
+    Object.assign(team.players[0],{dutyPlans:{normal:'ballPlayingGoalkeeper'}});
+    Object.assign(team.players[0].attributes,{shortPassing:short,longPassing:long,goalkeeperKicking:75});
+    const m=createMatch(input);
+    for(const p of m.state.players.filter(p=>p.side===1))Object.assign(p,{x:90,y:55});
+    Object.assign(playerByKey(m.state,'1:p9'),{x:32,y:34});
+    Object.assign(playerByKey(m.state,'0:p10'),{x:62,y:34});
+    Object.assign(playerByKey(m.state,'0:p7'),{x:59,y:38});
+    awardRestart(m,'goalKick',0,{x:5.5,y:34},'test');m.state.restart.until=0;
+    advanceMatch(m,1);return m.events.find(e=>e.type==='pass'&&e.restartType==='goalKick');
+  }
+  const short1=kick(false,35,88),short2=kick(false,90,88);
+  assert.ok(short1.execution.distance<25);assert.ok(short1.execution.errorRange>short2.execution.errorRange);
+  const long1=kick(true,88,35),long2=kick(true,88,90);
+  assert.equal(long1.intent,'targetBall');assert.ok(long1.execution.distance>40);
+  assert.ok(long1.execution.errorRange>long2.execution.errorRange);assert.equal(long1.offside,null);
+});
+
+test('keeper reach follows the ball across the area and uses foot reach on a teammate kick',()=>{
+  function contact(x,side){
+    const m=createMatch(demoInput({home:'press'})),s=m.state;
+    for(const p of s.players)Object.assign(p,{x:55,y:52,vx:0,vy:0});
+    const g=playerByKey(s,'0:p1');Object.assign(g,{x:16.4,y:34,dutyPlans:{normal:'sweeperKeeper'}});
+    s.ball={x,y:32,z:0,vx:0,vy:17,mode:'flight',holder:null,flight:{kind:'pass',side,trajectory:'ground',
+      from:side+':p8',to:side+':p9',startedAt:s.time,endsAt:s.time+1,start:{x,y:32},target:{x,y:49},receivePoint:{x,y:49}}};
+    s.rules.offside=null;s.rules.restartTouch=null;m.events.length=0;
+    advanceMatch(m,1);
+    return m.events.find(e=>e.actor===g.key&&e.contact);
+  }
+  assert.equal(contact(17.9,1),undefined);
+  assert.ok(contact(15,1)?.control.keeper);
+  assert.equal(contact(15,0),undefined);
+});
+
+test('score plans switch the goalkeeper duty even when the formation stays fixed',()=>{
+  const input=demoInput(),plans={normal:'ballPlayingGoalkeeper',leading:null,trailing:'sweeperKeeper'};
+  input.teams[0].players[0].dutyPlans=plans;
+  const m=createMatch(input),s=m.state;
+  for(const [goals,expected] of [[0,'normal'],[1,'leading'],[-1,'trailing'],[0,'normal']]){
+    s.score=goals<0?[0,1]:[goals,0];advanceMatch(m,1);
+    assert.equal(s.activePlans[0],expected);
+    assert.equal(playerByKey(s,'0:p1').dutyPlans[s.activePlans[0]],plans[expected]);
+  }
 });

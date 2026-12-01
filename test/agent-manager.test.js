@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -60,7 +61,10 @@ test('handoff, bounded tactic code, isolated preview and confirmed save over HTT
 test('public source package runs offline and reproduces the pinned kernel example',async()=>{
   const server=await startLocalServer(),dir=await mkdtemp(path.join(tmpdir(),'yffm-research-'));
   try{
-    const response=await fetch(server.url+'/api/versus/ai-research.zip');
+    const page=await (await fetch(server.url+'/versus/ai-manager.html')).text();
+    const href=page.match(/href="([^"]+)" download>下载源码与示例/)?.[1];
+    assert.ok(href);
+    const response=await fetch(new URL(href,server.url));
     assert.equal(response.status,200);
     const zip=await JSZip.loadAsync(await response.arrayBuffer());
     for(const [name,file] of Object.entries(zip.files)){
@@ -73,6 +77,17 @@ test('public source package runs offline and reproduces the pinned kernel exampl
     const run=()=>JSON.parse(execFileSync(process.execPath,['example.mjs'],{cwd:dir,encoding:'utf8'}));
     const first=run();assert.equal(first.phase,'finished');assert.deepEqual(run(),first);
     const manifest=JSON.parse(await zip.file('manifest.json').async('string'));
-    assert.equal(manifest.engineVersion,first.version);assert.ok(manifest.files['versus/public/tactics-interface.js']);
+    const pin=JSON.parse(await readFile(new URL('../versus/v4-rollout/scheduled-kernel.json',import.meta.url),'utf8'));
+    assert.equal(manifest.engineVersion,first.version);
+    assert.equal(manifest.engineDigest,pin.sourceDigest);
+    assert.ok(page.includes('V4 Patch '+first.version.split('.').at(-1)));
+    for(const name of ['tactics-interface','tactics-card-display','s4-card-priority','tactical-principles','v2-player-duty-options','enhancement-interface']){
+      assert.ok(manifest.files['versus/public/'+name+'.js'],name);
+    }
+    for(const [name,expected] of Object.entries(manifest.files)){
+      const disk=await readFile(new URL('../'+name,import.meta.url));
+      assert.equal(createHash('sha256').update(disk).digest('hex'),expected,name);
+      assert.ok(disk.equals(await zip.file(name).async('nodebuffer')),name);
+    }
   }finally{await server.stop();await rm(dir,{recursive:true,force:true});}
 });

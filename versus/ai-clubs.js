@@ -5,7 +5,7 @@ import {v2OptimalLineupAssignment} from './public/v2-tactical-guidance.js';
 import {applyPrinciplePreset} from './public/tactical-principles.js';
 import {draftStyleScore} from './team-draft.js';
 import {positionFitScore} from '../shared/football/schema.js';
-import {deriveFormationLines,inferElevenBoardRoles} from './public/formation-rules.js';
+import {deriveFormationLines,inferElevenBoardRoles,naturalPositionFit} from './public/formation-rules.js';
 import {adaptAiInstructions,designAiBoard,scoutAiOpponent} from './ai-match-tactics.js';
 import {selectPrematchLineup} from './prematch-rotation.js';
 import {effectivePrematchFitness} from './public/fitness-rules.js';
@@ -38,7 +38,7 @@ const formations = {...TEAM_DRAFT_FORMATIONS, '4-3-1-2':[
 const presets = ['position1','position2','position3'];
 const skillsStyle = style => ({protect:'counter',longBall:'target'})[style] ?? style;
 const fit = (p, role) => (p.role === 'GK') !== (role === 'GK') ? -1000 : positionFitScore(p,role);
-const suitable = (p,role) => p.role === role || p.secondaryRole === role;
+const suitable = (p,role) => naturalPositionFit(p,role) !== 'unfamiliar';
 const slotsFor = formation => {
   const slots=formations[formation].map(([role,x,y],slot)=>({slot,id:String(slot),role,position:{x,y}}));
   const roles=inferElevenBoardRoles(slots,deriveFormationLines(slots));

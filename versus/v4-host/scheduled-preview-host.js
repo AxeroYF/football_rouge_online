@@ -6,7 +6,7 @@ import {decodeFrames} from '../v4-stream/codec.js';
 import {handlePreviewAssets} from './preview-assets.js';
 import {readGoalFile} from './settled-tactical-review.js';
 import {createBroadcastSummary} from './broadcast-summary.js';
-import {isGoalEvent} from '../public/goal-event.js';
+import {isReplayEvent} from '../public/goal-event.js';
 
 function finalMinute(report){
   return report.stoppedAtMinute??Math.max(report.extraTimePlayed?120:90,...report.importantEvents.map(e=>Math.floor(e.minute)));
@@ -95,7 +95,7 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
               const archiveExists=!unavailable && await fs.access(folder).then(()=>true,()=>false);
               const saved=unavailable?[]:await readGoalFile(path.join(path.dirname(folder),'goal-clips.json.gz'),{fixtureId:entry.matchId,inputFingerprint:entry.inputFingerprint}).catch(error=>error.code==='ENOENT'?null:[]);
               const keyPlays=saved??(archiveExists?value.match.keyPlays:[]);
-              value.replaysPending=saved===null && archiveExists && report.importantEvents.some(e=>isGoalEvent(e)&&!keyPlays.some(c=>c.eventId===e.id));
+              value.replaysPending=saved===null && archiveExists && report.importantEvents.some(e=>isReplayEvent(e)&&!keyPlays.some(c=>c.eventId===e.id));
               const teams=report.teams.map((team,i)=>{
                 const played=new Map(team.players.map(p=>[p.id,p]));
                 const players=value.match.teams[i].players.map(row=>{

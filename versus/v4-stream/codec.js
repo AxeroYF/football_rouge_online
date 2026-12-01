@@ -76,6 +76,8 @@ export function publicEvent(event,ownerSide=null){
   if(['substitution','emergencyKeeper'].includes(event.type)&&event.departed)out.departed=event.departed;
   if(event.type==='goal')for(const key of ['assistId','bodyPart','keeperKey'])
     if(Object.hasOwn(event,key))out[key]=event[key];
+  if(event.type==='redCard')for(const key of ['cardKind','foulId','victim','victimPosition','reason'])
+    if(Object.hasOwn(event,key))out[key]=copy(event[key]);
   if(event.type==='shootoutResult')for(const key of ['goal','shootoutScore'])if(Object.hasOwn(event,key))out[key]=copy(event[key]);
   // Never publish an opponent's instructions, scoring alternatives or RNG draws.
   if(ownerSide!==null&&event.side===ownerSide)for(const key of ['reason','plan','decision','opportunity','decisionId','intent','effects'])if(Object.hasOwn(event,key))out[key]=copy(event[key]);

@@ -1,12 +1,21 @@
-import {distance,round,coordinates} from './world.js';
+import {clamp,distance,round,coordinates} from './world.js';
+import {dutyFor} from './execution.js';
 import {activePlayers} from './rules.js';
 import {effectiveTactics} from './tactical-plan.js';
 
 export function controlPlan(state,player,time){
   const nearest=Math.min(...activePlayers(state).filter(p=>p.side!==player.side).map(p=>distance(p,player)));
   const tactics=effectiveTactics(state,player.side);
-  const duration=(nearest<3?1.0:2.0+(1-tactics.directness)*1.8)*(tactics.clockManagement==='quick'?.8:tactics.clockManagement==='slow'?1.25:1)*(1+(.5-tactics.tempo)*.8);
+  let duration=(nearest<3?1.0:2.0+(1-tactics.directness)*1.8)*(tactics.clockManagement==='quick'?.8:tactics.clockManagement==='slow'?1.25:1)*(1+(.5-tactics.tempo)*.8);
   const {worldPoint,localPoint}=coordinates(state),local=localPoint(player,player.side);
+  if(dutyFor(state,player)==='advancedForward'&&local.x>=84&&Math.abs(local.y-34)<14){
+    // After a successful touch, reassess before the shooting lane closes.
+    // A striker receiving with their back to goal still needs time to turn.
+    const goal=worldPoint({x:105,y:34},player.side);
+    const facing=Math.cos(player.facing-Math.atan2(goal.y-player.y,goal.x-player.x));
+    const settle=clamp(1.0-(player.attributes.firstTouch-65)*.009,.55,1.2);
+    duration=Math.min(duration,settle+.45*(1-facing));
+  }
   return {at:round(time),until:round(time+duration),duration:round(duration),pressureDistance:round(nearest),
     target:worldPoint({x:Math.min(101,local.x+.8),y:local.y},player.side)};
 }

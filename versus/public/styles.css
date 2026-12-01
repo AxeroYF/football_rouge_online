@@ -4245,3 +4245,12 @@ html[data-league-theme="light"] .history-report-magnet[data-traits]:focus::after
     grid-template-columns: 1fr;
   }
 }
+
+.card-favorite-choice{display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;min-width:0;cursor:pointer}
+.card-favorite-choice>span{display:flex;align-items:center;gap:6px;font-size:13px}
+.card-favorite-choice input{width:16px;height:16px;accent-color:#d7a12d}
+.s4-player-card .card-favorite-mark{position:absolute;z-index:5;top:3%;left:3%;display:grid;place-items:center;width:1.5em;height:1.5em;border:1px solid #c59a35;border-radius:50%;background:#262017;color:#ffd86a;font:700 clamp(11px,8cqw,18px)/1 sans-serif;pointer-events:none}
+@media(min-width:1051px){
+  .backpack-card-section .backpack-card-tools{grid-template-columns:minmax(155px,1fr) repeat(4,minmax(80px,135px)) auto}
+  .league-enhancement .enhancement-warehouse .enhancement-tools{grid-template-columns:minmax(120px,1.5fr) repeat(5,minmax(65px,1fr)) auto}
+}

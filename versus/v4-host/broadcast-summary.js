@@ -5,7 +5,7 @@ import {createMatchMetrics} from './match-metrics.js';
 import {analyzeElevenBoardFormation} from '../public/formation-rules.js';
 import {appendGoalFrames} from './goal-clips.js';
 import {REAL_PLAYER_BY_ID} from '../player-pool.js';
-import {isGoalEvent} from '../public/goal-event.js';
+import {isReplayEvent,replayClipDetails} from '../public/goal-event.js';
 import {broadcastCardArt} from '../broadcast-card-art.js';
 
 // Only consumes released PUBLIC packets. Never reads the producer's final result.
@@ -36,8 +36,8 @@ export function createBroadcastSummary(input, stadium){
       packet.events.forEach(updateBoard);
       metrics.consume(packet.events);commentary.consume(packet.events,input.teams);next++;
       const frames=decodeFrames(packet.frames);
-      for(const event of packet.events.filter(isGoalEvent)){
-        const clip={eventId:'v4-'+event.id,type:'goal',replayTime:event.time,frames:[]};
+      for(const event of packet.events.filter(isReplayEvent)){
+        const clip={eventId:'v4-'+event.id,...replayClipDetails(event),replayTime:event.time,frames:[]};
         appendGoalFrames(clip,recent);
         goals.push(clip);building.add(clip);
       }

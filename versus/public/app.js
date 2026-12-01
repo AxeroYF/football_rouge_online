@@ -22,7 +22,7 @@ import {normalizeFitnessThreshold,belowFitnessThreshold} from './fitness-rules.j
 import {COMPETITION_LABELS,assignedLineupScheme,competitionAvailability,lineupPreviewCompetition,nextMatchLineupScheme} from './lineup-competition.js';
 import {aiClubBoardsMarkup,bindAiClubBoards} from './ai-club-ui.js';
 import { createUiMotion } from './ui-motion.js';
-import { modernEnhancementMarkup, createEnhancementPresentation, createFusionWarehouseController, matchesEnhancementMaterial } from './enhancement-interface.js?v=b73c9f93b94d';
+import { modernEnhancementMarkup, createEnhancementPresentation, createFusionWarehouseController, matchesEnhancementMaterial, matchesCardSCount, submitEnhancementWithFavorites } from './enhancement-interface.js?v=6ef3a6c24270';
 import { createInteractionFeedback, leagueActionNotice } from './interaction-feedback.js';
 import {batchDraftMarkup,draftPreferencesMarkup,createBatchRevealController} from "./team-draft-ui.js";
 import {TEAM_DRAFT_FORMATIONS,TEAM_DRAFT_STYLES,X_PLAYER_FEATURE_ENABLED} from "./team-draft-config.js";
@@ -34,9 +34,9 @@ import {tacticalExecutionReviewMarkup} from "./tactical-execution-review.js";
 import { playerPreviewValues } from "./player-preview.js?v=d32db8c67d26";
 import { createPackOpeningEffects } from "./pack-opening.js";
 import { createGameSettings, gameSettingsMarkup } from "./game-settings.js";
-import { applyTacticsCardDisplay } from "./tactics-card-display.js";
+import { applyTacticsCardDisplay } from "./tactics-card-display.js?v=0782f10e2307";
 import { broadcastCommentaryRows, broadcastDataMarkup } from "./broadcast-data.js";
-import {isGoalEvent} from "./goal-event.js";
+import {isReplayEvent,replayClipDetails} from "./goal-event.js";
 import { historyTimelineEvents } from "./history-timeline.js";
 import { createBroadcastKeyPlays,keyPlayEntries,broadcastMinuteLabel,scoringTeamLabel } from "./broadcast-key-plays.js";
 import { createBroadcastHighlights, broadcastTacticalSummary, broadcastRenderFingerprint } from "./broadcast-presentation.js";
@@ -45,14 +45,14 @@ import { isPrinciplesPlan, compilePrincipleDimensions, tacticalPrincipleFields, 
 import { meteorLayer } from "./pack-opening-meteors.js";
 import { shieldCardContent } from "./player-card-shield.js";
 import { growthCapForPlayer, isSpecialAttributeEligible, normalizeSpecialAttributes, specialAttributesCode } from "./s4-special-attributes.js";
-import { compareLineupCards } from "./s4-card-priority.js";
+import { compareLineupCards, specialAttributeTotal } from "./s4-card-priority.js?v=25ae98ab853c";
 import { patchHtmlChildren, patchHtmlElement, patchDomElement, htmlChildrenMatch } from "./dom-patch.js";
 import {evaluateTacticalBonds,applyTacticalBondBonuses,bondStyleLabel} from "./tactical-bonds.js";
 import { CAPTAIN_STYLES, DEFAULT_CAPTAIN_STYLE, normalizeCaptainStyle } from "./captain-rules.js";
 import { aPlayerProfileForPlayer } from "./a-player-profiles.js";
 import { legendaryProfileForPlayer } from "./legendary-profiles.js";
 import { xPlayerProfileForPlayer } from "./x-player-profiles.js";
-import { DEFAULT_FORMATION_LINES, FORMATION_LINE_KEYS, formationRoleZones, inferElevenBoardRoles, moveFormationLine, sanitizeFormationLines } from "./formation-rules.js";
+import { DEFAULT_FORMATION_LINES, FORMATION_LINE_KEYS, formationRoleZones, inferElevenBoardRoles, moveFormationLine, naturalPositionFit, sanitizeFormationLines } from "./formation-rules.js";
 import { mountShapePreview, shapeScenarios } from "./shape-preview-player.js";
 import {captureMovement} from "./shape-movement.js";
 import {mountShapeComparison} from "./shape-comparison-player.js";
@@ -307,7 +307,7 @@ let leagueEnhancementRankingPosition = "ALL";
 let leagueEnhancementRankingGrade = "ALL";
 let leagueEnhancementRankingLevel = "ALL";
 let leagueEnhancementRankingView = "list";
-const backpackPlayerFilters = {search:"", position:"ALL", upgrade:"ALL"};
+const backpackPlayerFilters = {search:"", position:"ALL", upgrade:"ALL", sCount:"ALL"};
 let materialFilters = {...backpackPlayerFilters};
 function activePlayerCardFilters() {
   return leagueTab === "enhancement" && leagueEnhancementMainCardId ? materialFilters : backpackPlayerFilters;
@@ -324,6 +324,9 @@ let leagueBackpackPackPool = "ALL";
 let leagueBackpackPackSource = "ALL";
 let leagueBackpackSearchTimer = null;
 let leagueBackpackRecoveryMode = null;
+let editingCardFavorites = false;
+const pendingFavoriteCards = new Set();
+const favoriteRevisions = new WeakMap();
 let leagueBackpackSelectedCardIds = new Set();
 let leagueBackpackSelectedOwnershipIds = new Set();
 let leagueEnhancementMainCardId = null;
@@ -802,12 +805,12 @@ function historyReviewMarkup(review, ownName, rivalName) {
 }
 
 function historyReplayMatch(detail, timeline = historyTimelineEvents(detail)) {
-  const events = timeline.filter(isGoalEvent);
+  const events = timeline.filter(isReplayEvent);
   const clips = new Map((detail.keyPlays ?? []).map(clip => [String(clip.eventId), clip]));
   for (const event of events) {
     const id = String(event.id);
     if (!clips.has(id) && detail.v4Replay && Number.isFinite(event.replayTime)) {
-      clips.set(id, {eventId:event.id, type:'goal', replayTime:event.replayTime});
+      clips.set(id, {eventId:event.id, ...replayClipDetails(event), replayTime:event.replayTime});
     }
   }
   return {...detail, events, keyPlays:[...clips.values()]};
@@ -904,7 +907,7 @@ function historyMatchMarkup(detail) {
   const match = historyReplayMatch(detail, events);
   const playable = new Set(keyPlayEntries(match).filter((entry) => entry.clip).map((entry) => String(entry.event.id)));
   const timeline = events.length
-    ? events.map((event) => reportTimelineItem(event, isGoalEvent(event) && playable.has(String(event.id)))).join("")
+    ? events.map((event) => reportTimelineItem(event, isReplayEvent(event) && playable.has(String(event.id)))).join("")
     : `<p class="history-empty">本场没有记录到重要事件。</p>`;
 
   const rawLabel = detail.matchLabel ?? (detail.competition === "friendly" ? "友谊赛" : Number.isFinite(Number(detail.round)) ? `第${detail.round}轮` : "比赛");
@@ -967,7 +970,7 @@ function historyMatchMarkup(detail) {
           <button type="button" data-hrv2-tab="lineups">双方阵型</button>
           <button type="button" data-hrv2-tab="ratings">球员评分</button>
         </div>
-        ${playable.size ? `<button type="button" class="hrv2-replay-cta" data-hrv2-open-replay>▶ 进球集锦 (${playable.size})</button>` : ""}
+        ${playable.size ? `<button type="button" class="hrv2-replay-cta" data-hrv2-open-replay>▶ 进球与红牌 (${playable.size})</button>` : ""}
       </nav>
 
       <div class="hrv2-body">
@@ -1014,7 +1017,7 @@ function historyMatchMarkup(detail) {
         </div>
       </div>
 
-      ${playable.size ? `<dialog class="history-key-clips" aria-label="进球回放"><header><strong>进球回放</strong><button type="button" class="icon-button" data-dismiss-replay aria-label="关闭回放" autofocus>×</button></header><div data-history-key-host></div></dialog>` : ""}
+      ${playable.size ? `<dialog class="history-key-clips" aria-label="进球与红牌回放"><header><strong>进球与红牌回放</strong><button type="button" class="icon-button" data-dismiss-replay aria-label="关闭回放" autofocus>×</button></header><div data-history-key-host></div></dialog>` : ""}
     </div>`;
 }
 
@@ -1413,11 +1416,11 @@ function broadcastV2MatchLayoutMarkup(match, broadcast, highlight) {
   const newestFirst = filteredEvents.reverse();
   const pinnedFirst = pinnedEvent?.id != null && String(newestFirst[0]?.id) === String(pinnedEvent.id);
   const feedEvents = pinnedFirst ? newestFirst.slice(1) : newestFirst;
-  const pinnedReplay = isGoalEvent(pinnedEvent) && clips.has(String(pinnedEvent.id))
+  const pinnedReplay = isReplayEvent(pinnedEvent) && clips.has(String(pinnedEvent.id))
     ? `<button type="button" class="home-text-button broadcast-highlight-replay" data-live-replay="${escapeHtml(pinnedEvent.id)}">▶ 小圆点回放</button>` : "";
   const eventFeed = feedEvents.length ? feedEvents.map(entry => {
     const event = matchEventMarkup(broadcastEventForDisplay(entry), true);
-    return isGoalEvent(entry) && clips.has(String(entry.id)) ? `<article class="broadcast-replay-event" data-render-key="clip-${escapeHtml(entry.id)}">${event}<button type="button" class="home-text-button" data-live-replay="${escapeHtml(entry.id)}">▶ 小圆点回放</button></article>` : event;
+    return isReplayEvent(entry) && clips.has(String(entry.id)) ? `<article class="broadcast-replay-event" data-render-key="clip-${escapeHtml(entry.id)}">${event}<button type="button" class="home-text-button" data-live-replay="${escapeHtml(entry.id)}">▶ 小圆点回放</button></article>` : event;
   }).join("") : pinnedEvent ? "" : `<p class="feed-empty">${broadcastEventFilter === "key" ? "暂无关键事件" : broadcast.live ? "比赛进行中" : "暂无解说记录"}</p>`;
   const filterControls = `<div class="broadcast-feed-filter" role="group" aria-label="战况筛选"><button type="button" data-broadcast-event-filter="all" class="${broadcastEventFilter === "all" ? "is-active" : ""}" aria-pressed="${broadcastEventFilter === "all"}">全部</button><button type="button" data-broadcast-event-filter="key" class="${broadcastEventFilter === "key" ? "is-active" : ""}" aria-pressed="${broadcastEventFilter === "key"}">仅看关键</button></div>`;
   const teamStrategies = match.teams.map((team, index) => {
@@ -3165,7 +3168,7 @@ function s4PlayerCardMarkup(player, options = {}) {
   const delay = Number(options.delay ?? 0);
   const tag = options.interactive === false ? "div" : "button";
   return `<${tag} ${tag === "button" ? 'type="button"' : 'aria-hidden="true"'} class="s4-player-card ydl-player-card player-card-shield grade-${String(player.grade ?? "C").toLowerCase()} band-${band} ${upgradeLevel >= 10 ? "enhancement-10" : upgradeLevel >= 9 ? "enhancement-9" : ""} ${playerProfile ? "has-player-profile" : ""} ${ballonDorWins ? "has-ballon-dor" : ""} ${options.compact ? "compact" : ""} ${options.animated ? "animated" : ""} ${escapeHtml(options.className ?? "")}" data-player-card-skin="shield-v1" data-player-card-id="${escapeHtml(player.id)}" style="${profileStyle}--delay:${delay}ms" ${attributes} aria-label="${escapeHtml(`${player.name}，能力${displayedOverall}，${ROLE_LABELS[player.role] ?? player.role ?? "待选择位置"}，${player.grade ?? "C"}级${upgradeLevel ? `，强化+${upgradeLevel}` : ""}${ballonDorWins ? `，${ballonDorWins}次赛季金球奖` : ""}${traits.length ? `，特性：${traits.join("、")}` : ""}，${player.club ?? "无俱乐部"} / ${player.nationality ?? "无国家队"}`)}">
-    ${shield}${ballonDorMarkup}
+    ${shield}${ballonDorMarkup}${card?.favorite ? '<span class="card-favorite-mark" title="已收藏" aria-label="已收藏">★</span>' : ""}
   </${tag}>`;
 }
 
@@ -3925,7 +3928,7 @@ function leaguePlayerTooltipPayload(player, assignedRole = player.role, isBench 
   const rawFitness = live ? player.fitness : avail?.fitness ?? player.state?.fitness ?? 100;
   const fitness = Number.isFinite(rawFitness) ? Math.max(0, Math.min(100, rawFitness)) : null;
   const heightCm = Math.round(player.effectiveHeightCm ?? player.heightCm);
-  const fit = isBench ? "primary" : assignedRole === player.role ? "primary" : assignedRole === player.secondaryRole ? "secondary" : "unfamiliar";
+  const fit = isBench ? "primary" : positionFit(player, assignedRole);
   return JSON.stringify({
     name: player.name ?? "",
     grade: String(player.grade ?? "C").toUpperCase(),
@@ -3951,7 +3954,7 @@ function leaguePlayerTooltipPayload(player, assignedRole = player.role, isBench 
 
 function leagueMagnetTooltipCardMarkup(data) {
   const grade = String(data.grade ?? "C").toLowerCase();
-  const fitText = data.isBench ? "主位置" : data.fit === "primary" ? "主位置" : data.fit === "secondary" ? "副位置" : "客串";
+  const fitText = data.isBench || data.assigned === data.role ? "主位置" : data.fit === "unfamiliar" ? "客串" : data.assigned === data.secondary ? "副位置" : "熟练";
   const threshold = normalizeLeagueFitnessThreshold(leagueTacticalDraft?.fitnessThreshold ?? league?.ownTeam?.fitnessThreshold, 65);
   const statusTone = data.unavailable ? "danger" : belowFitnessThreshold(data.fitness, threshold) ? "warn" : "ok";
   const statusText = data.unavailable ? data.status : Number.isFinite(data.fitness) ? `体力 ${data.fitness}%` : "";
@@ -4004,7 +4007,6 @@ function leaguePlayerDutySelection(playerId, assignedRole, state = leaguePlanSta
 
 function leagueMagnetDutyMarkup(playerId, assignedRole) {
   const state = leaguePlanStateForPositionPreset();
-  if (assignedRole === "GK") return `<span class="league-magnet-duty is-static" aria-label="固定职责：门线门将"><b>门线门将</b></span>`;
   const options = v2PlayerDutyOptionsForRole(assignedRole);
   if (options.length <= 1) return "";
   const selectedId = leaguePlayerDutySelection(playerId, assignedRole, state);
@@ -4035,11 +4037,11 @@ function recommendationPitchMarkup(plan, lockedIds) {
   const roster = new Map(league.ownTeam.roster.map(player => [player.id, player]));
   const markerPrefix = `rec-duty-${plan.competition}`;
   const vectors = plan.starters.map(p =>
-    dutyVectorGroup(p.id, p, p.role === "GK" ? "goalkeeper" : p.duty, markerPrefix)
+    dutyVectorGroup(p.id, p, p.duty || (p.role === "GK" ? "goalkeeper" : ""), markerPrefix)
   ).join("");
   const magnets = plan.starters.map(p => {
     const player = roster.get(p.id);
-    const dutyLabel = p.role === "GK" ? "门线门将" : v2PlayerDutyOptionsForRole(p.role).find(d => d.id === p.duty)?.label ?? "默认职责";
+    const dutyLabel = v2PlayerDutyOptionsForRole(p.role).find(d => d.id === (p.duty ?? ""))?.label ?? "默认职责";
     const card = tacticsShieldCardMarkup({...player, id:p.id, name:p.name, effectiveOverall:p.overall, role:fieldRoleAbbreviation(p.role, p.duty)});
     // Keep the tactical point inside the tile while giving nearby duty labels room.
     const neighbour = plan.starters.find(q => q.id !== p.id && Math.abs(q.y - p.y) < 6 && Math.abs(q.x - p.x) < 15);
@@ -4069,12 +4071,10 @@ function leagueMobileDutySheetMarkup() {
   if (!player || !assignedRole) return "";
   const state = leaguePlanStateForPositionPreset();
   const phaseLabel = { opening:"默认战术", leading:"领先战术", trailing:"落后战术" }[state];
-  const options = assignedRole === "GK"
-    ? [{ id:"", label:"门线门将", description:"当前版本的门将固定执行门线防守，不设置专项职责。" }]
-    : v2PlayerDutyOptionsForRole(assignedRole);
-  const selectedId = assignedRole === "GK" ? "" : leaguePlayerDutySelection(player.id, assignedRole, state);
+  const options = v2PlayerDutyOptionsForRole(assignedRole);
+  const selectedId = leaguePlayerDutySelection(player.id, assignedRole, state);
   const shared = `data-league-duty-player="${escapeHtml(player.id)}" data-league-duty-role="${escapeHtml(assignedRole)}" data-league-duty-state="${state}"`;
-  const choices = options.map(option => `<button type="button" data-league-duty-pick="${escapeHtml(option.id)}" ${shared} aria-pressed="${option.id === selectedId}" ${assignedRole === "GK" ? "disabled" : ""}>
+  const choices = options.map(option => `<button type="button" data-league-duty-pick="${escapeHtml(option.id)}" ${shared} aria-pressed="${option.id === selectedId}">
     <strong>${escapeHtml(fieldRoleAbbreviation(assignedRole, option.id))}</strong><span><b>${escapeHtml(option.label)}</b><small>${escapeHtml(option.description)}</small></span>
   </button>`).join("");
   return `<div class="league-mobile-duty-backdrop" data-league-duty-backdrop><section class="league-mobile-duty-sheet" data-league-duty-sheet role="dialog" aria-modal="true" aria-label="设置球员职责">
@@ -4101,7 +4101,7 @@ function closeLeagueMobileDutySheet() {
 }
 
 function stepLeaguePlayerDuty(playerId, assignedRole, state, direction) {
-  if (!playerId || assignedRole === "GK") return;
+  if (!playerId) return;
   const options = v2PlayerDutyOptionsForRole(assignedRole);
   if (options.length <= 1) return;
   const currentId = leaguePlayerDutySelection(playerId, assignedRole, state);
@@ -4112,7 +4112,7 @@ function stepLeaguePlayerDuty(playerId, assignedRole, state, direction) {
 
 function setLeaguePlayerDuty(playerId, assignedRole, state, dutyId) {
   const next = v2PlayerDutyOptionsForRole(assignedRole).find(option => option.id === dutyId);
-  if (!next || !playerId || assignedRole === "GK") return;
+  if (!next || !playerId) return;
   const plan = ensureLeagueTacticalDraft().tacticalPlans[state] ?? ensureLeagueTacticalDraft().tacticalPlans.opening;
   plan.playerDuties ??= {};
   if (next.id) plan.playerDuties[playerId] = next.id;
@@ -4276,6 +4276,35 @@ function leagueBackpackCardCount() {
   return (league.ownTeam?.roster ?? []).reduce((count, player) => count + (player.cards?.length ?? 0), 0);
 }
 
+function cardSCountFilter(current, disabled = false) {
+  const options = [["ALL","全部 S 数量"],["1","S"],["2","SS"],["3","SSS"],["4","SSSS"],["0","其他"]];
+  return `<select data-card-s-count aria-label="四大属性 S 数量" ${disabled ? "disabled" : ""}>${options.map(([value,label]) =>
+    `<option value="${value}" ${value === current ? "selected" : ""}>${label}</option>`).join("")}</select>`;
+}
+
+async function changeCardFavorite(input) {
+  const id = input.dataset.cardFavorite;
+  if (pendingFavoriteCards.has(id)) return;
+  pendingFavoriteCards.add(id);
+  input.disabled = true;
+  try {
+    const {cardFavorite} = await api("/api/versus/league/card/favorite", {method:"POST",body:leagueIdentity({cardId:id,favorite:input.checked})});
+    const entry = leagueBackpackCardEntries().find(({card}) => card.id === id);
+    if (entry) {
+      entry.card.favorite = cardFavorite.favorite;
+      if (cardFavorite.updatedAt >= (favoriteRevisions.get(entry.player) ?? 0)) {
+        applyLeagueMutationDeltas(cardFavorite);
+        favoriteRevisions.set(entry.player,cardFavorite.updatedAt);
+      }
+    }
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    pendingFavoriteCards.delete(id);
+    renderLeague();
+  }
+}
+
 function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries()) {
   const search = backpackPlayerFilters.search.trim().toLocaleLowerCase("zh-CN");
   const filteredCards = allCards.filter(({ player, card }) => {
@@ -4287,7 +4316,7 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
       || backpackPlayerFilters.upgrade === "MID" && level >= 1 && level <= 4
       || backpackPlayerFilters.upgrade === "HIGH" && level >= 5 && level <= 7
       || backpackPlayerFilters.upgrade === "MAX" && level >= 8;
-    return matchesSearch && matchesPosition && matchesUpgrade;
+    return matchesSearch && matchesPosition && matchesUpgrade && matchesCardSCount(card,backpackPlayerFilters.sCount);
   }).sort((left, right) => {
     if (leagueBackpackSort === "upgrade") {
       const gradeDifference = comparePlayerGrade(left, right);
@@ -4306,9 +4335,9 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
       return matchesSearch && (backpackPlayerFilters.position === "ALL" || player.pool === backpackPlayerFilters.position);
     }).map((player) => ({ player, card:{ ...(player.cards[0] ?? {}), id:`ownership-${player.id}`, upgradeLevel:0 } }))
     : filteredCards;
-  const displayCardEntries = leagueBackpackStacked && !leagueBackpackRecoveryMode
+  const displayCardEntries = leagueBackpackStacked && !leagueBackpackRecoveryMode && !editingCardFavorites
     ? [...cardGridEntries.reduce((groups, entry) => {
-      const key = `${entry.player.id}:${entry.card.upgradeLevel ?? 0}:${entry.card.specialAttributesCode ?? ""}:${entry.card.growthBonus ?? 0}`;
+      const key = `${entry.player.id}:${entry.card.upgradeLevel ?? 0}:${entry.card.specialAttributesCode ?? ""}:${entry.card.growthBonus ?? 0}:${Boolean(entry.card.favorite)}`;
       const group = groups.get(key) ?? { ...entry, stackCount:0 };
       group.stackCount += 1;
       groups.set(key, group);
@@ -4318,6 +4347,9 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
   const cardGrid = displayCardEntries.length
     ? displayCardEntries.map(({ player, card, stackCount }) => {
       const rosterLocked = leagueRosterOverlimitLocked(player);
+      if (editingCardFavorites) {
+        return `<label class="card-favorite-choice" data-render-key="${escapeHtml(card.id)}">${s4PlayerCardMarkup(player,{card,compact:leagueBackpackCompact,interactive:false})}<span><input type="checkbox" data-card-favorite="${escapeHtml(card.id)}" aria-label="收藏${escapeHtml(player.name)} +${card.upgradeLevel ?? 0}" ${card.favorite ? "checked" : ""} ${pendingFavoriteCards.has(card.id) ? "disabled" : ""}>收藏</span></label>`;
+      }
       if (leagueBackpackRecoveryMode === "single") {
         const listed = activeListings.some((item) => item.cardId === card.id || item.kind === "ownership" && item.playerId === player.id);
         const lastOwnershipCard = player.ownsRights && player.cards.length === 1;
@@ -4347,12 +4379,12 @@ function leagueBackpackCardSectionMarkup(allCards = leagueBackpackCardEntries())
   const selectedOwnershipAmount = selectedOwnershipPlayers.reduce((sum, player) => sum + Number(player.ownershipReturnPreview?.totalAmount ?? 0), 0);
   const lockedPlayers = (league.ownTeam?.roster ?? []).filter(leagueRosterOverlimitLocked);
   const lockedNotice = lockedPlayers.length ? `<div class="backpack-roster-lock-notice"><b>大名单超限</b><span>${lockedPlayers.length} 名球员已被锁定，无法上场或合卡。请使用“所有权回收”将名单降至33人以内后解除锁定。</span><strong>${lockedPlayers.map((player) => escapeHtml(player.name)).join("、")}</strong></div>` : "";
-  const recoveryActions = `<div class="backpack-recovery-actions"><label class="backpack-stack-toggle"><input type="checkbox" data-backpack-stack ${leagueBackpackStacked ? "checked" : ""} ${leagueBackpackRecoveryMode ? "disabled" : ""}><span>叠放同名</span></label><button type="button" class="${leagueBackpackRecoveryMode === "single" ? "active" : ""}" data-backpack-recovery-mode="single"><b>单卡回收</b></button><button type="button" class="${leagueBackpackRecoveryMode === "ownership" ? "active" : ""}" data-backpack-recovery-mode="ownership"><b>所有权回收</b></button>${leagueBackpackRecoveryMode ? `<button type="button" class="backpack-recovery-cancel" data-backpack-recovery-cancel>取消</button>` : ""}</div>`;
+  const recoveryActions = `<div class="backpack-recovery-actions"><button type="button" data-edit-card-favorites aria-pressed="${editingCardFavorites}" class="${editingCardFavorites ? "active" : ""}"><b>${editingCardFavorites ? "完成收藏" : "设为收藏"}</b></button><label class="backpack-stack-toggle"><input type="checkbox" data-backpack-stack ${leagueBackpackStacked ? "checked" : ""} ${(leagueBackpackRecoveryMode || editingCardFavorites) ? "disabled" : ""}><span>叠放同名</span></label><button type="button" class="${leagueBackpackRecoveryMode === "single" ? "active" : ""}" data-backpack-recovery-mode="single"><b>单卡回收</b></button><button type="button" class="${leagueBackpackRecoveryMode === "ownership" ? "active" : ""}" data-backpack-recovery-mode="ownership"><b>所有权回收</b></button>${leagueBackpackRecoveryMode ? `<button type="button" class="backpack-recovery-cancel" data-backpack-recovery-cancel>取消</button>` : ""}</div>`;
   const recCount = leagueBackpackRecoveryMode === "single" ? selectedSingleCards.length : selectedOwnershipPlayers.length;
   const recAmount = leagueBackpackRecoveryMode === "single" ? selectedSingleAmount : selectedOwnershipAmount;
   const recUnit = leagueBackpackRecoveryMode === "single" ? "张" : "人";
   const recoveryBar = leagueBackpackRecoveryMode ? `<div class="backpack-recovery-bar"><span>已选 <b>${recCount}</b> ${recUnit} · 预计回收 <b>+${recAmount.toLocaleString("zh-CN")}</b> 金币</span><div><button type="button" class="button secondary" data-backpack-recovery-cancel>取消</button><button type="button" class="button primary" data-backpack-recovery-submit ${recCount ? "" : "disabled"}>确认回收</button></div></div>` : "";
-  return `<section class="backpack-card-section"><header><div><small>PLAYER CARDS</small><h2>球员卡管理 <small data-backpack-card-count>${allCards.length} 张</small></h2></div>${recoveryActions}</header>${lockedNotice}<div class="backpack-card-tools"><input type="search" value="${escapeHtml(backpackPlayerFilters.search)}" placeholder="搜索球员 / 俱乐部 / 国家队" data-backpack-search/><select data-backpack-position><option value="ALL" ${backpackPlayerFilters.position === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${backpackPlayerFilters.position === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${backpackPlayerFilters.position === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${backpackPlayerFilters.position === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${backpackPlayerFilters.position === "GK" ? "selected" : ""}>门将</option></select><select data-backpack-upgrade ${leagueBackpackRecoveryMode === "ownership" ? "disabled" : ""}><option value="ALL" ${backpackPlayerFilters.upgrade === "ALL" ? "selected" : ""}>全部强化</option><option value="BASE" ${backpackPlayerFilters.upgrade === "BASE" ? "selected" : ""}>未强化</option><option value="MID" ${backpackPlayerFilters.upgrade === "MID" ? "selected" : ""}>+1 ～ +4</option><option value="HIGH" ${backpackPlayerFilters.upgrade === "HIGH" ? "selected" : ""}>+5 ～ +7</option><option value="MAX" ${backpackPlayerFilters.upgrade === "MAX" ? "selected" : ""}>+8</option></select><select data-backpack-sort><option value="upgrade" ${leagueBackpackSort === "upgrade" ? "selected" : ""}>强化优先</option><option value="overall" ${leagueBackpackSort === "overall" ? "selected" : ""}>能力优先</option><option value="name" ${leagueBackpackSort === "name" ? "selected" : ""}>姓名排序</option></select><div class="backpack-density"><button type="button" class="${leagueBackpackCompact ? "" : "active"}" data-backpack-density="normal" title="标准卡片">标准</button><button type="button" class="${leagueBackpackCompact ? "active" : ""}" data-backpack-density="compact" title="紧凑卡片">紧凑</button></div></div><div class="backpack-card-grid ${leagueBackpackCompact ? "compact" : ""}">${cardGrid}</div>${recoveryBar}</section>`;
+  return `<section class="backpack-card-section"><header><div><small>PLAYER CARDS</small><h2>球员卡管理 <small data-backpack-card-count>${allCards.length} 张</small></h2></div>${recoveryActions}</header>${lockedNotice}<div class="backpack-card-tools"><input type="search" value="${escapeHtml(backpackPlayerFilters.search)}" placeholder="搜索球员 / 俱乐部 / 国家队" data-backpack-search/><select data-backpack-position><option value="ALL" ${backpackPlayerFilters.position === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${backpackPlayerFilters.position === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${backpackPlayerFilters.position === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${backpackPlayerFilters.position === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${backpackPlayerFilters.position === "GK" ? "selected" : ""}>门将</option></select><select data-backpack-upgrade ${leagueBackpackRecoveryMode === "ownership" ? "disabled" : ""}><option value="ALL" ${backpackPlayerFilters.upgrade === "ALL" ? "selected" : ""}>全部强化</option><option value="BASE" ${backpackPlayerFilters.upgrade === "BASE" ? "selected" : ""}>未强化</option><option value="MID" ${backpackPlayerFilters.upgrade === "MID" ? "selected" : ""}>+1 ～ +4</option><option value="HIGH" ${backpackPlayerFilters.upgrade === "HIGH" ? "selected" : ""}>+5 ～ +7</option><option value="MAX" ${backpackPlayerFilters.upgrade === "MAX" ? "selected" : ""}>+8</option></select>${cardSCountFilter(backpackPlayerFilters.sCount, leagueBackpackRecoveryMode === "ownership")}<select data-backpack-sort><option value="upgrade" ${leagueBackpackSort === "upgrade" ? "selected" : ""}>强化优先</option><option value="overall" ${leagueBackpackSort === "overall" ? "selected" : ""}>能力优先</option><option value="name" ${leagueBackpackSort === "name" ? "selected" : ""}>姓名排序</option></select><div class="backpack-density"><button type="button" class="${leagueBackpackCompact ? "" : "active"}" data-backpack-density="normal" title="标准卡片">标准</button><button type="button" class="${leagueBackpackCompact ? "active" : ""}" data-backpack-density="compact" title="紧凑卡片">紧凑</button></div></div><div class="backpack-card-grid ${leagueBackpackCompact ? "compact" : ""}">${cardGrid}</div>${recoveryBar}</section>`;
 }
 
 function pendingDirectPackBatch(accountId = account?.profile?.id) {
@@ -4531,7 +4563,8 @@ function openLeagueBatchEnhancementDialog() {
     button.disabled = true;
     button.textContent = "合成中";
     try {
-      const value = await api("/api/versus/league/card/enhance-batch", { method:"POST", body:leagueIdentity({ batchPlayerId:overlay.querySelector("[data-batch-enhancement-player]").value, mainLevel:Number(overlay.querySelector("[data-batch-enhancement-main-level]").value), materialLevel:Number(overlay.querySelector("[data-batch-enhancement-material-level]").value), quantity:Number(overlay.querySelector("[data-batch-enhancement-quantity]").value) }) });
+      const value = await submitEnhancementWithFavorites(body => api("/api/versus/league/card/enhance-batch", {method:"POST",body}), message => window.confirm(message), leagueIdentity({ batchPlayerId:overlay.querySelector("[data-batch-enhancement-player]").value, mainLevel:Number(overlay.querySelector("[data-batch-enhancement-main-level]").value), materialLevel:Number(overlay.querySelector("[data-batch-enhancement-material-level]").value), quantity:Number(overlay.querySelector("[data-batch-enhancement-quantity]").value) }));
+      if (!value) { button.textContent = "开始合成"; refresh(); return; }
       const result = value.batchEnhancement;
       if (result.listings) league.listings = result.listings;
       const current = league.ownTeam.roster.find((entry) => entry.id === result.playerId);
@@ -4636,7 +4669,7 @@ function leagueEnhancementMarkup() {
       || filters.upgrade === "MAX" && level >= 8;
     const listed = leagueEnhancementCardListed(player.id, card.id);
     const matchesListing = leagueEnhancementListingFilter === "ALL" || !listed;
-    return matchesSearch && matchesPosition && matchesUpgrade && matchesListing;
+    return matchesSearch && matchesPosition && matchesUpgrade && matchesListing && matchesCardSCount(card,filters.sCount);
   }).sort((left, right) => {
     if (leagueBackpackSort === "upgrade") {
       const gradeDifference = comparePlayerGrade(left, right);
@@ -4644,6 +4677,7 @@ function leagueEnhancementMarkup() {
     }
     const upgradeDifference = right.card.upgradeLevel - left.card.upgradeLevel;
     if (upgradeDifference) return upgradeDifference;
+    if (left.player.id === right.player.id) return specialAttributeTotal(right.card) - specialAttributeTotal(left.card);
     if (leagueBackpackSort === "overall") return right.player.overall - left.player.overall || left.player.name.localeCompare(right.player.name, "zh-CN");
     if (leagueBackpackSort === "name") return left.player.name.localeCompare(right.player.name, "zh-CN") || right.player.overall - left.player.overall;
     return right.player.overall - left.player.overall || left.player.name.localeCompare(right.player.name, "zh-CN");
@@ -4708,7 +4742,7 @@ function leagueEnhancementMarkup() {
     </section>${leagueEnhancementHistoryMarkup()}</div>
     <section class="enhancement-warehouse" data-enhancement-warehouse>
       <header><h2>球员卡仓库</h2></header>
-      <div class="backpack-card-tools enhancement-tools"><input type="search" value="${escapeHtml(filters.search)}" placeholder="输入后按回车搜索球员、俱乐部或国家队" data-backpack-search><select data-backpack-position><option value="ALL" ${filters.position === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${filters.position === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${filters.position === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${filters.position === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${filters.position === "GK" ? "selected" : ""}>门将</option></select><select data-backpack-upgrade><option value="ALL" ${filters.upgrade === "ALL" ? "selected" : ""}>全部强化</option><option value="BASE" ${filters.upgrade === "BASE" ? "selected" : ""}>未强化</option><option value="MID" ${filters.upgrade === "MID" ? "selected" : ""}>+1 ～ +4</option><option value="HIGH" ${filters.upgrade === "HIGH" ? "selected" : ""}>+5 ～ +7</option><option value="MAX" ${filters.upgrade === "MAX" ? "selected" : ""}>+8</option></select><select data-enhancement-listing-filter><option value="UNLISTED" ${leagueEnhancementListingFilter === "UNLISTED" ? "selected" : ""}>未挂牌</option><option value="ALL" ${leagueEnhancementListingFilter === "ALL" ? "selected" : ""}>所有</option></select><select data-backpack-sort><option value="upgrade" ${leagueBackpackSort === "upgrade" ? "selected" : ""}>强化等级</option><option value="overall" ${leagueBackpackSort === "overall" ? "selected" : ""}>能力值</option><option value="name" ${leagueBackpackSort === "name" ? "selected" : ""}>姓名</option></select><div class="enhancement-warehouse-actions"><button type="button" class="button secondary" data-enhancement-batch-open>批量合卡</button><b>${main ? (main.player.xPlayer ? "同位置副卡 · " : "同名副卡 · ") : ""}${warehouseCards.length}/${allCards.length}</b></div></div>
+      <div class="backpack-card-tools enhancement-tools"><input type="search" value="${escapeHtml(filters.search)}" placeholder="输入后按回车搜索球员、俱乐部或国家队" data-backpack-search><select data-backpack-position><option value="ALL" ${filters.position === "ALL" ? "selected" : ""}>全部位置</option><option value="ATT" ${filters.position === "ATT" ? "selected" : ""}>前场</option><option value="MID" ${filters.position === "MID" ? "selected" : ""}>中场</option><option value="DEF" ${filters.position === "DEF" ? "selected" : ""}>后场</option><option value="GK" ${filters.position === "GK" ? "selected" : ""}>门将</option></select><select data-backpack-upgrade><option value="ALL" ${filters.upgrade === "ALL" ? "selected" : ""}>全部强化</option><option value="BASE" ${filters.upgrade === "BASE" ? "selected" : ""}>未强化</option><option value="MID" ${filters.upgrade === "MID" ? "selected" : ""}>+1 ～ +4</option><option value="HIGH" ${filters.upgrade === "HIGH" ? "selected" : ""}>+5 ～ +7</option><option value="MAX" ${filters.upgrade === "MAX" ? "selected" : ""}>+8</option></select>${cardSCountFilter(filters.sCount)}<select data-enhancement-listing-filter><option value="UNLISTED" ${leagueEnhancementListingFilter === "UNLISTED" ? "selected" : ""}>未挂牌</option><option value="ALL" ${leagueEnhancementListingFilter === "ALL" ? "selected" : ""}>所有</option></select><select data-backpack-sort><option value="upgrade" ${leagueBackpackSort === "upgrade" ? "selected" : ""}>强化等级</option><option value="overall" ${leagueBackpackSort === "overall" ? "selected" : ""}>能力值</option><option value="name" ${leagueBackpackSort === "name" ? "selected" : ""}>姓名</option></select><div class="enhancement-warehouse-actions"><button type="button" class="button secondary" data-enhancement-batch-open>批量合卡</button><b>${main ? (main.player.xPlayer ? "同位置副卡 · " : "同名副卡 · ") : ""}${warehouseCards.length}/${allCards.length}</b></div></div>
       <div class="backpack-card-grid compact enhancement-card-grid">${warehouseMarkup}</div>
     </section>
   </section>`;
@@ -5025,7 +5059,7 @@ function squadInspectorMarkup() {
   const state = leaguePlanStateForPositionPreset();
   const plan = ensureLeagueTacticalDraft().tacticalPlans[state];
   const duty = bench ? "" : leaguePlayerDutySelection(player.id, role, state);
-  const dutyLabel = role === "GK" ? "门线门将" : v2PlayerDutyOptionsForRole(role).find(option => option.id === duty)?.label;
+  const dutyLabel = v2PlayerDutyOptionsForRole(role).find(option => option.id === (duty ?? ""))?.label;
   const info = JSON.parse(leaguePlayerTooltipPayload(player, role, bench));
   const bonds = bench ? [] : evaluateTacticalBonds(starters, league.bondCatalog, plan, shape.roles).filter(b => b.active && b.memberIds.includes(player.id));
   const foot = {left:"左脚",right:"右脚",both:"双足"}[player.preferredFoot];
@@ -5401,6 +5435,8 @@ function leagueChemistryLinesMarkup(starters, positions, roles) {
   return lines ? `<svg class="league-chemistry-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="球员默契连线">${lines}</svg>` : "";
 }
 const DUTY_VECTOR_CATEGORY = Object.freeze({
+  ballPlayingGoalkeeper: "link",
+  sweeperKeeper: "defend",
   advancedForward: "attack",
   insideForward: "attack",
   bylineWinger: "attack",
@@ -5424,7 +5460,7 @@ const DUTY_VECTOR_CATEGORY = Object.freeze({
 
 const DUTY_VECTOR_COLORS = { attack:"#f59e0b", link:"#10b981", defend:"#60a5fa" };
 function leaguePlayerDutyVectorMarkup(playerId, pos, role, state) {
-  const duty = role === "GK" ? "goalkeeper" : leaguePlayerDutySelection(playerId, role, state);
+  const duty = leaguePlayerDutySelection(playerId, role, state) || (role === "GK" ? "goalkeeper" : "");
   return dutyVectorGroup(playerId, pos, duty, "yffm-duty-arrow");
 }
 
@@ -5459,6 +5495,7 @@ function dutyVectorGroup(playerId, pos, duty, markerPrefix) {
     case "shadowStriker":
       shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} Q ${clampAxis(x + (50 - x) * 0.4)} ${clampAxis(y - 10)} ${clampAxis(x + (50 - x) * 0.6)} ${clampAxis(y - 15.5)}" stroke="${color}" marker-end="${marker}"/>`;
       break;
+    case "ballPlayingGoalkeeper":
     case "advancedPlaymaker":
       shapes = `<circle cx="${clampAxis(x)}" cy="${clampAxis(y)}" r="5.4" fill="none" stroke="${color}" stroke-width="0.7" stroke-dasharray="1.8 1.6" opacity="0.75"/><path class="duty-vec-path" d="M ${clampAxis(x)} ${clampAxis(y - 3.5)} L ${clampAxis(x + (50 - x) * 0.35)} ${clampAxis(y - 11.5)}" stroke="${color}" marker-end="${marker}"/>`;
       break;
@@ -5492,6 +5529,7 @@ function dutyVectorGroup(playerId, pos, duty, markerPrefix) {
     case "ballPlayingDefender":
       shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} L ${clampAxis(x + (50 - x) * 0.25)} ${clampAxis(y - 14)}" stroke="${color}" marker-end="${marker}"/>`;
       break;
+    case "sweeperKeeper":
     case "stopper":
       shapes = `<path class="duty-vec-path duty-vec-flow" d="M ${clampAxis(x)} ${clampAxis(y - 3)} L ${clampAxis(x)} ${clampAxis(y - 11.5)}" stroke="${color}" marker-end="${marker}"/>`;
       break;
@@ -8405,10 +8443,7 @@ function positionFit(player, assignedRole) {
   const traitIgnoresPenalty = traitFit.ignoreOutOfPositionPenalty
     && (traitFit.eligibleRoleGroups?.includes("ANY") || traitFit.eligibleRoleGroups?.includes(assignedRole) || traitFit.eligibleRoleGroups?.includes(assignedGroup));
   if (traitFamiliar || traitIgnoresPenalty || (assignedRole !== "GK" && traits.some((trait) => (typeof trait === "string" ? trait : trait?.id) === "utility-player"))) return "primary";
-  if (assignedRole === player.role) return "primary";
-  if (assignedRole === player.secondaryRole) return "secondary";
-  if ((assignedRole === "LWB" && [player.role, player.secondaryRole].includes("LB")) || (assignedRole === "RWB" && [player.role, player.secondaryRole].includes("RB"))) return "secondary";
-  return "unfamiliar";
+  return naturalPositionFit(player, assignedRole);
 }
 
 function playerTooltip(player, assignedRole) {
@@ -9304,7 +9339,7 @@ function assignLeagueEnhancementCard(cardId, slot = null) {
     leagueEnhancementMaterialCardId = cardId;
   } else {
     if (leagueEnhancementMaterialCardId === cardId) leagueEnhancementMaterialCardId = null;
-    if (leagueEnhancementMainCardId !== cardId) materialFilters = {search:"", position:"ALL", upgrade:"ALL"};
+    if (leagueEnhancementMainCardId !== cardId) materialFilters = {search:"", position:"ALL", upgrade:"ALL", sCount:"ALL"};
     leagueEnhancementMainCardId = cardId;
     const material = leagueEnhancementCardEntry(leagueEnhancementMaterialCardId);
     if (material && !matchesEnhancementMaterial(entry.player, material.player)) leagueEnhancementMaterialCardId = null;
@@ -9580,7 +9615,12 @@ async function performLeagueEnhancement() {
     let value;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
-        value = await api("/api/versus/league/card/enhance", { method:"POST", body:requestBody });
+        value = await submitEnhancementWithFavorites(body => api("/api/versus/league/card/enhance", {method:"POST",body}), message => window.confirm(message), requestBody);
+        if (!value) {
+          leagueEnhancementPhase = "idle";
+          syncLeagueEnhancementPhaseInPlace({restoreSubmit:true});
+          return;
+        }
         break;
       } catch (error) {
         if (attempt > 0 || !String(error.message).startsWith("请求超时")) throw error;
@@ -10198,7 +10238,16 @@ app.addEventListener("click", async (event) => {
     return;
   }
   const backpackRecoveryMode = event.target.closest("[data-backpack-recovery-mode]");
+  if (event.target.closest("[data-edit-card-favorites]")) {
+    editingCardFavorites = !editingCardFavorites;
+    leagueBackpackRecoveryMode = null;
+    leagueBackpackSelectedCardIds.clear();
+    leagueBackpackSelectedOwnershipIds.clear();
+    renderLeague();
+    return;
+  }
   if (backpackRecoveryMode) {
+    editingCardFavorites = false;
     const mode = backpackRecoveryMode.dataset.backpackRecoveryMode;
     if (leagueBackpackRecoveryMode !== mode) {
       leagueBackpackRecoveryMode = mode;
@@ -10766,6 +10815,15 @@ app.addEventListener("change", (event) => {
   }
   if (event.target.matches("[data-backpack-position]")) {
     activePlayerCardFilters().position = event.target.value;
+    renderLeague();
+    return;
+  }
+  if (event.target.matches("[data-card-favorite]")) {
+    void changeCardFavorite(event.target);
+    return;
+  }
+  if (event.target.matches("[data-card-s-count]")) {
+    activePlayerCardFilters().sCount = event.target.value;
     renderLeague();
     return;
   }

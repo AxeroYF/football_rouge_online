@@ -29,6 +29,8 @@ const duty = (id, definition = {}) => ({
 });
 
 export const V2_PLAYER_DUTIES = deepFreeze({
+  ballPlayingGoalkeeper:duty("ballPlayingGoalkeeper", { stage:{ buildUp:1.2 }, spatial:{ support:1.12 } }),
+  sweeperKeeper:duty("sweeperKeeper", { movement:{ defendingDepth:1.12 }, fatigue:1.03 }),
   advancedForward:duty("advancedForward", {
     movement:{ attackingDepth:1.22 },
     stage:{ buildUp:.72, progression:1.04, finalThird:1.16, chance:1.24, shot:1.34 },

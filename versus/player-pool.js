@@ -111,8 +111,17 @@ function buildPlayer(candidate, index) {
       summary:"S4 DLC 传奇球员；当前使用通用传奇标识，后续可配置专属传奇能力。",
     } : null);
 
+  // Preserve the detailed kicking profile while allowing upgrades or edits to general passing.
+  const reference = candidate.eafcReferenceAttributes ?? candidate.rawReferenceAttributes ?? candidate.referenceAttributes;
+  const keeperPassingOffsets = {};
+  if (candidate.role === "GK" && reference) {
+    for (const key of ["shortPassing", "longPassing", "goalkeeperKicking"]) {
+      if (Number.isFinite(reference[key]) && reference[key] > 0) keeperPassingOffsets[key] = reference[key] - attributes.passing;
+    }
+  }
   return {
     ...normalized,
+    ...(Object.keys(keeperPassingOffsets).length ? {keeperPassingOffsets} : {}),
     sourceName: candidate.sourceName,
     sourceId: candidate.sourceId,
     sourceUrl: candidate.sourceUrl,

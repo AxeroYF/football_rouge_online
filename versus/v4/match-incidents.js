@@ -1,5 +1,6 @@
 import {clamp,random,seedState} from './world.js';
 import {activePlayers} from './rules.js';
+import {effectiveTactics} from './tactical-plan.js';
 
 // Schedule once in football minutes. The plan and its RNG cursor are part of the checkpoint.
 export function planMatchIncidents(state) {
@@ -63,7 +64,8 @@ export function runMatchIncidents(match,actions) {
     }
     if(type==='brawl'){
       const cfg=rules.brawl,field=players.filter(p=>p.role!=='GK');
-      const rough=teams.map((_,side)=>[teamPlan(side).style,teamPlan(side).duelIntensity].includes('roughPlay'));
+      const rough=teams.map((_,side)=>s.legacyDiscipline?[teamPlan(side).style,teamPlan(side).duelIntensity].includes('roughPlay'):
+        effectiveTactics(s,side).duelIntensity==='roughPlay');
       const aggression=field.reduce((n,p)=>n+p.attributes.aggression,0)/Math.max(1,field.length);
       const multiplier=rough.every(Boolean)?cfg.bothSidesRoughPlayMultiplier:rough.some(Boolean)?cfg.oneSideRoughPlayMultiplier:1;
       const chance=cfg.basePerEligibleMatch*clamp(1+Math.max(0,aggression-cfg.aggressionBaseline)/15,1,cfg.aggressionMultiplierMaximum)*multiplier*(cfg.refereeMultiplier[env.referee]??1);

@@ -7,11 +7,18 @@ export function applyTacticsCardDisplay(root, mode, getPlayer, renderCard) {
     const enabled = Boolean(player);
     node.classList.toggle('is-card-mode', enabled);
     const existing = node.querySelector(':scope > .league-magnet-card');
-    if (enabled && !existing) {
+    const cardId = player?.activeCardId ?? '';
+    const favorite = player?.cards?.find(card => card.id === cardId)?.favorite === true;
+    if (enabled && (!existing || existing.dataset.cardId !== cardId || Boolean(existing.querySelector('.card-favorite-mark')) !== favorite)) {
       const overall = Number(node.querySelector(':scope > i')?.textContent);
       const role = node.querySelector(".league-magnet-role")?.textContent ?? player.role;
       const card = renderCard({...player, role, effectiveOverall:Number.isFinite(overall) ? overall : player.effectiveOverall});
-      node.insertAdjacentHTML('afterbegin', `<div class="league-magnet-card" aria-hidden="true">${card}</div>`);
+      const wrapper = existing ?? node.ownerDocument.createElement('div');
+      wrapper.className = 'league-magnet-card';
+      wrapper.setAttribute('aria-hidden','true');
+      wrapper.dataset.cardId = cardId;
+      wrapper.innerHTML = card;
+      if (!existing) node.prepend(wrapper);
     }
     if (!enabled) existing?.remove();
   }

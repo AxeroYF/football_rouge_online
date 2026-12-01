@@ -17,7 +17,7 @@ import {resolveBoardDuty} from '../public/v2-player-duty-options.js';
 import {dutyFor} from '../v4/execution.js';
 import {roleGroup} from '../../shared/football/schema.js';
 import {createMatchCommentary} from '../v4-host/match-commentary.js';
-import {isGoalEvent} from '../public/goal-event.js';
+import {isReplayEvent,replayClipDetails} from '../public/goal-event.js';
 import {createMatchMetrics,METRIC_DEFINITIONS} from '../v4-host/match-metrics.js';
 
 
@@ -153,7 +153,14 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
   if(state.legacyShotSelection||state.version==='4.0.0-prototype.15'){
     state.legacyReceivingLanes=true;
   }
-  if(state.legacyReceivingLanes||state.version==='4.0.0-prototype.16'||state.version==='4.0.0-prototype.17'){
+  if(/^4\.0\.0-prototype\.(?:[89]|1\d|2[0-5])$/.test(state.version)){
+    state.legacyDiscipline=true;
+  }
+  if(/^4\.0\.0-prototype\.(?:[89]|1\d|2[0-6])$/.test(state.version)){
+    state.legacyContactInjuries=true;
+  }
+  if(state.legacyContactInjuries||state.version==='4.0.0-prototype.27'){
+    state.legacyRoughInjuryRisk=true;
     match.engineVersion=reportVersion;
     state.version=VERSION;
   }
@@ -167,8 +174,8 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
       if(state.time<=clip.replayTime+2 && clip.frames.at(-1)?.time<state.time)clip.frames.push(structuredClone(match.replayFrames.at(-1)));
       clip.ready=state.time>=clip.replayTime+2||state.phase==='finished';
     }
-    for(const event of spatial.events.filter(isGoalEvent)){
-      (match.keyPlays??=[]).push({eventId:`v4-${event.id}`,type:event.type==='shootoutResult'?'goal':event.type,replayTime:event.time,ready:state.phase==='finished',frames:structuredClone(match.replayFrames.filter(frame=>frame.time>=event.time-13))});
+    for(const event of spatial.events.filter(isReplayEvent)){
+      (match.keyPlays??=[]).push({eventId:`v4-${event.id}`,...replayClipDetails(event),replayTime:event.time,ready:state.phase==='finished',frames:structuredClone(match.replayFrames.filter(frame=>frame.time>=event.time-13))});
     }
     }
     ledger.consume(spatial.events.splice(0));steps-=chunk;
@@ -188,7 +195,7 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
   match.ledger=ledger.checkpoint();
   syncDisplay(match);
   if(state.phase==='finished'){
-    match.keyPlays=(match.keyPlays??[]).filter(c=>isGoalEvent(c)&&c.frames?.length>=2);
+    match.keyPlays=(match.keyPlays??[]).filter(c=>isReplayEvent(c)&&c.frames?.length>=2);
     match.report={...ledger.finish({...state,version:reportVersion,input:initial}),keyPlays:structuredClone(match.keyPlays??[]),weather:match.weather,referee:match.referee,
       unsupportedEffects:initial.teams.map(t=>t.unsupportedEffects),tacticalChanges:match.tacticalChanges??[],competitionMode:match.competitionMode,legNumber:match.legNumber};
     match.report.teams.forEach((row,side)=>{
@@ -227,7 +234,7 @@ export function publicLiveV4Match(match,now,viewerIndex,reveal){
   if(view.report&&!reveal)view.report.tacticalChanges=view.report.tacticalChanges.filter(change=>change.side===viewerIndex);
   const shotEvents = (match.ledger?.metrics?.events ?? match.events).filter(event => event.type === 'shot');
   return {...view,shotEvents:structuredClone(shotEvents),version:4,engineVersion:match.engineVersion??VERSION,engineProfile:'v4-spatial',metricDefinitions:match.metricDefinitions??METRIC_DEFINITIONS,
-    keyPlays:structuredClone((match.keyPlays??[]).filter(clip=>isGoalEvent(clip)&&clip.frames?.length>=2&&(clip.ready||match.finished)))};
+    keyPlays:structuredClone((match.keyPlays??[]).filter(clip=>isReplayEvent(clip)&&clip.frames?.length>=2&&(clip.ready||match.finished)))};
 }
 
 export function adjustLiveV4Tactics(match,side,payload){

@@ -15,11 +15,15 @@ for(const period of [1,2])test('box challenge distinguishes a chasing defender f
   const carrier=playerByKey(s,'0:p10'),defender=playerByKey(s,'1:p3'),teammate=playerByKey(s,'1:p4');
   for(const p of s.players)place(p,55,10);
   place(carrier,92,34);carrier.facing=period===1?0:Math.PI;
+  s.ball={...s.ball,holder:carrier.key,x:carrier.x,y:carrier.y};
   place(defender,91,34);place(teammate,87,34);
   const factor=()=>penaltyChallengeFactor(s,defender,carrier,foulProfile(s,defender,carrier));
-  assert.equal(foulProfile(s,defender,carrier).dogso,false);
+  assert.equal(foulProfile(s,defender,carrier).dogso,true);
   assert.equal(factor(),1,'a chaser cannot block the open shot');
   place(teammate,97,34);
+  const spare=playerByKey(s,'0:p8');place(spare,91,41);
+  assert.equal(foulProfile(s,defender,carrier).dogso,true,'a free onside teammate can finish across goal');
+  place(spare,55,10);assert.equal(foulProfile(s,defender,carrier).dogso,false);
   const shielded=factor();s.legacyShotSelection=true;
   assert.ok(Math.abs(factor()-(1.45-1)/.8*.55*.65)<1e-9);
   assert.ok(shielded<factor());s.legacyShotSelection=false;
@@ -31,6 +35,18 @@ for(const period of [1,2])test('box challenge distinguishes a chasing defender f
 });
 
 const until=(m,p,n=100)=>{for(let i=0;i<n&&!p(m);i++)advanceMatch(m);assert.ok(p(m));return m;};
+test('Law 12 keeps misconduct, SPA and DOGSO separate when a penalty is awarded',()=>{
+  const check=(profile,roll=.95)=>foulSanction({speed:4,...profile},roll).card;
+  assert.equal(check({promising:true}),'yellow');
+  assert.equal(check({promising:true,penalty:true}),null);
+  assert.equal(check({promising:true,penalty:true,ballChallenge:false}),'yellow');
+  assert.equal(check({promising:true,penalty:true},.06),'yellow');
+  assert.equal(check({dogso:true,penalty:true}),'yellow');
+  assert.equal(check({dogso:true,penalty:true,ballChallenge:false}),'red');
+  assert.equal(check({dogso:true,penalty:false}),'red');
+  assert.equal(check({dogso:true,penalty:true,speed:13},.001),'red');
+  assert.equal(check({roughPlay:true,ballChallenge:false},.05),'red');
+});
 test('box challenges account for approach risk before attempting a tackle, without rewriting foul severity',()=>{
   const defender={attributes:{tackling:75}},front={penalty:true,behind:false,speed:3};
   assert.ok(challengeIntent(defender,front)>challengeIntent(defender,{...front,behind:true}));

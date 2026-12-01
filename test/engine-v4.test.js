@@ -9,7 +9,7 @@ import {startV4Lab} from '../scripts/serve-v4-lab.mjs';
 import {createScenario} from '../versus/v4/scenarios.js';
 
 test('V4 produces a 22-player spatial sequence with physical contacts, shots and explanations',()=>{
-  const m=simulateMatch(demoInput());
+  const m=simulateMatch(demoInput({seed:'spatial-contacts'}));
   assert.equal(m.state.phase,'finished');assert.equal(m.state.time,180);
   for(const type of ['pass','receive','interception'])assert.ok(m.events.some(e=>e.type===type),type);
   const chance=createScenario('penalty',{seed:'v4-scene-0',duration:60});advanceMatch(chance,300);

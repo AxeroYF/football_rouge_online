@@ -23,6 +23,7 @@ export function possessPlayer(player, seed, side, catalog = REAL_PLAYERS, enhanc
   return {...player, carrierBaseOverall:player.card ? s4CardBaseOverall(player,player.card) : player.baseOverall ?? player.overall, bondIdentity:{club:player.club,nationality:player.nationality,upgradeLevel:player.upgradeLevel??player.card?.upgradeLevel??0}, grade:'S', legendary:true, xPlayer:false, role:form.role,
     secondaryRole:form.secondaryRole ?? null, pool:form.pool, nationality:form.nationality,
     club:form.club, preferredFoot:form.preferredFoot, heightCm:form.heightCm, hidden:form.hidden,
+    keeperPassingOffsets:form.keeperPassingOffsets,
     attributes:form.attributes, overall:form.overall, baseOverall:form.baseOverall,
     upgradeLevel:4, upgradeBonus:form.upgradeBonus, legendAbility:form.legendAbility ?? null,
     spiritForm:{id:target.id, name:target.name, role:target.role, ...(target.cardProfile ? {cardProfile:structuredClone(target.cardProfile)} : {})}};

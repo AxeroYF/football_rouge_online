@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import {
   applyPrinciplePreset, changeTacticalPrinciple, compilePrincipleDimensions, tacticalPrincipleFields,
-  TACTICAL_MODEL_VERSION, tacticalStyleMatches,
+  TACTICAL_MODEL_VERSION, tacticalStyleMatches,matchingPrinciplePreset,
 } from "../versus/public/tactical-principles.js";
 import { tacticalDimensionsForPlan, createV2Match, advanceV2Match } from "../versus/v2/match-engine-v2.js";
 import { YellowDogsLeagueService } from "../versus/league-service.js";
@@ -16,6 +16,14 @@ import {captureMovement,compareMovements} from "../versus/public/shape-movement.
 
 const plain = value => JSON.parse(JSON.stringify(value));
 const base = () => applyPrinciplePreset({ tactic:"balanced", style:"possession", positionPreset:"position1", playerDuties:{ sample:"anchor" } }, "control");
+
+test("伐木预设与自定义的强硬对抗都命中同一特性条件，切回均衡即退出",()=>{
+  const plan=applyPrinciplePreset(base(),"roughPlay");
+  assert.equal(matchingPrinciplePreset(plan),"roughPlay");
+  assert.ok(tacticalStyleMatches(plan,"roughPlay"));
+  assert.ok(tacticalStyleMatches(changeTacticalPrinciple(base(),"duelIntensity","roughPlay"),"roughPlay"));
+  assert.equal(tacticalStyleMatches(applyPrinciplePreset(plan,"balanced"),"roughPlay"),false);
+});
 
 test("changing mentality preserves all independent principles and explicit fine tuning", () => {
   const plan = base();

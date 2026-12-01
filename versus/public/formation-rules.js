@@ -10,6 +10,15 @@ export const FORMATION_ROLE_LANES = Object.freeze({
 
 const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
 
+// Familiarity follows the same flank without occupying the card's secondary slot.
+export function naturalPositionFit(player, assignedRole) {
+  const base = role => role === "LWB" ? "LB" : role === "RWB" ? "RB" : role;
+  const slot = base(assignedRole);
+  if (slot && base(player.role) === slot) return "primary";
+  if (slot && base(player.secondaryRole) === slot) return "secondary";
+  return "unfamiliar";
+}
+
 export function sanitizeFormationLines(value = DEFAULT_FORMATION_LINES) {
   const result = {};
   FORMATION_LINE_KEYS.forEach((key, index) => {

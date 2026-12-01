@@ -71,21 +71,21 @@ function quietParameters(overrides = {}) {
   });
 }
 
-test("V2.1职责注册表覆盖首批非门将职责并拒绝跨位置配置", () => {
-  assert.equal(Object.keys(V2_PLAYER_DUTIES).length, 19);
+test("V2.1职责注册表覆盖场上职责并拒绝跨位置配置", () => {
+  assert.equal(Object.keys(V2_PLAYER_DUTIES).length, 21);
   assert.deepEqual(Object.keys(V2_PLAYER_DUTIES), Object.keys(V2_PLAYER_DUTY_OPTIONS));
   Object.entries(V2_PLAYER_DUTIES).forEach(([id, definition]) => {
     assert.equal(definition.label, V2_PLAYER_DUTY_OPTIONS[id].label);
     assert.deepEqual(definition.roles, V2_PLAYER_DUTY_OPTIONS[id].roles);
     assert.ok(V2_PLAYER_DUTY_OPTIONS[id].description.length > 8);
   });
-  assert.deepEqual(v2PlayerDutyOptionsForRole("GK").map((option) => option.id), [""]);
+  assert.deepEqual(v2PlayerDutyOptionsForRole("GK").map((option) => option.id), ["", "ballPlayingGoalkeeper", "sweeperKeeper"]);
   assert.deepEqual(v2PlayerDutyOptionsForRole("LWB").map((option) => option.id), ["", "holdingFullback", "overlappingFullback", "invertedFullback"]);
   assert.equal(resolveV2PlayerDuty("ST", "targetForward"), "targetForward");
   assert.equal(resolveV2PlayerDuty("LWB", "overlappingFullback"), "overlappingFullback");
   assert.equal(resolveV2PlayerDuty("DM", "advancedForward"), null);
   assert.equal(resolveV2PlayerDuty("GK", "coverDefender"), null);
-  assert.ok(Object.values(V2_PLAYER_DUTIES).every((definition) => !definition.roles.includes("GK")));
+  assert.equal(resolveV2PlayerDuty("CB", "sweeperKeeper"), null);
 });
 
 test("定位球和点球分别由场上对应能力最高的球员主罚", () => {

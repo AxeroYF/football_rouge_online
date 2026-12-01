@@ -26,7 +26,7 @@ export const PRINCIPLE_DESCRIPTIONS = Object.freeze({
   longBall:"直接寻找前场，需要争顶和二点球接应。", highPress:"前场施压，需要连续跑动和身后保护。",
   midBlock:"在中场建立防守，兼顾前后连接。", lowBlock:"优先保护纵深，可用心态限制为均衡及以下。",
   retain:"先稳住球权，可能放弃部分反击窗口。", counterAttack:"得球后优先向前，需要可用的前场接球点。",
-  cautious:"减少冒险对抗，也可能让出部分争夺。", roughPlay:"积极争夺，承担更多犯规与黄红牌风险。",
+  cautious:"减少冒险对抗，也可能让出部分争夺。", roughPlay:"用强硬接触打断进攻，背牌后仍会争抢，犯规、罚下和接触伤退风险升高。",
 });
 export const TACTICAL_DIMENSION_LABELS = Object.freeze({ tempo:"比赛节奏", directness:"传球纵深", attackingWidth:"进攻宽度", defensiveLine:"防线高度", pressing:"压迫强度", compactness:"阵型紧凑", counterAttack:"反击倾向" });
 const ORGANIZATION_VALUES = Object.freeze({ balanced:[50,50,50], possession:[42,28,46], vertical:[59,65,50], wingPlay:[55,55,80], longBall:[57,80,56] });
@@ -104,6 +104,7 @@ const preset = (label, tactic, possessionStyle, defensiveBlock, transitionStyle,
   Object.freeze({ label, tactic, possessionStyle, defensiveBlock, transitionStyle, duelIntensity, ...tacticalFlowFields(flow) });
 export const TACTICAL_PRINCIPLE_PRESETS = Object.freeze({
   balanced:preset("均衡基础", "balanced", "balanced", "midBlock", "balanced"),
+  roughPlay:preset("伐木", "balanced", "balanced", "midBlock", "balanced", "roughPlay"),
   control:preset("控球组织", "balanced", "possession", "midBlock", "retain"),
   vertical:preset("纵向快攻", "positive", "vertical", "midBlock", "balanced"),
   wing:preset("边路推进", "positive", "wingPlay", "midBlock", "balanced"),

@@ -57,7 +57,7 @@ test('正式开赛锁定跨位置 S+4，观战显示变身，结算归原球员'
   assert.deepEqual(compile(input.seed,'cup').teams[side].players.find(p=>p.id===id).spiritForm, player.spiritForm);
   const match = createMatch(input);
   const keeper = match.state.players.find(p=>p.side===side && p.id===id);
-  const shot = {...match.state.ball, vx:12, vy:0, z:1, flight:{kind:'shot'}};
+  const shot = {...match.state.ball, x:keeper.x, y:keeper.y, vx:12, vy:0, z:1, flight:{kind:'shot'}};
   const contact = controlProfile(match.state, keeper, shot);
   assert.equal(contact.keeper,true);
   assert.equal(keeper.attributes.goalkeeping,enhanced.attributes.goalkeeping);

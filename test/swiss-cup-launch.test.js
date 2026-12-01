@@ -64,7 +64,7 @@ test('首次提前抽签按升降级分档，重启、归档和定时开杯沿�
 
 test('冠军杯改制列在 1131 公告首条', () => {
   const notices = readReleaseNotices();
-  assert.equal(notices[0].title,'1131 更新公告');
-  assert.match(notices[0].items[0].text,/瑞士轮/);
+  const notice = notices.find(n=>n.title==='1131 更新公告');
+  assert.match(notice.items[0].text,/瑞士轮/);
   assert.equal(notices.some(n=>n.title==='1201 更新公告'),false);
 });

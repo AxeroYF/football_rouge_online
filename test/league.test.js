@@ -137,8 +137,10 @@ test("team autosave validates and preserves V2.1 player duties by tactical phase
 
   const plans = structuredClone(team.tacticalPlans);
   plans.opening.style = "roughPlay";
-  plans.opening.playerDuties = { [strikerId]:"targetForward", [midfielderId]:"advancedForward" };
-  plans.leading.playerDuties = { [strikerId]:"deepLyingForward" };
+  const keeperId = team.preferredStarterIds.find(id => roles[id] === "GK");
+  assert.ok(keeperId);
+  plans.opening.playerDuties = { [strikerId]:"targetForward", [midfielderId]:"advancedForward", [keeperId]:"ballPlayingGoalkeeper" };
+  plans.leading.playerDuties = { [strikerId]:"deepLyingForward", [keeperId]:"sweeperKeeper" };
   service.saveTeam(user, {
     starterIds:team.preferredStarterIds,
     positions:team.positions,
@@ -147,6 +149,8 @@ test("team autosave validates and preserves V2.1 player duties by tactical phase
     tacticalPlans:plans,
   }, { compact:true });
 
+  assert.equal(team.tacticalPlans.opening.playerDuties[keeperId], "ballPlayingGoalkeeper");
+  assert.equal(team.tacticalPlans.leading.playerDuties[keeperId], "sweeperKeeper");
   assert.equal(team.tacticalPlans.opening.playerDuties[strikerId], "targetForward");
   assert.equal(Object.hasOwn(team.tacticalPlans.opening.playerDuties, midfielderId), false);
   assert.equal(team.tacticalPlans.leading.playerDuties[strikerId], "deepLyingForward");
@@ -2946,6 +2950,65 @@ test("S4批量合卡按等级库存计算上限并返回成功失败统计", () 
   assert.equal(failure.finalLevelCounts[2], 2);
   assert.equal(failure.finalCardCount, 3);
   assert.throws(() => failureService.batchEnhanceS4Cards(failureUser, failurePlayerId, 3, 3, 1, { compact:true }), /预期达到\+4及以上/);
+});
+
+test("收藏绑定单卡，单次与批量合成在获得副卡确认前保留全部库存", () => {
+  const service=new YellowDogsLeagueService({statePath:null,now:()=>NOW,rng:()=>.1});
+  const user=account("fav-owner","收藏测试");
+  join(service,user);
+  const playerId=service.accountTeam(user.id).rosterIds[0];
+  service.grantS4PlayerCardsFromAdmin({accountId:user.id,playerId,upgradeLevel:2,quantity:4});
+  const copies=service.playerCards(user.id,playerId).filter(card=>card.upgradeLevel===2);
+  const [main,other,material]=copies;
+  for(const card of [main,other,material])service.setS4CardFavorite(user,card.id,true);
+  assert.throws(()=>service.setS4CardFavorite(account("other","其他"),main.id,false),/自己持有/);
+  const roster=service.view(user).ownTeam.roster.find(p=>p.id===playerId);
+  assert.equal(roster.cards.filter(c=>c.favorite).length,3);
+  const before=JSON.stringify(service.playerCards(user.id,playerId));
+  assert.throws(()=>service.enhanceS4Card(user,main.id,material.id),e=>e.details[0].id===material.id);
+  let ids;
+  assert.throws(()=>service.batchEnhanceS4Cards(user,playerId,2,2,2),e=>{
+    ids=e.details.map(c=>c.id);return e.code==='FAVORITE_MATERIAL_CONFIRMATION'&&ids.length===1;
+  });
+  assert.equal(JSON.stringify(service.playerCards(user.id,playerId)),before);
+  const done=service.batchEnhanceS4Cards(user,playerId,2,2,2,{compact:true,confirmedFavoriteIds:ids});
+  assert.equal(done.quantity,2);
+  assert.equal(service.state.s4Assets.cards[ids[0]].status,'recycled');
+  const remaining=service.playerCards(user.id,playerId).filter(c=>c.favorite);
+  assert.equal(remaining.length,2);
+  service.setS4CardFavorite(user,remaining[0].id,false);
+  assert.equal(remaining[0].favorite,false);
+});
+
+test("低强化收藏卡优先进入战术板和锁定开球输入，取消收藏回落到可用卡", async () => {
+  const {createSourceSnapshot} = await import('../versus/v4-adapter/source-snapshot.js');
+  const {compileRealMatch} = await import('../versus/v4-adapter/compile-match.js');
+  const {YDL_TRAIT_CARDS} = await import('../versus/trait-pool.js');
+  const service = new YellowDogsLeagueService({statePath:null,now:()=>NOW,rng:()=>.35});
+  const user=account("favorite-lineup","战术板收藏测试");
+  join(service,user);
+  const team=service.accountTeam(user.id), playerId=team.preferredStarterIds.find(id=>service.playerCards(user.id,id)[0]?.specialAttributes);
+  const low=service.playerCards(user.id,playerId)[0];
+  service.grantS4PlayerCardsFromAdmin({accountId:user.id,playerId,upgradeLevel:4,quantity:1});
+  const high=service.representativeCard(user.id,playerId);
+  assert.equal(high.upgradeLevel,4);
+  const delta=service.setS4CardFavorite(user,low.id,true);
+  assert.equal(delta.s4PlayerDeltas[0].activeCardId,low.id);
+  const view=service.view(user).ownTeam.roster.find(p=>p.id===playerId);
+  assert.equal(view.activeCardId,low.id);
+  assert.equal(view.upgradeLevel,low.upgradeLevel);
+  const fixture=service.state.rounds[0].fixtures.find(f=>[f.homeId,f.awayId].includes(team.id));
+  const snapshot=createSourceSnapshot({league:service.state,catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS});
+  const {input}=compileRealMatch(snapshot,{...fixture,fixtureId:'favorite-lineup-test',seed:'favorite-lineup',duration:60});
+  const locked=input.teams[Number(fixture.awayId===team.id)].players.find(p=>p.id===playerId);
+  assert.equal(locked.matchCardId,low.id);
+  service.setS4CardFavorite(user,high.id,true);
+  assert.equal(service.representativeCard(user.id,playerId).id,high.id);
+  service.setS4CardFavorite(user,high.id,false);
+  assert.equal(service.representativeCard(user.id,playerId).id,low.id);
+  service.setS4CardFavorite(user,low.id,false);
+  assert.equal(service.representativeCard(user.id,playerId).id,high.id);
+  assert.equal(locked.matchCardId,low.id);
 });
 
 test("S4强化在+3以后每级增加2点总评且单项属性仍受99上限约束", () => {

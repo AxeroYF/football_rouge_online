@@ -6,7 +6,7 @@ import {decodeFrames} from '../v4-stream/codec.js';
 import {replaceCommittedFile} from '../v4-stream/atomic-file.js';
 import {openArchive} from '../v4-stream/archive.js';
 import {readSettledMetrics} from './settled-tactical-review.js';
-import {isGoalEvent} from '../public/goal-event.js';
+import {isReplayEvent,replayClipDetails} from '../public/goal-event.js';
 
 const DAY = 86_400_000;
 export function historyDayStart(now) {
@@ -53,9 +53,9 @@ export function appendGoalFrames(clip,frames) {
 }
 
 export async function collectGoalClips(reader,events) {
-  const goals=events.filter(e=>isGoalEvent(e) && Number.isFinite(e.replayTime));
+  const goals=events.filter(e=>isReplayEvent(e) && Number.isFinite(e.replayTime));
   if(!goals.length)return [];
-  const clips=goals.map(e=>({eventId:e.id,type:'goal',replayTime:e.replayTime,frames:[]}));
+  const clips=goals.map(e=>({eventId:e.id,...replayClipDetails(e),replayTime:e.replayTime,frames:[]}));
   reader.publishUntil(reader.producedThrough);
   let previous=0;
   for(const segment of reader.publishedHead().segments){

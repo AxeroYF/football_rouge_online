@@ -67,7 +67,7 @@ async function buildResearchPackage(){
     files[name]=hash(bytes);
     zip.file(name,bytes);
     if(dependencies&&name.endsWith('.js')){
-      for(const match of bytes.toString('utf8').matchAll(/(?:\bfrom\s*|\bimport\s*|\brequire\(\s*)['"](\.[^'"]+\.(?:js|json))['"]/g)){
+      for(const match of bytes.toString('utf8').matchAll(/(?:\bfrom\s*|\bimport\s*|\brequire\(\s*)['"](\.[^'"?#]+\.(?:js|json))(?:[?#][^'"]*)?['"]/g)){
         await add(path.posix.join(path.posix.dirname(name),match[1]),true);
       }
     }
@@ -79,15 +79,15 @@ async function buildResearchPackage(){
   if(bundleDigest(pin.files)!==pin.sourceDigest)throw new Error('正式内核清单校验失败');
   for(const name of ['versus/v4-adapter/compile-match.js','versus/v4-adapter/source-snapshot.js',
     'versus/public/tactics-interface.js','versus/public/formation-rules.js','versus/public/position-preset-links.js',
-    'versus/lineup-slot-restore.js','versus/public/lineup-transfer-dialog.js']){
+    'versus/lineup-slot-restore.js','versus/public/lineup-transfer-dialog.js','versus/public/app.js']){
     await add(name,true);
   }
-  for(const name of ['versus/public/app.js','versus/public/tactics-interface.css','versus/v2/match-parameters-v2.json','versus/v4-rollout/scheduled-kernel.json'])await add(name);
+  for(const name of ['versus/public/tactics-interface.css','versus/v2/match-parameters-v2.json','versus/v4-rollout/scheduled-kernel.json'])await add(name);
   const example=await source('versus/agent-kit/example.mjs');
   zip.file('example.mjs',example);
   zip.file('package.json',json({type:'module',engines:{node:'>=22'}}));
   zip.file('manifest.json',json({engineVersion:pin.engineVersion,engineDigest:pin.sourceDigest,files}));
-  zip.file('README.md','# YFFM1 比赛引擎与战术板\n\n解压后运行 `node example.mjs`（Node.js 22+，无需安装依赖）。两队模拟 90 分钟。用 `node example.mjs press counter training-02` 指定两队预设和训练种子，预设支持 balanced、left、press、counter。相同版本、预设和种子可复现。\n\nversus/v4/engine.js 是模拟入口。versus/v4-adapter/compile-match.js 将球队、赛事方案和战术板坐标编译为引擎输入。versus/public/tactics-interface.js、formation-rules.js 和 app.js 提供战术板控件、站位规则与页面接线。manifest.json 记录内核版本及源码校验值。\n');
+  zip.file('README.md','# YFFM1 比赛引擎与战术板\n\n引擎版本：'+pin.engineVersion+'。解压后运行 `node example.mjs`（Node.js 22+，无需安装依赖）。两队模拟 90 分钟。用 `node example.mjs press counter training-02` 指定两队预设和训练种子，预设支持 balanced、left、press、counter。相同版本、预设和种子可复现。\n\nversus/v4/engine.js 是模拟入口。versus/v4-adapter/compile-match.js 将球队、赛事方案和战术板坐标编译为引擎输入。versus/public/ 下的 tactics-interface.js 和 formation-rules.js 定义战术板控件及站位，s4-card-priority.js 决定同名球员出场用卡，tactics-card-display.js 负责显示。manifest.json 记录内核版本及各源码文件的 SHA-256。\n');
   zip.file('LICENSE',await source('versus/agent-kit/LICENSE'));
   return pack(zip);
 }

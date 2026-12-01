@@ -15,6 +15,21 @@ function config(options={}){
     for(const p of team.players){p.baseAttributes={...p.attributes};p.baseHeightCm=p.heightCm;p.traitDefinitions=[];p.upgradeLevel=0;}}
   return input;
 }
+
+test('铁血蓝白 follows the active rough-play preset and does not stack across plan changes',()=>{
+  const input=config(),team=input.teams[0],p=team.players[9];
+  p.traitDefinitions=[YDL_TRAIT_BY_ID['opening-sprint']];
+  team.instructions.duelIntensity='roughPlay';
+  team.scorePlans.leading={duelIntensity:'balanced'};
+  team.sourcePlans.leading.style='roughPlay'; // A stale legacy style must not override the active instructions.
+  const s=createMatch(input).state,player=playerByKey(s,'0:'+p.id);
+  const boosted=player.attributes.passing;
+  assert.ok(boosted>player.baseAttributes.passing);
+  s.score=[1,0];s.activePlans[0]='leading';refreshPlayerEffects(s);
+  assert.equal(player.attributes.passing,matchAbility(player.baseAttributes.passing));
+  s.score=[0,0];s.activePlans[0]='normal';refreshPlayerEffects(s);refreshPlayerEffects(s);
+  assert.equal(player.attributes.passing,boosted);
+});
 test('raw over-99 abilities survive kickoff, effect refresh, bench selection and checkpoint restore', () => {
   for (const effects of [false, true]) {
     const input = config();
