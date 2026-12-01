@@ -77,23 +77,52 @@ export function planCoordination(state) {
     const beaten=old.press?.presser&&holder?.side!==side&&holder&&localPoint(playerByKey(state,old.press.presser),side).x>ball.x+3?old.press.presser:null;
     let recoverers=[...new Set([...(old.recoverers??[]),beaten].filter(Boolean))].filter(key=>{const p=own.find(p=>p.key===key);return !attacking&&p&&localPoint(p,side).x>ball.x+1;});
     const reserved=new Set(overlap?[overlap.cover,overlap.runner]:[]);
+    // A cross keeps its delivery side even while the ball traverses the middle.
+    const flight=state.ball.flight;
+    const aerial=flight?.kind==='pass'&&flight.trajectory==='loft'&&flight.side!==side&&!flight.restartType;
+    const deliverySide=aerial&&flight.start?localPoint(flight.start,side):ball;
     let farPost=null;
-    if(!state.legacyTacticalDecisions&&!attacking&&ball.x<38&&Math.abs(ball.y-34)>(old.farPost?7:10)&&
-      (holder||state.ball.flight?.kind==='pass')){
+    const wideThreat=!state.legacyTacticalDecisions&&!attacking&&deliverySide.x<38&&Math.abs(deliverySide.y-34)>(old.farPost?7:10)&&
+      (holder||flight?.kind==='pass');
+    if(wideThreat){
       // Protect the receiving lane before assigning the press helpers.
       const threats=opponents.filter(p=>{
         const q=localPoint(p,side);
-        return p.role!=='GK'&&p!==holder&&q.x<25&&Math.abs(q.y-34)<22&&(q.y-34)*(ball.y-34)<0;
+        return p.role!=='GK'&&p!==holder&&q.x<25&&Math.abs(q.y-34)<22&&(q.y-34)*(deliverySide.y-34)<0;
       });
-      const post=worldPoint({x:5,y:34-Math.sign(ball.y-34)*7},side);
+      const post=worldPoint({x:5,y:34-Math.sign(deliverySide.y-34)*7},side);
       const threat=retain(old.farPost?.runner,threats,post,Infinity,state.time);
       if(threat){
         const backs=outfield.filter(p=>['CB','LB','RB'].includes(p.role)&&!reserved.has(p.key)&&
-          (localPoint(p,side).y-34)*Math.sign(ball.y-34)<6&&distance(p,state.ball)>8);
+            (localPoint(p,side).y-34)*Math.sign(deliverySide.y-34)<6&&distance(p,worldPoint(deliverySide,side))>8);
         const marker=retain(old.farPost?.runner===threat.key?old.farPost.marker:null,backs,threat,Infinity,state.time);
         if(marker){
           farPost={marker:marker.key,runner:threat.key};reserved.add(marker.key);
           recoverers=recoverers.filter(key=>key!==marker.key);
+        }
+      }
+    }
+    const centralMarks=[];
+    if(wideThreat&&(holder||aerial)){
+      const central=worldPoint({x:11,y:34},side);
+      const runners=opponents.filter(p=>{
+        const at=localPoint(p,side);
+        return p.role!=='GK'&&p!==holder&&p.key!==farPost?.runner&&at.x<25&&Math.abs(at.y-34)<16;
+      });
+      // Keep responsibility through small changes in the runners' relative
+      // depth. Give the landing zone priority once a high ball is in flight.
+      const priority=p=>aerial&&p.key===flight.to?-1:
+        distance(p,central)-(old.centralMarks?.some(mark=>mark.runner===p.key)?3:0);
+      runners.sort((a,b)=>priority(a)-priority(b)||a.key.localeCompare(b.key));
+      for(const runner of runners){
+        const backs=outfield.filter(p=>['CB','DM','LB','RB','CM'].includes(p.role)&&!reserved.has(p.key)&&
+          distance(p,runner)<16&&(!holder||distance(p,holder)>4));
+        const previous=old.centralMarks?.find(mark=>mark.runner===runner.key);
+        const marker=retain(previous?.marker,backs,runner,Infinity,state.time);
+        if(marker){
+          centralMarks.push({marker:marker.key,runner:runner.key});reserved.add(marker.key);
+          recoverers=recoverers.filter(key=>key!==marker.key);
+          if(centralMarks.length===2)break;
         }
       }
     }
@@ -136,7 +165,7 @@ export function planCoordination(state) {
     const landing={x:clamp(state.ball.x+state.ball.vx*.45,1,104),y:clamp(state.ball.y+state.ball.vy*.45,1,67)};
     // A loose ball must not pull the temporary fullback cover out of its responsibility.
     const chasers=ranked(own.filter(p=>!reserved.has(p.key)&&(p.role!=='GK'||localPoint(state.ball,side).x<17)),landing);
-    return {side,owner,support,supportUntil,overlap,press,restDefense,recoverers,...(farPost?{farPost}:{}),transition:lost?(counterPress?'counterPress':'regroup'):won?(tactics.counterAttack<.4?'retain':'counterAttack'):null,
+    return {side,owner,support,supportUntil,overlap,press,restDefense,recoverers,...(farPost?{farPost}:{}),...(centralMarks.length?{centralMarks}:{}),transition:lost?(counterPress?'counterPress':'regroup'):won?(tactics.counterAttack<.4?'retain':'counterAttack'):null,
       secondBall:state.ball.mode==='loose'?{primary:chasers[0]?.key,backup:chasers[1]?.key,landing}:null};
   });
 }

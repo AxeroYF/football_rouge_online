@@ -24,18 +24,22 @@ export function planTasks(state,groups=planCoordination(state)) {
     const delivery=state.ball.flight;
     let receiverMarker=null,markPoint=null;
     let markedReceiver=null;
+    const marks=new Set();
+    if(group.farPost)marks.add(group.farPost.runner);
+    for(const mark of group.centralMarks??[])marks.add(mark.runner);
     if(!state.legacyReceivingLanes&&holder?.side===1-side&&ball.x<53&&ball.x>13){
       const offside=offsideSnapshot(state,holder);
       let best=0;
       for(const runner of opponent){
         const at=localPoint(runner,side),gap=distance(holder,runner);
         if(runner.key===holder.key||runner.role==='GK'||at.x>=ball.x-4||at.x<6||at.x>29||
-          Math.abs(at.y-34)>17||gap>39||offside.candidates.includes(runner.key)||runner.key===group.farPost?.runner)continue;
+          Math.abs(at.y-34)>17||gap>39||offside.candidates.includes(runner.key)||marks.has(runner.key))continue;
         const nearest=own.filter(q=>q.role!=='GK').reduce((d,q)=>Math.min(d,distance(q,runner)),Infinity);
         if(nearest<3.5)continue;
         const shade={x:at.x+(ball.x-at.x)*2.8/gap,y:at.y+(ball.y-at.y)*2.8/gap};
         const point=worldPoint(shade,side);
-        const marker=own.filter(q=>!['GK','ST','LW','RW'].includes(q.role)&&q.key!==group.press?.presser&&q.key!==group.farPost?.marker)
+        const marker=own.filter(q=>!['GK','ST','LW','RW'].includes(q.role)&&q.key!==group.press?.presser&&q.key!==group.farPost?.marker&&
+          !group.centralMarks?.some(mark=>mark.marker===q.key))
           .sort((a,b)=>distance(a,point)-distance(b,point))[0];
         const reach=marker?distance(marker,point):Infinity;
         const value=30-at.x*.45-Math.abs(at.y-34)*.35-reach*.65;
@@ -83,8 +87,6 @@ export function planTasks(state,groups=planCoordination(state)) {
       knockdownSupport=own.filter(p=>p.role!=='GK'&&p.key!==delivery.to&&p.key!==delivery.from&&!group.restDefense.includes(p.key)&&distance(p,at)<20)
         .sort((a,b)=>distance(a,at)-distance(b,at)||a.key.localeCompare(b.key))[0];
     }
-    const marks=new Set();
-    if(group.farPost)marks.add(group.farPost.runner);
     const linePlayers=!state.legacyTacticalDecisions&&!attacking&&holder&&ball.x<50
       ?own.map(p=>({key:p.key,x:localPoint(p,side).x})).sort((a,b)=>a.x-b.x).slice(0,3):[];
     for (const p of own) {
@@ -217,6 +219,18 @@ export function planTasks(state,groups=planCoordination(state)) {
       if(state.ball.flight?.to===p.key){type='receive';target=localPoint(state.ball.flight.receivePoint??state.ball.flight.target,side);reason=state.ball.flight.trajectory==='loft'?'移动到已经发出的高球接应点，按实际高度争顶':'根据已经发出的球路移动接球';partners=[state.ball.flight.from];}
       if(knockdownSupport?.key===p.key){type='secondSupport';target=supportPoint;partners=[delivery.to];reason='支点准备争顶，一人移动到其侧后方接应摆渡';}
       if(receiverMarker?.key===p.key){type='mark';target=localPoint(markPoint,side);targetPlayer=markedReceiver;reason=delivery?'危险区域地面球已发出，从球门侧接近落点':'中路接应人无人照看，提前封住其脚下接球线路';}
+      const centralMark=group.centralMarks?.find(mark=>mark.marker===p.key);
+      const boxMark=centralMark??(group.farPost?.marker===p.key?group.farPost:null);
+      const incoming=boxMark&&delivery?.kind==='pass'&&delivery.trajectory==='loft'&&delivery.to===boxMark.runner;
+      if(centralMark||incoming){
+        const runner=playerByKey(state,boxMark.runner);
+        const at=localPoint(incoming?delivery.receivePoint??delivery.target:runner,side);
+        const flank=localPoint(incoming&&delivery.start?delivery.start:state.ball,side);
+        type='mark';targetPlayer=runner.key;partners=[];
+        target={x:clamp(at.x-(incoming ? .6 : 1.3),1,25),y:clamp(at.y+Math.sign(flank.y-at.y)*(incoming ? .5 : 1),1,67)};
+        if(!incoming&&tactics.lineStrategy==='offside'&&linePlayers.length===3)target.x=Math.max(target.x,linePlayers[1].x-.6);
+        reason=incoming?'传中已经离脚，沿球门侧接近落点争顶':'边路进攻时保护门前，贴住中路接应人';
+      }
       tasks.set(p.key,{type,target:worldPoint(target,side),reason,source:state.input.teams[side].preset,plan:tacticalMode(state,side),partners,targetPlayer,
         transitionId:transition?.id??null});
     }

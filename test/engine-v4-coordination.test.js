@@ -15,6 +15,37 @@ function setHolder(s,key,x,y) {
 }
 function until(match,predicate,limit=200){for(let i=0;i<limit&&!predicate(match);i++)advanceMatch(match);assert.ok(predicate(match),'expected event/state reached');return match;}
 
+for(const period of [1,2])test('a wide delivery keeps distinct central and far-post markers through flight, period '+period,()=>{
+  const s=createMatch(demoInput()).state;
+  s.clock.period=period;
+  const at=(x,y)=>worldPoint({x,y},0,s);
+  for(const p of s.players)Object.assign(p,at(52,42));
+  const carrier=playerByKey(s,'1:p9'),runner=playerByKey(s,'1:p10'),far=playerByKey(s,'1:p11');
+  const centerBack=playerByKey(s,'0:p3'),farBack=playerByKey(s,'0:p5');
+  const lateRunner=playerByKey(s,'1:p8'),midfielder=playerByKey(s,'0:p6');
+  Object.assign(carrier,at(14,10));setHolder(s,carrier.key,carrier.x,carrier.y);
+  Object.assign(runner,at(11,32));Object.assign(centerBack,at(12,30));
+  Object.assign(far,at(7,43));Object.assign(farBack,at(8,43));
+  Object.assign(lateRunner,at(18,32));Object.assign(midfielder,at(19,32));
+  const before=planCoordination(s),marks=[{marker:centerBack.key,runner:runner.key},{marker:midfielder.key,runner:lateRunner.key}];
+  assert.deepEqual(before[0].centralMarks,marks);
+  assert.deepEqual(before[0].farPost,{marker:farBack.key,runner:far.key});
+  assert.equal(planTasks(s,before).get(centerBack.key).targetPlayer,runner.key);
+  s.coordination=before;
+  const landing=at(10,34);
+  s.ball={...s.ball,...at(12,32),mode:'flight',holder:null,flight:{kind:'pass',trajectory:'loft',side:1,
+    from:carrier.key,to:runner.key,start:at(14,10),target:landing,receivePoint:landing}};
+  const during=planCoordination(s),tasks=planTasks(s,during);
+  assert.deepEqual(during[0].centralMarks,marks);
+  assert.deepEqual(during[0].farPost,before[0].farPost);
+  assert.ok(distance(tasks.get(centerBack.key).target,landing)<1.5);
+  assert.equal(tasks.get(farBack.key).targetPlayer,far.key);
+  assert.equal(tasks.get(midfielder.key).targetPlayer,lateRunner.key);
+  assert.ok(![during[0].press?.presser,during[0].press?.cover,during[0].press?.screen].includes(centerBack.key));
+  setHolder(s,centerBack.key,centerBack.x,centerBack.y);
+  assert.equal(planCoordination(s)[0].centralMarks,undefined);
+});
+
 for(const period of [1,2])test('a central ground delivery attracts one goal-side marker, period '+period,()=>{
   const s=createMatch(demoInput()).state;s.clock.period=period;
   const at=(x,y)=>worldPoint({x,y},0,s);

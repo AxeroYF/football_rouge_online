@@ -1,6 +1,6 @@
 {
   "format": "yffm-v4-engine-bundle-1",
-  "engineVersion": "4.0.0-prototype.18",
+  "engineVersion": "4.0.0-prototype.19",
   "entry": "versus/v4/engine.js",
   "files": {
     "versus/public/bond-rules.js": "1e210861dcbc6c34fbe8093b26b96042d41cb71db80d31c352138f2296635a0c",
@@ -15,7 +15,7 @@
     "versus/v4/china-trait-commentary.js": "96072b1b25d167e91a6eb57e64d10a9a0a75167d7cc51f2704dacc57f35ca76e",
     "versus/v4/china-traits.js": "bd80426b0f13bf534713abc4f2a3f92a8000942fda85746b7747c4814e664855",
     "versus/v4/competition.js": "0e685283bf1d8e29f2bc46478ec51c4408176079076d902ad7eee90121ae093c",
-    "versus/v4/coordination.js": "3b8dc0f8956312f03dadf6a5459fa92fb68b1b9c154a11b19c5dbac851a825f2",
+    "versus/v4/coordination.js": "9d8a2bab270890c1882e11f9d164a339bae0a8798f9e5e7d65a9af27efa8a691",
     "versus/v4/engine.js": "b8d035e67e5ce890b54839c633e3132eb67b004e109fd74701aaa068b70cd880",
     "versus/v4/execution.js": "a56304146f87a7df9e91b1e8a96b6d81c3a16d25c6602534735762404c1cf395",
     "versus/v4/fixtures.js": "5e844fb23db4768771e413e374c05c466e140f942be7f276e76b96bc2ef68132",
@@ -28,9 +28,9 @@
     "versus/v4/rules.js": "f54a67cfb9b145be08f96974671e81a9c708898149738512e65e0fff2f3c6cbe",
     "versus/v4/special-goal-rules.js": "db3ee812fe311479740d73381cd68180d19ee296870f44953e57a667cd3f2cbe",
     "versus/v4/tactical-plan.js": "20a9156d660ba16f96553a8503acf2536c111f79d329e92b732cf5d3e4025dc8",
-    "versus/v4/tasks.js": "73492ac574b17b19db9460eae91abe5f1f20118af357f141e3f7dbfbf7de89af",
+    "versus/v4/tasks.js": "3e8b2ced54367037727bf1407c64175f26e86c6ab4824f6f09387213b04ed18d",
     "versus/v4/tempo.js": "63701ab1cecb78bc96d3fc5508dc97b6078554a4143f09af4db39a7e2358f289",
-    "versus/v4/world.js": "c9aa1d5d9ca6573687da6f71d0ad16e17b3b6d4403bb22b3e1a73b467ef38745"
+    "versus/v4/world.js": "36508714180c92c7ddab06021abaf12d73ef20f20aa72aafa919cf67923d23ef"
   },
-  "sourceDigest": "a5850a649c42dafeca83c716ee1d1d988ecc3d6d07b44678b45daa942acb6651"
+  "sourceDigest": "294512b60d890e56909fca5b47884de5df0538c2fbd9ec34a3677e5db1614792"
 }
