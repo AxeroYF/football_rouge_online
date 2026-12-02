@@ -18,7 +18,7 @@ import {resolutionAfterPeriod,createShootout,recordShootoutKick,aggregateScore} 
 import {shotOpportunity,decisionTrace} from './opportunity.js';
 import {tacticalMode,effectiveTactics} from './tactical-plan.js';
 import {compileInput} from './fixtures.js';
-import {keeperPassSkill} from './goalkeeper.js';
+import {keeperPassSkill,groundPassSpeed} from './goalkeeper.js';
 import {planTasks,movePlayers,actionCandidates,commitTasks} from './tasks.js';
 import {planCoordination,coordinationChanges,changePossession} from './coordination.js';
 import {controlProfile,looseVelocity,boundaryCrossing,keeperContactRadius,mayHandle,penaltyAreaInterval} from './ball-control.js';
@@ -198,7 +198,8 @@ function release(match,carrier,choice,candidates,restartType=null) {
       target=worldPoint({x:0,y:34+(random(s,'incidents')-.5)*4},carrier.side);
     }
   }
-  const d=distance(carrier,target),speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:22+skill*.035;
+  const d=distance(carrier,target),toKeeper=!s.legacyBackpassAndFouls&&!special&&choice.trajectory!=='loft'&&playerByKey(s,choice.to)?.role==='GK';
+  const speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:groundPassSpeed(skill,d,toKeeper);
   const travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):d/speed;
   const loft=choice.trajectory==='loft'&&!special;
   const openShot=!s.legacyShotSelection&&choice.type==='shot'&&!restartType&&!special&&shotWindow;
@@ -468,7 +469,12 @@ function ballStep(match,oldPlayers) {
         rebound.vx=(net.x-point.x)/d*22;rebound.vy=(net.y-point.y)/d*22;
       }
       s.stats[p.side][type==='parry'?'parries':type==='deflection'?'deflections':'miscontrols']++;
+      const remainingFlight=f?Math.max(0,f.endsAt-time):0;
+      const incoming={...b,...point,vz:vertical.vz};
+      const tippedOnTarget=!s.legacyBackpassAndFouls&&enemy&&profile.shot&&Math.abs(f.target.y-34)<FIELD.goalWidth/2
+        &&verticalAt(incoming,remainingFlight).z<=GOAL_HEIGHT&&!goalFrameContact(incoming,remainingFlight);
       s.ball={mode:'loose',holder:null,flight:null,x:point.x,y:point.y,z:point.z,vz:0,airborne:point.z>0,vx:rebound.vx,vy:rebound.vy,lastTouch:p.key,...(p.role==='GK'&&!mayHandle(p,b)?{handsRestrictedFor:p.side}:{}),...(butter?{special:'butterFingers',shooter:f.from}:{}),decisionId:f?.decisionId??b.decisionId??null,
+        ...(tippedOnTarget?{deflectedShooter:f.from}:{}),
         contest:contest?{...contest,touches:contest.touches+1}:{id:++s.contestSerial,kind:rebound.kind,createdAt:time,originEventId:event.id,touches:1,
           ...(enemy&&f.kind==='shot'?{shot:{side:f.side,from:f.from,start:f.start}}:{})}};
       event.contest=structuredClone(s.ball.contest);event.rebound={vx:rebound.vx,vy:rebound.vy};
@@ -501,7 +507,8 @@ function ballStep(match,oldPlayers) {
       }
       if(goal)s.score[scoringSide]++;
       const special=f?.special??b.special;
-      const scorer=goal&&special==='butterFingers'&&playerByKey(s,b.shooter)?.side===scoringSide?playerByKey(s,b.shooter):lastTouch;
+      const shooter=playerByKey(s,special==='butterFingers'?b.shooter:b.deflectedShooter);
+      const scorer=goal&&shooter?.side===scoringSide?shooter:lastTouch;
       const goalText=special==='superWorldie'?'超级世界波！远射直入球门。':special==='butterFingers'?'黄油手！门将脱手送礼。':special==='backpass'?'回传失误，皮球滚进自家球门！':'进球！球越过球门线';
       const event=emit(match,goal?'goal':'out',scorer,{time:round(s.time+offset),text:goal?goalText:'球出界',...(goal&&special?{special}:{}),
         ...(goal&&f?.trajectory==='header'?{bodyPart:'head'}:{}),
@@ -530,9 +537,12 @@ function heldStep(match) {
     .sort((a,b)=>distance(a,carrier)-distance(b,carrier)||a.key.localeCompare(b.key));
   const defender=opponents[0];if(!defender)return;
   const intensity=effectiveTactics(s,defender.side).duelIntensity,rough=!s.legacyDiscipline&&intensity==='roughPlay';
-  defender.nextTackle=round(s.time+(defender.yellowCards&&!rough?3.2:2));
+  const normalChallenge=!s.legacyBackpassAndFouls&&!rough;
+  const cooldown=defender.yellowCards&&!rough?(normalChallenge?4.8:3.2):2;
+  defender.nextTackle=round(s.time+cooldown);
   if(defender.yellowCards&&random(s,'decision')>(rough?.30:.15))return;
   const foul=foulProfile(s,defender,carrier);
+  if(normalChallenge&&foul.behind&&!defender.yellowCards)defender.nextTackle=round(s.time+3);
   const referee=VERSUS_REFEREES[s.input.environment?.referee]??VERSUS_REFEREES.standard;
   const leadership=captainModifiers(s,defender.side);foul.probability*=leadership.foulMultiplier;
   foul.cardMultiplier=leadership.cardMultiplier;foul.directRedMultiplier=leadership.directRedMultiplier;
@@ -540,9 +550,11 @@ function heldStep(match) {
   foul.roughPlay=rough;
   if(!s.legacyDiscipline)foul.probability=clamp(foul.probability*(rough?1.35:1)*referee.foul,.01,.55);
   else if(intensity==='roughPlay')foul.probability=clamp(foul.probability*1.25,.02,.4);
-  const challengeIntent=tackleIntent(defender,foul)*(intensity==='cautious'?.65:1)*penaltyChallengeFactor(s,defender,carrier,foul);
+  const restraint=(normalChallenge&&!foul.penalty&&foul.behind) ? .48 : 1;
+  if(normalChallenge&&!foul.behind)foul.probability*=.72;
+  const challengeIntent=restraint*tackleIntent(defender,foul)*(intensity==='cautious'?.65:1)*penaltyChallengeFactor(s,defender,carrier,foul);
   if(challengeIntent<1&&random(s,'decision')>challengeIntent){
-    emit(match,'contain',defender,{text:`${defender.name}在禁区内保持压迫`,reason:'近身不等于必须出脚；结合抢断能力、身后接近和相对速度避免高风险争抢',contactDistance:distance(defender,carrier),challengeIntent});return;
+    emit(match,'contain',defender,{text:`${defender.name}${foul.penalty||s.legacyBackpassAndFouls?'在禁区内':''}保持压迫`,reason:'近身不等于必须出脚；结合抢断能力、身后接近和相对速度避免高风险争抢',contactDistance:distance(defender,carrier),challengeIntent});return;
   }
   const foulRoll=random(s,'execution');
   if(foulRoll<foul.probability){

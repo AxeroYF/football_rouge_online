@@ -52,6 +52,12 @@ export function looseVelocity(ball,player,profile,roll,state) {
     return {vx:Math.cos(normal)*speed,vy:Math.sin(normal)*speed,kind:'block'};
   }
   const base=Math.atan2(ball.vy,ball.vx)+angle,speed=clamp(profile.relativeSpeed*.22+(100-profile.skill)*.025,1.5,6);
+  if(!state.legacyBackpassAndFouls&&player.role==='GK'&&!mayHandle(player,ball)&&inPenaltyArea(ball,player.side,state)
+      &&ball.vx*direction(player.side,state)<0){
+    // With a set stance a keeper can cushion a heavy first touch towards the flank.
+    const reach=clamp(.25+profile.skill*.004+profile.alignment*.3-profile.relativeSpeed*.008,.12,.85);
+    if(roll<reach)return {vx:Math.cos(base)*speed*.35,vy:(ball.y<34?-1:1)*speed*.9,kind:'miscontrol'};
+  }
   return {vx:Math.cos(base)*speed,vy:Math.sin(base)*speed,kind:'miscontrol'};
 }
 

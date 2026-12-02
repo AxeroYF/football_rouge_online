@@ -15,7 +15,7 @@ function setup(){
   return {service,fixture,...prepared};
 }
 
-for(const revision of [8,9,10,11,12,13,14,15,25,26,27])test('an existing prototype.'+revision+' live match retains its contact rules and report identity',()=>{
+for(const revision of [8,9,10,11,12,13,14,15,25,26,27,28])test('an existing prototype.'+revision+' live match retains its contact rules and report identity',()=>{
   const {seats,matchOptions}=setup();
   const match=createLiveV4Match(seats,{...matchOptions,duration:60});
   const state=match.spatial.state, previous='4.0.0-prototype.'+revision;
@@ -25,7 +25,8 @@ for(const revision of [8,9,10,11,12,13,14,15,25,26,27])test('an existing prototy
   const loaded=JSON.parse(JSON.stringify(match));
   advanceLiveV4Match(loaded,1020);
   assert.equal(Boolean(loaded.spatial.state.legacyContactInjuries),revision<=26);
-  assert.equal(loaded.spatial.state.legacyRoughInjuryRisk,true);
+  assert.equal(Boolean(loaded.spatial.state.legacyRoughInjuryRisk),revision<=27);
+  assert.equal(loaded.spatial.state.legacyBackpassAndFouls,true);
   assert.equal(Boolean(loaded.spatial.state.legacyDiscipline),revision<=25);
   assert.equal(Boolean(loaded.spatial.state.legacyReceivingLanes),revision<=15);
   assert.equal(Boolean(loaded.spatial.state.legacyShotSelection),revision<15);

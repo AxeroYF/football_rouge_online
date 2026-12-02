@@ -88,8 +88,20 @@ export function foulProfile(state,defender,carrier) {
     const at=localPoint(p,carrier.side);
     return at.x>=local.x-2&&Math.abs(at.y-local.y)<8;
   });
-  const dogso=control&&toward>.55&&(range<=20||range<32&&breakaway)&&Math.abs(local.y-34)<Math.min(16,depth*.6+4)&&(covering===0||openSquareOption);
-  const promising=control&&toward>.35&&range<42&&covering<=Math.min(2,1+support);
+  const opportunity=control&&toward>.55&&(range<=20||range<32&&breakaway)&&Math.abs(local.y-34)<Math.min(16,depth*.6+4)&&(covering===0||openSquareOption);
+  // Can a second defender challenge before the next shot? A chaser losing ground cannot provide cover.
+  const horizon=clamp((range-8)/16,.25,.95);
+  const recovering=!state.legacyBackpassAndFouls&&opportunity&&players.some(p=>{
+    if(p.side!==defender.side||p===defender||p.role==='GK')return false;
+    const dx=p.x-carrier.x,dy=p.y-carrier.y;
+    if(Math.hypot(dx,dy)>7)return false;
+    const vx=p.vx-carrier.vx,vy=p.vy-carrier.vy;
+    const t=clamp(-(dx*vx+dy*vy)/(vx*vx+vy*vy||1),0,horizon);
+    return Math.hypot(dx+vx*t,dy+vy*t)<=1.45||Math.hypot(dx+vx*horizon,dy+vy*horizon)<=1.45+2*horizon*horizon;
+  });
+  const dogso=opportunity&&!recovering;
+  const promising=state.legacyBackpassAndFouls?control&&toward>.35&&range<42&&covering<=Math.min(2,1+support):
+    control&&toward>.6&&range<34&&Math.abs(local.y-34)<19&&(covering===0||covering===1&&(range<23||support>0));
   return {probability,speed:round(speed),behind,dogso,promising,goalDistance:round(range),covering,support,openSquareOption,control,
     penalty:inPenaltyArea(carrier,defender.side,state)};
 }

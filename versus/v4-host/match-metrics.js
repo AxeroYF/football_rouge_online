@@ -41,8 +41,8 @@ export function estimateShotXg(event){
 }
 export function createMatchMetrics(saved,engineVersion){
   const state=saved?structuredClone(saved):{version:1,cursor:0,time:0,side:null,shootout:false,stats:[fresh(),fresh()],events:[],pending:[null,null]};
-  if(['4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28'].includes(engineVersion))state.trackShotFlight=true;
-  if(['4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12','4.0.0-prototype.13','4.0.0-prototype.14','4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28'].includes(engineVersion))state.calibratedXg=true;
+  if(['4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28','4.0.0-prototype.29'].includes(engineVersion))state.trackShotFlight=true;
+  if(['4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12','4.0.0-prototype.13','4.0.0-prototype.14','4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28','4.0.0-prototype.29'].includes(engineVersion))state.calibratedXg=true;
   const definitions=()=>state.calibratedXg?calibratedDefinitions:METRIC_DEFINITIONS;
   function advance(time){
     if(Number.isFinite(time)&&time>=state.time){

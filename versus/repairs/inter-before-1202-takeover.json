@@ -1,0 +1,2520 @@
+{
+  "id": "ydl-team-5",
+  "name": "国际米兰",
+  "division": "B",
+  "ownerId": null,
+  "ownerName": null,
+  "joinedAt": null,
+  "rosterIds": [
+    "s4-fc26-177683",
+    "s4-dlc-20260731-017",
+    "s4-fc26-224987",
+    "s4-fc26-237383",
+    "s4-retired-paolo-maldini",
+    "s4-dlc-20260731-045",
+    "s4-fc26-226268",
+    "s4-dlc-20260731-018",
+    "s4-retired-paul-scholes",
+    "s4-fc26-224232",
+    "s4-dlc-20260731-011",
+    "s4-fc26-231478",
+    "s4-dlc3-20260808-010",
+    "s4-dlc2-20260803-069",
+    "s4-fc26-226851",
+    "s4-fc26-239818",
+    "s4-fc26-198176",
+    "s4-retired-cafu",
+    "s4-fc26-208128",
+    "s4-dlc2-20260803-026",
+    "s4-fc26-192883",
+    "s4-dlc2-20260803-063",
+    "s4-retired-gabriel-batistuta"
+  ],
+  "preferredStarterIds": [
+    "s4-fc26-177683",
+    "s4-dlc2-20260803-069",
+    "s4-fc26-237383",
+    "s4-retired-paolo-maldini",
+    "s4-fc26-226851",
+    "s4-dlc-20260731-011",
+    "s4-dlc-20260731-018",
+    "s4-dlc2-20260803-026",
+    "s4-fc26-224232",
+    "s4-fc26-231478",
+    "s4-dlc3-20260808-010"
+  ],
+  "positions": {
+    "s4-fc26-177683": {
+      "x": 50,
+      "y": 90
+    },
+    "s4-dlc2-20260803-069": {
+      "x": 12,
+      "y": 69.5
+    },
+    "s4-fc26-237383": {
+      "x": 31,
+      "y": 68
+    },
+    "s4-retired-paolo-maldini": {
+      "x": 50,
+      "y": 71
+    },
+    "s4-fc26-226851": {
+      "x": 69,
+      "y": 68
+    },
+    "s4-dlc-20260731-011": {
+      "x": 88,
+      "y": 69.5
+    },
+    "s4-dlc-20260731-018": {
+      "x": 50,
+      "y": 50
+    },
+    "s4-dlc2-20260803-026": {
+      "x": 40,
+      "y": 39
+    },
+    "s4-fc26-224232": {
+      "x": 60,
+      "y": 39
+    },
+    "s4-fc26-231478": {
+      "x": 40,
+      "y": 21
+    },
+    "s4-dlc3-20260808-010": {
+      "x": 60,
+      "y": 18
+    }
+  },
+  "positionPresets": {
+    "position1": {
+      "s4-fc26-177683": {
+        "x": 50,
+        "y": 90
+      },
+      "s4-dlc2-20260803-069": {
+        "x": 12,
+        "y": 69.5
+      },
+      "s4-fc26-237383": {
+        "x": 31,
+        "y": 68
+      },
+      "s4-retired-paolo-maldini": {
+        "x": 50,
+        "y": 71
+      },
+      "s4-fc26-226851": {
+        "x": 69,
+        "y": 68
+      },
+      "s4-dlc-20260731-011": {
+        "x": 88,
+        "y": 69.5
+      },
+      "s4-dlc-20260731-018": {
+        "x": 50,
+        "y": 50
+      },
+      "s4-dlc2-20260803-026": {
+        "x": 40,
+        "y": 39
+      },
+      "s4-fc26-224232": {
+        "x": 60,
+        "y": 39
+      },
+      "s4-fc26-231478": {
+        "x": 40,
+        "y": 21
+      },
+      "s4-dlc3-20260808-010": {
+        "x": 60,
+        "y": 18
+      }
+    },
+    "position2": {
+      "s4-fc26-177683": {
+        "x": 50,
+        "y": 90
+      },
+      "s4-dlc2-20260803-069": {
+        "x": 15,
+        "y": 72.5
+      },
+      "s4-fc26-237383": {
+        "x": 31,
+        "y": 71
+      },
+      "s4-retired-paolo-maldini": {
+        "x": 50,
+        "y": 74
+      },
+      "s4-fc26-226851": {
+        "x": 69,
+        "y": 71
+      },
+      "s4-dlc-20260731-011": {
+        "x": 85,
+        "y": 72.5
+      },
+      "s4-dlc-20260731-018": {
+        "x": 50,
+        "y": 55
+      },
+      "s4-dlc2-20260803-026": {
+        "x": 40,
+        "y": 44
+      },
+      "s4-fc26-224232": {
+        "x": 60,
+        "y": 44
+      },
+      "s4-fc26-231478": {
+        "x": 40,
+        "y": 23
+      },
+      "s4-dlc3-20260808-010": {
+        "x": 60,
+        "y": 20
+      }
+    },
+    "position3": {
+      "s4-fc26-177683": {
+        "x": 50,
+        "y": 90
+      },
+      "s4-dlc2-20260803-069": {
+        "x": 8,
+        "y": 68.5
+      },
+      "s4-fc26-237383": {
+        "x": 31,
+        "y": 67
+      },
+      "s4-retired-paolo-maldini": {
+        "x": 50,
+        "y": 70
+      },
+      "s4-fc26-226851": {
+        "x": 69,
+        "y": 67
+      },
+      "s4-dlc-20260731-011": {
+        "x": 92,
+        "y": 68.5
+      },
+      "s4-dlc-20260731-018": {
+        "x": 50,
+        "y": 46
+      },
+      "s4-dlc2-20260803-026": {
+        "x": 40,
+        "y": 35
+      },
+      "s4-fc26-224232": {
+        "x": 60,
+        "y": 35
+      },
+      "s4-fc26-231478": {
+        "x": 40,
+        "y": 17
+      },
+      "s4-dlc3-20260808-010": {
+        "x": 60,
+        "y": 14
+      }
+    }
+  },
+  "tactic": "defensive",
+  "style": "counterAttack",
+  "attackFocus": "balanced",
+  "defenseFocus": "balanced",
+  "fitnessThreshold": 65,
+  "captainId": "s4-dlc-20260731-018",
+  "captainStyle": "calm",
+  "tacticalPlans": {
+    "opening": {
+      "tactic": "defensive",
+      "possessionStyle": "balanced",
+      "defensiveBlock": "lowBlock",
+      "transitionStyle": "counterAttack",
+      "duelIntensity": "balanced",
+      "lossTransition": "regroup",
+      "restDefense": "balanced",
+      "clockManagement": "quick",
+      "tacticalModelVersion": "principles-1",
+      "dimensionOverrides": {},
+      "inPossession": "balanced",
+      "outOfPossession": "balanced",
+      "positionPreset": "position1",
+      "triggerGoalDifference": 1,
+      "planAfter": "0",
+      "buildUpOutlet": "balanced",
+      "pressureEscape": "direct",
+      "pressTrigger": "balanced",
+      "pressAssignment": "screen",
+      "setPieceCommitment": "balanced",
+      "playerDuties": {
+        "s4-dlc2-20260803-069": "overlappingFullback",
+        "s4-fc26-237383": "stopper",
+        "s4-retired-paolo-maldini": "coverDefender",
+        "s4-fc26-226851": "stopper",
+        "s4-dlc-20260731-011": "holdingFullback",
+        "s4-dlc-20260731-018": "anchor",
+        "s4-dlc2-20260803-026": "advancedPlaymaker",
+        "s4-fc26-224232": "advancedPlaymaker",
+        "s4-fc26-231478": "deepLyingForward",
+        "s4-dlc3-20260808-010": "advancedForward"
+      },
+      "outOfPossessionDetails": {}
+    },
+    "leading": {
+      "tactic": "defensive",
+      "possessionStyle": "balanced",
+      "defensiveBlock": "lowBlock",
+      "transitionStyle": "retain",
+      "duelIntensity": "cautious",
+      "lossTransition": "regroup",
+      "restDefense": "conservative",
+      "clockManagement": "slow",
+      "tacticalModelVersion": "principles-1",
+      "dimensionOverrides": {},
+      "inPossession": "balanced",
+      "outOfPossession": "balanced",
+      "positionPreset": "position2",
+      "triggerGoalDifference": 1,
+      "planAfter": "60",
+      "buildUpOutlet": "balanced",
+      "pressureEscape": "direct",
+      "pressTrigger": "balanced",
+      "pressAssignment": "closeDown",
+      "setPieceCommitment": "protect",
+      "playerDuties": {
+        "s4-dlc2-20260803-069": "holdingFullback",
+        "s4-fc26-237383": "stopper",
+        "s4-retired-paolo-maldini": "coverDefender",
+        "s4-fc26-226851": "stopper",
+        "s4-dlc-20260731-011": "holdingFullback",
+        "s4-dlc-20260731-018": "anchor",
+        "s4-dlc2-20260803-026": "advancedPlaymaker",
+        "s4-fc26-224232": "advancedPlaymaker",
+        "s4-fc26-231478": "deepLyingForward",
+        "s4-dlc3-20260808-010": "advancedForward"
+      },
+      "outOfPossessionDetails": {}
+    },
+    "trailing": {
+      "tactic": "positive",
+      "possessionStyle": "vertical",
+      "defensiveBlock": "midBlock",
+      "transitionStyle": "balanced",
+      "duelIntensity": "balanced",
+      "lossTransition": "balanced",
+      "restDefense": "balanced",
+      "clockManagement": "quick",
+      "tacticalModelVersion": "principles-1",
+      "dimensionOverrides": {},
+      "inPossession": "balanced",
+      "outOfPossession": "balanced",
+      "positionPreset": "position3",
+      "triggerGoalDifference": 1,
+      "planAfter": "0",
+      "buildUpOutlet": "balanced",
+      "pressureEscape": "direct",
+      "pressTrigger": "balanced",
+      "pressAssignment": "closeDown",
+      "setPieceCommitment": "attack",
+      "playerDuties": {
+        "s4-dlc2-20260803-069": "overlappingFullback",
+        "s4-fc26-237383": "stopper",
+        "s4-retired-paolo-maldini": "coverDefender",
+        "s4-fc26-226851": "stopper",
+        "s4-dlc-20260731-011": "overlappingFullback",
+        "s4-dlc-20260731-018": "anchor",
+        "s4-dlc2-20260803-026": "advancedPlaymaker",
+        "s4-fc26-224232": "shadowStriker",
+        "s4-fc26-231478": "deepLyingForward",
+        "s4-dlc3-20260808-010": "advancedForward"
+      },
+      "outOfPossessionDetails": {}
+    }
+  },
+  "playerState": {
+    "s4-fc26-177683": {
+      "fitness": 98.3,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-dlc-20260731-017": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-224987": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-237383": {
+      "fitness": 93.6,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-retired-paolo-maldini": {
+      "fitness": 78.8,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-dlc-20260731-045": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-226268": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-dlc-20260731-018": {
+      "fitness": 90.4,
+      "suspension": 1,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-retired-paul-scholes": {
+      "fitness": 74.4,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-224232": {
+      "fitness": 82.7,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-dlc-20260731-011": {
+      "fitness": 87,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-231478": {
+      "fitness": 95.4,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-dlc3-20260808-010": {
+      "fitness": 76.3,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-dlc2-20260803-069": {
+      "fitness": 86,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-226851": {
+      "fitness": 81.4,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-239818": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 1,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-198176": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-retired-cafu": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-208128": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-dlc2-20260803-026": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-fc26-192883": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-dlc2-20260803-063": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    },
+    "s4-retired-gabriel-batistuta": {
+      "fitness": 100,
+      "suspension": 0,
+      "cupSuspension": 0,
+      "seasonFinalSuspension": 0,
+      "injuryRounds": 0
+    }
+  },
+  "chemistry": {},
+  "championBadges": [],
+  "seasonFinalChampionStars": [],
+  "table": {
+    "played": 2,
+    "won": 0,
+    "drawn": 2,
+    "lost": 0,
+    "goalsFor": 5,
+    "goalsAgainst": 5,
+    "points": 2
+  },
+  "form": [
+    "D",
+    "D"
+  ],
+  "fitnessUpdatedAt": 1796179759508,
+  "aiClub": {
+    "version": 1,
+    "clubId": "inter",
+    "label": "翼卫推进 · 双前锋接应",
+    "additions": []
+  },
+  "lineupSchemes": [
+    {
+      "id": "ai-1",
+      "name": "方案1 · 3-5-2",
+      "formation": "3-5-2",
+      "style": "wing",
+      "preferredStarterIds": [
+        "s4-fc26-177683",
+        "s4-fc26-237383",
+        "s4-fc26-226851",
+        "s4-retired-paolo-maldini",
+        "s4-dlc2-20260803-069",
+        "s4-dlc-20260731-018",
+        "s4-retired-paul-scholes",
+        "s4-fc26-224232",
+        "s4-dlc-20260731-011",
+        "s4-fc26-231478",
+        "s4-dlc3-20260808-010"
+      ],
+      "positions": {
+        "s4-fc26-177683": {
+          "x": 50,
+          "y": 90
+        },
+        "s4-fc26-237383": {
+          "x": 34,
+          "y": 68
+        },
+        "s4-fc26-226851": {
+          "x": 50,
+          "y": 68
+        },
+        "s4-retired-paolo-maldini": {
+          "x": 66,
+          "y": 68
+        },
+        "s4-dlc2-20260803-069": {
+          "x": 16,
+          "y": 44
+        },
+        "s4-dlc-20260731-018": {
+          "x": 42,
+          "y": 49
+        },
+        "s4-retired-paul-scholes": {
+          "x": 50,
+          "y": 38
+        },
+        "s4-fc26-224232": {
+          "x": 58,
+          "y": 42
+        },
+        "s4-dlc-20260731-011": {
+          "x": 84,
+          "y": 44
+        },
+        "s4-fc26-231478": {
+          "x": 40,
+          "y": 18
+        },
+        "s4-dlc3-20260808-010": {
+          "x": 60,
+          "y": 18
+        }
+      }
+    },
+    {
+      "id": "ai-2",
+      "name": "方案2 · 5-3-2",
+      "formation": "5-3-2",
+      "style": "counter",
+      "preferredStarterIds": [
+        "s4-fc26-177683",
+        "s4-dlc2-20260803-069",
+        "s4-fc26-237383",
+        "s4-retired-paolo-maldini",
+        "s4-fc26-226851",
+        "s4-dlc-20260731-011",
+        "s4-dlc-20260731-018",
+        "s4-retired-paul-scholes",
+        "s4-fc26-224232",
+        "s4-fc26-231478",
+        "s4-dlc3-20260808-010"
+      ],
+      "positions": {
+        "s4-fc26-177683": {
+          "x": 50,
+          "y": 90
+        },
+        "s4-dlc2-20260803-069": {
+          "x": 12,
+          "y": 69
+        },
+        "s4-fc26-237383": {
+          "x": 31,
+          "y": 69
+        },
+        "s4-retired-paolo-maldini": {
+          "x": 50,
+          "y": 69
+        },
+        "s4-fc26-226851": {
+          "x": 69,
+          "y": 69
+        },
+        "s4-dlc-20260731-011": {
+          "x": 88,
+          "y": 69
+        },
+        "s4-dlc-20260731-018": {
+          "x": 50,
+          "y": 50
+        },
+        "s4-retired-paul-scholes": {
+          "x": 40,
+          "y": 39
+        },
+        "s4-fc26-224232": {
+          "x": 60,
+          "y": 39
+        },
+        "s4-fc26-231478": {
+          "x": 40,
+          "y": 18
+        },
+        "s4-dlc3-20260808-010": {
+          "x": 60,
+          "y": 18
+        }
+      }
+    }
+  ],
+  "activeLineupSchemeId": "ai-2",
+  "formationLinePresets": {
+    "position1": {
+      "attack": 18,
+      "midfield": 43,
+      "defense": 69,
+      "goalkeeper": 90
+    },
+    "position2": {
+      "attack": 20,
+      "midfield": 48,
+      "defense": 72,
+      "goalkeeper": 90
+    },
+    "position3": {
+      "attack": 14,
+      "midfield": 39,
+      "defense": 68,
+      "goalkeeper": 90
+    }
+  },
+  "aiDecision": {
+    "formation": "5-3-2",
+    "schemeIndex": 1,
+    "reasons": [
+      "翼卫推进 · 双前锋接应；采用5-3-2",
+      "按本队常规打法开局",
+      "斯科尔斯轮休：体能64／位置适配"
+    ]
+  },
+  "aiDevelopment": {
+    "privateIds": [
+      "s4-fc26-177683",
+      "s4-fc26-224987",
+      "s4-fc26-237383",
+      "s4-fc26-203574",
+      "s4-fc26-198176",
+      "s4-dlc2-20260803-069",
+      "s4-fc26-208128",
+      "s4-fc26-192883",
+      "s4-dlc2-20260803-026",
+      "s4-fc26-228093",
+      "s4-fc26-231478",
+      "s4-fc26-226268",
+      "s4-fc26-226851",
+      "s4-dlc-20260731-045",
+      "s4-dlc-20260731-011",
+      "s4-dlc-20260731-018",
+      "s4-fc26-224232",
+      "s4-fc26-239807",
+      "s4-dlc-20260731-008",
+      "s4-fc26-239818"
+    ],
+    "cards": {
+      "s4-dlc-20260731-017": [
+        {
+          "id": "ai:ydl-team-5:1",
+          "playerId": "s4-dlc-20260731-017",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-fc26-177683": [
+        {
+          "id": "ai:ydl-team-5:355",
+          "playerId": "s4-fc26-177683",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "sweeper-keeper"
+          ],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "B",
+            "growth": "S",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:443",
+          "playerId": "s4-fc26-177683",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "B",
+            "growth": "S",
+            "loyalty": "C"
+          }
+        }
+      ],
+      "s4-fc26-224987": [
+        {
+          "id": "ai:ydl-team-5:404",
+          "playerId": "s4-fc26-224987",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "custom-dc038995-c237-4fa4-b29a-b0e5abf0921a"
+          ],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "S",
+            "growth": "B",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:253",
+          "playerId": "s4-fc26-224987",
+          "upgradeLevel": 2,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:446",
+          "playerId": "s4-fc26-224987",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "B"
+          }
+        }
+      ],
+      "s4-fc26-237383": [
+        {
+          "id": "ai:ydl-team-5:4",
+          "playerId": "s4-fc26-237383",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "set-piece-toolbox"
+          ],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "S",
+            "growth": "B",
+            "loyalty": "S"
+          },
+          "growthBonus": 3
+        },
+        {
+          "id": "ai:ydl-team-5:484",
+          "playerId": "s4-fc26-237383",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "S",
+            "growth": "B",
+            "loyalty": "C"
+          }
+        }
+      ],
+      "s4-fc26-203574": [
+        {
+          "id": "ai:ydl-team-5:42",
+          "playerId": "s4-fc26-203574",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "utility-player"
+          ],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "S",
+            "growth": "A",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:278",
+          "playerId": "s4-fc26-203574",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "B",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:425",
+          "playerId": "s4-fc26-203574",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "S",
+            "growth": "C",
+            "loyalty": "A"
+          }
+        }
+      ],
+      "s4-fc26-198176": [
+        {
+          "id": "ai:ydl-team-5:174",
+          "playerId": "s4-fc26-198176",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "shadow-marker"
+          ],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "S",
+            "growth": "B",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:407",
+          "playerId": "s4-fc26-198176",
+          "upgradeLevel": 2,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:389",
+          "playerId": "s4-fc26-198176",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "B"
+          }
+        }
+      ],
+      "s4-dlc2-20260803-069": [
+        {
+          "id": "ai:ydl-team-5:95",
+          "playerId": "s4-dlc2-20260803-069",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "shadow-marker"
+          ],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "S"
+          },
+          "growthBonus": 3
+        },
+        {
+          "id": "ai:ydl-team-5:291",
+          "playerId": "s4-dlc2-20260803-069",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:281",
+          "playerId": "s4-dlc2-20260803-069",
+          "upgradeLevel": 2,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "S",
+            "growth": "C",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:423",
+          "playerId": "s4-dlc2-20260803-069",
+          "upgradeLevel": 1,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "C",
+            "growth": "A",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:476",
+          "playerId": "s4-dlc2-20260803-069",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "B",
+            "growth": "A",
+            "loyalty": "C"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:481",
+          "playerId": "s4-dlc2-20260803-069",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:487",
+          "playerId": "s4-dlc2-20260803-069",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "C"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:488",
+          "playerId": "s4-dlc2-20260803-069",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "B",
+            "growth": "C",
+            "loyalty": "C"
+          }
+        }
+      ],
+      "s4-fc26-208128": [
+        {
+          "id": "ai:ydl-team-5:265",
+          "playerId": "s4-fc26-208128",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "S",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:420",
+          "playerId": "s4-fc26-208128",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "S",
+            "growth": "C",
+            "loyalty": "A"
+          }
+        }
+      ],
+      "s4-fc26-192883": [
+        {
+          "id": "ai:ydl-team-5:350",
+          "playerId": "s4-fc26-192883",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "shadow-marker"
+          ],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:394",
+          "playerId": "s4-fc26-192883",
+          "upgradeLevel": 1,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "A",
+            "growth": "C",
+            "loyalty": "A"
+          }
+        }
+      ],
+      "s4-dlc2-20260803-026": [
+        {
+          "id": "ai:ydl-team-5:377",
+          "playerId": "s4-dlc2-20260803-026",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "S",
+            "growth": "S",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:438",
+          "playerId": "s4-dlc2-20260803-026",
+          "upgradeLevel": 1,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:413",
+          "playerId": "s4-dlc2-20260803-026",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:486",
+          "playerId": "s4-dlc2-20260803-026",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "B",
+            "growth": "C",
+            "loyalty": "A"
+          }
+        }
+      ],
+      "s4-retired-javier-zanetti": [
+        {
+          "id": "ai:ydl-team-5:11",
+          "playerId": "s4-retired-javier-zanetti",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-fc26-228093": [
+        {
+          "id": "ai:ydl-team-5:358",
+          "playerId": "s4-fc26-228093",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "stoppage-time-expert"
+          ],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "B",
+            "growth": "B",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:207",
+          "playerId": "s4-fc26-228093",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "C",
+            "stamina": "S",
+            "growth": "B",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:485",
+          "playerId": "s4-fc26-228093",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "C",
+            "stamina": "S",
+            "growth": "A",
+            "loyalty": "B"
+          }
+        }
+      ],
+      "s4-fc26-231478": [
+        {
+          "id": "ai:ydl-team-5:57",
+          "playerId": "s4-fc26-231478",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "stoppage-time-expert"
+          ],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "A"
+          },
+          "growthBonus": 3
+        },
+        {
+          "id": "ai:ydl-team-5:419",
+          "playerId": "s4-fc26-231478",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "B",
+            "growth": "A",
+            "loyalty": "S"
+          }
+        }
+      ],
+      "s4-fc26-226268": [
+        {
+          "id": "ai:ydl-team-5:155",
+          "playerId": "s4-fc26-226268",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "lone-finisher"
+          ],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:267",
+          "playerId": "s4-fc26-226268",
+          "upgradeLevel": 1,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "B",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:450",
+          "playerId": "s4-fc26-226268",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "C",
+            "stamina": "B",
+            "growth": "B",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:480",
+          "playerId": "s4-fc26-226268",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "C",
+            "stamina": "A",
+            "growth": "C",
+            "loyalty": "C"
+          }
+        }
+      ],
+      "s4-dlc-20260731-022": [
+        {
+          "id": "ai:ydl-team-5:15",
+          "playerId": "s4-dlc-20260731-022",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-fc26-226851": [
+        {
+          "id": "ai:ydl-team-5:149",
+          "playerId": "s4-fc26-226851",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "B"
+          },
+          "growthBonus": 3
+        },
+        {
+          "id": "ai:ydl-team-5:479",
+          "playerId": "s4-fc26-226851",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "C",
+            "growth": "B",
+            "loyalty": "B"
+          }
+        }
+      ],
+      "s4-dlc-20260731-045": [
+        {
+          "id": "ai:ydl-team-5:177",
+          "playerId": "s4-dlc-20260731-045",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "lone-finisher"
+          ],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "S",
+            "growth": "S",
+            "loyalty": "B"
+          },
+          "growthBonus": 1
+        },
+        {
+          "id": "ai:ydl-team-5:371",
+          "playerId": "s4-dlc-20260731-045",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:366",
+          "playerId": "s4-dlc-20260731-045",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "B",
+            "growth": "B",
+            "loyalty": "B"
+          }
+        }
+      ],
+      "s4-dlc-20260731-011": [
+        {
+          "id": "ai:ydl-team-5:150",
+          "playerId": "s4-dlc-20260731-011",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "custom-dc038995-c237-4fa4-b29a-b0e5abf0921a"
+          ],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "A"
+          },
+          "growthBonus": 3
+        },
+        {
+          "id": "ai:ydl-team-5:379",
+          "playerId": "s4-dlc-20260731-011",
+          "upgradeLevel": 2,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "B",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        }
+      ],
+      "s4-dlc-20260731-018": [
+        {
+          "id": "ai:ydl-team-5:19",
+          "playerId": "s4-dlc-20260731-018",
+          "upgradeLevel": 4,
+          "traitIds": [
+            "overtime-grinder"
+          ],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "S"
+          },
+          "growthBonus": 5
+        },
+        {
+          "id": "ai:ydl-team-5:316",
+          "playerId": "s4-dlc-20260731-018",
+          "upgradeLevel": 2,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "B",
+            "growth": "A",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:433",
+          "playerId": "s4-dlc-20260731-018",
+          "upgradeLevel": 1,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "B",
+            "growth": "B",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:368",
+          "playerId": "s4-dlc-20260731-018",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "B",
+            "growth": "B",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:477",
+          "playerId": "s4-dlc-20260731-018",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "C",
+            "growth": "S",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:483",
+          "playerId": "s4-dlc-20260731-018",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "A",
+            "growth": "B",
+            "loyalty": "S"
+          }
+        }
+      ],
+      "s4-fc26-224232": [
+        {
+          "id": "ai:ydl-team-5:336",
+          "playerId": "s4-fc26-224232",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "S",
+            "growth": "B",
+            "loyalty": "A"
+          },
+          "growthBonus": 2
+        },
+        {
+          "id": "ai:ydl-team-5:430",
+          "playerId": "s4-fc26-224232",
+          "upgradeLevel": 2,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:460",
+          "playerId": "s4-fc26-224232",
+          "upgradeLevel": 1,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "B",
+            "growth": "S",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:339",
+          "playerId": "s4-fc26-224232",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "S",
+            "growth": "C",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:474",
+          "playerId": "s4-fc26-224232",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "C"
+          }
+        }
+      ],
+      "s4-fc26-239807": [
+        {
+          "id": "ai:ydl-team-5:286",
+          "playerId": "s4-fc26-239807",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "A",
+            "stamina": "S",
+            "growth": "S",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:280",
+          "playerId": "s4-fc26-239807",
+          "upgradeLevel": 2,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "S"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:440",
+          "playerId": "s4-fc26-239807",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "A",
+            "growth": "B",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:473",
+          "playerId": "s4-fc26-239807",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "S",
+            "growth": "S",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:475",
+          "playerId": "s4-fc26-239807",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "S",
+            "growth": "A",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:478",
+          "playerId": "s4-fc26-239807",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "B",
+            "growth": "S",
+            "loyalty": "A"
+          }
+        }
+      ],
+      "s4-dlc2-20260803-063": [
+        {
+          "id": "ai:ydl-team-5:22",
+          "playerId": "s4-dlc2-20260803-063",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-dlc-20260731-008": [
+        {
+          "id": "ai:ydl-team-5:109",
+          "playerId": "s4-dlc-20260731-008",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "B",
+            "growth": "A",
+            "loyalty": "A"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:388",
+          "playerId": "s4-dlc-20260731-008",
+          "upgradeLevel": 2,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "A",
+            "growth": "A",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:463",
+          "playerId": "s4-dlc-20260731-008",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "S",
+            "stamina": "B",
+            "growth": "B",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:482",
+          "playerId": "s4-dlc-20260731-008",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "B",
+            "stamina": "A",
+            "growth": "B",
+            "loyalty": "B"
+          }
+        }
+      ],
+      "s4-retired-gabriel-batistuta": [
+        {
+          "id": "ai:ydl-team-5:208",
+          "playerId": "s4-retired-gabriel-batistuta",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-retired-paolo-maldini": [
+        {
+          "id": "ai:ydl-team-5:214",
+          "playerId": "s4-retired-paolo-maldini",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-retired-samuel-eto-o": [
+        {
+          "id": "ai:ydl-team-5:220",
+          "playerId": "s4-retired-samuel-eto-o",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-dlc3-20260808-010": [
+        {
+          "id": "ai:ydl-team-5:221",
+          "playerId": "s4-dlc3-20260808-010",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-fc26-239818": [
+        {
+          "id": "ai:ydl-team-5:264",
+          "playerId": "s4-fc26-239818",
+          "upgradeLevel": 3,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "C",
+            "stamina": "A",
+            "growth": "S",
+            "loyalty": "B"
+          }
+        },
+        {
+          "id": "ai:ydl-team-5:452",
+          "playerId": "s4-fc26-239818",
+          "upgradeLevel": 1,
+          "traitIds": [],
+          "specialAttributes": {
+            "injury": "C",
+            "stamina": "A",
+            "growth": "B",
+            "loyalty": "S"
+          }
+        }
+      ],
+      "s4-retired-paul-scholes": [
+        {
+          "id": "ai:ydl-team-5:268",
+          "playerId": "s4-retired-paul-scholes",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ],
+      "s4-retired-cafu": [
+        {
+          "id": "ai:ydl-team-5:374",
+          "playerId": "s4-retired-cafu",
+          "upgradeLevel": 0,
+          "traitIds": [],
+          "specialAttributes": null
+        }
+      ]
+    },
+    "equipped": {
+      "s4-dlc-20260731-017": "ai:ydl-team-5:1",
+      "s4-fc26-177683": "ai:ydl-team-5:355",
+      "s4-fc26-224987": "ai:ydl-team-5:404",
+      "s4-fc26-237383": "ai:ydl-team-5:4",
+      "s4-fc26-203574": "ai:ydl-team-5:42",
+      "s4-fc26-198176": "ai:ydl-team-5:174",
+      "s4-dlc2-20260803-069": "ai:ydl-team-5:95",
+      "s4-fc26-208128": "ai:ydl-team-5:265",
+      "s4-fc26-192883": "ai:ydl-team-5:350",
+      "s4-dlc2-20260803-026": "ai:ydl-team-5:377",
+      "s4-retired-javier-zanetti": "ai:ydl-team-5:11",
+      "s4-fc26-228093": "ai:ydl-team-5:358",
+      "s4-fc26-231478": "ai:ydl-team-5:57",
+      "s4-fc26-226268": "ai:ydl-team-5:155",
+      "s4-dlc-20260731-022": "ai:ydl-team-5:15",
+      "s4-fc26-226851": "ai:ydl-team-5:149",
+      "s4-dlc-20260731-045": "ai:ydl-team-5:177",
+      "s4-dlc-20260731-011": "ai:ydl-team-5:150",
+      "s4-dlc-20260731-018": "ai:ydl-team-5:19",
+      "s4-fc26-224232": "ai:ydl-team-5:336",
+      "s4-fc26-239807": "ai:ydl-team-5:286",
+      "s4-dlc2-20260803-063": "ai:ydl-team-5:22",
+      "s4-dlc-20260731-008": "ai:ydl-team-5:109",
+      "s4-retired-gabriel-batistuta": "ai:ydl-team-5:208",
+      "s4-retired-paolo-maldini": "ai:ydl-team-5:214",
+      "s4-retired-samuel-eto-o": "ai:ydl-team-5:220",
+      "s4-dlc3-20260808-010": "ai:ydl-team-5:221",
+      "s4-fc26-239818": "ai:ydl-team-5:264",
+      "s4-retired-paul-scholes": "ai:ydl-team-5:268",
+      "s4-retired-cafu": "ai:ydl-team-5:374"
+    },
+    "grants": {
+      "S1-2026-11-27:league:S1-2026-11-27-R1-ydl-team-4-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:24",
+          "ai:ydl-team-5:25",
+          "ai:ydl-team-5:26",
+          "ai:ydl-team-5:27",
+          "ai:ydl-team-5:28",
+          "ai:ydl-team-5:29",
+          "ai:ydl-team-5:30",
+          "ai:ydl-team-5:31"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R2-ydl-team-5-ydl-team-2": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:32",
+          "ai:ydl-team-5:33",
+          "ai:ydl-team-5:34",
+          "ai:ydl-team-5:35",
+          "ai:ydl-team-5:36",
+          "ai:ydl-team-5:37",
+          "ai:ydl-team-5:38",
+          "ai:ydl-team-5:39"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R3-ydl-team-7-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:40",
+          "ai:ydl-team-5:41",
+          "ai:ydl-team-5:42",
+          "ai:ydl-team-5:43",
+          "ai:ydl-team-5:44",
+          "ai:ydl-team-5:45",
+          "ai:ydl-team-5:46",
+          "ai:ydl-team-5:47"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R4-ydl-team-5-ydl-team-1": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:48",
+          "ai:ydl-team-5:49",
+          "ai:ydl-team-5:50",
+          "ai:ydl-team-5:51",
+          "ai:ydl-team-5:52",
+          "ai:ydl-team-5:53",
+          "ai:ydl-team-5:54",
+          "ai:ydl-team-5:55"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R5-ydl-team-5-ydl-team-3": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:56",
+          "ai:ydl-team-5:57",
+          "ai:ydl-team-5:58",
+          "ai:ydl-team-5:59",
+          "ai:ydl-team-5:60",
+          "ai:ydl-team-5:61",
+          "ai:ydl-team-5:62",
+          "ai:ydl-team-5:63"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R6-ydl-team-8-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:64",
+          "ai:ydl-team-5:65",
+          "ai:ydl-team-5:66",
+          "ai:ydl-team-5:67",
+          "ai:ydl-team-5:68",
+          "ai:ydl-team-5:69",
+          "ai:ydl-team-5:70",
+          "ai:ydl-team-5:71"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R7-ydl-team-5-ydl-team-6": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:72",
+          "ai:ydl-team-5:73",
+          "ai:ydl-team-5:74",
+          "ai:ydl-team-5:75",
+          "ai:ydl-team-5:76",
+          "ai:ydl-team-5:77",
+          "ai:ydl-team-5:78",
+          "ai:ydl-team-5:79"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R8-ydl-team-5-ydl-team-4": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:80",
+          "ai:ydl-team-5:81",
+          "ai:ydl-team-5:82",
+          "ai:ydl-team-5:83",
+          "ai:ydl-team-5:84",
+          "ai:ydl-team-5:85",
+          "ai:ydl-team-5:86",
+          "ai:ydl-team-5:87"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R9-ydl-team-2-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:88",
+          "ai:ydl-team-5:89",
+          "ai:ydl-team-5:90",
+          "ai:ydl-team-5:91",
+          "ai:ydl-team-5:92",
+          "ai:ydl-team-5:93",
+          "ai:ydl-team-5:94",
+          "ai:ydl-team-5:95"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R10-ydl-team-5-ydl-team-7": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:96",
+          "ai:ydl-team-5:97",
+          "ai:ydl-team-5:98",
+          "ai:ydl-team-5:99",
+          "ai:ydl-team-5:100",
+          "ai:ydl-team-5:101",
+          "ai:ydl-team-5:102",
+          "ai:ydl-team-5:103"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R11-ydl-team-1-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:104",
+          "ai:ydl-team-5:105",
+          "ai:ydl-team-5:106",
+          "ai:ydl-team-5:107",
+          "ai:ydl-team-5:108",
+          "ai:ydl-team-5:109",
+          "ai:ydl-team-5:110",
+          "ai:ydl-team-5:111"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R12-ydl-team-3-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:112",
+          "ai:ydl-team-5:113",
+          "ai:ydl-team-5:114",
+          "ai:ydl-team-5:115",
+          "ai:ydl-team-5:116",
+          "ai:ydl-team-5:117",
+          "ai:ydl-team-5:118",
+          "ai:ydl-team-5:119"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R13-ydl-team-5-ydl-team-8": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:120",
+          "ai:ydl-team-5:121",
+          "ai:ydl-team-5:122",
+          "ai:ydl-team-5:123",
+          "ai:ydl-team-5:124",
+          "ai:ydl-team-5:125",
+          "ai:ydl-team-5:126",
+          "ai:ydl-team-5:127"
+        ]
+      },
+      "S1-2026-11-27:league:S1-2026-11-27-R14-ydl-team-6-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:128",
+          "ai:ydl-team-5:129",
+          "ai:ydl-team-5:130",
+          "ai:ydl-team-5:131",
+          "ai:ydl-team-5:132",
+          "ai:ydl-team-5:133",
+          "ai:ydl-team-5:134",
+          "ai:ydl-team-5:135"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R1-ydl-team-6-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:136",
+          "ai:ydl-team-5:137",
+          "ai:ydl-team-5:138",
+          "ai:ydl-team-5:139",
+          "ai:ydl-team-5:140",
+          "ai:ydl-team-5:141",
+          "ai:ydl-team-5:142",
+          "ai:ydl-team-5:143"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R2-ydl-team-5-ydl-team-4": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:144",
+          "ai:ydl-team-5:145",
+          "ai:ydl-team-5:146",
+          "ai:ydl-team-5:147",
+          "ai:ydl-team-5:148",
+          "ai:ydl-team-5:149",
+          "ai:ydl-team-5:150",
+          "ai:ydl-team-5:151"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R3-ydl-team-5-ydl-team-1": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:152",
+          "ai:ydl-team-5:153",
+          "ai:ydl-team-5:154",
+          "ai:ydl-team-5:155",
+          "ai:ydl-team-5:156",
+          "ai:ydl-team-5:157",
+          "ai:ydl-team-5:158",
+          "ai:ydl-team-5:159"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R4-ydl-team-2-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:160",
+          "ai:ydl-team-5:161",
+          "ai:ydl-team-5:162",
+          "ai:ydl-team-5:163",
+          "ai:ydl-team-5:164",
+          "ai:ydl-team-5:165",
+          "ai:ydl-team-5:166",
+          "ai:ydl-team-5:167"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R5-ydl-team-5-ydl-team-7": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:168",
+          "ai:ydl-team-5:169",
+          "ai:ydl-team-5:170",
+          "ai:ydl-team-5:171",
+          "ai:ydl-team-5:172",
+          "ai:ydl-team-5:173",
+          "ai:ydl-team-5:174",
+          "ai:ydl-team-5:175"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R6-ydl-team-5-ydl-team-15": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:176",
+          "ai:ydl-team-5:177",
+          "ai:ydl-team-5:178",
+          "ai:ydl-team-5:179",
+          "ai:ydl-team-5:180",
+          "ai:ydl-team-5:181",
+          "ai:ydl-team-5:182",
+          "ai:ydl-team-5:183"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R7-ydl-team-12-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:184",
+          "ai:ydl-team-5:185",
+          "ai:ydl-team-5:186",
+          "ai:ydl-team-5:187",
+          "ai:ydl-team-5:188",
+          "ai:ydl-team-5:189",
+          "ai:ydl-team-5:190",
+          "ai:ydl-team-5:191"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R8-ydl-team-5-ydl-team-6": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:192",
+          "ai:ydl-team-5:193",
+          "ai:ydl-team-5:194",
+          "ai:ydl-team-5:195",
+          "ai:ydl-team-5:196",
+          "ai:ydl-team-5:197",
+          "ai:ydl-team-5:198",
+          "ai:ydl-team-5:199"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R9-ydl-team-4-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:200",
+          "ai:ydl-team-5:201",
+          "ai:ydl-team-5:202",
+          "ai:ydl-team-5:203",
+          "ai:ydl-team-5:204",
+          "ai:ydl-team-5:205",
+          "ai:ydl-team-5:206",
+          "ai:ydl-team-5:207"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R10-ydl-team-1-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:208",
+          "ai:ydl-team-5:209",
+          "ai:ydl-team-5:210",
+          "ai:ydl-team-5:211",
+          "ai:ydl-team-5:212",
+          "ai:ydl-team-5:213",
+          "ai:ydl-team-5:214",
+          "ai:ydl-team-5:215"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R11-ydl-team-5-ydl-team-2": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:216",
+          "ai:ydl-team-5:217",
+          "ai:ydl-team-5:218",
+          "ai:ydl-team-5:219",
+          "ai:ydl-team-5:220",
+          "ai:ydl-team-5:221",
+          "ai:ydl-team-5:222",
+          "ai:ydl-team-5:223"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R12-ydl-team-7-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:224",
+          "ai:ydl-team-5:225",
+          "ai:ydl-team-5:226",
+          "ai:ydl-team-5:227",
+          "ai:ydl-team-5:228",
+          "ai:ydl-team-5:229",
+          "ai:ydl-team-5:230",
+          "ai:ydl-team-5:231"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R13-ydl-team-15-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:232",
+          "ai:ydl-team-5:233",
+          "ai:ydl-team-5:234",
+          "ai:ydl-team-5:235",
+          "ai:ydl-team-5:236",
+          "ai:ydl-team-5:237",
+          "ai:ydl-team-5:238",
+          "ai:ydl-team-5:239"
+        ]
+      },
+      "S1-2026-11-29-mx181hs0:league:S1-2026-11-29-mx181hs0-R14-ydl-team-5-ydl-team-12": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:240",
+          "ai:ydl-team-5:241",
+          "ai:ydl-team-5:242",
+          "ai:ydl-team-5:243",
+          "ai:ydl-team-5:244",
+          "ai:ydl-team-5:245",
+          "ai:ydl-team-5:246",
+          "ai:ydl-team-5:247"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R1-ydl-team-1-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:248",
+          "ai:ydl-team-5:249",
+          "ai:ydl-team-5:250",
+          "ai:ydl-team-5:251",
+          "ai:ydl-team-5:252",
+          "ai:ydl-team-5:253",
+          "ai:ydl-team-5:254",
+          "ai:ydl-team-5:255"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R2-ydl-team-5-ydl-team-11": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:256",
+          "ai:ydl-team-5:257",
+          "ai:ydl-team-5:258",
+          "ai:ydl-team-5:259",
+          "ai:ydl-team-5:260",
+          "ai:ydl-team-5:261",
+          "ai:ydl-team-5:262",
+          "ai:ydl-team-5:263"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:cup-roundOf16-leg2:advance": {
+        "pack": "public-random",
+        "cardIds": [
+          "ai:ydl-team-5:264"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R3-ydl-team-14-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:265",
+          "ai:ydl-team-5:266",
+          "ai:ydl-team-5:267",
+          "ai:ydl-team-5:268",
+          "ai:ydl-team-5:269",
+          "ai:ydl-team-5:270",
+          "ai:ydl-team-5:271",
+          "ai:ydl-team-5:272"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R4-ydl-team-5-ydl-team-2": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:273",
+          "ai:ydl-team-5:274",
+          "ai:ydl-team-5:275",
+          "ai:ydl-team-5:276",
+          "ai:ydl-team-5:277",
+          "ai:ydl-team-5:278",
+          "ai:ydl-team-5:279",
+          "ai:ydl-team-5:280"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R5-ydl-team-5-ydl-team-6": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:281",
+          "ai:ydl-team-5:282",
+          "ai:ydl-team-5:283",
+          "ai:ydl-team-5:284",
+          "ai:ydl-team-5:285",
+          "ai:ydl-team-5:286",
+          "ai:ydl-team-5:287",
+          "ai:ydl-team-5:288"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R6-ydl-team-7-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:289",
+          "ai:ydl-team-5:290",
+          "ai:ydl-team-5:291",
+          "ai:ydl-team-5:292",
+          "ai:ydl-team-5:293",
+          "ai:ydl-team-5:294",
+          "ai:ydl-team-5:295",
+          "ai:ydl-team-5:296"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R7-ydl-team-5-ydl-team-15": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:297",
+          "ai:ydl-team-5:298",
+          "ai:ydl-team-5:299",
+          "ai:ydl-team-5:300",
+          "ai:ydl-team-5:301",
+          "ai:ydl-team-5:302",
+          "ai:ydl-team-5:303",
+          "ai:ydl-team-5:304"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R8-ydl-team-5-ydl-team-1": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:305",
+          "ai:ydl-team-5:306",
+          "ai:ydl-team-5:307",
+          "ai:ydl-team-5:308",
+          "ai:ydl-team-5:309",
+          "ai:ydl-team-5:310",
+          "ai:ydl-team-5:311",
+          "ai:ydl-team-5:312"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R9-ydl-team-11-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:313",
+          "ai:ydl-team-5:314",
+          "ai:ydl-team-5:315",
+          "ai:ydl-team-5:316",
+          "ai:ydl-team-5:317",
+          "ai:ydl-team-5:318",
+          "ai:ydl-team-5:319",
+          "ai:ydl-team-5:320"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R10-ydl-team-5-ydl-team-14": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:321",
+          "ai:ydl-team-5:322",
+          "ai:ydl-team-5:323",
+          "ai:ydl-team-5:324",
+          "ai:ydl-team-5:325",
+          "ai:ydl-team-5:326",
+          "ai:ydl-team-5:327",
+          "ai:ydl-team-5:328"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R11-ydl-team-2-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:329",
+          "ai:ydl-team-5:330",
+          "ai:ydl-team-5:331",
+          "ai:ydl-team-5:332",
+          "ai:ydl-team-5:333",
+          "ai:ydl-team-5:334",
+          "ai:ydl-team-5:335",
+          "ai:ydl-team-5:336"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R12-ydl-team-6-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:337",
+          "ai:ydl-team-5:338",
+          "ai:ydl-team-5:339",
+          "ai:ydl-team-5:340",
+          "ai:ydl-team-5:341",
+          "ai:ydl-team-5:342",
+          "ai:ydl-team-5:343",
+          "ai:ydl-team-5:344"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R13-ydl-team-5-ydl-team-7": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:345",
+          "ai:ydl-team-5:346",
+          "ai:ydl-team-5:347",
+          "ai:ydl-team-5:348",
+          "ai:ydl-team-5:349",
+          "ai:ydl-team-5:350",
+          "ai:ydl-team-5:351",
+          "ai:ydl-team-5:352"
+        ]
+      },
+      "S1-2026-11-30-mx2merk0:league:S1-2026-11-30-mx2merk0-R14-ydl-team-15-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:353",
+          "ai:ydl-team-5:354",
+          "ai:ydl-team-5:355",
+          "ai:ydl-team-5:356",
+          "ai:ydl-team-5:357",
+          "ai:ydl-team-5:358",
+          "ai:ydl-team-5:359",
+          "ai:ydl-team-5:360"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R1-ydl-team-5-ydl-team-12": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:361",
+          "ai:ydl-team-5:362",
+          "ai:ydl-team-5:363",
+          "ai:ydl-team-5:364",
+          "ai:ydl-team-5:365",
+          "ai:ydl-team-5:366",
+          "ai:ydl-team-5:367",
+          "ai:ydl-team-5:368"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R2-ydl-team-6-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:369",
+          "ai:ydl-team-5:370",
+          "ai:ydl-team-5:371",
+          "ai:ydl-team-5:372",
+          "ai:ydl-team-5:373",
+          "ai:ydl-team-5:374",
+          "ai:ydl-team-5:375",
+          "ai:ydl-team-5:376"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R3-ydl-team-8-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:377",
+          "ai:ydl-team-5:378",
+          "ai:ydl-team-5:379",
+          "ai:ydl-team-5:380",
+          "ai:ydl-team-5:381",
+          "ai:ydl-team-5:382",
+          "ai:ydl-team-5:383",
+          "ai:ydl-team-5:384"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R4-ydl-team-5-ydl-team-15": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:385",
+          "ai:ydl-team-5:386",
+          "ai:ydl-team-5:387",
+          "ai:ydl-team-5:388",
+          "ai:ydl-team-5:389",
+          "ai:ydl-team-5:390",
+          "ai:ydl-team-5:391",
+          "ai:ydl-team-5:392"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R5-ydl-team-14-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:393",
+          "ai:ydl-team-5:394",
+          "ai:ydl-team-5:395",
+          "ai:ydl-team-5:396",
+          "ai:ydl-team-5:397",
+          "ai:ydl-team-5:398",
+          "ai:ydl-team-5:399",
+          "ai:ydl-team-5:400"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R6-ydl-team-5-ydl-team-11": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:401",
+          "ai:ydl-team-5:402",
+          "ai:ydl-team-5:403",
+          "ai:ydl-team-5:404",
+          "ai:ydl-team-5:405",
+          "ai:ydl-team-5:406",
+          "ai:ydl-team-5:407",
+          "ai:ydl-team-5:408"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R7-ydl-team-5-ydl-team-2": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:409",
+          "ai:ydl-team-5:410",
+          "ai:ydl-team-5:411",
+          "ai:ydl-team-5:412",
+          "ai:ydl-team-5:413",
+          "ai:ydl-team-5:414",
+          "ai:ydl-team-5:415",
+          "ai:ydl-team-5:416"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R8-ydl-team-12-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:417",
+          "ai:ydl-team-5:418",
+          "ai:ydl-team-5:419",
+          "ai:ydl-team-5:420",
+          "ai:ydl-team-5:421",
+          "ai:ydl-team-5:422",
+          "ai:ydl-team-5:423",
+          "ai:ydl-team-5:424"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R9-ydl-team-5-ydl-team-6": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:425",
+          "ai:ydl-team-5:426",
+          "ai:ydl-team-5:427",
+          "ai:ydl-team-5:428",
+          "ai:ydl-team-5:429",
+          "ai:ydl-team-5:430",
+          "ai:ydl-team-5:431",
+          "ai:ydl-team-5:432"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R10-ydl-team-5-ydl-team-8": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:433",
+          "ai:ydl-team-5:434",
+          "ai:ydl-team-5:435",
+          "ai:ydl-team-5:436",
+          "ai:ydl-team-5:437",
+          "ai:ydl-team-5:438",
+          "ai:ydl-team-5:439",
+          "ai:ydl-team-5:440"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R11-ydl-team-15-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:441",
+          "ai:ydl-team-5:442",
+          "ai:ydl-team-5:443",
+          "ai:ydl-team-5:444",
+          "ai:ydl-team-5:445",
+          "ai:ydl-team-5:446",
+          "ai:ydl-team-5:447",
+          "ai:ydl-team-5:448"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R12-ydl-team-5-ydl-team-14": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:449",
+          "ai:ydl-team-5:450",
+          "ai:ydl-team-5:451",
+          "ai:ydl-team-5:452",
+          "ai:ydl-team-5:453",
+          "ai:ydl-team-5:454",
+          "ai:ydl-team-5:455",
+          "ai:ydl-team-5:456"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R13-ydl-team-11-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:457",
+          "ai:ydl-team-5:458",
+          "ai:ydl-team-5:459",
+          "ai:ydl-team-5:460",
+          "ai:ydl-team-5:461",
+          "ai:ydl-team-5:462",
+          "ai:ydl-team-5:463",
+          "ai:ydl-team-5:464"
+        ]
+      },
+      "S1-2026-12-01-mx41um80:league:S1-2026-12-01-mx41um80-R14-ydl-team-2-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:465",
+          "ai:ydl-team-5:466",
+          "ai:ydl-team-5:467",
+          "ai:ydl-team-5:468",
+          "ai:ydl-team-5:469",
+          "ai:ydl-team-5:470",
+          "ai:ydl-team-5:471",
+          "ai:ydl-team-5:472"
+        ]
+      },
+      "S1-2026-12-02-mx5hagw0:league:S1-2026-12-02-mx5hagw0-R1-ydl-team-5-ydl-team-7": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:473",
+          "ai:ydl-team-5:474",
+          "ai:ydl-team-5:475",
+          "ai:ydl-team-5:476",
+          "ai:ydl-team-5:477",
+          "ai:ydl-team-5:478",
+          "ai:ydl-team-5:479",
+          "ai:ydl-team-5:480"
+        ]
+      },
+      "S1-2026-12-02-mx5hagw0:league:S1-2026-12-02-mx5hagw0-R2-ydl-team-4-ydl-team-5": {
+        "pack": "private-mixed",
+        "cardIds": [
+          "ai:ydl-team-5:481",
+          "ai:ydl-team-5:482",
+          "ai:ydl-team-5:483",
+          "ai:ydl-team-5:484",
+          "ai:ydl-team-5:485",
+          "ai:ydl-team-5:486",
+          "ai:ydl-team-5:487",
+          "ai:ydl-team-5:488"
+        ]
+      }
+    },
+    "sequence": 488,
+    "lastOffseason": "S1-2026-12-01-mx41um80",
+    "offseasons": {
+      "S1-2026-11-27": true,
+      "S1-2026-11-29-mx181hs0": true,
+      "S1-2026-11-30-mx2merk0": true,
+      "S1-2026-12-01-mx41um80": true
+    }
+  },
+  "clubManagement": {
+    "baseTeamName": "国际米兰",
+    "stadium": {
+      "name": "国际米兰主场",
+      "capacity": 30000,
+      "standStyle": "none",
+      "standStyleDefaultVersion": 2,
+      "pitchStyle": "striped",
+      "adLayout": "sideline",
+      "backgroundEffect": "none"
+    },
+    "sponsorship": {
+      "history": [],
+      "offers": [],
+      "activeContracts": [],
+      "offersInitialized": true
+    }
+  }
+}

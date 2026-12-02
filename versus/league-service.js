@@ -10,6 +10,7 @@ import {SWISS_CUP_FORMAT,QUARTER_SEEDS,swissPairs,swissStandings} from "./public
 import {LEAGUE_FORMAT_VERSION,DIVISIONS,DIVISION_SIZE,LEAGUE_TEAM_COUNT,LEAGUE_ROUNDS,PROMOTION_COUNT,SEASON_FINAL_ENABLED,ROUND_INTERVAL_MS,CUP_OFFSET_MS,compareLeagueTeams,divisionStandings,assignInitialDivisions,buildDivisionRounds,divisionMovement,emptyKnockoutCup} from './league-format.js';
 import {scoutAiOpponent} from './ai-match-tactics.js';
 import {developAiClub,grantAiReward,PRIVATE_MIXED_LEGEND_RATE} from './ai-development.js';
+import {restoreInter1202} from './restore-inter-1202.js';
 import {installAiClub,planAiClub,seededAiRandom,aiClubBadge,aiSquadStrength} from './ai-clubs.js';
 import {AI_CLUBS} from './public/ai-club-config.js';
 import {INBOX_CATEGORIES,inboxMatchesCategory,resolveInboxAction} from './public/inbox-rules.js';
@@ -1598,6 +1599,7 @@ export class YellowDogsLeagueService {
       this.backupFile(this.shardStore ? `pre-ballon-dor-reconciliation-v${BALLON_DOR_RECONCILIATION_VERSION}.manifest.json` : `pre-ballon-dor-reconciliation-v${BALLON_DOR_RECONCILIATION_VERSION}.json`);
       if (this.reconcileHistoricalBallonDor()) this.save();
     }
+    restoreInter1202(this);
   }
 
 
@@ -13898,6 +13900,7 @@ export class YellowDogsLeagueService {
   }
 
   tick(scheduledHost = null) {
+    restoreInter1202(this,scheduledHost);
     this.finishSeasonReplayCleanup();
     if (!scheduledHost?.busy) this.trimOldClubReplays();
     this.ensureCompetitionFormat();

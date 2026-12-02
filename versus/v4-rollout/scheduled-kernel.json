@@ -1,6 +1,6 @@
 {
   "format": "yffm-v4-engine-bundle-1",
-  "engineVersion": "4.0.0-prototype.28",
+  "engineVersion": "4.0.0-prototype.29",
   "entry": "versus/v4/engine.js",
   "files": {
     "versus/public/bond-rules.js": "1e210861dcbc6c34fbe8093b26b96042d41cb71db80d31c352138f2296635a0c",
@@ -10,16 +10,16 @@
     "versus/public/v2-tactical-profiles.js": "55aaa6d51ab2d48255902d46e33bba4a5a63da66c1354d7ba16b9aee7b0d30ef",
     "versus/v4/aerial.js": "a70b4747376004ccaa58867b67f14928607e5d1722c16da512984ee04ad7a5b7",
     "versus/v4/availability.js": "8d6fb15e92d2230d510a051ed3692f277fa494334a5492bdd8b2dc915e7020e4",
-    "versus/v4/ball-control.js": "b38d6e5928326499d2d65a2c1c64a42ab6ea2e5324a9158f1f2414a48bbcff6b",
+    "versus/v4/ball-control.js": "bad96a69ca4708943e1c2e5d4d19ca1c892f515f3007d33aea0b36bccc6cd53a",
     "versus/v4/captaincy.js": "181df931d91377573f0d149bdc8f1374104d17aa22e8cd1e30e8f93af265efe9",
     "versus/v4/china-trait-commentary.js": "96072b1b25d167e91a6eb57e64d10a9a0a75167d7cc51f2704dacc57f35ca76e",
     "versus/v4/china-traits.js": "bd80426b0f13bf534713abc4f2a3f92a8000942fda85746b7747c4814e664855",
     "versus/v4/competition.js": "0e685283bf1d8e29f2bc46478ec51c4408176079076d902ad7eee90121ae093c",
     "versus/v4/coordination.js": "c1f0baab663c5066ae4409ad2e1ab218f0bc85997e5e7edba3c97594b3ee38f0",
-    "versus/v4/engine.js": "1431cc44c41e97b041518f0aa14d9690ec5de778094261ccee8eccb6c25a4bd8",
+    "versus/v4/engine.js": "98aa39a4acaf23ba689dfc66390957cbeed42da7899dd5864194e9c8037eb109",
     "versus/v4/execution.js": "2f73f1f6465ec65d309d6e2853cf2ef7ec58f6bdcbcc04908c9bdd612b6e280e",
     "versus/v4/fixtures.js": "94f77918c2ea171d55489a4dc0931b59506efaec5f8bfb01bb68e5d7807f019c",
-    "versus/v4/goalkeeper.js": "492b2c5d2798a8bfbe72d3116eb6f28ec739196c8fd46d87a5a94e1723c9ba82",
+    "versus/v4/goalkeeper.js": "bcfeb595948f23e38d1e7e5174558972a40261445d49568122de420a9b50aa61",
     "versus/v4/injury.js": "2dfef417fb99cb7947e66ff235ae9d45284d3f1c30fd7dfabe196c512e6bfb0f",
     "versus/v4/kickoff-traits.js": "39e2826a78d8ef10abf5b14e1fa3cbdcd5112355910f9202ac4912e6e4f5d1f2",
     "versus/v4/match-incidents.js": "39b8bca9cb2cc6ba63f879ca6727e0e0ea61973c5d462d19f34d505047f84e98",
@@ -27,12 +27,12 @@
     "versus/v4/period-clock.js": "650f803481f692ce91c9b702f4633aea0b7075bc0ceb57101f9532d370f2df19",
     "versus/v4/player-effects.js": "f3d9ac8210991a51743a6cfafc93ffffbcca82f3eddc2eaaa7baa00d5eef9ba2",
     "versus/v4/referees.js": "808e464c8839272ecf7370a7f7ada0f238e2dea4d3779087feeac7121bfc921f",
-    "versus/v4/rules.js": "a354efb1f4b2fb31e11c7c41ef22fd712db5470bfbf3080f8b53684f08577ff3",
+    "versus/v4/rules.js": "82d67c5853accda8537e54999f7e88cd8c8a626ff5b91dbc5cb7394de04b4b39",
     "versus/v4/special-goal-rules.js": "db3ee812fe311479740d73381cd68180d19ee296870f44953e57a667cd3f2cbe",
     "versus/v4/tactical-plan.js": "3bba0fe1f87f2fb7b0394e1bce10d6c879f1e8ca35205ed7734ab48e03613afe",
-    "versus/v4/tasks.js": "42c2577276d0d50be12344e61435f11d1fe92b57461218f922937e67b9a5aaa9",
+    "versus/v4/tasks.js": "123de2470d19f8aa69f84246bec18b385317d7f7be3190574da85e5d5f3425b2",
     "versus/v4/tempo.js": "53f5354eb291cfff63297852d965461ea0a3cbc344970bfede7a338193d8fa0e",
-    "versus/v4/world.js": "081a8b57cbd7715f43a7ab0a86947d835a9b50cede54c2e3713806ddf2572a02"
+    "versus/v4/world.js": "d4c371bb2a4798ec86d0b4ca1773ef3d7c7149687c9c5af0428957d06c7d7d1d"
   },
-  "sourceDigest": "a98155bdc4dbdc1e770af5891ca971e481e938be51950a01ca746f2b69886faa"
+  "sourceDigest": "28b152c9abf510e611397e9d0553309899a384b66b6d001f1a26a3711c913e9f"
 }

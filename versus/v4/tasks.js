@@ -4,7 +4,7 @@ import {activePlayers,offsideSnapshot,inPenaltyArea} from './rules.js';
 import {aerialReach} from './aerial.js';
 import {shotOpportunity} from './opportunity.js';
 import {effectiveTactics,tacticalMode,usesLongBallPlan} from './tactical-plan.js';
-import {keeperPassSkill,distributionStyle} from './goalkeeper.js';
+import {keeperPassSkill,distributionStyle,groundPassSpeed} from './goalkeeper.js';
 import {progressUrgency} from './tempo.js';
 import {dutyFor,roleTask,passIntentBonus,shotIntentBonus} from './execution.js';
 export const TASK_LABELS = Object.freeze({keeper:'守门保护',press:'上抢',screen:'封线保护',mark:'跟防',recover:'回撤',
@@ -120,9 +120,16 @@ export function planTasks(state,groups=planCoordination(state)) {
         type='keeper';target={x:depth,y:clamp(34+(ball.y-34)*depth/Math.max(depth,ball.x),28,40)};
         reason='沿球与球门中心连线调整站位，保持球门覆盖';
         const duty=dutyFor(state,p);
-        if(duty==='ballPlayingGoalkeeper'&&holder?.side===side&&holder!==p&&ball.x<52&&distributionStyle(state,side,tactics)==='short'){
+        const shortBuild=duty==='ballPlayingGoalkeeper'&&distributionStyle(state,side,tactics)==='short';
+        if(shortBuild&&holder?.side===side&&holder!==p&&ball.x<52){
           target={x:clamp(ball.x-14,4,17),y:clamp(ball.y+(ball.y<34?10:-10),22,46)};
           reason='在持球队友斜后方提供回传角度';partners=[holder.key];
+        }
+        if(!state.legacyBackpassAndFouls&&holder?.side===side&&holder!==p&&ball.x<(shortBuild?45:28)){
+          const flank=ball.y<32?-1:ball.y>36?1:localPoint(p,side).y<34?-1:1;
+          target.x=shortBuild?clamp(ball.x-12,7,17):clamp(ball.x*.2,3.8,5.5);
+          target.y=34+flank*clamp(Math.abs(ball.y-34)*.45+4.5,5,shortBuild?15:7);
+          partners=[holder.key];reason='在球门侧前方提供脚下回传角度';
         }
         if(duty==='sweeperKeeper'&&!state.ball.flight?.restartType&&state.ball.flight?.kind!=='shot'){
           const backs=own.filter(q=>q.role==='CB');
@@ -414,7 +421,7 @@ export function actionCandidates(state,carrier,{allowTargetBall=true,goalKick=fa
     // Solve the moving-target intercept: a receiver running towards the passer
     // shortens the flight, while one running away lengthens it. Using d/s alone
     // overleads a fast approaching receiver beyond the reachable arrival point.
-    const passSpeed=22+passSkill*.035;
+    const passSpeed=groundPassSpeed(passSkill,d,!state.legacyBackpassAndFouls&&receiver.role==='GK');
     const rx=receiver.x-carrier.x,ry=receiver.y-carrier.y;
     const a=receiver.vx**2+receiver.vy**2-passSpeed**2,b=2*(rx*receiver.vx+ry*receiver.vy);
     const leadSeconds=clamp(2*d*d/(Math.sqrt(b*b-4*a*d*d)-b),0,2.5);
@@ -473,7 +480,13 @@ export function actionCandidates(state,carrier,{allowTargetBall=true,goalKick=fa
       distributionBias=1.7*clamp((6-nearest)/4,0,1)*clamp(margin/.6,0,1)*clamp((sinceRelease-6)/8,0,1);
       if(sinceRelease<10)distributionBias-=1.6*clamp((10-sinceRelease)/6,0,1);
     }
-    const utility=1.15+distributionBias+delta*(.018+tactics.directness*.012)+Math.min(open,10)*.115+clamp(margin,-2,2)*1.1+counterBonus+switchBonus+cutbackBonus+recycle+urgency*clamp(delta/10,0,1)
+    // A missed reception continues beyond the target. Price the danger for any receiver near our goal.
+    let ownGoalRisk=0;
+    if(!state.legacyBackpassAndFouls&&delta<-.5&&targetLocal.x<18){
+      const goalLineY=targetLocal.y+(targetLocal.y-local.y)*targetLocal.x/-delta;
+      ownGoalRisk=4*clamp((7-Math.abs(goalLineY-34))/3,0,1)*clamp((18-targetLocal.x)/12,0,1);
+    }
+    const utility=1.15+distributionBias-ownGoalRisk+delta*(.018+tactics.directness*.012)+Math.min(open,10)*.115+clamp(margin,-2,2)*1.1+counterBonus+switchBonus+cutbackBonus+recycle+urgency*clamp(delta/10,0,1)
       -(offside.candidates.includes(receiver.key)?5:0)
       +tacticalBias+(receiver.task?.type==='overlap'?.25:0)-(d>32?.3:0)-blockedNow*.8-closingRisk;
     const intent=cutbackBonus>0?'cutback':switchBonus>0?'switch':delta< -3?'layoff':Math.abs(delta)<=3?'square':'forward';
@@ -530,6 +543,14 @@ export function actionCandidates(state,carrier,{allowTargetBall=true,goalKick=fa
       const exit=candidates.some(c=>c.type==='pass'&&c.onside&&c.margin>.25&&
         (c.target.x-carrier.x)*direction(carrier.side)>4&&c.utility>=back.utility-1.5);
       if(exit)back.utility-=1.5;
+    }
+  }
+  if(!state.legacyBackpassAndFouls&&carrier.role!=='GK'&&local.x<50){
+    const back=candidates.find(c=>c.type==='pass'&&playerByKey(state,c.to)?.role==='GK');
+    if(back&&dutyFor(state,playerByKey(state,back.to))!=='ballPlayingGoalkeeper'){
+      const outlet=candidates.some(c=>c.type==='pass'&&c!==back&&c.onside&&c.margin>.3
+        &&(c.target.x-carrier.x)*direction(carrier.side)>2&&c.utility>=back.utility-.9);
+      if(outlet)back.utility-=.9;
     }
   }
   return candidates.sort((a,b)=>b.utility-a.utility||String(a.to??a.type).localeCompare(String(b.to??b.type))||String(a.trajectory??'ground').localeCompare(String(b.trajectory??'ground')));

@@ -161,6 +161,9 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
   }
   if(state.legacyContactInjuries||state.version==='4.0.0-prototype.27'){
     state.legacyRoughInjuryRisk=true;
+  }
+  if(state.legacyRoughInjuryRisk||state.version==='4.0.0-prototype.28'){
+    state.legacyBackpassAndFouls=true;
     match.engineVersion=reportVersion;
     state.version=VERSION;
   }

@@ -29,6 +29,11 @@ for(const period of [1,2])test('box challenge distinguishes a chasing defender f
   assert.ok(shielded<factor());s.legacyShotSelection=false;
   place(teammate,60,9);
   assert.equal(foulProfile(s,defender,carrier).dogso,true);assert.equal(factor(),1);
+  place(teammate,89.8,34);
+  teammate.vx=period===1?5:-5;
+  assert.equal(foulProfile(s,defender,carrier).dogso,false,'a second defender can close before the shot');
+  teammate.vx*=-1;
+  assert.equal(foulProfile(s,defender,carrier).dogso,true,'the same gap is opening');
   place(carrier,88.8,49);place(defender,87.6,49);assert.ok(factor()<.5);
   s.legacyPenaltyChallenges=true;assert.equal(factor(),1);
   s.legacyPenaltyChallenges=false;place(carrier,50,25);assert.equal(factor(),1);

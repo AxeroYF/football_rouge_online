@@ -22,14 +22,29 @@ test('public and full ledgers only count a save on the matching on-frame flight'
   }
 });
 
-function clearMatch(){
-  const m=createMatch(demoInput({duration:20})),s=m.state;s.rules={offside:null,restartTouch:null};s.coordination=[{},{}];s.pendingPenalty=null;
+function clearMatch(seed){
+  const m=createMatch(demoInput({duration:20,seed})),s=m.state;s.rules={offside:null,restartTouch:null};s.coordination=[{},{}];s.pendingPenalty=null;
   for(const p of s.players)Object.assign(p,{x:20,y:5+p.number,vx:0,vy:0,nextDecision:100,nextTouch:100});
   m.events=[];m.frames=[];s.nextEventId=1;return m;
 }
 function fly(s,{x=100,y=34,z=0,vx=30,vy=0,vz=0,airborne=false,target={x:110,y}}={}){
   s.ball={mode:'flight',holder:null,x,y,z,vx,vy,vz,airborne,flight:{kind:'shot',side:0,from:'0:p10',to:null,start:{x,y},target,startedAt:0,endsAt:1,decisionId:99}};s.lastOwner=0;
 }
+
+test('a direct deflection retains the shooter only if the original shot would score',()=>{
+  for(const targetY of [36,38]){
+    const m=clearMatch('tipped-21'),s=m.state,defender=playerByKey(s,'1:p3');
+    Object.assign(defender,{x:104.2,y:36.9,nextTouch:0,facing:-Math.PI/2});
+    const travel=1.2/22;
+    fly(s,{x:103.8,y:36.9,vx:22,vy:(targetY-36.9)/travel,target:{x:105,y:targetY}});
+    s.ball.flight.endsAt=travel;
+    advanceMatch(m,10);
+    const goal=m.events.find(e=>e.type==='goal');
+    assert.ok(m.events.some(e=>e.type==='deflection')&&goal);
+    assert.equal(goal.ownGoal,targetY===38);
+    assert.equal(goal.actor,targetY===38?defender.key:'0:p10');
+  }
+});
 
 test('a high ball crosses a planar defender without ground interception; descending contact uses the full interval',()=>{
   const start={x:0,y:0},end={x:10,y:0},p={x:5,y:0};

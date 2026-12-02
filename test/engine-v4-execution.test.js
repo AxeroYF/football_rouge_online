@@ -266,6 +266,19 @@ for(const period of [1,2])test('sweeper meets the pass only when first to the pa
   reset();s.ball.flight.kind='shot';assert.equal(read(),undefined);
 });
 
+for(const period of [1,2])test('line keeper offers a shallow angle and the passer avoids aiming through goal, half '+period,()=>{
+  const {s,place,hold,point}=dutyScene(period);
+  hold('0:p3',18,34);place('0:p1',4,34);
+  const carrier=playerByKey(s,'0:p3');
+  const back=()=>actionCandidates(s,carrier).find(c=>c.to==='0:p1');
+  const dangerous=back().utility,offer=point('0:p1');
+  assert.ok(offer.x<=6&&Math.abs(offer.y-34)>3.66);
+  place('0:p1',4,42);
+  assert.ok(back().utility>dangerous+2);
+  hold('1:p10',18,34);
+  assert.ok(Math.abs(point('0:p1').y-34)<1);
+});
+
 test('build-up keeper changes the winning outlet with the team plan and offers a safe return',()=>{
   const {s,place,hold,duty,point}=dutyScene(1,{directness:.3});
   hold('0:p1',6,34);place('0:p3',19,24);place('0:p10',63,35);place('0:p9',58,40);place('1:p1',102,34);

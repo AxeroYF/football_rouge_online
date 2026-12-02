@@ -19,6 +19,12 @@ export function keeperPassSkill(attributes,range){
   return short*(1-weight)+(long*.72+kick*.28)*weight;
 }
 
+// Use the same ground speed when leading a moving keeper and when kicking to him.
+export function groundPassSpeed(skill,range,toKeeper){
+  const speed=22+skill*.035;
+  return toKeeper?Math.min(speed,10+range*.34):speed;
+}
+
 function arrival(player,point){
   const d=distance(player,point);
   if(d<.7)return 0;
