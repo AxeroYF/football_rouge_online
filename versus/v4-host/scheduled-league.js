@@ -1,3 +1,4 @@
+import {fixtureKits} from '../public/club-kits.js';
 import {fixtureConditions} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
 import {scheduledCoachSnapshot} from '../matchday-coach.js';
@@ -56,7 +57,7 @@ export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,
   const tasks=round.fixtures.map((fixture,fixtureIndex)=>{
     const id=`v4-${key.slice(0,32)}-${fixtureIndex}`;
     const {weather,referee}=fixtureConditions(seasonId,fixture,roundNumber);
-    return {fixture:{id,competition:'league'},context:{competition:'league',round:roundNumber,binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},
+    return {matchKits:fixtureKits(league.teams,fixture),fixture:{id,competition:'league'},context:{competition:'league',round:roundNumber,binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},
       envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:fixtureSeed?.()??`${seasonId}:R${roundNumber}:${fixtureIndex}`,duration})};
   });
   // Compilation and coverage checks finish before changing the round status.
@@ -77,7 +78,7 @@ export function scheduledFixtureBinding(league,context,pinned){
   if(record.enginePin&&(record.enginePin.engineVersion!==pinned.engineVersion||record.enginePin.sourceDigest!==pinned.sourceDigest))throw new Error('生产任务与整轮内核锁定不一致');
   const fixture=round.fixtures[index];
   if(fixture.matchId||record.settled[pinned.fixtureId])throw new Error('赛程已经消费，必须使用持久化回执重试');
-  return {record,round,fixture};
+  return {record,round,fixture,matchKits:task.matchKits};
 }
 
 export function finishScheduledLeagueRound({league:original,seasonId,roundNumber,at,createService}){

@@ -1,3 +1,4 @@
+import {paintKitFabric} from './kit-fabric.js';
 /* Asset adaptation helpers from soccerviewer, MIT. See assets/LICENSE. */
 import * as THREE from './vendor/build/three.module.min.js';
 export function sculpt(clipsGlb,sculptGlb){
@@ -119,13 +120,13 @@ function doubleStride(clip) {
 
 export {isHalfStride,doubleStride};
 
-export function kitTexture(shirt, shorts, sock, hands, number, ink = null) {
+export function kitTexture(shirt, shorts, sock, hands, number, ink = null, design = {}) {
   const W = 256, H = 256;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, W, H);
-  g.fillStyle = shirt;  g.fillRect(0, 0, W, Math.round(0.397 * H));
+  paintKitFabric(g,W,Math.round(.397 * H),{shirt,accent:design.accent,pattern:design.pattern});
   g.fillStyle = shorts; g.fillRect(0, Math.round(0.397 * H), W,
                                    Math.round((0.567 - 0.397) * H) + 1);
   g.fillStyle = sock;   g.fillRect(0, Math.round(0.567 * H), W,
@@ -146,6 +147,8 @@ export function kitTexture(shirt, shorts, sock, hands, number, ink = null) {
       const w = g.measureText(num).width;
       const sx = w > maxW ? maxW / w : 1;
       g.save(); g.translate(cx, cy); g.scale(sx, 1);
+      g.strokeStyle = ink === '#ffffff' ? '#15202a' : '#f4f5ef';
+      g.lineWidth = 2; g.lineJoin = 'round'; g.strokeText(num, 0, 0);
       g.fillText(num, 0, 0); g.restore();
     };
     draw(number, Math.round(0.750 * W), Math.round(0.21 * H),

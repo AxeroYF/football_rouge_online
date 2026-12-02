@@ -1,0 +1,46 @@
+.club-kit-manager{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;container-type:inline-size}
+.club-kit-manager h3{margin:0 0 14px;font-size:17px;color:var(--ink)}
+.club-management-card .club-kit-manager form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.club-kit-manager fieldset{min-width:0;margin:0;padding:10px;border:1px solid var(--line);border-radius:12px}
+.club-kit-manager legend{padding:0 5px;color:var(--ink);font-size:13px;font-weight:700}
+.club-kit-design{display:grid;justify-items:center;align-content:center;gap:2px;height:136px;margin-bottom:10px;border-radius:8px;background:radial-gradient(ellipse at 50% 70%,#75848a 0,#475660 78%);isolation:isolate}
+.club-kit-design span{display:block;position:relative}
+.kit-shirt{width:92px;height:56px;background:linear-gradient(100deg,#0002,transparent 35%,transparent 69%,#0003),var(--shirt);clip-path:polygon(27% 3%,39% 0,50% 7%,61% 0,73% 3%,100% 26%,88% 49%,74% 38%,75% 100%,25% 100%,26% 38%,12% 49%,0 26%)}
+.kit-shirt::before{content:"";position:absolute;left:40%;top:-6px;width:20%;height:12px;border:2px solid #ffffff75;border-radius:50%;background:#24323c}
+.kit-shirt b{position:absolute;inset:14px 0 auto;text-align:center;font:bold 17px/1.2 system-ui;color:var(--ink)}
+.kit-shorts{width:51px;height:25px;background:linear-gradient(90deg,transparent 45%,#0003 51%,transparent 56%),var(--shorts);clip-path:polygon(6% 0,94% 0,100% 96%,53% 100%,50% 71%,46% 100%,0 96%)}
+.kit-socks{width:46px;height:25px;background:var(--socks);clip-path:polygon(3% 0,33% 0,31% 100%,4% 100%,3% 0,67% 0,97% 0,96% 100%,69% 100%,67% 0)}
+.club-kit-manager .kit-preset{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.club-kit-manager select{width:auto;min-width:0;flex:1}
+.kit-parts{display:flex;justify-content:space-between;gap:4px;margin-top:8px}
+.kit-parts label{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;min-width:0;cursor:pointer}
+.kit-parts input[type=color]{cursor:pointer;width:100%;min-height:32px;height:32px;padding:2px;border-radius:6px}
+.club-kit-manager form>p,.club-kit-manager form>.button{grid-column:1/-1}
+.club-kit-manager form>p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.club-kit-design .kit-shirt{background:linear-gradient(110deg,#0002,transparent 38%,transparent 68%,#0002),var(--fabric,var(--shirt))}
+.club-kit-design .kit-shirt::before{border-color:var(--accent-color)}
+.club-kit-design[data-pattern=vertical]{--fabric:repeating-linear-gradient(90deg,var(--shirt) 0 9px,var(--accent-color) 9px 18px)}
+.club-kit-design[data-pattern=hoops]{--fabric:repeating-linear-gradient(0deg,var(--shirt) 0 7px,var(--accent-color) 7px 14px)}
+.club-kit-design[data-pattern=checks] .kit-shirt{background:repeating-conic-gradient(var(--shirt) 0 25%,var(--accent-color) 0 50%) 50% 50%/16px 16px}
+.club-kit-design[data-pattern=centre]{--fabric:linear-gradient(90deg,var(--shirt) 0 38%,var(--accent-color) 38% 62%,var(--shirt) 62%)}
+.club-kit-design[data-pattern=sash]{--fabric:linear-gradient(130deg,var(--shirt) 0 42%,var(--accent-color) 42% 58%,var(--shirt) 58%)}
+.club-kit-design[data-pattern=sleeves]{--fabric:linear-gradient(90deg,var(--accent-color) 0 26%,var(--shirt) 26% 74%,var(--accent-color) 74%)}
+.kit-shirt b{paint-order:stroke fill;-webkit-text-stroke:1.8px var(--shirt)}
+.club-kit-manager .kit-preset{margin-top:6px}
+.kit-palette{grid-column:1/-1;margin-top:8px}
+.kit-palette summary{cursor:pointer;font-size:12px;color:var(--muted);padding:6px 0}
+.kit-swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(28px,1fr));gap:4px;margin-top:8px}
+.club-kit-manager .kit-swatches input{appearance:none;cursor:pointer;min-height:28px;height:28px;padding:0;margin:0;border:1px solid var(--line);border-radius:4px;background:var(--swatch)}
+.kit-swatches input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.club-kit-manager .kit-swatches input:checked{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #162330}
+@container(max-width:380px){.club-management-card .club-kit-manager form{grid-template-columns:1fr}.club-kit-manager fieldset{display:grid;grid-template-columns:minmax(76px,.7fr) 1fr;gap:5px 10px}.club-kit-design{grid-row:span 2;height:116px;margin:0}.kit-parts{margin-top:0}}
+@container(max-width:380px){
+  .club-kit-manager fieldset{grid-template-columns:90px minmax(0,1fr)}
+  .club-kit-manager .kit-preset{min-width:0}
+  .kit-parts{grid-column:1/-1}
+  .kit-shirt{width:min(92px,100%)}
+}
+@container(max-width:285px){
+  .club-kit-manager fieldset{grid-template-columns:minmax(0,1fr)}
+  .club-kit-design{grid-row:auto}
+}

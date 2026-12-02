@@ -209,7 +209,11 @@ for(const [kind,store] of [['league','league.json'],['cup','shards']]){
     for(const settled of reopened.state.matches){
       const expected=forecasts.get(settled.homeId);
       assert.deepEqual(settled.report.weather,expected);
-      assert.deepEqual((await responseFor(settled.report.fixtureId,'broadcast')).data.match.weather,expected);
+      const published=await responseFor(settled.report.fixtureId,'broadcast');
+      assert.equal(published.status,200,JSON.stringify(published.data.error));
+      assert.deepEqual(published.data.match.weather,expected);
+      assert.equal(settled.report.matchKits.length,2);
+      assert.deepEqual(published.data.match.matchKits,settled.report.matchKits);
     }
     if(kind==='league'){
       const storm=reopened.state.matches.find(m=>m.report.weather.key==='superStorm');

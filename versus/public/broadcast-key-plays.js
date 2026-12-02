@@ -1,3 +1,4 @@
+import {isKitColor} from './club-kits.js';
 import {isGoalEvent,isRedCardEvent,isSaveReplay,replayClipDetails} from './goal-event.js';
 const isShootout = event => event.type === 'penaltyShootoutKick' || event.type === 'shootoutResult';
 const goalLabel = event => isShootout(event) ? '点球大战进球' : event.type==='ownGoal'||event.ownGoal ? '乌龙球' : '进球';
@@ -245,8 +246,10 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
       // Keep the label in marker-local coordinates throughout this clip.
       const anchor = p.x < 15 ? 'start' : p.x > 85 ? 'end' : 'middle';
       const above = p.y > 95 || (p.teamIndex === 1 && p.y > 5);
+      const shirt=broadcast.match.matchKits?.[p.teamIndex]?.shirt;
+      const circleStyle=isKitColor(shirt)?' style="fill:'+shirt+'"':'';
       const offender=isRedCardEvent(clip)&&p.teamIndex===clip.teamIndex&&p.id===clip.actorId;
-      return `<g data-kp-player="${esc(p.teamIndex+':'+p.id)}" class="key-play-player side-${p.teamIndex}"><circle r="1.25"/>${offender?'<rect data-kp-red-icon x="1.6" y="-3.5" width="1.8" height="2.6" fill="#e33139" stroke="white" stroke-width=".18" visibility="hidden"/>':''}<text text-anchor="${anchor}" y="${above ? -2.1 : 3.9}">${esc(name)}</text></g>`;
+      return `<g data-kp-player="${esc(p.teamIndex+':'+p.id)}" class="key-play-player side-${p.teamIndex}"><circle r="1.25"${circleStyle}/>${offender?'<rect data-kp-red-icon x="1.6" y="-3.5" width="1.8" height="2.6" fill="#e33139" stroke="white" stroke-width=".18" visibility="hidden"/>':''}<text text-anchor="${anchor}" y="${above ? -2.1 : 3.9}">${esc(name)}</text></g>`;
     }).join('');
     active.nodes=[...root.querySelectorAll('[data-kp-player]')];
   }
@@ -317,7 +320,7 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
         const scene=await createReplayScene(host,entry.clip.spatial,controller.signal,(angle,sequence)=>{
           stage.querySelector('.key-play-mobile-details summary').textContent=angle;
           stage.querySelector('[data-kp-sequence]').textContent=sequence;
-        });
+        },broadcast.match.matchKits);
         if(active!==session){scene.dispose();return;}
         session.scene=scene;playMs=scene.duration*1000;
         root.querySelector('[data-kp-action]').textContent='3D 回放';

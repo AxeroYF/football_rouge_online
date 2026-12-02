@@ -1,3 +1,4 @@
+import {clubKits, validateClubKits} from './public/club-kits.js';
 import {packOddsText} from "./pack-odds.js";
 import {medicalInjuryDelta,finalInjuryRounds} from './v4/injury.js';
 import {seededConditions,fixtureConditions,cupConditions,publicMatchWeather,publicMatchReferee} from './match-conditions.js';
@@ -4153,6 +4154,7 @@ export class YellowDogsLeagueService {
     const estimatedMatchWage = estimateLineupMatchWage(this.projectedWageStarters(team), team.division);
     return clone({
       ...club,
+      kits:clubKits(club.kits),
       stadium:{
         ...club.stadium,
         displayName:stadiumContract && stadiumSponsor ? `${stadiumSponsor.name}竞技场` : club.stadium.name,
@@ -4189,6 +4191,15 @@ export class YellowDogsLeagueService {
         return { ...type, requiredRank:reqRank, unlocked:sponsorTypeUnlocked(type, info), currentRank:info.rank };
       }),
     });
+  }
+
+  updateClubKits(account, body = {}) {
+    const team = this.accountTeam(account.id);
+    if (!team) throw new Error("你还没有加入联赛");
+    const kits = validateClubKits(body.kits);
+    this.ensureClubManagement(team).kits = kits;
+    this.save();
+    return this.view(account, { includePlayerDirectory:false });
   }
 
   updateClubStadium(account, body = {}) {
@@ -10519,7 +10530,7 @@ export class YellowDogsLeagueService {
         return { ...applyS4Enhancement(player, card), traits:(card?.traitIds ?? []).filter((id) => YDL_TRAIT_BY_ID[id]), active:false };
       }) : [];
       const tacticalPlans = team.aiClub && !team.ownerId ? clone(team.tacticalPlans) : tacticalPlansWithInheritedDuties(unwrapTracked(team.tacticalPlans), selections[index].rotations);
-      return { name:team.name, ...(sanctioned[index] ? {staffForfeit:true} : {}), headCoach:teamHeadCoach(team, this.state), players:[...starters, ...substitutes], positions:positions[index], positionPresets:positionPresets[index], formationLinePresets:formationLinePresets[index], tactic:tacticalPlans.opening?.tactic ?? team.tactic, style:tacticalPlans.opening?.style ?? team.style, tacticalPlans, bondCatalog:S4_BOND_CATALOG, attackFocus:team.attackFocus, defenseFocus:team.defenseFocus, captainId:starters.some((player) => player.id === team.captainId) ? team.captainId : null, captainStyle:normalizeCaptainStyle(team.captainStyle), preserveFitness:true };
+      return { name:team.name, kits:clubKits(team.clubManagement?.kits), ...(sanctioned[index] ? {staffForfeit:true} : {}), headCoach:teamHeadCoach(team, this.state), players:[...starters, ...substitutes], positions:positions[index], positionPresets:positionPresets[index], formationLinePresets:formationLinePresets[index], tactic:tacticalPlans.opening?.tactic ?? team.tactic, style:tacticalPlans.opening?.style ?? team.style, tacticalPlans, bondCatalog:S4_BOND_CATALOG, attackFocus:team.attackFocus, defenseFocus:team.defenseFocus, captainId:starters.some((player) => player.id === team.captainId) ? team.captainId : null, captainStyle:normalizeCaptainStyle(team.captainStyle), preserveFitness:true };
     });
     const matchOptions = { now:startedAt, seed:options.seed ?? this.fixtureSeed(fixture, roundNumber), weather:conditions.weather.key, referee:conditions.referee.key, penaltiesOnly:options.penaltiesOnly, regulationOnly:options.regulationOnly ?? true, competitionMode, legNumber:options.legNumber ?? 1, allowSuperStorm:options.allowSuperStorm, aggregateBaseScore:options.aggregateBaseScore ?? null, recordEvents:options.recordEvents ?? this.recordMatchEvents !== false, matchEngine, parameters:["v2", "v3"].includes(matchEngine) ? parametersForEngine(matchEngine) : undefined, engineProfile:engineProfile(parametersForEngine(matchEngine)), dotReplayEnabled:false };
     return { home, away, seats:unwrapTracked(seats), matchOptions, selections, competitionMode };
@@ -10671,6 +10682,7 @@ export class YellowDogsLeagueService {
     });
     return {
       name:team.name,
+      kits:clubKits(team.clubManagement?.kits),
       players:[...starters, ...substitutes],
       headCoach:teamHeadCoach(team, this.state),
       positions,

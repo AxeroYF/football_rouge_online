@@ -1,3 +1,4 @@
+import {fixtureKits} from '../public/club-kits.js';
 import {SWISS_CUP_FORMAT} from '../public/swiss-cup.js';
 import {cupConditions} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
@@ -58,7 +59,7 @@ export function beginScheduledCupEvent({league:original,seasonId,eventId,at,crea
     if (event.stage === 'swiss' && league.cup.format === SWISS_CUP_FORMAT) resolution = 'penalties';
     else if (event.stage === 'league' || !['swiss','final'].includes(event.stage) && event.leg === 1) resolution = 'draw';
     const {weather,referee}=cupConditions(seasonId,fixture,event);
-    return {fixture:{id,competition:'cup'},context:{competition:'cup',round:event.round,event:descriptor(event),binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:fixtureSeed?.()??`${seasonId}:${event.id}:${fixture.id}`,competition:'cup',resolution,aggregate:aggregateFor(league,event,fixture),duration})};
+    return {matchKits:fixtureKits(league.teams,fixture),fixture:{id,competition:'cup'},context:{competition:'cup',round:event.round,event:descriptor(event),binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:fixtureSeed?.()??`${seasonId}:${event.id}:${fixture.id}`,competition:'cup',resolution,aggregate:aggregateFor(league,event,fixture),duration})};
   });
   event.status='running';event.startedAt=at;if(event.stage==='final')league.cup.finalStartedAt=at;
   const meta=league[scheduledCupField]??={format,revision:0,active:null,events:{}};
@@ -75,7 +76,7 @@ export function scheduledCupFixtureBinding(league,context,pinned){
   if(task.fixture.id!==pinned.fixtureId||task.envelope.fingerprint!==pinned.inputFingerprint||task.envelope.engineVersion!==pinned.engineVersion)throw new Error('杯赛输入与生产任务不一致');
   if(record.enginePin&&(record.enginePin.engineVersion!==pinned.engineVersion||record.enginePin.sourceDigest!==pinned.sourceDigest))throw new Error('生产任务与杯赛内核锁定不一致');
   const fixture=fixturesFor(league,event)[index];if(fixture.matchId||fixture.status!=='pending'||record.settled[pinned.fixtureId])throw new Error('杯赛赛程已经消费，必须使用持久化回执重试');
-  return {record,event,fixture};
+  return {record,event,fixture,matchKits:task.matchKits};
 }
 
 export function finishScheduledCupEvent({league:original,seasonId,eventId,at,createService}){

@@ -100,6 +100,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/world-cup/roster") result = { worldCupSave:yellowDogsLeague.saveWorldCupRoster(account, body.selectedIds) };
     else if (pathname === "/api/versus/league/world-cup/tactics") result = { worldCupSave:yellowDogsLeague.saveWorldCupTactics(account, body) };
     else if (pathname === "/api/versus/league/team/rename") result = { league:yellowDogsLeague.renameTeam(account, body.teamName) };
+    else if (pathname === "/api/versus/league/club/kits") result = { league:yellowDogsLeague.updateClubKits(account, body) };
     else if (pathname === "/api/versus/league/club/stadium") result = { league:yellowDogsLeague.updateClubStadium(account, body) };
     else if (pathname === "/api/versus/league/club/stadium/expand") result = { league:yellowDogsLeague.expandClubStadium(account) };
     else if (pathname === "/api/versus/league/club/sponsor/respond") result = { league:yellowDogsLeague.respondClubSponsorOffer(account, body) };

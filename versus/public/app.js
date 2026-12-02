@@ -1,3 +1,4 @@
+import {clubKitEditor, editClubKit, kitSaveRequest} from './club-kit-editor.js';
 import { tacticalRadarMarkup, radarEvidenceMarkup } from "./team-tactical-radar.js";
 import {createLineupTransfer} from './lineup-transfer-dialog.js';
 import {showCardArtSettings, toggleCardArtDownload} from './card-art-download.js';
@@ -7632,7 +7633,7 @@ function leagueClubConstructionMarkup() {
   return `<section class="club-construction">
     <header class="club-construction-hero"><div><small>CLUB DEVELOPMENT</small><h1>球队建设</h1><p>通过主场建设与商业合作，沉淀长期俱乐部资产。</p></div><dl><div><dt>俱乐部资金</dt><dd>${coinBalanceMarkup(league.wallet.balance)}<small>金币</small></dd></div><div><dt>主场容量</dt><dd>${stadium.capacity.toLocaleString("zh-CN")}<small>座</small></dd></div><div><dt>预计门票收入</dt><dd>${stadium.estimatedTicketIncome.toLocaleString("zh-CN")}<small>/主场</small></dd></div></dl></header>
     <div class="club-management-grid">
-      <article class="club-management-card stadium-management"><header><span>01</span><div><small>HOME GROUND</small><h2>球场管理</h2></div><b>${escapeHtml(stadium.displayName)}</b></header><form data-club-stadium-form><label class="club-wide-field">主场名称<input name="name" maxlength="30" value="${escapeHtml(stadium.name)}" ${stadium.nameLocked ? "disabled" : ""}></label><label>看台样式<select name="standStyle"><option value="none" ${stadium.standStyle === "none" ? "selected" : ""}>无看台效果</option><option value="classic" ${stadium.standStyle === "classic" ? "selected" : ""}>经典分层看台</option><option value="steep" ${stadium.standStyle === "steep" ? "selected" : ""}>陡峭压迫看台</option><option value="continuous" ${stadium.standStyle === "continuous" ? "selected" : ""}>连续环形看台</option></select></label><label>草皮样式<select name="pitchStyle"><option value="striped" ${stadium.pitchStyle === "striped" ? "selected" : ""}>纵向条纹</option><option value="checker" ${stadium.pitchStyle === "checker" ? "selected" : ""}>棋盘草纹</option><option value="plain" ${stadium.pitchStyle === "plain" ? "selected" : ""}>纯色草皮</option></select></label><label>直播背景效果<select name="backgroundEffect"><option value="none" ${stadium.backgroundEffect !== "meteor" ? "selected" : ""}>无背景效果</option>${meteorOption}</select></label><button class="button primary" type="submit">保存球场外观</button></form>${stadium.nameLocked ? `<p class="club-contract-lock">冠名合同生效中，主场名称锁定为 ${escapeHtml(stadium.displayName)}</p>` : ""}<footer><div><small>近五轮联赛上座率 · 主场票价 ${stadium.ticketUnitPrice} 金币/座</small><strong>${Math.round(stadium.attendanceRate * 100)}%</strong></div><div><small>预计首发工资 · 每场</small><strong>${stadium.estimatedMatchWage.toLocaleString("zh-CN")} 金币</strong><small>联赛满季约 ${stadium.estimatedSeasonWage.toLocaleString("zh-CN")} 金币</small></div></footer></article>
+      <article class="club-management-card stadium-management"><header><span>01</span><div><small>HOME GROUND</small><h2>球场管理</h2></div><b>${escapeHtml(stadium.displayName)}</b></header><form data-club-stadium-form><label class="club-wide-field">主场名称<input name="name" maxlength="30" value="${escapeHtml(stadium.name)}" ${stadium.nameLocked ? "disabled" : ""}></label><label>看台样式<select name="standStyle"><option value="none" ${stadium.standStyle === "none" ? "selected" : ""}>无看台效果</option><option value="classic" ${stadium.standStyle === "classic" ? "selected" : ""}>经典分层看台</option><option value="steep" ${stadium.standStyle === "steep" ? "selected" : ""}>陡峭压迫看台</option><option value="continuous" ${stadium.standStyle === "continuous" ? "selected" : ""}>连续环形看台</option></select></label><label>草皮样式<select name="pitchStyle"><option value="striped" ${stadium.pitchStyle === "striped" ? "selected" : ""}>纵向条纹</option><option value="checker" ${stadium.pitchStyle === "checker" ? "selected" : ""}>棋盘草纹</option><option value="plain" ${stadium.pitchStyle === "plain" ? "selected" : ""}>纯色草皮</option></select></label><label>直播背景效果<select name="backgroundEffect"><option value="none" ${stadium.backgroundEffect !== "meteor" ? "selected" : ""}>无背景效果</option>${meteorOption}</select></label><button class="button primary" type="submit">保存球场外观</button></form>${stadium.nameLocked ? `<p class="club-contract-lock">冠名合同生效中，主场名称锁定为 ${escapeHtml(stadium.displayName)}</p>` : ""}<footer><div><small>近五轮联赛上座率 · 主场票价 ${stadium.ticketUnitPrice} 金币/座</small><strong>${Math.round(stadium.attendanceRate * 100)}%</strong></div><div><small>预计首发工资 · 每场</small><strong>${stadium.estimatedMatchWage.toLocaleString("zh-CN")} 金币</strong><small>联赛满季约 ${stadium.estimatedSeasonWage.toLocaleString("zh-CN")} 金币</small></div></footer>${clubKitEditor(league.ownTeam.id,club.kits)}</article>
       <article class="club-management-card sponsor-management"><header><span>02</span><div><small>COMMERCIAL · ${divisionBadgeText}</small><h2>赞助商管理</h2></div><b class="${activeContracts.length ? "is-active" : ""}">${activeContracts.length} 份生效 · ${pendingOffers.length} 份待处理</b></header><div class="sponsor-pitch-bar"><div><strong>主动商业招商</strong><small>消耗 ${Number(pitchInfo.cost).toLocaleString("zh-CN")} 金币，按当前联赛与排名最多获得 2 份新报价（本季剩余 ${pitchInfo.remaining}/${pitchInfo.limit} 次）</small></div><button class="button primary sponsor-mini-btn" type="button" data-club-sponsor-pitch ${pitchInfo.slotsFull || pitchInfo.remaining <= 0 || pendingOffers.length >= 5 ? "disabled" : ""}>${pitchInfo.slotsFull ? "赞助席位已满" : `发起招商 (${Number(pitchInfo.cost).toLocaleString("zh-CN")})`}</button></div><section class="club-sponsor-section"><h3>待处理报价</h3><div class="club-sponsor-offers">${offersMarkup}</div></section><section class="club-sponsor-section"><h3>生效中的合同</h3>${activeMarkup}</section><p class="club-sponsor-rules">普通赞助最多 3 家，球场/球队冠名各 1 家（球场冠名需黄超前 6 / 黄冠前 3，球队冠名需黄超前 3 / 黄冠第 1，均需本季联赛完赛满 3 轮）。黄冠池含 T1 与满 3 轮前 3 解锁的 T2（冠军杯 8 强破格遇 T3）；黄超享 T2、满 3 轮前 5 解锁 T3、前 2 或冠军杯 4 强解锁 T4。待处理报价保留 3 轮联赛，逾期未签约自动失效。</p></article>
     </div>
   </section>`;
@@ -10982,6 +10983,7 @@ app.addEventListener("change", (event) => {
 });
 
 app.addEventListener("input", (event) => {
+  if(event.target.closest("[data-club-kit-form]")){editClubKit(event.target, league.ownTeam.id); return;}
   if (event.target.matches("[data-league-duty-vectors-toggle]")) return;
   if (event.target.matches('input[id^="backpack-batch-count-"]')) {
     const packType = event.target.id.slice("backpack-batch-count-".length);
@@ -11110,6 +11112,13 @@ app.addEventListener("search", (event) => {
 });
 
 app.addEventListener("submit", (event) => {
+  if (event.target.matches("[data-club-kit-form]")) {
+    event.preventDefault();
+    const request = kitSaveRequest(event.target, league.ownTeam.id);
+    leagueRequest("/club/kits", {kits:request.kits}, {trigger:event.submitter, beforeRender:request.saved, ignoreStale:true})
+      .then(value => {if(value)showToast("主客场球衣配色已保存");}).catch(error => showToast(error.message));
+    return;
+  }
   if (event.target.matches("[data-club-stadium-form]")) {
     event.preventDefault();
     const form = new FormData(event.target);

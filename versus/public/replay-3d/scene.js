@@ -1,3 +1,4 @@
+import {chooseMatchKits, numberInk} from '../club-kits.js';
 import * as T from './vendor/build/three.module.min.js';
 import {GLTFLoader} from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import {clone} from './vendor/examples/jsm/utils/SkeletonUtils.js';
@@ -9,7 +10,7 @@ async function load(name,signal){
   if(!response.ok)throw new Error('无法加载回放模型');
   return new GLTFLoader().parseAsync(await response.arrayBuffer(),'');
 }
-export async function createReplayScene(host,q,signal,onAngleChange){
+export async function createReplayScene(host,q,signal,onAngleChange,matchKits=chooseMatchKits()){
  const [clips,body]=await Promise.all([load('clips',signal),load('tpose_sculpted',signal)]);
  signal.throwIfAborted();
  const isSave=q.end.type!=='goal';
@@ -70,9 +71,10 @@ const runClips=[jog,sprint].map(c=>isHalfStride(c)?doubleStride(c):c);
 const heroes=new Set([q.pass?.actor,q.shot.actor,q.end.actor]);for(const s of q.squad)if(s.role==='GK')heroes.add(s.key);
 const actors=q.squad.map((s,i)=>{
  const model=clone(heroes.has(s.key)?clips.scene:low);
- const attack=s.side===q.shot.side,gk=s.role==='GK';
- const shirt=gk?'#ffe03c':attack?'#ed5947':'#5788cf',shorts=gk?'#27392f':attack?'#fff1de':'#1c345c',socks=gk?'#e7ce35':attack?'#d44939':'#6d99cf';
- model.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const n=o.material.name;if(['kit','hands'].includes(n)){o.material=o.material.clone();o.material.color.set(0xffffff);o.material.map=kitTexture(shirt,shorts,socks,gk?'#dbf4db':'#a97962',String(s.number),attack||!gk?'#fff':'#182423');o.material.roughness=.9;}});
+ const gk=s.role==='GK';
+ const design=gk?matchKits[s.side].keeper:matchKits[s.side];
+ const {shirt,shorts,socks}=design;
+ model.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const n=o.material.name;if(['kit','hands'].includes(n)){o.material=o.material.clone();o.material.color.set(0xffffff);o.material.map=kitTexture(shirt,shorts,socks,gk?'#dbf4db':'#a97962',String(s.number),numberInk(shirt),design);o.material.roughness=.9;}});
  const rig=new T.Group();rig.add(model);scene.add(rig);const mixer=new T.AnimationMixer(model);
  return {rig,mixer,model,shadow:shadow(),s,i};
 });

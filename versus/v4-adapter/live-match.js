@@ -1,3 +1,4 @@
+import {chooseMatchKits} from '../public/club-kits.js';
 import {possessMatchSeats} from '../spirit-possession.js';
 import {matchEnvironment,matchIncidentRules,publicMatchWeather,seededConditions} from '../match-conditions.js';
 import {createVersusMatch,publicMatch,updatePausedTactics} from '../match-engine.js';
@@ -10,7 +11,7 @@ import {createMatch,advanceMatch,refreshMatchPlayerEffects} from '../v4/engine.j
 import {clockSnapshot,STEP,VERSION,seedState} from '../v4/world.js';
 import {compileInput} from '../v4/fixtures.js';
 import {createPlayerReportLedger} from '../v4-host/player-report.js';
-import {trackedRawReference} from '../league-shard-store.js';
+import {trackedRawReference,unwrapTracked} from '../league-shard-store.js';
 import {applyMatchCoach} from './head-coach.js';
 import {compileTeam} from './compile-match.js';
 import {resolveBoardDuty} from '../public/v2-player-duty-options.js';
@@ -54,6 +55,7 @@ export function createLiveV4Match(seats,options={}){
   // Existing panels and pause controls consume this presentation structure.
   const match=createVersusMatch(seats.map(seat=>({...seat,players:seat.players.filter(p=>p.active!==false).slice(0,11)})),
     {...options,weather:environment.weather,referee:environment.referee});
+  match.matchKits=chooseMatchKits(seats[0].kits,seats[1].kits);
   match.weather=publicMatchWeather(environment);
   Object.assign(match,{version:4,engineVersion:VERSION,startedAt:match.segmentStartedAt,nextChainIndex:0,spatial,ledger:null,interactive:options.interactive===true,recordKeyPlays:options.recordEvents!==false});
   if(match.recordKeyPlays)match.replayFrames=[goalReplayFrame(spatial.state)];
@@ -214,6 +216,7 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
     match.keyPlays=(match.keyPlays??[]).filter(c=>isReplayEvent(c)&&c.frames?.length>=2);
     match.report={...ledger.finish({...state,version:reportVersion,input:initial}),keyPlays:structuredClone(match.keyPlays??[]),weather:match.weather,referee:match.referee,
       unsupportedEffects:initial.teams.map(t=>t.unsupportedEffects),tacticalChanges:match.tacticalChanges??[],competitionMode:match.competitionMode,legNumber:match.legNumber};
+    if(match.matchKits) match.report.matchKits=unwrapTracked(match.matchKits);
     match.report.teams.forEach((row,side)=>{
       const team=match.teams[side];
       team.score=match.report.score[side];
@@ -234,6 +237,7 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
 
 export function publicLiveV4Match(match,now,viewerIndex,reveal){
   const view=publicMatch(match,now,viewerIndex,reveal,()=>{});
+  if (match.matchKits) view.matchKits = unwrapTracked(match.matchKits);
   if (match.stadium) view.stadium = structuredClone(match.stadium);
   for(const [side,team] of view.teams.entries()){
     const headCoach = match.spatial?.state.input.teams[side].headCoach ?? match.report?.teams[side]?.headCoach;

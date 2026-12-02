@@ -1,3 +1,4 @@
+import {unwrapTracked} from '../league-shard-store.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createCanonicalStreamHost} from './canonical-host.js';
@@ -44,7 +45,8 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
       const registered=[],finished=new Map();
       try{
         for(const entry of entries){
-          const summary=createBroadcastSummary(round.tasks.find(task=>task.fixture.id===entry.matchId).envelope.input);
+          const task=round.tasks.find(task=>task.fixture.id===entry.matchId);
+          const summary=createBroadcastSummary(task.envelope.input);
           const folder=path.join(directory,competition+'-queue-'+round.key,'jobs',entry.matchId,'archive');let archive=null,opening=null;
           async function open(){
             try{
@@ -89,6 +91,8 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
               const home = league.state.teams.find(team => team.id === entry.teams[0].id);
               const stadium = home && league.clubBroadcastVenue?.(home);
               if (stadium) value.match.stadium = stadium;
+              const matchKits = report?.matchKits ?? task.matchKits;
+              if (matchKits) value.match.matchKits = unwrapTracked(matchKits);
               if (!report) return value;
               // Settlement can be published one poll before the goal file is committed.
               const unavailable=replayUnavailable(entry.matchId);
