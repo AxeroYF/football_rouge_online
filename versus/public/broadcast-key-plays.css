@@ -19,8 +19,6 @@
 .key-play-spatial{pointer-events:none}
 .key-play-stage.is-spatial .key-play-caption{gap:4px;flex-wrap:wrap}
 .key-play-mobile-details{display:none}
-.key-play-caption [data-kp-dimension]{margin-left:auto}
-.key-play-caption [data-kp-dimension]+[data-kp-stop]{margin-left:0}
 .key-play-stage.is-spatial .key-play-progress{z-index:2}
 .replay-3d-caption{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:18px 12px 10px;color:#fff;background:linear-gradient(transparent,#102026c9);font-size:clamp(10px,1.4vw,15px)}
 .replay-3d-caption b{border-left:3px solid #dafa74;padding-left:7px}
@@ -130,4 +128,21 @@ html[data-league-theme="light"] .key-play-archive button:hover { border-color: #
   }
   .is-playing .key-play-goal-word,.is-playing .key-play-goal-cards{display:none}
   .is-playing .key-play-goal-score{font-size:13px;text-align:left}
+}
+
+@media (min-width: 1001px) {
+  .history-key-clips:has(.key-play-stage.is-spatial) {
+    width:min(92vw, 1440px, calc(147dvh - 160px));
+    max-width:94vw;
+  }
+  :root[data-league-theme] .broadcast-screen .broadcast-v2-layout:has(.key-play-stage.is-spatial)>.broadcast-v2-field-column {
+    grid-column:1/-1; grid-row:1;
+  }
+  :root[data-league-theme] .broadcast-screen .broadcast-v2-layout:has(.key-play-stage.is-spatial) .broadcast-v2-sidebar>.broadcast-v2-commentary {
+    grid-row:auto;grid-column:1/-1; max-height:420px;contain:none;
+  }
+  .broadcast-v2-field-column:has(.is-spatial) [data-key-play-host] {
+    grid-column:1/-1; width:min(100%,1440px,135dvh);justify-self:center;
+  }
+  .broadcast-v2-field-column:has(.is-spatial) .broadcast-sideline {display:none}
 }

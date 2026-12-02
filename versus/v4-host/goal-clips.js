@@ -7,7 +7,7 @@ import {replaceCommittedFile} from '../v4-stream/atomic-file.js';
 import {openArchive} from '../v4-stream/archive.js';
 import {readSettledMetrics} from './settled-tactical-review.js';
 import {isReplayEvent,replayClipDetails} from '../public/goal-event.js';
-import {makeSpatialReplay,replayMotionEvent,replayMotionFrame} from '../public/replay-spatial.js';
+import {REPLAY_LOOKBACK,makeSpatialReplay,replayMotionEvent,replayMotionFrame} from '../public/replay-spatial.js';
 
 const DAY = 86_400_000;
 export function historyDayStart(now) {
@@ -62,7 +62,7 @@ export async function collectGoalClips(reader,events) {
   let previous=0;
   const segments=reader.publishedHead().segments;
   for(const segment of segments){
-    const active=clips.filter(c=>previous<=c.replayTime+2 && segment.through>=c.replayTime-13);
+    const active=clips.filter(c=>previous<=c.replayTime+2 && segment.through>=c.replayTime-REPLAY_LOOKBACK);
     previous=segment.through;
     if(!active.length)continue;
     const packet=await reader.read(segment.index,null);
@@ -70,12 +70,12 @@ export async function collectGoalClips(reader,events) {
     const motion=frames.map(replayMotionFrame), events=packet.events.map(replayMotionEvent).filter(Boolean);
     for(const c of active){
       appendGoalFrames(c,frames);
-      if(c.spatial||!['goal','save'].includes(c.type))continue;
+      if(c.spatial)continue;
       const window=windows.get(c)??{frames:[],events:[]};
-      window.frames.push(...motion.filter(f=>f.t>=c.replayTime-13 && f.t<=c.replayTime+1));
-      window.events.push(...events.filter(e=>e.time>=c.replayTime-13 && e.time<=c.replayTime));
+      window.frames.push(...motion.filter(f=>f.t>=c.replayTime-REPLAY_LOOKBACK && f.t<=c.replayTime+2));
+      window.events.push(...events.filter(e=>e.time>=c.replayTime-REPLAY_LOOKBACK && e.time<=c.replayTime+2));
       windows.set(c,window);
-      if(segment.through>=c.replayTime+1 || segment===segments.at(-1)){
+      if(segment.through>=c.replayTime+2 || segment===segments.at(-1)){
         const spatial=makeSpatialReplay(c,window.frames,window.events);
         if(spatial)c.spatial=spatial;
         windows.delete(c);

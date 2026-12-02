@@ -18,8 +18,8 @@ import {resolveBoardDuty} from '../public/v2-player-duty-options.js';
 import {dutyFor} from '../v4/execution.js';
 import {roleGroup} from '../../shared/football/schema.js';
 import {createMatchCommentary} from '../v4-host/match-commentary.js';
-import {isReplayEvent,replayClipDetails} from '../public/goal-event.js';
-import {makeSpatialReplay,replayMotionEvent,replayMotionFrame} from '../public/replay-spatial.js';
+import {isReplayEvent,replayClipDetails,supersededPenalty} from '../public/goal-event.js';
+import {REPLAY_LOOKBACK,makeSpatialReplay,replayMotionEvent,replayMotionFrame} from '../public/replay-spatial.js';
 import {createMatchMetrics,METRIC_DEFINITIONS} from '../v4-host/match-metrics.js';
 
 
@@ -178,22 +178,27 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
     advanceMatch(spatial,chunk);
     if(match.recordKeyPlays!==false){
     const motion=match.replayMotion??={frames:[],events:[]};
-    motion.frames=motion.frames.filter(f=>f.t>=state.time-16);
+    motion.frames=motion.frames.filter(f=>f.t>=state.time-REPLAY_LOOKBACK-3);
     motion.frames.push(replayMotionFrame(state));
-    motion.events=motion.events.filter(e=>e.time>=state.time-16);
+    motion.events=motion.events.filter(e=>e.time>=state.time-REPLAY_LOOKBACK-3);
     motion.events.push(...spatial.events.map(replayMotionEvent).filter(Boolean));
     (match.replayFrames??=[]).push(goalReplayFrame(state));
     match.replayFrames=match.replayFrames.filter(frame=>frame.time>=state.time-18);
     for(const clip of match.keyPlays??[])if(!clip.ready){
       if(state.time<=clip.replayTime+2 && clip.frames.at(-1)?.time<state.time)clip.frames.push(structuredClone(match.replayFrames.at(-1)));
       clip.ready=state.time>=clip.replayTime+2||state.phase==='finished';
-      if(clip.ready && ['goal','save'].includes(clip.type)){
+      if(clip.ready){
         const replay=makeSpatialReplay(clip,motion.frames,motion.events);
         if(replay)clip.spatial=replay;
       }
     }
     for(const event of spatial.events.filter(isReplayEvent)){
-      (match.keyPlays??=[]).push({eventId:`v4-${event.id}`,...replayClipDetails(event),replayTime:event.time,ready:state.phase==='finished',frames:structuredClone(match.replayFrames.filter(frame=>frame.time>=event.time-13))});
+      match.keyPlays??=[];
+      const earlier=supersededPenalty(match.keyPlays,event);
+      if(earlier)match.keyPlays.splice(match.keyPlays.indexOf(earlier),1);
+      const clip={eventId:`v4-${event.id}`,...replayClipDetails(event),replayTime:event.time,ready:state.phase==='finished',frames:structuredClone(match.replayFrames.filter(frame=>frame.time>=event.time-13))};
+      if(clip.ready)clip.spatial=makeSpatialReplay(clip,motion.frames,motion.events);
+      match.keyPlays.push(clip);
     }
     }
     ledger.consume(spatial.events.splice(0));steps-=chunk;

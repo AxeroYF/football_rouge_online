@@ -7,7 +7,7 @@ import {createMatchMetrics} from './match-metrics.js';
 export async function readGoalFile(file,ref) {
   const data=JSON.parse(gunzipSync(await fs.readFile(file),{maxOutputLength:64*1024*1024}));
   if(data.version!==1||data.fixtureId!==ref.fixtureId||data.inputFingerprint!==ref.inputFingerprint||!Array.isArray(data.clips))throw new Error('进球录像与比赛不匹配');
-  return data.clips;
+  return data.clips.filter(clip=>clip.type!=='save' && clip.type!=='parry');
 }
 
 const cache=new Map();

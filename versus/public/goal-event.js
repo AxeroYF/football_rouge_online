@@ -1,17 +1,24 @@
 export function isGoalEvent(event) {
-  return event?.type === 'goal' || event?.type === 'ownGoal' ||
+  return event?.type === 'goal' || event?.type === 'ownGoal' || event?.type === 'penaltyGoal' ||
     (event?.type === 'penaltyShootoutKick' && (event.shootoutGoal === true || event.scored === true)) ||
     (event?.type === 'shootoutResult' && event.goal === true);
 }
 
 export const isRedCardEvent = event => event?.type==='redCard'||event?.type==='red';
-export const isSaveReplay = event => ['save','parry'].includes(event?.type) &&
-  Number.isFinite(event.replayTime ?? event.time);
-export const isReplayEvent = event => isGoalEvent(event)||isRedCardEvent(event)||isSaveReplay(event);
+export const isPenaltyReplay = event => ['penaltyShootoutKick','shootoutResult','penaltyGoal','penaltyKick'].includes(event?.type) ||
+  (event?.type==='shot' && event.restartType==='penalty' && !event.goal);
+export const isReplayEvent = event => isGoalEvent(event)||isRedCardEvent(event)||isPenaltyReplay(event);
+
+// When the penalty scores, the goal is the canonical replay for the kick.
+export function supersededPenalty(goals, event) {
+  const source=event.sourceShotId??event.decisionId;
+  return event.type==='goal' && source!=null && goals.find(c=>c.type==='penaltyKick' && c.eventId==='v4-'+source);
+}
 
 // Both the raw engine event and the public report use this clip metadata.
 export function replayClipDetails(event){
-  if(isSaveReplay(event))return {type:'save',teamIndex:event.teamIndex??event.side,actorId:event.actorId??event.actor?.slice(2),
+  if(isPenaltyReplay(event))return {type:'penaltyKick',teamIndex:event.teamIndex??event.side,actorId:event.actorId??event.actor?.slice(2),
+    shootout:['penaltyShootoutKick','shootoutResult'].includes(event.type),scored:isGoalEvent(event),
     minute:event.minute??((event.clock?.baseSeconds??0)+(event.clock?.elapsed??event.time))/60,score:event.score};
   if(!isRedCardEvent(event))return {type:event.type==='ownGoal'?'ownGoal':'goal'};
   const toPitch=p=>({x:p.y/68*100,y:(1-p.x/105)*100});

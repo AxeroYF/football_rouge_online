@@ -66,7 +66,7 @@ export function summarizeClubSeason(source, standings, onlyOwner = null, replayU
       if (competition === 'league') leagueGames++;
       if (competition === 'cup') latestCupStage = Math.max(latestCupStage,Object.keys(stages).indexOf(m.cupStage));
       const penalties = m.penalties ?? report?.penalties ?? report?.penaltyShootout?.scores;
-      const hasInlineReplay = report?.keyPlays?.some(c => c.frames?.length >= 2 || c.actions?.length);
+      const hasInlineReplay = report?.keyPlays?.some(c => !['save','parry'].includes(c.type) && (c.frames?.length >= 2 || c.actions?.length));
       const hasStoredReplay = !source.archivedAt && report?.v4ReviewArchive && !replayUnavailable?.(report.fixtureId)
         && report?.importantEvents?.some(e=>isReplayEvent(e) && Number.isFinite(e.replayTime));
       rows.push({id:m.id,seasonId:season.id,playedAt,date:playedAt ? new Date(playedAt).toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'}) : '—',

@@ -175,10 +175,16 @@ try {
   await page.locator('[data-kp-view="plays"]').click();
   assert.ok(await page.locator('.broadcast-sideline img').first().isVisible());
   await archiveReplay.click();await changed();
-  await page.setViewportSize({width:390,height:844});
-  await page.locator('[data-kp-dimension]').click();
+  const width2D=(await page.locator('.key-play-stage').boundingBox()).width;
+  await page.locator('[data-broadcast-settings]').click();
+  const format=page.getByLabel('关键事件回放格式');
+  assert.equal(await format.inputValue(),'2d');
+  await format.selectOption('3d');
+  await page.locator('.game-settings-dialog [data-close-league-dialog]').first().click();
   const pitch=page.locator('.key-play-spatial canvas'),details=page.locator('.key-play-mobile-details');
   await page.waitForFunction(()=>document.querySelector('[data-kp-action]')?.textContent==='3D 回放');
+  assert.ok((await pitch.boundingBox()).width>width2D+80,'desktop 3D uses the space across the broadcast columns');
+  assert.equal(await page.locator('[data-kp-dimension]').count(),0);
   for(const [width,height] of [[320,740],[844,390],[390,844]]){
     await page.setViewportSize({width,height});
     await details.locator('summary').click();

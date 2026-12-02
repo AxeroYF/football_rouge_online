@@ -34,7 +34,7 @@ import {matchTacticalReviewMarkup,resolveReviewEvidence} from "./match-tactical-
 import {tacticalExecutionReviewMarkup} from "./tactical-execution-review.js";
 import { playerPreviewValues } from "./player-preview.js?v=d32db8c67d26";
 import { createPackOpeningEffects } from "./pack-opening.js";
-import { createGameSettings, gameSettingsMarkup } from "./game-settings.js?v=d605fe7bfa78";
+import { createGameSettings, gameSettingsMarkup } from "./game-settings.js?v=54ece3ffe852";
 import { applyTacticsCardDisplay } from "./tactics-card-display.js?v=0782f10e2307";
 import { broadcastCommentaryRows, broadcastDataMarkup } from "./broadcast-data.js";
 import {isReplayEvent,replayClipDetails} from "./goal-event.js";
@@ -220,8 +220,8 @@ const renderReplayCard = player => {
   const card = spectatorCardPlayer(player);
   return card.grade ? s4PlayerCardMarkup(card, {interactive:false, upgradeLevel:card.upgradeLevel}) : "";
 };
-const historyKeyPlays = createBroadcastKeyPlays({loadClip:loadV4Clip, renderCard:renderReplayCard});
-const broadcastKeyPlays = createBroadcastKeyPlays({loadClip:loadV4Clip, renderCard:renderReplayCard});
+const historyKeyPlays = createBroadcastKeyPlays({getFormat:()=>gameSettings.value.replayFormat,loadClip:loadV4Clip, renderCard:renderReplayCard});
+const broadcastKeyPlays = createBroadcastKeyPlays({getFormat:()=>gameSettings.value.replayFormat,loadClip:loadV4Clip, renderCard:renderReplayCard});
 let broadcastHighlightTimer = null;
 let lastBroadcastValue = null;
 let broadcastDataTab = "overview";
@@ -481,6 +481,10 @@ function toggleLeagueDesktopTheme() {
 
 gameSettings.subscribe((settings, previous) => {
   uiMotion.setPreference(settings.uiMotion);
+  if (settings.replayFormat !== previous.replayFormat) {
+    broadcastKeyPlays.refreshFormat();
+    historyKeyPlays.refreshFormat();
+  }
   if (settings.sidebarPinned !== previous.sidebarPinned) syncLeagueSidebar();
   if (!uiMotion.enabled || settings.enhancementInterface !== previous.enhancementInterface) enhancementPresentation.skip();
   leagueDesktopTheme = settings.theme;

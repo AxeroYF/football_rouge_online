@@ -56,7 +56,7 @@ export function createMatchMetrics(saved,engineVersion){
       advance(e.time);state.cursor=e.id;
       if(e.type==='shootoutStart'){state.shootout=true;state.side=null;}
       if(state.shootout){
-        if(e.type==='shootoutResult')state.events.push({id:'v4-'+e.id,type:'penaltyShootoutKick',shootoutGoal:e.goal===true,time:e.time,replayTime:e.time,minute:Number((((e.clock?.baseSeconds??0)+(e.clock?.elapsed??e.time))/60).toFixed(2)),teamIndex:e.side,actorId:e.actor?.slice(2)??null,text:e.text,detail:e.shootoutScore?'点球比分 '+e.shootoutScore.join(' : '):undefined,importance:'major'});
+        if(e.type==='shootoutResult')state.events.push({id:'v4-'+e.id,type:'penaltyShootoutKick',shootoutGoal:e.goal===true,shootoutScore:e.shootoutScore,time:e.time,replayTime:e.time,minute:Number((((e.clock?.baseSeconds??0)+(e.clock?.elapsed??e.time))/60).toFixed(2)),teamIndex:e.side,actorId:e.actor?.slice(2)??null,text:e.text,detail:e.shootoutScore?'点球比分 '+e.shootoutScore.join(' : '):undefined,importance:'major'});
         continue;
       }
       const side=e.side,s=[0,1].includes(side)?state.stats[side]:null;
@@ -75,6 +75,7 @@ export function createMatchMetrics(saved,engineVersion){
           teamIndex:e.type==='goal'?e.scoringSide:side,actorId:e.actor?.slice(2)??null,text:e.text,
           score:e.score,...(e.traitOpening?{level:e.level}:{}),importance:e.type==='shot'?'normal':'major',ownGoal:Boolean(e.ownGoal),...(e.special?{special:e.special}:{})};
         if(e.type==='goal' && Object.hasOwn(e,'assistId'))row.assistId=e.assistId;
+        if(e.type==='shot' && e.restartType==='penalty')row.restartType='penalty';
         if(e.type==='redCard')Object.assign(row,replayClipDetails(e));
         state.events.push(row);
       }
@@ -88,7 +89,7 @@ export function createMatchMetrics(saved,engineVersion){
         const attacking=e.type==='goal'?e.scoringSide:1-side,shot=state.pending[attacking];
         if(shot&&(state.trackShotFlight?shot.sourceId===(e.sourceShotId??e.decisionId)&&(e.type==='goal'||shot.aimInside):e.time-shot.time<=15)){
           if(!shot.onTarget){state.stats[attacking].shotsOnTarget++;shot.onTarget=true;}
-          if(e.type==='goal'){const record=state.events.find(row=>row.id===shot.id);if(record)record.goal=true;}
+          if(e.type==='goal'){const record=state.events.find(row=>row.id===shot.id);if(record){record.goal=true;if(record.restartType==='penalty'&&row)row.penaltyGoal=true;}}
         }
       }
       if(['restart','halfTime'].includes(e.type))state.pending=[null,null];

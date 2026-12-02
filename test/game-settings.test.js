@@ -12,6 +12,14 @@ function environment(entries = {}, blocked = false) {
   return {env, values};
 }
 
+test('replay format migrates from the old player switch, saves and resets',()=>{
+  const {env}=environment({yffm1_game_settings_v1:'{"theme":"light"}','yffm1-key-play-view':'2d'});
+  const settings=createGameSettings(env);
+  assert.equal(settings.value.replayFormat,'2d');
+  settings.update({replayFormat:'3d'});assert.equal(createGameSettings(env).value.replayFormat,'3d');
+  settings.reset();assert.equal(settings.value.replayFormat,'3d');
+});
+
 test('settings reuse existing theme and opening preferences on first use', () => {
   const {env} = environment({yellowdogs_league_desktop_theme_v1:'dark', yffm1_pack_opening_motion_v1:'on'});
   const settings = createGameSettings(env);

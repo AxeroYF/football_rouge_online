@@ -13,7 +13,8 @@ async function load(name,signal){
 export async function createReplayScene(host,q,signal,onAngleChange,matchKits=chooseMatchKits()){
  const [clips,body]=await Promise.all([load('clips',signal),load('tpose_sculpted',signal)]);
  signal.throwIfAborted();
- const isSave=q.end.type!=='goal';
+ const isSave=['save','parry'].includes(q.end.type),isCard=q.kind==='red';
+ const isGoal=['goal','shootoutGoal'].includes(q.end.type);
 const low=clone(clips.scene);
 sculpt(clips,body);
 const W=host.clientWidth||640,H=host.clientHeight||360,scene=new T.Scene(),cam=new T.PerspectiveCamera(33,W/H,.15,240);
@@ -80,18 +81,22 @@ const actors=q.squad.map((s,i)=>{
 });
 const cues=[];
 function cue(e,clip,fraction,target){cues.push({actor:e.actor,time:e.time,clip:clipsBy.get(clip),fraction,target:target||e.target,position:e.position});}
+for(const {pass,receive} of q.buildup??[]){
+ cue(pass,pass.loft?'highpass/walk/000':'pass/walk/000',pass.loft?.32:.54);
+ cue(receive,'trap/idle/000_IB000',.5);
+}
 if(q.pass)cue(q.pass,q.pass.loft?'highpass/walk/000':'pass/walk/000',q.pass.loft?.32:.54);
 const receive=q.receive;
 if(receive)cue(receive,'trap/idle/000_IB000',.5,q.shot.target);
-cue(q.shot,q.head?'pass/idle/nonbase/000_header_jump_forwards':'shot/walk/010_short',q.head?.5:.32);
+if(!isCard)cue(q.shot,q.head?'pass/idle/nonbase/000_header_jump_forwards':'shot/walk/010_short',q.head?.5:.32);
 if(isSave)cue(q.end,q.end.type==='parry'?'deflect/idle/090_midheight_deflect_far':'deflect/idle/000_trunk_holdball',q.end.type==='parry'?.45:.6,q.shot.position);
-const start=Math.max(q.frames[0].t,(q.pass??q.shot).time-.88),fin=q.end.time+.58,startClose=Math.max(start,q.shot.time-.74);
+const start=q.frames[0].t,fin=q.end.time+(isCard?1:.58),startClose=Math.max(start,q.shot.time-1.15);
 const duration1=(fin-start)/.70,duration2=(fin-startClose)/.32,total=duration1+duration2;
 function sample(t){let n=q.frames.findIndex(f=>f.t>t);if(n<0)n=q.frames.length;const a=q.frames[Math.max(0,n-1)],b=q.frames[Math.min(n,q.frames.length-1)];return [a,b,clamp((t-a.t)/(b.t-a.t||1),0,1)];}
 // An event can fall between periodic samples. Passes start at the ball carrier,
 // and a contact frame can share its timestamp with the subsequent dead ball.
 const ballKeys=new Map(q.frames.map(f=>[f.t,f]));
-for(const e of [q.pass,q.receive,q.shot,q.end].filter(e=>e?.position)){
+for(const e of (isCard?[]:[...(q.buildup??[]).flatMap(pair=>[pair.pass,pair.receive]),q.pass,q.receive,q.shot,q.end]).filter(e=>e?.position)){
  const [before,after,u]=sample(e.time);
  const height=e.position.z??(e===q.pass||e===q.shot&&!q.head?0:mix(before.b[2],after.b[2],u));
  ballKeys.set(e.time,{t:e.time,b:[e.position.x,e.position.y,height],h:null});
@@ -104,20 +109,25 @@ function sampleBall(t){
  const u=clamp((t-a.t)/(b.t-a.t||1),0,1);
  const p=point(mix(a.b[0],b.b[0],u),mix(a.b[1],b.b[1],u),Math.max(radius,mix(a.b[2],b.b[2],u)));
  if(a.h&&a.h===b.h){const i=q.squad.findIndex(s=>s.key===a.h),v=a.p[i];if(v){p.x+=.34*Math.cos(v[2])*D;p.z+=.34*Math.sin(v[2])*D;}}
- if(!isSave&&t>q.end.time){const dt=t-q.end.time;p.x=Math.min(1.5,dt*9);p.y=Math.max(.165,(q.end.position.z??q.frames.at(-1).b[2])-.5*8*dt*dt);}
+ if(isGoal&&t>q.end.time){const dt=t-q.end.time;p.x=Math.min(1.5,dt*9);p.y=Math.max(.165,(q.end.position.z??q.frames.at(-1).b[2])-.5*8*dt*dt);}
  return p;
 }
 const byKey=k=>q.squad.find(s=>s.key===k)?.name||'';
 const hud=document.createElement('div');
 hud.className='replay-3d-caption';
 const names=document.createElement('b'),angle=document.createElement('span');
-names.textContent=[q.pass && byKey(q.pass.actor)+(q.pass.loft?' 长传':' 传球'),byKey(q.shot.actor)+(q.head?' 头球':' 射门'),isSave && byKey(q.end.actor)+' 扑救'].filter(Boolean).join('　→　');
+names.textContent=isCard?byKey(q.end.actor)+' 红牌':[q.pass && byKey(q.pass.actor)+(q.pass.loft?' 长传':' 传球'),byKey(q.shot.actor)+(q.kind==='penalty'?' 点球':q.head?' 头球':' 射门'),isSave && byKey(q.end.actor)+' 扑救'].filter(Boolean).join('　→　');
+const cardMarker=isCard?box(0,2.7,0,.28,.40,.055,0xec293e):null;
+if(cardMarker){const p=point(q.end.position.x,q.end.position.y,2.65);cardMarker.position.copy(p);}
 hud.append(names,angle);host.append(hud);
+const lastOnField=isCard?q.frames.findLast(f=>f.t<q.end.time)?.t:undefined;
 function sampleFrame(sec){
  const close=sec>=duration1,t=close?startClose+(sec-duration1)*.32:start+sec*.70;
- const [a,b,u]=sample(t),pb=sampleBall(t);
+ const poseTime=lastOnField==null?t:Math.min(t,lastOnField);
+ const [a,b,u]=sample(poseTime),pb=sampleBall(poseTime);
+ if(cardMarker)cardMarker.visible=t>=q.end.time;
  for(const pl of actors){
-  const v=a.p[pl.i],w=b.p[pl.i];pl.rig.visible=pl.shadow.visible=Boolean(v&&w);if(!v||!w)continue;
+  const v=a.p[pl.i],w=b.p[pl.i]??(isCard&&t>=lastOnField?v:null);pl.rig.visible=pl.shadow.visible=Boolean(v&&w);if(!v||!w)continue;
   const p=point(mix(v[0],w[0],u),mix(v[1],w[1],u));pl.rig.position.copy(p);pl.shadow.position.set(p.x-.18,.035,p.z-.14);
   const speed=Math.hypot(v[3],v[4]),loc=speed<.55?clipsBy.get('movement/idle/000_idlelevel1'):runClips[speed>5.7?1:0];
   const base=pl.mixer.clipAction(loc);pl.mixer.stopAllAction();base.play().setEffectiveWeight(1);base.time=((t*clamp(speed/4.3,.42,1.45)+pl.i*.19)%loc.duration+loc.duration)%loc.duration;
@@ -157,7 +167,9 @@ function sampleFrame(sec){
    const target=shot.clone().lerp(result,ease*.82);target.y=1.05;
    cam.fov=31;cam.position.copy(target).add(V(6.8,4.4,11.5));cam.lookAt(target);
  }else{
-   aim.x=aim.x*.72+(-10)*.28;aim.z*=.78;aim.y=.5;
+   const goalWeight=.28*clamp((t-q.shot.time+3)/3,0,1);
+   aim.x=mix(aim.x,-10,goalWeight);aim.z*=1-goalWeight*.78;aim.y=.5;
+   if(isCard)aim.lerp(result,clamp((t-q.end.time+3)/3,0,1));
    cam.fov=35;cam.position.copy(aim).add(V(-10,14,25));cam.lookAt(aim);
  }
  cam.updateProjectionMatrix();renderer.render(scene,cam);

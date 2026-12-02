@@ -3,7 +3,7 @@ const THEME_KEY = 'yellowdogs_league_desktop_theme_v1';
 const MOTION_KEY = 'yffm1_pack_opening_motion_v1';
 
 export const DEFAULT_GAME_SETTINGS = Object.freeze({
-  theme:'dark', uiMotion:'system', packMotion:'system', compactCards:true,
+  theme:'dark', uiMotion:'system', packMotion:'system', compactCards:true, replayFormat:'3d',
   tacticsPieceDisplay:'magnets', broadcastPieceDisplay:'magnets', enhancementInterface:'modern', sidebarPinned:true,
   chemistryLines:true, bondBonuses:false, positionZones:false,
 });
@@ -13,6 +13,7 @@ export function normalizeGameSettings(value = {}) {
   if (!value || typeof value !== 'object') return result;
   if (['light','dark'].includes(value.theme)) result.theme = value.theme;
   if (['system','on','off'].includes(value.uiMotion)) result.uiMotion = value.uiMotion;
+  if (['2d','3d'].includes(value.replayFormat)) result.replayFormat = value.replayFormat;
   if (['system','on','off'].includes(value.packMotion)) result.packMotion = value.packMotion;
   if (['magnets','cards'].includes(value.tacticsPieceDisplay)) result.tacticsPieceDisplay = value.tacticsPieceDisplay;
   if (['magnets','cards'].includes(value.broadcastPieceDisplay)) result.broadcastPieceDisplay = value.broadcastPieceDisplay;
@@ -27,7 +28,9 @@ export function createGameSettings(env = globalThis) {
   function read() {
     try {
       const stored = JSON.parse(env.localStorage?.getItem(STORAGE_KEY) ?? 'null');
-      if (stored && typeof stored === 'object') return normalizeGameSettings(stored);
+      const replayFormat = env.localStorage?.getItem('yffm1-key-play-view');
+      if (stored && typeof stored === 'object') return normalizeGameSettings({replayFormat,...stored});
+      if (replayFormat) return normalizeGameSettings({replayFormat,theme:env.localStorage.getItem(THEME_KEY),packMotion:env.localStorage.getItem(MOTION_KEY)});
     } catch { /* Fall back to existing preferences. */ }
     let theme, packMotion;
     try { theme = env.localStorage?.getItem(THEME_KEY); packMotion = env.localStorage?.getItem(MOTION_KEY); } catch { /* Storage is optional. */ }
@@ -72,6 +75,7 @@ export function gameSettingsMarkup(value, {reducedMotion = false, showAccount = 
   const checkbox = (key, title, note) => `<label class="game-setting-row"><span><b>${title}</b><small>${note}</small></span><input type="checkbox" data-game-setting="${key}" ${settings[key] ? 'checked' : ''}></label>`;
   return `<header><div><small>YFFM1 PREFERENCES</small><h2 id="game-settings-title">游戏设置</h2><p>调整显示与操作偏好，即时生效。</p></div><button type="button" class="icon-button" data-close-league-dialog aria-label="关闭游戏设置">×</button></header>
     <div class="game-settings-content">
+      <section><h3>关键事件回放</h3><label class="game-setting-row"><span><b>回放格式</b><small>适用于观赛和赛后战报。旧片段缺少空间录像时使用 2D。</small></span><select data-game-setting="replayFormat" aria-label="关键事件回放格式"><option value="2d" ${selected('replayFormat','2d')}>2D 战术视角</option><option value="3d" ${selected('replayFormat','3d')}>3D 转播视角</option></select></label></section>
       <section class="game-settings-home-entry"><b>俱乐部主页</b><button type="button" class="button secondary" data-open-home-layout-studio>自定义主页布局</button></section>
       <section class="game-settings-art" data-card-art-download>
         <h3>本地卡画</h3>

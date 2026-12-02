@@ -1,4 +1,4 @@
-import { isGoalEvent } from './goal-event.js';
+import { isReplayEvent } from './goal-event.js';
 
 const keyTypes = new Set([
   'nineDragonsWear','butterFingers','superWorldie','red','redCard','injury','matchInjury','weatherInjury',
@@ -18,7 +18,7 @@ function chronology(minute) {
 export function historyTimelineEvents(detail) {
   const rows = new Map();
   for (const event of [...(detail.events ?? []), ...(detail.importantEvents ?? [])]) {
-    if (!event || (!keyTypes.has(event.type) && !isGoalEvent(event))) continue;
+    if (!event || (!keyTypes.has(event.type) && !isReplayEvent(event))) continue;
     const key = event.id ?? JSON.stringify([event.type,event.minute,event.teamIndex,event.actorId,event.text]);
     rows.set(String(key), {...rows.get(String(key)), ...event});
   }

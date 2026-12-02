@@ -140,13 +140,13 @@ test('old stored clips inherit shot metadata from their matching event',()=>{
   assert.equal(stored.zone,undefined);
 });
 
-test('V4 goals and red cards enter autoplay once; ordinary shots and missed penalties stay out',()=>{
+test('V4 goals, dismissals and penalty kicks enter autoplay once; ordinary shots stay out',()=>{
   const queue=createKeyPlayQueue();
   const events=[{id:'s',type:'shot',goal:true},{id:'g',type:'goal'},{id:'r',type:'red'},{id:'p',type:'penaltyShootoutKick',shootoutGoal:true},{id:'m',type:'penaltyShootoutKick',shootoutGoal:false}];
   const poll=ids=>({code:'v4',live:true,match:{engineProfile:'v4-spatial',events,keyPlays:ids.map(eventId=>({eventId,frames:[{time:1},{time:2}]}))}});
   queue.update(poll(['s','m']));assert.equal(queue.next(),null);
   const ready=poll(['s','r','g','m','p']);
-  assert.deepEqual(keyPlayEntries(ready.match).map(x=>x.event.id),['g','r','p']);
+  assert.deepEqual(keyPlayEntries(ready.match).map(x=>x.event.id),['g','r','p','m']);
   queue.update(ready);assert.equal(queue.next().event.id,'g');assert.equal(queue.next().event.id,'r');assert.equal(queue.next().event.id,'p');
   queue.update(ready);assert.equal(queue.next(),null);
 });
