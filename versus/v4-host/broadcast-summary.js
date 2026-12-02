@@ -1,3 +1,4 @@
+import {matchEventVisible} from '../match-tactics-privacy.js';
 import {publicMatchWeather,publicMatchReferee} from '../match-conditions.js';
 import {createMatchCommentary} from './match-commentary.js';
 import {decodeFrames} from '../v4-stream/codec.js';
@@ -75,7 +76,7 @@ export function createBroadcastSummary(input, stadium){
           position:{x:anchor.y/68*100,y:(1-anchor.x/105)*100},stats:credits.get(side+':'+p.id)??{goals:0,assists:0}};
       });
       const positions=Object.fromEntries(players.map(p=>[p.id,p.position]));
-      return {id:team.id,name:team.name,...(team.headCoach?{headCoach:{...team.headCoach}}:{}),formation:analyzeElevenBoardFormation(players.filter(p=>p.active),positions).name,players,positions,
+      return {id:team.id,name:team.name,...(team.headCoach?{headCoach:{id:team.headCoach.id,name:team.headCoach.name}}:{}),formation:analyzeElevenBoardFormation(players.filter(p=>p.active),positions).name,players,positions,
         activeCount:players.filter(p=>p.active).length,stats:data.stats[side],tactic:null,style:null};
     });
     return {code:head.matchId,live:!head.complete,spectators:[],spectatorCount:0,scheduled:true,
@@ -83,7 +84,7 @@ export function createBroadcastSummary(input, stadium){
         ...(stadium ? {stadium} : {}),
         segment:frame?.shootout?'penalties':frame?.clock.period>2?'extra':'regular',
         minute:frame?Math.floor((frame.clock.baseSeconds+frame.clock.elapsed)/60):0,score:frame?.score??[0,0],teams,
-        weather:publicMatchWeather(input.environment),referee:publicMatchReferee(input.environment),events:commentary.feed(data.events),shotEvents:data.events.filter(e=>e.type==='shot'),metricDefinitions:data.metricDefinitions,
+        weather:publicMatchWeather(input.environment),referee:publicMatchReferee(input.environment),events:commentary.feed(data.events).filter(e=>matchEventVisible(e,null)),shotEvents:data.events.filter(e=>e.type==='shot'),metricDefinitions:data.metricDefinitions,
         aggregateBaseScore:head.competition?.aggregate??null,
         penalties:frame?.shootout?{score:frame.shootout.score}:null,
         v4Replay:{matchId:head.matchId},keyPlays:goals.filter(c=>c.frames.length>=2&&(!building.has(c)||head.complete))}};

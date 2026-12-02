@@ -5301,7 +5301,14 @@ function openAiTrainingDialog(opponentMode = "system") {
     const batched = Boolean(batch?.checked);
     const batchCount = selectedBatchCount();
     if (nodeField) nodeField.hidden = !batched;
-    if (nodeSelect) nodeSelect.disabled = !batched;
+    if (nodeSelect) {
+      nodeSelect.disabled = !batched;
+      for (const option of nodeSelect.options) {
+        const entry = batchNodes.find(item => item.id === option.value);
+        option.disabled = option.value !== "cloud" && (mirror || !entry?.isOwned || !entry.online || !entry.acceptingJobs);
+      }
+      if (nodeSelect.selectedOptions[0]?.disabled) nodeSelect.value = "cloud";
+    }
     const node = selectedNode();
     const nodeState = !node.online ? "offline" : node.acceptingJobs === false ? "standby" : Number(node.availableSlots ?? 0) <= 0 ? "full" : "accepting";
     if (nodeStatus) {
@@ -6652,11 +6659,11 @@ function mirrorBatchReportMarkup(report) {
   const results = (report.results ?? []).map((result) => {
     const own = result.own ?? {};
     const opponent = result.opponent ?? {};
-    return `<article class="mirror-batch-result result-${String(result.result).toLowerCase()}"><header><i>第 ${String(result.number).padStart(2, "0")} 场</i><b>${resultLabels[result.result] ?? result.result}</b><strong>${result.scoreFor} : ${result.scoreAgainst}</strong><span>${escapeHtml(own.formation ?? "-")} vs ${escapeHtml(opponent.formation ?? "-")}</span></header><div class="mirror-batch-result-stats"><span><small>xG <em class="yffm-estimate">估算</em></small><b>${decimal(own.xg, 2)} : ${decimal(opponent.xg, 2)}</b></span><span><small>射门 / 射正</small><b>${Number(own.shots ?? 0)}/${Number(own.shotsOnTarget ?? 0)} : ${Number(opponent.shots ?? 0)}/${Number(opponent.shotsOnTarget ?? 0)}</b></span><span><small>控球率</small><b>${decimal(own.possession, 1)}% : ${decimal(opponent.possession, 1)}%</b></span><span><small>角球 / 犯规</small><b>${Number(own.corners ?? 0)}/${Number(own.fouls ?? 0)} : ${Number(opponent.corners ?? 0)}/${Number(opponent.fouls ?? 0)}</b></span></div><div class="mirror-batch-result-tactics"><span><small>本队</small><b>${escapeHtml(tacticLabel(own.tactic))} · ${escapeHtml(styleLabel(own.style))}</b></span><span><small>对手</small><b>${escapeHtml(tacticLabel(opponent.tactic))} · ${escapeHtml(styleLabel(opponent.style))}</b></span></div><div class="mirror-batch-result-leaders"><section><small>本队表现前列</small>${leaderMarkup(own.leaders ?? (result.topPlayer ? [result.topPlayer] : []))}</section><section><small>对手表现前列</small>${leaderMarkup(opponent.leaders ?? (result.opponentTopPlayer ? [result.opponentTopPlayer] : []))}</section></div></article>`;
+    return `<article class="mirror-batch-result result-${String(result.result).toLowerCase()}"><header><i>第 ${String(result.number).padStart(2, "0")} 场</i><b>${resultLabels[result.result] ?? result.result}</b><strong>${result.scoreFor} : ${result.scoreAgainst}</strong><span>${escapeHtml(own.formation ?? "-")} vs ${escapeHtml(opponent.formation ?? "-")}</span></header><div class="mirror-batch-result-stats"><span><small>xG <em class="yffm-estimate">估算</em></small><b>${decimal(own.xg, 2)} : ${decimal(opponent.xg, 2)}</b></span><span><small>射门 / 射正</small><b>${Number(own.shots ?? 0)}/${Number(own.shotsOnTarget ?? 0)} : ${Number(opponent.shots ?? 0)}/${Number(opponent.shotsOnTarget ?? 0)}</b></span><span><small>控球率</small><b>${decimal(own.possession, 1)}% : ${decimal(opponent.possession, 1)}%</b></span><span><small>角球 / 犯规</small><b>${Number(own.corners ?? 0)}/${Number(own.fouls ?? 0)} : ${Number(opponent.corners ?? 0)}/${Number(opponent.fouls ?? 0)}</b></span></div><div class="mirror-batch-result-tactics"><span><small>本队</small><b>${escapeHtml(tacticLabel(own.tactic))} · ${escapeHtml(styleLabel(own.style))}</b></span>${opponent.tactic ? `<span><small>对手</small><b>${escapeHtml(tacticLabel(opponent.tactic))} · ${escapeHtml(styleLabel(opponent.style))}</b></span>` : ""}</div><div class="mirror-batch-result-leaders"><section><small>本队表现前列</small>${leaderMarkup(own.leaders ?? (result.topPlayer ? [result.topPlayer] : []))}</section><section><small>对手表现前列</small>${leaderMarkup(opponent.leaders ?? (result.opponentTopPlayer ? [result.opponentTopPlayer] : []))}</section></div></article>`;
   }).join("");
   const bestPlayer = report.bestPlayer ? `<section class="mirror-batch-best"><small>${Number(report.totalMatches ?? 10)}场突出球员</small><b>${escapeHtml(report.bestPlayer.name)}</b><span>入选单场前三 ${Number(report.bestPlayer.appearances ?? 0)} 次 · 平均评分 ${decimal(report.bestPlayer.averageRating, 2)} · ${Number(report.bestPlayer.goals ?? 0)}球 ${Number(report.bestPlayer.assists ?? 0)}助攻</span></section>` : "";
   const phaseMarkup = (profile = {}) => `<article><header><span><small>${escapeHtml(profile.name ?? "球队")}</small><b>平均能力 ${decimal(profile.averageOverall, 1)}</b></span><em>主攻${escapeHtml(focusLabel(profile.attackFocus))} · 主守${escapeHtml(focusLabel(profile.defenseFocus))}</em></header><div>${(profile.phases ?? []).map((phase) => `<section><small>${escapeHtml(phase.label)}方案${phase.triggerGoalDifference ? ` · 净胜球触发 ${phase.triggerGoalDifference}` : ""}</small><b>${escapeHtml(phase.formation ?? "未知阵型")}</b><span>${escapeHtml(tacticLabel(phase.tactic))} · ${escapeHtml(styleLabel(phase.style))}</span></section>`).join("") || `<section><span>旧报告未保存阶段战术</span></section>`}</div></article>`;
-  const tacticalProfiles = report.tacticalProfiles ? `<section class="mirror-batch-tactical"><header><h3>双方阵型与三阶段战术</h3><span>默认 / 领先 / 落后方案对照</span></header><div>${phaseMarkup(report.tacticalProfiles.own)}${phaseMarkup(report.tacticalProfiles.opponent)}</div></section>` : "";
+  const tacticalProfiles = report.tacticalProfiles ? `<section class="mirror-batch-tactical"><header><h3>${report.tacticalProfiles.opponent ? "双方阵型与三阶段战术" : "本队三阶段战术"}</h3><span>默认 / 领先 / 落后方案对照</span></header><div>${phaseMarkup(report.tacticalProfiles.own)}${report.tacticalProfiles.opponent ? phaseMarkup(report.tacticalProfiles.opponent) : ""}</div></section>` : "";
   const analysis = report.analysis ?? { verdict:report.summary, recommendations:[] };
   const analysisMarkup = `<section class="mirror-batch-analysis"><header><h3>数据剖析</h3><span>基于全部 ${Number(report.totalMatches ?? 10)} 场样本</span></header><div><article><small>进攻产出</small><p>${escapeHtml(analysis.attack ?? "旧报告暂无进攻效率拆解。")}</p></article><article><small>防守质量</small><p>${escapeHtml(analysis.defense ?? "旧报告暂无防守质量拆解。")}</p></article><article><small>比赛控制</small><p>${escapeHtml(analysis.control ?? "旧报告暂无比赛控制拆解。")}</p></article><article><small>稳定程度</small><p>${escapeHtml(analysis.consistency ?? "旧报告暂无稳定性拆解。")}</p></article></div><aside><b>调整建议</b><ol>${(analysis.recommendations ?? [report.summary]).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ol></aside></section>`;
   const stability = report.stability ?? {};
@@ -8200,6 +8207,10 @@ async function openLeagueMatch(matchId,focusQuery=null,playClip=false) {
 function leaguePublicPitch(team) {
   const showCards = gameSettings.value.tacticsPieceDisplay === "cards";
   const magnets = team.starters.map((player) => {
+    if (team.isOwn === false && !team.isAi) {
+      const role = fieldRoleAbbreviation(player.assignedRole ?? player.role);
+      return `<span class="magnet league-squad-magnet league-public-magnet" style="left:${player.position.x}%;top:${player.position.y}%"><span class="league-magnet-role">${escapeHtml(role)}</span><b>${escapeHtml(player.name)}</b></span>`;
+    }
     const publicPlayer = { ...player, state:{ fitness:100, suspension:0, injuryRounds:0, ...player.state } };
     const tooltip = leaguePlayerTooltip(publicPlayer, player.assignedRole ?? player.role);
     const tooltipCard = leaguePlayerTooltipPayload(publicPlayer, player.assignedRole ?? player.role, false);

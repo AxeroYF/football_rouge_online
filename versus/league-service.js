@@ -19,7 +19,7 @@ import {selectPrematchLineup} from './prematch-rotation.js';
 import {effectivePrematchFitness} from './public/fitness-rules.js';
 import {TEAM_DRAFT_FORMATIONS as AI_TRAINING_FORMATIONS,TEAM_DRAFT_LIMIT,X_PLAYER_FEATURE_ENABLED} from "./public/team-draft-config.js";
 import {generateTeamDraft,validateTeamDraftPreferences,batchDraftView,recommendedDraftEntries,draftStyleScore} from "./team-draft.js";
-import {EXECUTION_GROUPS} from "./public/tactical-execution.js";
+import {visibleMatch, visibleMatchEvent, visibleMirrorReport, mirrorMailSummary, mirrorOpponentName} from "./match-tactics-privacy.js";
 import { resolveMatchEngines } from "../src/runtime-config.js";
 import { assertLineupRevision } from "./lineup-revision.js";
 import {recommendTactics} from './lineup-recommendation.js';
@@ -1306,11 +1306,14 @@ function aiSubstitutes(teamIndex, roundNumber, humanOwned, starters) {
 function publicTeam(team, includeRoster = false, equippedBadge = null, equippedClubBadge = null) {
   if (!team.ownerId) equippedClubBadge = aiClubBadge(team);
   return {
-    id:team.id, name:team.name, division:team.division, isAi:!team.ownerId, ownerId:team.ownerId, ownerName:team.ownerName, equippedBadge:equippedBadge ? clone(equippedBadge) : null, equippedClubBadge:equippedClubBadge ? clone(equippedClubBadge) : null, championBadges:clone(team.championBadges ?? []), seasonFinalStarCount:(team.seasonFinalChampionStars ?? []).length, table:{ ...team.table }, form:[...team.form], tactic:team.tactic, style:team.style, attackFocus:team.attackFocus, defenseFocus:team.defenseFocus,
-    fitnessThreshold:team.fitnessThreshold ?? DEFAULT_FITNESS_THRESHOLD,
-    captainId:team.captainId ?? null,
-    captainStyle:normalizeCaptainStyle(team.captainStyle),
-    tacticalPlans:clone(team.tacticalPlans ?? { opening:{ tactic:team.tactic, style:team.style, positionPreset:"position1" }, leading:{ tactic:"defensive", style:"counterAttack", positionPreset:"position2" }, trailing:{ tactic:"positive", style:"possession", positionPreset:"position3" } }),
+    id:team.id, name:team.name, division:team.division, isAi:!team.ownerId, ownerId:team.ownerId, ownerName:team.ownerName, equippedBadge:equippedBadge ? clone(equippedBadge) : null, equippedClubBadge:equippedClubBadge ? clone(equippedClubBadge) : null, championBadges:clone(team.championBadges ?? []), seasonFinalStarCount:(team.seasonFinalChampionStars ?? []).length, table:{ ...team.table }, form:[...team.form],
+    ...(includeRoster || !team.ownerId ? {
+      tactic:team.tactic, style:team.style, attackFocus:team.attackFocus, defenseFocus:team.defenseFocus,
+      fitnessThreshold:team.fitnessThreshold ?? DEFAULT_FITNESS_THRESHOLD,
+      captainId:team.captainId ?? null,
+      captainStyle:normalizeCaptainStyle(team.captainStyle),
+      tacticalPlans:clone(team.tacticalPlans ?? { opening:{ tactic:team.tactic, style:team.style, positionPreset:"position1" }, leading:{ tactic:"defensive", style:"counterAttack", positionPreset:"position2" }, trailing:{ tactic:"positive", style:"possession", positionPreset:"position3" } }),
+    } : {}),
     roster:includeRoster ? team.rosterIds.map((id) => ({ ...playerSummary(REAL_PLAYER_BY_ID[id]), state:{ fitness:100, suspension:0, cupSuspension:0, seasonFinalSuspension:0, injuryRounds:0, ...(team.playerState[id] ?? {}) }, starter:team.preferredStarterIds.includes(id), rosterOverlimitLocked:Boolean(team.playerState?.[id]?.rosterOverlimitLocked), listed:false })) : undefined,
     positions:includeRoster ? { ...team.positions } : undefined,
     positionPresetOverrides:includeRoster ? clone(team.positionPresetOverrides ?? {}) : undefined,
@@ -4704,8 +4707,14 @@ export class YellowDogsLeagueService {
 
   inbox(team) {
     return (this.state.inbox[team.id] ?? []).slice().sort((left, right) => right.createdAt - left.createdAt)
-      .map(message => ({...clone(message),action:this.inboxActionState(message),
-        ...(message.matchId ? {matchLink:this.inboxMatchLink(message.matchId)} : {})}));
+      .map(message => {
+        const entry = clone(message);
+        if (entry.type === "mirror-batch-report") {
+          entry.summary = mirrorMailSummary(entry);
+          entry.report = visibleMirrorReport(entry.report);
+        }
+        return {...entry, action:this.inboxActionState(message), ...(message.matchId ? {matchLink:this.inboxMatchLink(message.matchId)} : {})};
+      });
   }
 
   scheduleInboxReadPersist() {
@@ -7396,8 +7405,10 @@ export class YellowDogsLeagueService {
       : this.actualLineup(team, Math.max(1, this.state.season.currentRound + 1));
     const positions = this.actualPositions(team, lineup);
     const activeCard = (playerId) => this.matchLineupCard(team, playerId);
+    const privateBoard = !team.ownerId || team.ownerId === account.id;
     const publicStarter = (player) => ({...applyS4Enhancement(playerSummary(player), activeCard(player.id)),assignedRole:player.assignedRole,state:{...(team.playerState[player.id]??player.state??{})}});
     const publicRosterPlayer = (player) => {
+      if (!privateBoard) return {id:player.id, name:player.name, role:player.role, secondaryRole:player.secondaryRole};
       const card = activeCard(player.id);
       return { id:player.id, name:player.name, role:player.role, secondaryRole:player.secondaryRole, grade:player.grade, overall:s4EffectiveOverall(player, card), upgradeLevel:card?.upgradeLevel ?? 0 };
     };
@@ -7415,7 +7426,7 @@ export class YellowDogsLeagueService {
       equippedClubBadge:team.ownerId ? this.equippedClubBadge(team.ownerId) : aiClubBadge(team),
       table:{ ...team.table },
       formation:lineup.length === 11 ? analyzeElevenFormation(lineup, positions).name : null,
-      starters:lineup.map((player) => ({ ...publicStarter(player), position:{ ...positions[player.id] }, captain:player.id === team.captainId })),
+      starters:lineup.map((player) => ({ ...(privateBoard ? {...publicStarter(player), captain:player.id === team.captainId} : publicRosterPlayer(player)), position:{ x:positions[player.id].x, y:positions[player.id].y } })),
       roster,
       aiClub:!team.ownerId ? team.aiClub ?? null : null,
       aiDecision:!team.ownerId ? team.aiDecision ?? null : null,
@@ -7429,7 +7440,7 @@ export class YellowDogsLeagueService {
       historyTotal:recentHistoryPage.total,
       isOwn:team.ownerId === account.id,
       canInviteFriendly:Boolean(team.ownerId && team.ownerId !== account.id),
-      headCoach:teamHeadCoach(team, this.state),
+      ...(privateBoard ? {headCoach:teamHeadCoach(team, this.state)} : {}),
     });
   }
 
@@ -7471,10 +7482,16 @@ export class YellowDogsLeagueService {
     return {match,archived};
   }
 
+  matchOwnerSide(account, match) {
+    const team = this.accountTeam(account.id);
+    if (!team || match.competition === "worldcup" || (team.joinedAt && !(match.playedAt >= team.joinedAt))) return -1;
+    return [match.homeId, match.awayId].indexOf(team.id);
+  }
+
   settledReviewReference(account,match) {
     const {report}=match, binding=report.v4ReviewArchive;
     const teamIds=[match.homeId,match.awayId];
-    const side=teamIds.indexOf(this.accountTeam(account.id)?.id);
+    const side=this.matchOwnerSide(account,match);
     if(side<0||!this.statePath||report.schema!=='v4-legacy-player-report-1'||!binding||binding.competition!==match.competition)return null;
     return {...clone(binding),statePath:this.statePath,fixtureId:report.fixtureId,inputFingerprint:report.inputFingerprint,
       engineVersion:report.engineVersion,teamIds,side};
@@ -7502,7 +7519,7 @@ export class YellowDogsLeagueService {
             const metrics=await readSettledMetrics(ref);
             const possessionTotal=metrics.stats.reduce((n,s)=>n+s.possession,0);
             detail.teams.forEach((team,side)=>Object.assign(team.stats,{xg:metrics.stats[side].xg,possession:possessionTotal?Number((metrics.stats[side].possession/possessionTotal*100).toFixed(1)):null}));
-            detail.importantEvents=metrics.events.map(e=>({...e,...detail.importantEvents?.find(row=>row.id===e.id)}));
+            detail.importantEvents=metrics.events.map(e=>visibleMatchEvent({...e,...detail.importantEvents?.find(row=>row.id===e.id)},ref.side)).filter(Boolean);
             detail.metricDefinitions=metrics.metricDefinitions;
           }catch{detail.teams.forEach(team=>Object.assign(team.stats,{xg:null,possession:null}));}
         }
@@ -7530,12 +7547,11 @@ export class YellowDogsLeagueService {
   matchDetail(account, matchIdValue,record) {
     if (String(matchIdValue ?? "") === "__v2_review_demo__") return this.v2ReviewDemoDetail();
     const {match,archived}=record??this.historicalMatchRecord(matchIdValue);
-    const ownTeam = this.accountTeam(account.id);
-    const viewerTeamId = match.competition === "worldcup" ? null : ownTeam?.id;
-    const viewerIndex = viewerTeamId === match.awayId ? 1 : 0;
+    const ownSide = this.matchOwnerSide(account, match);
+    const viewerIndex = ownSide === 1 ? 1 : 0;
     const summary = this.matchSummary(match);
     const detail = hydrateHistoricalMatchDetail({
-      ...unwrapTracked(match.report),
+      ...visibleMatch(unwrapTracked(match.report), ownSide),
       playedAt:match.playedAt,
       roomCode:"YDL",
       round:match.round,
@@ -10511,7 +10527,7 @@ export class YellowDogsLeagueService {
     const teams = [home, away].map((team) => lineupTeamForCompetition(
       options.snapshotTeams && (team.ownerId || team.aiClub) ? clone(team) : team, competitionMode,
     ));
-    const scouting = teams.map(team => scoutAiOpponent(team,competitionMode,REAL_PLAYER_BY_ID));
+    const scouting = [home, away].map(team => scoutAiOpponent(team,competitionMode,REAL_PLAYER_BY_ID));
     const selections = teams.map((team,index) => this.selectActualLineup(team, roundNumber, availabilityMode, { bannedPlayerIds:options.bannedPlayerIdsByTeam?.[team.id] ?? [],scout:scouting[1-index],opponentTeamId:teams[1-index]?.id ?? null }));
     const lineups = selections.map((selection) => selection.lineup);
     const positionPresets = teams.map((team, index) => Object.fromEntries(POSITION_PRESET_KEYS.map((key) => [key, this.actualPositions(team, lineups[index], key)])));
@@ -10700,6 +10716,17 @@ export class YellowDogsLeagueService {
     };
   }
 
+  trainingMirrorSeat(team, name, snapshot, tacticalPlans, config) {
+    if (snapshot) return {...clone(snapshot), name, headCoach:teamHeadCoach(team, this.state)};
+    const publicPositions = team.positionPresets?.position1 ?? team.positions;
+    return {...this.aiTrainingPlayerSeat({
+      ...team, positions:publicPositions, positionPresets:{}, formationLinePresets:{},
+      tacticalPlans, captainId:null, captainStyle:null, headCoachContract:null,
+    }), name, tacticalPlans, tactic:tacticalPlans.opening.tactic, style:tacticalPlans.opening.style,
+      attackFocus:FOCUSES.has(config.attackFocus) ? config.attackFocus : "balanced",
+      defenseFocus:FOCUSES.has(config.defenseFocus) ? config.defenseFocus : "balanced"};
+  }
+
   mirrorSchemeSnapshots(team) {
     const schemes = team.lineupSchemes?.length
       ? team.lineupSchemes
@@ -10728,7 +10755,7 @@ export class YellowDogsLeagueService {
   }
 
   mirrorUploadSnapshots(upload) {
-    if (Array.isArray(upload?.snapshots) && upload.snapshots.length) return upload.snapshots.filter((entry) => entry?.snapshot);
+    if (Array.isArray(upload?.snapshots) && upload.snapshots.length) return upload.snapshots.filter((entry) => entry?.snapshot).map((entry, index) => ({...entry, schemeName:`方案 ${index + 1}`}));
     return upload?.snapshot ? [{ schemeId:null, schemeName:null, revision:null, snapshot:upload.snapshot }] : [];
   }
 
@@ -10817,7 +10844,7 @@ export class YellowDogsLeagueService {
         : left.kind === "basic" ? -1 : 1));
     const ownUpload = ownTeam ? uploads[account.id] : null;
     const cloudActiveJobs = this.mirrorBatchCapacityEntries(MIRROR_BATCH_CLOUD_NODE);
-    const computeNodes = this.mirrorComputeNodeStatuses(account);
+    const computeNodes = this.mirrorComputeNodeStatuses(account).filter(node => node.isOwned);
     return {
       available:this.state.season.status !== "active",
       commissionRate:MIRROR_MARKETPLACE_COMMISSION_RATE,
@@ -11146,7 +11173,8 @@ export class YellowDogsLeagueService {
     const workerId = String(info.workerId ?? "") === "axero-director-pc" ? MIRROR_BATCH_DIRECTOR_NODE : String(info.workerId ?? "");
     const engineVersion = String(info.engineVersion ?? "");
     this.assertDirectorMirrorWorker(workerId, engineVersion);
-    const reclaimed = this.reclaimExpiredDirectorMirrorLeases();
+    const migrated = this.routePrivateMirrorJobsToCloud();
+    const reclaimed = this.reclaimExpiredDirectorMirrorLeases() || migrated;
     const job = this.state.mirrorMarketplace.batchJobs
       .filter((entry) => entry.executionNode === workerId && entry.status === "queued")
       .sort((left, right) => Number(left.createdAt) - Number(right.createdAt))[0];
@@ -11183,10 +11211,9 @@ export class YellowDogsLeagueService {
     if (!job) {
       const receipt = (this.state.mirrorMarketplace.batchReceipts ?? []).find((entry) => entry.id === String(jobId ?? ""));
       if (!receipt) throw new Error("高速模拟任务不存在");
-      const message = (this.state.inbox[receipt.teamId] ?? []).find((entry) => entry.type === "mirror-batch-report" && entry.payload?.mirrorBatchJobId === receipt.id);
-      return { job:receipt, completed:true, report:message?.report ?? null };
+      return { job:receipt, completed:true };
     }
-    if (job.status === "completed") return { job, completed:true, report:job.report ?? null };
+    if (job.status === "completed") return { job, completed:true };
     if ((job.executionNode ?? MIRROR_BATCH_CLOUD_NODE) === MIRROR_BATCH_CLOUD_NODE || job.workerLease?.leaseId !== String(leaseId ?? "")) {
       const error = new Error("高速模拟任务租约无效或已过期");
       error.statusCode = 409;
@@ -11212,7 +11239,7 @@ export class YellowDogsLeagueService {
 
   completeDirectorMirrorBatchJob(info = {}) {
     const lease = this.directorMirrorBatchLease(info.jobId, info.leaseId);
-    if (lease.completed) return { mirrorBatchJob:this.mirrorBatchJobView(lease.job), report:clone(lease.report ?? lease.job.report ?? null) };
+    if (lease.completed) return { mirrorBatchJob:this.mirrorBatchJobView(lease.job) };
     const reports = Array.isArray(info.reports) ? info.reports : [];
     if (reports.length !== lease.job.totalMatches) throw new Error(`高速模拟结果必须包含${lease.job.totalMatches}场`);
     const expectedSeeds = new Map(Array.from({ length:lease.job.totalMatches }, (_, index) => {
@@ -11233,7 +11260,7 @@ export class YellowDogsLeagueService {
     delete lease.job.workerProgress;
     this.finalizeMirrorBatchJob(lease.job);
     this.save({ scopes:["core", "mirrorMarketplace"], skipDailyBackup:true, skipLiveBackupCopy:true });
-    return { mirrorBatchJob:this.mirrorBatchJobView(lease.job), report:clone(lease.job.report) };
+    return { mirrorBatchJob:this.mirrorBatchJobView(lease.job) };
   }
 
   failDirectorMirrorBatchJob(info = {}) {
@@ -11284,8 +11311,7 @@ export class YellowDogsLeagueService {
       mirrorTeamId:job.mirrorTeamId,
       mirrorKind:job.mirrorKind,
       mirrorSchemeId:job.mirrorSchemeId ?? null,
-      mirrorSchemeName:job.mirrorSchemeName ?? null,
-      opponentName:job.opponentName,
+      opponentName:mirrorOpponentName(job.opponentName,job.mirrorSchemeName),
       unitPrice:job.unitPrice,
       batchPriceDivisor:MIRROR_BATCH_PRICE_DIVISOR,
       subtotal:job.subtotal,
@@ -11322,6 +11348,9 @@ export class YellowDogsLeagueService {
     const computeNode = executionNode === MIRROR_BATCH_CLOUD_NODE ? null : this.mirrorComputeNodeConfig(executionNode);
     if (executionNode !== MIRROR_BATCH_CLOUD_NODE && (!computeNode || (computeNode.visibility !== "public" && computeNode.ownerId !== account.id))) {
       throw new Error("请选择有效的玩家计算节点");
+    }
+    if (computeNode && (computeNode.ownerId !== account.id || mirrorTeamId)) {
+      throw new Error("涉及其他玩家战术板的模拟请使用云服务器");
     }
     const nodeStatus = computeNode ? this.directorMirrorWorkerStatus(executionNode, account.id) : null;
     if (nodeStatus && !nodeStatus.acceptingJobs) {
@@ -11367,17 +11396,7 @@ export class YellowDogsLeagueService {
       opponentName = mirrorKind === "full"
         ? `${mirrorTeam.ownerName ?? mirrorTeam.name}完整战术镜像${selectedSnapshot?.schemeName ? ` · ${selectedSnapshot.schemeName}` : ""}`
         : `${mirrorTeam.ownerName ?? mirrorTeam.name}玩家镜像`;
-      const sourceSeat = mirrorKind === "full" ? clone(selectedSnapshot.snapshot) : this.aiTrainingPlayerSeat(mirrorTeam);
-      sourceSeat.headCoach = teamHeadCoach(mirrorTeam, this.state);
-      opponentSeat = mirrorKind === "full" ? { ...sourceSeat, name:opponentName } : {
-        ...sourceSeat,
-        name:opponentName,
-        tactic:tacticalPlans.opening.tactic,
-        style:tacticalPlans.opening.style,
-        tacticalPlans,
-        attackFocus:FOCUSES.has(config.attackFocus) ? config.attackFocus : "balanced",
-        defenseFocus:FOCUSES.has(config.defenseFocus) ? config.defenseFocus : "balanced",
-      };
+      opponentSeat = this.trainingMirrorSeat(mirrorTeam, opponentName, mirrorKind === "full" ? selectedSnapshot.snapshot : null, tacticalPlans, config);
     } else {
       const prepared = this.systemAiTrainingSeat(config);
       opponentSeat=prepared.seat; opponentName=`AI ${prepared.label} · ${prepared.actualAverageOverall}`;
@@ -11636,7 +11655,7 @@ export class YellowDogsLeagueService {
       : losses >= 6
         ? `${results.length}场模拟遭遇${losses}负，当前方案面对该对手处于下风；建议优先调整防守结构与攻守转换。`
         : `${results.length}场模拟为${wins}胜${draws}平${losses}负，双方较为接近；可结合xG差、射门差和战术阶段继续微调。`;
-    const report = {
+    const report = visibleMirrorReport({
       schemaVersion:2,
       jobId:job.id,
       opponentName:job.opponentName,
@@ -11685,7 +11704,7 @@ export class YellowDogsLeagueService {
       pricing:{ executionNode:job.executionNode ?? MIRROR_BATCH_CLOUD_NODE, computeNodeLabel:job.computeNodeLabel ?? null, usesOwnComputeNode:Boolean(job.usesOwnComputeNode), unitPrice:job.unitPrice, batchPriceDivisor:MIRROR_BATCH_PRICE_DIVISOR, subtotal:job.subtotal, serviceFee:job.serviceFee, directorSurcharge:Number(job.directorSurcharge ?? 0), directorServiceFeeRevenue:Number(job.directorServiceFeeRevenue ?? 0), playerComputeNodeServiceFeeRevenue:Number(job.playerComputeNodeServiceFeeRevenue ?? 0), totalCost:job.totalCost },
       summary,
       completedAt:this.now(),
-    };
+    });
     job.status = "completed";
     job.completedAt = report.completedAt;
     job.updatedAt = report.completedAt;
@@ -11702,7 +11721,7 @@ export class YellowDogsLeagueService {
       type:"mirror-batch-report",
       title:`${results.length}场批量模拟深度报告`,
       summary:`${job.opponentName} · ${wins}胜${draws}平${losses}负 · 总比分${report.goalsFor}:${report.goalsAgainst}`,
-      body:`${summary} 邮件内已附逐场数据、双方三阶段战术对照、攻防效率与调整建议。`,
+      body:`${summary} 邮件内已附逐场数据、本队三阶段战术、攻防效率与调整建议。`,
       report,
       payload:{ mirrorBatchJobId:job.id },
     });
@@ -11714,7 +11733,28 @@ export class YellowDogsLeagueService {
     marketplace.batchJobs = marketplace.batchJobs.filter((entry) => entry.id !== job.id);
     return report;
   }
+  // Older queued jobs may predate the owner-only node rule. Keep their paid receipt
+  // and completed games, but do not hand private seats to the former worker.
+  routePrivateMirrorJobsToCloud() {
+    let changed = false;
+    for (const job of this.state.mirrorMarketplace.batchJobs) {
+      if (!["queued","running"].includes(job.status) || !job.executionNode || job.executionNode === MIRROR_BATCH_CLOUD_NODE) continue;
+      const node = this.mirrorComputeNodeConfig(job.executionNode);
+      if (node?.ownerId && node.ownerId === job.ownerId && job.mirrorKind === "system-ai" && !job.mirrorTeamId) continue;
+      job.executionNode = MIRROR_BATCH_CLOUD_NODE;
+      job.computeNodeLabel = "云服务器";
+      job.computeNodeOwnerId = null;
+      job.usesOwnComputeNode = false;
+      job.status = "queued";
+      job.workerProgress = 0;
+      delete job.workerLease;
+      changed = true;
+    }
+    return changed;
+  }
+
   advanceMirrorBatchSimulations(maximumJobs = 1, options = {}) {
+    if (this.routePrivateMirrorJobsToCloud()) this.save({scopes:["mirrorMarketplace"],skipDailyBackup:true});
     if (this.state.season.status === "active") return false;
     const jobs = this.state.mirrorMarketplace.batchJobs
       .filter((job) => ["queued", "running"].includes(job.status) && (job.executionNode ?? MIRROR_BATCH_CLOUD_NODE) === MIRROR_BATCH_CLOUD_NODE)
@@ -11783,17 +11823,7 @@ export class YellowDogsLeagueService {
       opponentLabel = mirrorKind === "full"
         ? `${mirrorTeam.ownerName ?? mirrorTeam.name}完整战术镜像${mirrorCharge.mirrorSchemeName ? ` · ${mirrorCharge.mirrorSchemeName}` : ""}`
         : `${mirrorTeam.ownerName ?? mirrorTeam.name}玩家镜像`;
-      const sourceSeat = mirrorKind === "full" ? clone(mirrorCharge.snapshot) : this.aiTrainingPlayerSeat(mirrorTeam);
-      sourceSeat.headCoach = teamHeadCoach(mirrorTeam, this.state);
-      opponentSeat = mirrorKind === "full" ? { ...sourceSeat, name:opponentLabel } : {
-        ...sourceSeat,
-        name:opponentLabel,
-        tactic:tacticalPlans.opening.tactic,
-        style:tacticalPlans.opening.style,
-        tacticalPlans,
-        attackFocus:FOCUSES.has(config.attackFocus) ? config.attackFocus : "balanced",
-        defenseFocus:FOCUSES.has(config.defenseFocus) ? config.defenseFocus : "balanced",
-      };
+      opponentSeat = this.trainingMirrorSeat(mirrorTeam, opponentLabel, mirrorKind === "full" ? mirrorCharge.snapshot : null, tacticalPlans, config);
       const activePlayers = opponentSeat.players.filter((player) => player.active !== false);
       actualAverageOverall = Number((activePlayers.reduce((sum, player) => sum + Number(player.overall ?? 0), 0) / activePlayers.length).toFixed(1));
     } else {
@@ -13331,42 +13361,9 @@ export class YellowDogsLeagueService {
       ? this.accountTeam(live.ownerId)
       : this.state.teams.find((team) => team.name === live.match?.teams?.[0]?.name);
     if (homeTeam) live.match.stadium = this.clubBroadcastVenue(homeTeam);
-    const protectMirrorTactics = live.aiTraining && live.mirrorKind === "full";
-    const match = publicLeagueMatch(live.match, this.now(), protectMirrorTactics ? 0 : null, true);
-    if (protectMirrorTactics) {
-      const hideOpponentTacticalDetails = (team) => {
-        if (!team) return;
-        ["inPossessionDetails", "outOfPossessionDetails", "tacticalDimensions", "playerDuties", "tacticalModelVersion", "activePlan", "activePlanTrigger", ...Object.keys(EXECUTION_GROUPS), "lossTransition", "restDefense", "clockManagement", "possessionStyle", "defensiveBlock", "transitionStyle", "duelIntensity"].forEach((key) => { delete team[key]; });
-        team.tacticsHidden = true;
-        (team.players ?? []).forEach((player) => { delete player.tacticalDuty; });
-      };
-      hideOpponentTacticalDetails(match.teams?.[1]);
-      hideOpponentTacticalDetails(match.report?.teams?.[1]);
-      if (match.report) {
-        delete match.report.analysisTimeline;
-        delete match.report.tacticalReview;
-        delete match.report.engineDiagnostics;
-        delete match.report.tacticalExecution;
-      }
-      const protectEvent = event => {
-        if (["tactical", "tacticalAction", "cornerPlan"].includes(event.type) && event.teamIndex === 1) {
-          return { id:event.id, minute:event.minute, type:event.type, teamIndex:1, text:event.type === "tactical" ? "对手调整了战术预案（细节已保护）" : "对手完成一次战术配合（细节已保护）", importance:event.importance };
-        }
-        const attacker = event.attackingTeamIndex ?? (event.type === "save" ? 1-event.teamIndex : event.teamIndex);
-        if (attacker === 1 && event.cornerRoutine) {
-          const sanitized = {...event};
-          delete sanitized.cornerRoutine;
-          delete sanitized.commitment;
-          return sanitized;
-        }
-        return event;
-      };
-      match.events = match.events.map(protectEvent);
-      if (match.report) {
-        match.report.events = match.report.events?.map(protectEvent);
-        match.report.importantEvents = match.report.importantEvents?.map(protectEvent);
-      }
-    }
+    const rawMatch = publicLeagueMatch(live.match, this.now(), null, true);
+    const match = live.aiTraining && !live.mirrorTeamId && !live.mirrorKind
+      ? rawMatch : visibleMatch(rawMatch, live.aiTraining ? 0 : null);
     return withBroadcastRevision(clone({
       code:live.code,
       round:live.round ?? this.state.liveRound?.roundNumber ?? this.state.cup?.stage ?? 0,
@@ -13407,7 +13404,7 @@ export class YellowDogsLeagueService {
       live:false,
       spectators:Object.values(completed.spectators).map(({ name }) => ({ name })),
       spectatorSelfIndex:Object.keys(completed.spectators).indexOf(spectatorToken),
-      match:completed.match,
+      match:visibleMatch(completed.match),
       competition:completed.competition ?? (completed.code.startsWith("YDL-CUP-") ? "YellowDogs Champion Cup" : "YFFM1"),
     }));
   }

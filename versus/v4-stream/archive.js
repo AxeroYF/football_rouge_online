@@ -1,3 +1,4 @@
+import {matchEventVisible} from '../match-tactics-privacy.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -159,7 +160,7 @@ export async function openArchive(directory,{cacheBytes=2*1024*1024}={}){
       }
       const packet=JSON.parse(gunzipSync(data,{maxOutputLength:32*1024*1024}).toString('utf8'));
       if(packet.matchId!==manifest.matchId||packet.engineVersion!==manifest.engineVersion||packet.ownerSide!==ownerSide||!sameCursor(packet.from,entry.from)||!sameCursor(packet.to,entry.to)||packet.through!==entry.through)throw new Error('归档分块身份不一致');
-      return {...packet,publishedThrough:published};
+      return {...packet,events:packet.events.filter(e=>matchEventVisible(e,ownerSide)),publishedThrough:published};
     }
   };
 }

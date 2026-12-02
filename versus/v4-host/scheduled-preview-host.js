@@ -1,3 +1,4 @@
+import {matchEventVisible} from '../match-tactics-privacy.js';
 import {unwrapTracked} from '../league-shard-store.js';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -108,7 +109,7 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
                 });
                 return {...value.match.teams[i],players,positions:Object.fromEntries(players.map(p=>[p.id,p.position])),stats:team.stats,formation:team.formation,activeCount:players.filter(p=>p.active).length};
               });
-              Object.assign(value.match,{phase:'finished',score:report.score,teams,events:report.importantEvents.filter(e=>!e.commentaryHidden),shotEvents:report.importantEvents.filter(e=>e.type==='shot'),keyPlays,metricDefinitions:report.metricDefinitions,penalties:report.penalties?{score:report.penalties}:null,weather:report.weather??value.match.weather,minute:finalMinute(report)});
+              Object.assign(value.match,{phase:'finished',score:report.score,teams,events:report.importantEvents.filter(e=>!e.commentaryHidden && matchEventVisible(e,null)),shotEvents:report.importantEvents.filter(e=>e.type==='shot'),keyPlays,metricDefinitions:report.metricDefinitions,penalties:report.penalties?{score:report.penalties}:null,weather:report.weather??value.match.weather,minute:finalMinute(report)});
               delete value.match.v4Replay;
               return value;
             },

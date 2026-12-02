@@ -1,3 +1,4 @@
+import {matchEventVisible} from '../match-tactics-privacy.js';
 import {STREAM_FORMAT,encodeFrames,decodeFrames,publicFrame,publicEvent} from './codec.js';
 
 const same=(a,b)=>a.frame===b.frame&&a.event===b.event;
@@ -30,7 +31,7 @@ export function createPublisher(recording,{matchId,engineVersion,ownerSide=null}
       const base=after.frame>=0?releasedFrames[after.frame]:null;
       const frames=[...(base?[base]:[]),...selected].map(f=>publicFrame(f,ownerSide));
       return {format:STREAM_FORMAT,matchId,engineVersion,ownerSide,from:{...after},to,publishedThrough,through:cutoff,hasBase:Boolean(base),
-        frames:encodeFrames(frames),events:selectedEvents.map(e=>publicEvent(e,ownerSide)).filter(Boolean),
+        frames:encodeFrames(frames),events:selectedEvents.filter(e=>matchEventVisible(e,ownerSide)).map(e=>publicEvent(e,ownerSide)).filter(Boolean),
         complete:recording.frames.at(-1)?.phase==='finished'&&publishedThrough>=recording.frames.at(-1).time&&to.frame===recording.frames.length-1&&to.event===(recording.events.at(-1)?.id??0)};
     }
   };

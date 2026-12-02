@@ -15,6 +15,15 @@ const responses = {
 };
 
 export function scoutAiOpponent(team,competition,playersById={}) {
+  if (team?.humanOwned || team?.ownerId) {
+    // Scouts can recognise known forwards in a published XI, even when a different cup plan is saved.
+    const forwards = (team.preferredStarterIds ?? []).filter(id => {
+      const p = playersById[id] ?? team.roster?.find(player => player.id === id);
+      return ['ST','LW','RW'].includes(p?.role);
+    });
+    const threat = forwards.length >= 3 ? 'direct' : 'balanced';
+    return {...responses[threat], threat, flank:undefined, reason:threat === 'direct' ? '对手公开首发有三名前锋，后腰封线、中卫保护身后' : responses.balanced.reason};
+  }
   const schemeId=team?.lineupSchemeAssignments?.[competition];
   const scheme=schemeId && team.lineupSchemes?.find(s=>s.id===schemeId);
   const plan=scheme?.tacticalPlans?.opening ?? team?.tacticalPlans?.opening ?? {};

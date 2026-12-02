@@ -37,12 +37,8 @@ test("V2 offseason mirror marketplace charges fixed prices and settles 70 percen
   const full = service.createAiTraining(challenger, { mirrorTeamId:ownerTeam.id, mirrorKind:"full" });
   assert.deepEqual(full.mirrorCharge, { kind:"full", price:360 });
   const opponent = full.broadcast.match.teams[1];
-  assert.equal(opponent.tactic, ownerTeam.tacticalPlans.opening.tactic);
-  assert.equal(opponent.style, ownerTeam.tacticalPlans.opening.style);
-  assert.equal(opponent.attackFocus, ownerTeam.attackFocus);
-  assert.equal(opponent.defenseFocus, ownerTeam.defenseFocus);
+  for (const key of ['tactic','style','attackFocus','defenseFocus','formationLines']) assert.equal(key in opponent,false);
   assert.deepEqual(opponent.positions, service.state.mirrorMarketplace.uploads[owner.id].snapshot.positions);
-  assert.deepEqual(opponent.formationLines, service.state.mirrorMarketplace.uploads[owner.id].snapshot.formationLinePresets.position1);
   assert.equal("inPossessionDetails" in opponent, false);
   assert.equal("outOfPossessionDetails" in opponent, false);
   assert.equal("tacticalDimensions" in opponent, false);
@@ -177,7 +173,8 @@ test("10-match mirror batch charges a 30 percent service fee and sends a summary
   assert.equal(mail.report.results.length, 10);
   assert.equal(mail.report.schemaVersion, 2);
   assert.equal(mail.report.tacticalProfiles.own.phases.length, 3);
-  assert.equal(mail.report.tacticalProfiles.opponent.phases.length, 3);
+  assert.equal(mail.report.tacticalProfiles.opponent, undefined);
+  assert.ok(mail.report.results.every(result => !("tactic" in result.opponent) && !("style" in result.opponent)));
   assert.ok(mail.report.results.every((result) => result.own.leaders.length <= 3 && result.opponent.leaders.length <= 3));
   assert.ok(mail.report.analysis.attack && mail.report.analysis.defense && mail.report.analysis.control);
   assert.ok(mail.report.analysis.recommendations.length >= 1);
@@ -289,7 +286,7 @@ test("mirror batches run two at once and reject a third without charging", () =>
   assert.equal(firstJob.activeMatch.nextChainIndex, 20);
   assert.equal(secondJob.activeMatch.nextChainIndex, 20);
 });
-test("legacy director worker remains permanent and transfers the 30 percent service fee to Axero", () => {
+test("director worker leases only its owner’s system AI jobs and never receives another player’s mirror", () => {
   const now = Date.parse("2026-08-06T22:30:00+08:00");
   const service = new YellowDogsLeagueService({ statePath:null, now:() => now, rng:() => .37 });
   const viewer = account("director-worker-viewer", "高速调用玩家");
@@ -312,7 +309,7 @@ test("legacy director worker remains permanent and transfers the 30 percent serv
   const engineVersion = MIRROR_BATCH_WORKER_ENGINE_VERSION;
   const workerId = "axero-director-pc";
   service.registerDirectorMirrorWorker({ workerId, engineVersion, maximumConcurrency:5, activeLeaseIds:[] });
-  const directorNode = service.mirrorMarketplaceCatalog(viewer).batchNodes.find((node) => node.id === "director");
+  const directorNode = service.mirrorMarketplaceCatalog(axero).batchNodes.find((node) => node.id === "director");
   assert.equal(directorNode.online, true);
   assert.equal(directorNode.acceptingJobs, true);
   assert.equal(directorNode.status, "accepting");
@@ -331,40 +328,26 @@ test("legacy director worker remains permanent and transfers the 30 percent serv
     tacticalPlans:{ opening:{ tactic:"balanced", style:"possession" }, leading:{ tactic:"defensive", style:"counterAttack" }, trailing:{ tactic:"positive", style:"wingPlay" } },
   });
 service.registerDirectorMirrorWorker({ workerId, engineVersion, maximumConcurrency:5, activeLeaseIds:[], acceptingJobs:false });
-  const standbyNode = service.mirrorMarketplaceCatalog(viewer).batchNodes.find((node) => node.id === "director");
+  const standbyNode = service.mirrorMarketplaceCatalog(axero).batchNodes.find((node) => node.id === "director");
   assert.equal(standbyNode.online, true);
   assert.equal(standbyNode.acceptingJobs, false);
   assert.equal(standbyNode.status, "standby");
   assert.equal(standbyNode.availableSlots, 0);
   const standbyBalance = service.wallet(viewer.id).balance;
-  assert.throws(() => service.createMirrorBatchSimulation(viewer, config("director-standby-request")), /在线待机/);
+  const ownConfig = {requestId:"director-own",executionNode:"director",formation:"4-2-3-1",averageOverall:85};
+  assert.throws(() => service.createMirrorBatchSimulation(axero, ownConfig), /在线待机/);
+  service.registerDirectorMirrorWorker({workerId,engineVersion,maximumConcurrency:5,acceptingJobs:true});
+  assert.throws(() => service.createMirrorBatchSimulation(viewer, config("other")), /云服务器/);
+  assert.throws(() => service.createMirrorBatchSimulation(axero, config("private-mirror")), /云服务器/);
   assert.equal(service.wallet(viewer.id).balance, standbyBalance);
-  service.registerDirectorMirrorWorker({ workerId, engineVersion, maximumConcurrency:5, activeLeaseIds:[], acceptingJobs:true });
-  const created = service.createMirrorBatchSimulation(viewer, config("director-request-1"));
-  assert.equal(created.mirrorBatchJob.executionNode, "director");
-  assert.equal(created.mirrorBatchJob.subtotal, 1200);
-  assert.equal(created.mirrorBatchJob.serviceFee, 360);
-  assert.equal(created.mirrorBatchJob.directorSurcharge, 0);
-  assert.equal(created.mirrorBatchJob.directorServiceFeeRevenue, 360);
-  assert.equal(created.mirrorBatchJob.totalCost, 1560);
-  assert.equal(service.wallet(viewer.id).balance, 8440);
-  assert.equal(service.wallet(axero.id).balance, 860);
-  const revenueMail = service.state.inbox[axeroTeam.id].find((message) => message.type === "director-worker-revenue");
-  assert.ok(revenueMail);
-  assert.equal(revenueMail.payload.amount, 360);
-  assert.equal(revenueMail.payload.source, "batch-service-fee");
-  assert.match(revenueMail.body, /30%批量服务费共360金币.*Axero/);
-  const repeated = service.createMirrorBatchSimulation(viewer, config("director-request-1"));
-  assert.equal(repeated.mirrorBatchJob.id, created.mirrorBatchJob.id);
-  assert.equal(service.wallet(viewer.id).balance, 8440);
-  assert.equal(service.wallet(axero.id).balance, 860);
-  assert.equal(service.state.inbox[axeroTeam.id].filter((message) => message.type === "director-worker-revenue").length, 1);
+  const created = service.createMirrorBatchSimulation(axero, ownConfig);
+  assert.equal(created.mirrorBatchJob.totalCost, 0);
 
   const lease = service.leaseDirectorMirrorBatchJob({ workerId, engineVersion });
   assert.equal(lease.jobId, created.mirrorBatchJob.id);
   assert.equal(lease.matches.length, 10);
   service.updateDirectorMirrorBatchProgress({ jobId:lease.jobId, leaseId:lease.leaseId, completedMatches:3 });
-  assert.equal(service.mirrorMarketplaceCatalog(viewer).activeBatchJob.completedMatches, 3);
+  assert.equal(service.mirrorMarketplaceCatalog(axero).activeBatchJob.completedMatches, 3);
   const reports = lease.matches.map(({ number, seed }) => ({
     number,
     seed,
@@ -381,24 +364,22 @@ service.registerDirectorMirrorWorker({ workerId, engineVersion, maximumConcurren
   assert.ok(Buffer.byteLength(JSON.stringify(reports[0]), "utf8") < 20_000);
   const completed = service.completeDirectorMirrorBatchJob({ jobId:lease.jobId, leaseId:lease.leaseId, reports });
   assert.equal(completed.mirrorBatchJob.status, "completed");
-  assert.equal(completed.report.totalMatches, 10);
-  assert.equal(completed.report.pricing.directorSurcharge, 0);
-  assert.equal(completed.report.pricing.directorServiceFeeRevenue, 360);
-  assert.ok(service.state.inbox[viewerTeam.id].some((message) => message.type === "mirror-batch-report"));
+  assert.equal(completed.report, undefined);
+  assert.equal(service.state.inbox[axeroTeam.id].find(m=>m.type==="mirror-batch-report").report.totalMatches, 10);
   const repeatedCompletion = service.completeDirectorMirrorBatchJob({ jobId:lease.jobId, leaseId:lease.leaseId, reports });
   assert.equal(repeatedCompletion.mirrorBatchJob.status, "completed");
-  assert.equal(service.state.inbox[viewerTeam.id].filter((message) => message.type === "mirror-batch-report").length, 1);
+  assert.equal(service.state.inbox[axeroTeam.id].filter((message) => message.type === "mirror-batch-report").length, 1);
 
   assert.equal(service.state.mirrorMarketplace.batchJobs.some((job) => job.id === lease.jobId), false);
   const completedReceipt = service.state.mirrorMarketplace.batchReceipts.find((receipt) => receipt.id === lease.jobId);
   assert.ok(completedReceipt);
   assert.equal("results" in completedReceipt, false);
   assert.equal("report" in completedReceipt, false);
-  for (let index = 0; index < 5; index += 1) service.state.mirrorMarketplace.batchJobs.push({ ...structuredClone(completedReceipt), id:`director-busy-${index}`, ownerId:`busy-${index}`, status:"queued", executionNode:"director", results:[], report:null, completedAt:null, createdAt:now + index + 1 });
-  const balanceBefore = service.wallet(nextViewer.id).balance;
-  assert.throws(() => service.createMirrorBatchSimulation(nextViewer, config("director-request-capacity")), (error) => error.statusCode === 409 && error.details.length === 5);
-  assert.equal(service.wallet(nextViewer.id).balance, balanceBefore);
-  assert.equal(service.wallet(axero.id).balance, 860);
+  const before = service.wallet(nextViewer.id).balance;
+  service.state.mirrorMarketplace.batchJobs.push({...structuredClone(completedReceipt),id:"legacy-private-job",ownerId:nextViewer.id,status:"queued",executionNode:"director",results:[],completedAt:null,mirrorTeamId:mirrorTeam.id,mirrorKind:"full"});
+  assert.equal(service.leaseDirectorMirrorBatchJob({workerId,engineVersion}),null);
+  assert.equal(service.state.mirrorMarketplace.batchJobs.at(-1).executionNode,"cloud");
+  assert.equal(service.wallet(nextViewer.id).balance,before);
 });
 test("players can mount private or public compute nodes and their own node waives the system service fee", () => {
   let clock = Date.parse("2026-08-06T22:30:00+08:00");
@@ -429,45 +410,22 @@ test("players can mount private or public compute nodes and their own node waive
   assert.equal(ownNode.capacity, 3);
 
   const mirrorSchemeId = service.state.mirrorMarketplace.uploads[seedOwner.id].snapshots[0].schemeId;
-  const created = service.createMirrorBatchSimulation(provider, {
-    requestId:"community-worker-own-request",
-    executionNode:credential.nodeId,
-    mirrorTeamId:mirrorTeam.id,
-    mirrorKind:"full",
-    mirrorSchemeId,
-    attackFocus:"balanced",
-    defenseFocus:"balanced",
-    tacticalPlans:{ opening:{ tactic:"balanced", style:"possession" }, leading:{ tactic:"defensive", style:"counterAttack" }, trailing:{ tactic:"positive", style:"wingPlay" } },
-  });
+  const mirrorRequest = {requestId:"private-node-mirror",executionNode:credential.nodeId,mirrorTeamId:mirrorTeam.id,mirrorKind:"full",mirrorSchemeId};
+  assert.throws(()=>service.createMirrorBatchSimulation(provider,mirrorRequest),/云服务器/);
+  const created = service.createMirrorBatchSimulation(provider, {requestId:"private-ai",executionNode:credential.nodeId,formation:"4-4-2",averageOverall:84});
   assert.equal(created.mirrorBatchJob.computeNodeOwnerId, provider.id);
   assert.equal(created.mirrorBatchJob.usesOwnComputeNode, true);
-  assert.equal(created.mirrorBatchJob.subtotal, 1200);
+  assert.equal(created.mirrorBatchJob.subtotal, 0);
   assert.equal(created.mirrorBatchJob.serviceFee, 0);
-  assert.equal(created.mirrorBatchJob.totalCost, 1200);
-  assert.equal(service.wallet(provider.id).balance, 8800);
+  assert.equal(created.mirrorBatchJob.totalCost, 0);
+  assert.equal(service.wallet(provider.id).balance, 10_000);
 
   service.saveMirrorComputeNode(provider, { nodeId:credential.nodeId, label:"节点主人的电脑", maximumConcurrency:3, visibility:"public" });
   const publicNode = service.mirrorMarketplaceCatalog(stranger).batchNodes.find((node) => node.id === credential.nodeId);
-  assert.ok(publicNode);
-  assert.equal(publicNode.isOwned, false);
-  assert.equal(publicNode.serviceFeeRate, .3);
-  const providerBalanceBeforePublicJob = service.wallet(provider.id).balance;
-  const publicJob = service.createMirrorBatchSimulation(stranger, {
-    requestId:"community-worker-public-request",
-    executionNode:credential.nodeId,
-    mirrorTeamId:mirrorTeam.id,
-    mirrorKind:"full",
-    mirrorSchemeId,
-    attackFocus:"balanced",
-    defenseFocus:"balanced",
-    tacticalPlans:{ opening:{ tactic:"balanced", style:"possession" }, leading:{ tactic:"defensive", style:"counterAttack" }, trailing:{ tactic:"positive", style:"wingPlay" } },
-  });
-  assert.equal(publicJob.mirrorBatchJob.serviceFee, 360);
-  assert.equal(publicJob.mirrorBatchJob.playerComputeNodeServiceFeeRevenue, 360);
-  assert.equal(service.wallet(provider.id).balance, providerBalanceBeforePublicJob + 360);
-  const nodeRevenueMail = service.state.inbox[service.accountTeam(provider.id).id].find((message) => message.type === "compute-node-revenue");
-  assert.ok(nodeRevenueMail);
-  assert.equal(nodeRevenueMail.payload.amount, 360);
+  assert.equal(publicNode, undefined);
+  const before = service.wallet(stranger.id).balance;
+  assert.throws(()=>service.createMirrorBatchSimulation(stranger,mirrorRequest),/云服务器/);
+  assert.equal(service.wallet(stranger.id).balance,before);
   clock = credential.expiresAt + 1;
   assert.equal(service.authenticateMirrorComputeNode(credential.nodeId, credential.token), null);
 });
@@ -484,7 +442,7 @@ test("system AI formations can use the permanent director high-speed node during
   const engineVersion = MIRROR_BATCH_WORKER_ENGINE_VERSION;
   service.registerDirectorMirrorWorker({ workerId:"axero-director-pc", engineVersion, maximumConcurrency:5, activeLeaseIds:[], acceptingJobs:true });
 
-  const created = service.createMirrorBatchSimulation(viewer, {
+  const created = service.createMirrorBatchSimulation(axero, {
     requestId:"system-ai-director-batch",
     executionNode:"director",
     formation:"4-2-3-1",

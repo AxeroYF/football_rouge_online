@@ -1,3 +1,4 @@
+import {visibleMatch} from './match-tactics-privacy.js';
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { JsonAccountRepository } from "./infrastructure/json-account-repository.js";
 import {readReleaseNotices} from "./release-notice-catalog.js";
@@ -495,7 +496,7 @@ export class VersusRoomService {
     const match = account.matches.find((candidate) => candidate.id === matchId);
     if (!match) throw new Error("找不到这场历史对局");
     if (!match.detail) throw new Error("这场对局来自旧版本，当时没有保存详细赛后数据");
-    return clone(hydrateHistoricalMatchDetail({ ...match.detail, viewerIndex: match.viewerIndex }));
+    return clone(hydrateHistoricalMatchDetail({ ...visibleMatch(match.detail, match.viewerIndex), viewerIndex: match.viewerIndex }));
   }
 
   cleanup() {
@@ -550,7 +551,7 @@ export class VersusRoomService {
       live: room.phase === "match",
       spectators: this.spectatorList(room),
       spectatorSelfIndex:Object.keys(room.spectators??{}).indexOf(spectatorToken),
-      match: (room.match.version===4?publicLiveV4Match:publicMatch)(room.match, this.now(), null, true),
+      match: visibleMatch((room.match.version===4?publicLiveV4Match:publicMatch)(room.match, this.now(), null, true)),
     });
   }
 
@@ -1101,8 +1102,8 @@ export class VersusRoomService {
         formation: lineupVisible && formation ? { valid: formation.valid, name: formation.name, counts: formation.counts, message: formation.message } : null,
         roster: lineupVisible
           ? hydrated.map((player, playerIndex) => ({
-              ...publicPlayer(player),
-              traits: seat.selections[playerIndex].traitIds.map(publicTrait).filter(Boolean),
+              ...(isViewer ? {...publicPlayer(player),traits:seat.selections[playerIndex].traitIds.map(publicTrait).filter(Boolean)}
+                : {id:player.id,name:player.name,role:player.role,secondaryRole:player.secondaryRole}),
               position: seat.positions[player.id] ?? null,
               starter: startingIdSet.has(player.id),
             }))
@@ -1128,7 +1129,7 @@ export class VersusRoomService {
       weather: ["tactics", "match", "report"].includes(room.phase) ? room.weather ?? room.match?.weather ?? null : null,
       referee: ["tactics", "match", "report"].includes(room.phase) ? room.referee ?? room.match?.referee ?? null : null,
       timer: room.phaseDeadline ? { remainingMs: Math.max(0, room.phaseDeadline - now), durationMs: room.phase === "draft" ? DRAFT_DURATION_MS : TACTICS_DURATION_MS } : null,
-      match: room.match ? (room.match.version===4?publicLiveV4Match:publicMatch)(room.match, now, viewerIndex) : null,
+      match: room.match ? visibleMatch((room.match.version===4?publicLiveV4Match:publicMatch)(room.match, now, viewerIndex, true),viewerIndex) : null,
       spectators: room.phase === "match" ? this.spectatorList(room) : [],
       profile: ownSeat?.accountId && this.accounts.has(ownSeat.accountId) ? this.publicProfile(this.accounts.get(ownSeat.accountId)) : null,
     });

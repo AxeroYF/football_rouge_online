@@ -1,3 +1,4 @@
+import {visibleMirrorReport, mirrorMailSummary} from './match-tactics-privacy.js';
 import {randomUUID} from 'node:crypto';
 import {INBOX_CATEGORIES,inboxCategory,inboxMatchesCategory} from './public/inbox-rules.js';
 import {INBOX_PAGE_SIZE,INBOX_RETENTION,inboxRetentionBucket} from './public/inbox-policy.js';
@@ -84,7 +85,7 @@ export const inboxPageMethods = {
     const candidates=filtered.filter(({message})=>!before || compare(message,before)>0);
     const page=candidates.slice(0,INBOX_PAGE_SIZE);
     const key=message=>message ? {createdAt:Number(message.createdAt),id:message.id} : null;
-    const messages=page.map(({message:m,action})=>({id:m.id,type:m.type,title:m.title,summary:String(m.summary ?? '').slice(0,240),createdAt:m.createdAt,updatedAt:m.updatedAt,
+    const messages=page.map(({message:m,action})=>({id:m.id,type:m.type,title:m.title,summary:String(mirrorMailSummary(m) ?? '').slice(0,240),createdAt:m.createdAt,updatedAt:m.updatedAt,
       readAt:m.readAt,seasonId:m.seasonId,seasonName:m.seasonName,seasonDate:m.seasonDate,round:m.round,matchId:m.matchId,
       competitionLabel:m.payload?.competitionLabel ?? null,action}));
     return {messages,meta:this.inboxMeta(team,rows),total:filtered.length,hasNext:candidates.length>page.length,
@@ -95,6 +96,10 @@ export const inboxPageMethods = {
     if (!message) throw failure('邮件已删除或超过保留期限',404,'INBOX_MESSAGE_MISSING');
     const context=this.inboxActionContext();
     const result={...copy(message),action:this.inboxActionState(message,context),...(message.matchId ? {matchLink:this.inboxMatchLink(message.matchId)} : {})};
+    if (message.type === "mirror-batch-report") {
+      result.summary = mirrorMailSummary(result);
+      result.report = visibleMirrorReport(result.report);
+    }
     // Load only the business object needed by this mail, rechecking recipient ownership.
     const trade=context.trades.get(message.payload?.tradeOfferId), invitation=context.invitations.get(message.payload?.friendlyInvitationId);
     if (trade && [trade.fromOwnerId,trade.toOwnerId].includes(account.id)) result.tradeOffer=this.cardTradeOfferView(trade);

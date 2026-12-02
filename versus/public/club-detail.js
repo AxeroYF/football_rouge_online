@@ -19,7 +19,7 @@ function matchResultForTeam(match, teamId) {
 }
 
 function renderPlayerRow(player, { escape, roleLabels, isAi, fitnessMap, compact = false }) {
-  const grade = String(player.grade ?? 'C').toUpperCase();
+  const grade = String(player.grade ?? '').toUpperCase();
   const roleLabel = roleLabels[player.role] ?? player.role ?? '球员';
   const upgrade = Number(player.upgradeLevel ?? 0) > 0 ? `<span class="dossier-upgrade">+${Number(player.upgradeLevel)}</span>` : '';
   const fitnessVal = isAi && finite(fitnessMap?.[player.id]?.fitness) ? Math.round(Number(fitnessMap[player.id].fitness)) : null;
@@ -28,7 +28,7 @@ function renderPlayerRow(player, { escape, roleLabels, isAi, fitnessMap, compact
     ? `<div class="dossier-fitness"><i class="${fitnessColor}" style="width:${Math.max(0, Math.min(100, fitnessVal))}%"></i><span>${fitnessVal}%</span></div>`
     : '';
   return `<article class="dossier-player-item ${compact ? 'is-compact' : ''}">
-    <span class="grade grade-${escape(grade)}">${escape(grade)}</span>
+    ${grade ? `<span class="grade grade-${escape(grade)}">${escape(grade)}</span>` : ''}
     <div class="dossier-player-meta">
       <div class="dossier-player-name"><b>${escape(player.name)}</b>${upgrade}</div>
       <small>${escape(roleLabel)}</small>
@@ -62,7 +62,7 @@ export function clubDetailMarkup(team, {
 
   const roster = Array.isArray(team.roster) ? [...team.roster] : [];
   const sortedByOvr = [...roster].sort((a, b) => Number(b.overall ?? 0) - Number(a.overall ?? 0));
-  const avgOvr = roster.length
+  const avgOvr = roster.length && roster.every(p => finite(p.overall))
     ? (roster.reduce((sum, p) => sum + Number(p.overall ?? 0), 0) / roster.length).toFixed(1)
     : '—';
 
@@ -85,7 +85,7 @@ export function clubDetailMarkup(team, {
     : '';
 
   // Key 4 players for Overview tab
-  const topPlayers = sortedByOvr.slice(0, 4);
+  const topPlayers = sortedByOvr.filter(p => finite(p.overall)).slice(0, 4);
   const topPlayersHtml = topPlayers.length
     ? `<section class="dossier-section"><header><h3>核心主力</h3><small>按总评前 ${topPlayers.length} 名</small></header><div class="dossier-key-grid">${topPlayers.map(p => renderPlayerRow(p, { escape: e, roleLabels, isAi: team.isAi, fitnessMap: team.playerFitness })).join('')}</div></section>`
     : '';

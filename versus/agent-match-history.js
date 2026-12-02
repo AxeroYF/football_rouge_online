@@ -1,3 +1,4 @@
+import {visibleMatchEvent} from './match-tactics-privacy.js';
 import {computeSummary, getOwnAndOppGoals, getOwnResult} from './public/club-history-core.js';
 
 function reportTeam(team) {
@@ -30,10 +31,11 @@ export function agentMatchHistory(service, account) {
       catch (error) { if (error.code !== 'MATCH_REPORT_UNAVAILABLE') throw error; }
       if (record) {
         const report = record.match.report;
+        const ownSide = service.matchOwnerSide(account, record.match);
         match.detail = {
           engineVersion:report.engineVersion, halfTimeScore:report.halfTimeScore,
           own:reportTeam(report.teams?.[side]), opponent:reportTeam(report.teams?.[1-side]),
-          events:report.importantEvents?.map(({minute,type,teamIndex,actorId,outgoingId,text,score}) =>
+          events:report.importantEvents?.map(event => visibleMatchEvent(event, ownSide)).filter(Boolean).map(({minute,type,teamIndex,actorId,outgoingId,text,score}) =>
             ({minute,type,side:teamIndex===side?'own':teamIndex===1-side?'opponent':null,actorId,outgoingId,text,score})),
         };
       }

@@ -226,8 +226,8 @@ test("玩家ID绑定、自定义分享码与历史战绩会持久累计", () => 
   assert.equal(broadcasts.length, 1);
   assert.equal(broadcasts[0].code, "FRIEND01");
   const watching = service.watch("FRIEND01", "场边观众");
-  assert.equal(watching.broadcast.match.teams[0].tactic, internal.match.teams[0].tactic);
-  assert.equal(watching.broadcast.match.teams[1].style, internal.match.teams[1].style);
+  assert.equal(watching.broadcast.match.teams[0].tactic, undefined);
+  assert.equal(watching.broadcast.match.teams[1].style, undefined);
   assert.equal(service.view(internal, internal.players[0].id).spectators[0].name, "场边观众");
   assert.equal(service.watchView("FRIEND01", watching.spectatorToken).spectators.length, 1);
   now += REGULAR_DURATION_MS + 35_000;
@@ -246,7 +246,9 @@ test("玩家ID绑定、自定义分享码与历史战绩会持久累计", () => 
   assert.ok(profile.matches[0].ownFormation && profile.matches[0].opponentFormation);
   const detail = service.profileMatch("host_001", hostAccount.accountToken, profile.matches[0].id);
   assert.equal(detail.teams.length, 2);
-  assert.ok(detail.teams.every((team) => team.formation && team.tactic && team.style));
+  assert.ok(detail.teams.every(team => team.formation));
+  assert.ok(detail.teams[0].tactic && detail.teams[0].style);
+  assert.ok(detail.teams[1].tacticsHidden && !detail.teams[1].tactic && !detail.teams[1].style);
   assert.ok(detail.teams.every((team) => team.players.length === 11 && team.positions));
   assert.ok(detail.teams.every((team) => team.players.every((player) =>
     Number.isFinite(player.overall)
@@ -679,9 +681,9 @@ test("双方只有提交有效十一人阵型后才能同时准备", () => {
   assert.equal(hostView.players[1].tactic, null);
   assert.equal(hostView.players[1].style, null);
   assert.equal(hostView.match.teams[0].tactic, "balanced");
-  assert.equal(hostView.match.teams[1].tactic, null);
+  assert.equal(hostView.match.teams[1].tactic, undefined);
   assert.equal(hostView.match.teams[0].style, "possession");
-  assert.equal(hostView.match.teams[1].style, null);
+  assert.equal(hostView.match.teams[1].style, undefined);
 });
 
 function matchSeat(name, offset, tactic = "balanced", style = "possession") {
