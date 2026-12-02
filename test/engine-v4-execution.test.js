@@ -8,7 +8,7 @@ import {foulProfile} from '../versus/v4/rules.js';
 import {playerByKey,coordinates} from '../versus/v4/world.js';
 import {captainModifiers} from '../versus/v4/captaincy.js';
 import {passIntentBonus} from '../versus/v4/execution.js';
-import {controlPlan} from '../versus/v4/tempo.js';
+import {controlPlan,noteCarry} from '../versus/v4/tempo.js';
 
 function dutyScene(period=1,instructions={}){
   const input=demoInput({home:'balanced',away:'balanced'});
@@ -27,6 +27,32 @@ function dutyScene(period=1,instructions={}){
   const point=key=>localPoint(task(key).target,0);
   return {s,place,hold,duty,task,point};
 }
+
+for(const period of [1,2])test('a byline winger reassesses a stationary carry and turns infield without an outlet, half '+period,()=>{
+  const {s,place,hold,duty,point}=dutyScene(period);
+  const key='0:p9',winger=playerByKey(s,key);
+  for(const p of s.players)place(p.key,25,38);
+  hold(key,96,4);duty(key,'bylineWinger');
+  const carry=()=>actionCandidates(s,winger).find(candidate=>candidate.type==='carry').utility;
+  const moving=carry();
+  noteCarry(s,winger);s.time+=4.8;
+  // Normal progress on either axis starts a fresh observation.
+  place(key,96,6);Object.assign(s.ball,{x:winger.x,y:winger.y});
+  assert.equal(carry(),moving);
+  assert.deepEqual(point(key),{x:101,y:6});
+  noteCarry(s,winger);
+  place(key,101,4);Object.assign(s.ball,{x:winger.x,y:winger.y});noteCarry(s,winger);
+  const before=carry();s.time+=2.4;
+  assert.ok(Math.abs(carry()-before)<1e-8);
+  s.time+=3;
+  assert.ok(carry()<before-2.9);
+  assert.deepEqual(point(key),{x:101,y:4});
+  noteCarry(s,winger);
+  assert.deepEqual(point(key),{x:98,y:9});
+  hold(key,101,4);
+  assert.equal(carry(),before);
+  assert.deepEqual(point(key),{x:101,y:4});
+});
 
 for(const period of [1,2])test('a striker prepares an open close-range finish after a real touch, half '+period,()=>{
   const {s,place,hold,duty}=dutyScene(period);

@@ -7,7 +7,7 @@ import {planMatchIncidents,runMatchIncidents} from './match-incidents.js';
 import {superWorldieProbability,butterFingersProbability,ownGoalCandidateWeight} from './special-goal-rules.js';
 import {VERSION,FIELD,STEP,clamp,distance,round,worldPoint,coordinates,scoringSideAt,clockSnapshot,playerByKey,seedState,random,sweptContact,snapshot,assertWorld} from './world.js';
 import {createClock,advanceClock,announceAllowance,periodDue,restartTiming} from './period-clock.js';
-import {controlPlan,readyToDecide,updateProgress} from './tempo.js';
+import {controlPlan,readyToDecide,updateProgress,noteCarry} from './tempo.js';
 import {verticalAt,launchVertical,aerialReach,sweptAerialContact,goalFrameContact,frameRebound,GOAL_HEIGHT} from './aerial.js';
 import {applyPassiveExit} from './availability.js';
 import {captainModifiers} from './captaincy.js';
@@ -68,7 +68,12 @@ export function createMatch(input,{recording=true,frameInterval=input.format==='
 }
 
 function hold(state,p) {
+  const previous=state.ball;
   state.ball={mode:'held',holder:p.key,x:p.x,y:p.y,z:0,vx:p.vx,vy:p.vy,flight:null};
+  if(previous?.mode==='held'&&previous.holder===p.key&&previous.carryMark){
+    state.ball.carryMark=previous.carryMark;
+    if(previous.carryTurn&&distance(p,previous.carryTurn)>.75)state.ball.carryTurn=previous.carryTurn;
+  }
   state.lastOwner=p.side;
 }
 function takeControl(match,p,time,cause) {
@@ -239,8 +244,11 @@ function decide(match) {
   const eligible=candidates.filter(c=>c.utility>=best-tolerance);
   const choice=eligible[Math.floor(random(s,'decision')*eligible.length)];
   if(choice.type!=='carry')release(match,carrier,choice,candidates);
-  else emit(match,'carry',carrier,{text:`${carrier.name}继续持球推进`,reason:choice.reason,task:'carry',
-    decision:decisionTrace(choice,candidates)});
+  else {
+    noteCarry(s,carrier);
+    emit(match,'carry',carrier,{text:`${carrier.name}继续持球推进`,reason:choice.reason,task:'carry',
+      decision:decisionTrace(choice,candidates)});
+  }
 }
 
 function contactRecord(match,oldPlayers,alpha,point,event) {

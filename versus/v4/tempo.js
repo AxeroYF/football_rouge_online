@@ -25,6 +25,23 @@ export function readyToDecide(state,player){
   if(!player.control||player.control.keeperHands||state.time<player.control.at+.8)return false;
   return activePlayers(state).some(p=>p.side!==player.side&&distance(p,player)<2);
 }
+// Measure displacement from a chosen carry, including lateral and backward movement.
+export function stationaryCarryTime(state,player){
+  const mark=state.ball.carryMark;
+  if(!mark||state.ball.mode!=='held'||state.ball.holder!==player.key||distance(player,mark)>=1)return 0;
+  return state.time-mark.at;
+}
+export function noteCarry(state,player){
+  if(state.legacyStationaryCarry||player.role==='GK')return;
+  const ball=state.ball;
+  if(!ball.carryMark||distance(player,ball.carryMark)>=1){
+    ball.carryMark={x:player.x,y:player.y,at:state.time};
+  }else if(stationaryCarryTime(state,player)>=4.8&&!ball.carryTurn){
+    // No outlet won the decision. Step back and across to open a new passing angle.
+    const {localPoint,worldPoint}=coordinates(state),p=localPoint(player,player.side);
+    ball.carryTurn=worldPoint({x:clamp(p.x-3,4,101),y:p.y+(p.y<=34?5:-5)},player.side);
+  }
+}
 export function updateProgress(state){
   const holder=state.players.find(p=>p.key===state.ball.holder);if(!holder)return;
   const x=coordinates(state).localPoint(holder,holder.side).x,old=state.progress;

@@ -5,7 +5,7 @@ import {aerialReach} from './aerial.js';
 import {shotOpportunity} from './opportunity.js';
 import {effectiveTactics,tacticalMode,usesLongBallPlan} from './tactical-plan.js';
 import {keeperPassSkill,distributionStyle,groundPassSpeed} from './goalkeeper.js';
-import {progressUrgency} from './tempo.js';
+import {progressUrgency,stationaryCarryTime} from './tempo.js';
 import {dutyFor,roleTask,passIntentBonus,shotIntentBonus} from './execution.js';
 export const TASK_LABELS = Object.freeze({keeper:'守门保护',press:'上抢',screen:'封线保护',mark:'跟防',recover:'回撤',
   support:'回接',width:'拉开',run:'前插',overlap:'套上',hold:'留守',carry:'持球推进',receive:'接球',chase:'争夺自由球',
@@ -283,6 +283,9 @@ export function planTasks(state,groups=planCoordination(state)) {
             reason='正面有防守人挡路，向空间较大的一侧带球';
           }
         }
+        if(state.ball.carryTurn){
+          target=localPoint(state.ball.carryTurn,side);reason='持续持球未能移动，回撤侧移寻找出球角度';
+        }
       }
       if(p.key===holder?.key&&p.control&&state.time<p.control.until){type='secure';target=localPoint(p.control.target,side);reason='先控制来球并观察接应，受压时可提前出球';}
       if(state.ball.flight?.to===p.key){type='receive';target=localPoint(state.ball.flight.receivePoint??state.ball.flight.target,side);reason=state.ball.flight.trajectory==='loft'?'移动到已经发出的高球接应点，按实际高度争顶':'根据已经发出的球路移动接球';partners=[state.ball.flight.from];}
@@ -407,6 +410,11 @@ export function actionCandidates(state,carrier,{allowTargetBall=true,goalKick=fa
   const lookLong=allowTargetBall&&!state.legacyTargetBalls&&local.x<=65&&!(local.x>60&&Math.abs(local.y-34)>12);
   const candidates=[{type:'carry',utility:carrier.role==='GK'?-5:1.2+Math.min(10,nearest)*.29*clamp((102-local.x)/12,.1,1)+urgency*clamp((nearest-3)/5,0,1),progressUrgency:urgency,
     reason:urgency>.1?'本轮控球尚未向前推进，有空间时争取推进；靠近底线降低继续带球收益':'比较可用推进空间，接近底线时继续带球的收益下降'}];
+  const stalled=stationaryCarryTime(state,carrier);
+  if(stalled>2.4){
+    candidates[0].utility-=clamp(stalled-2.4,0,3);
+    candidates[0].reason='连续带球未能移动，重新比较回做、传中和射门机会';
+  }
   const offside=goalKick?{candidates:[]}:offsideSnapshot(state,carrier);
   for(const receiver of activePlayers(state).filter(p=>p.side===carrier.side&&p.key!==carrier.key)) {
     const d=distance(carrier,receiver);
