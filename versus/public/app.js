@@ -6436,7 +6436,7 @@ function leagueCardTradeMarkup() {
             ${rightsMarkup(ownRights, "offered")}<div class="deal-sheet-list">${renderDealChips(offeredEntries, "在下方右栏勾选我方出价的球员卡")}</div>
           </div>
         </div>
-        ${hasRights ? `<p>接收方没有同名卡时，请在下方勾选随权交付的卡，可选 +0。报价成交后将向全服发送邮件。</p>` : ""}
+        ${hasRights ? `<p>可勾选同名卡随权交付。接收方成交后没有同名卡时，系统将补发一张 +0 基础锚点卡。报价成交后将向全服发送邮件。</p>` : ""}
         ${xTradeSelected ? `<p class="card-trade-x-notice">X级球员交易仅支持双方各选择1名X级球员，且不能附带金币。</p>` : ""}
       </section>
 
@@ -6623,7 +6623,8 @@ function tradeSideMarkup(offer, side) {
     };
     const cards = (plan.cards ?? []).map(c => disposition(c, labels[c.action])).join('');
     const anchor = plan.receiverAnchor ? disposition(plan.receiverAnchor, '接收方已有卡') : '';
-    return `<section class="trade-asset-group"><h4>${escapeHtml(plan.name)} · 所有权</h4><div class="trade-asset-grid">${cards}${anchor}</div>${plan.recoveryAmount ? `<p>回收补偿 ${plan.recoveryAmount} 金币</p>` : ''}</section>`;
+    const issuance = plan.issueBaseAnchor ? '<p>系统补发给接收方：+0 基础锚点卡 × 1</p>' : '';
+    return `<section class="trade-asset-group"><h4>${escapeHtml(plan.name)} · 所有权</h4><div class="trade-asset-grid">${cards}${anchor}</div>${issuance}${plan.recoveryAmount ? `<p>回收补偿 ${plan.recoveryAmount} 金币</p>` : ''}</section>`;
   });
   if (exchanged.size) blocks.push(`<div class="trade-asset-grid">${[...exchanged.values()].map(({player,card}) => tradeCardFigure(player,card,'转出球员卡')).join('')}</div>`);
   const coinSide = offer.coinSide ?? 'offered';

@@ -99,11 +99,10 @@ test('金币购买已有同名强化卡的所有权，保留并列最高卡，�
   assertS4AssetInvariants(s.state);
 });
 
-test('没有锚点卡必须明确随权交付，强化卡可直接换权，普通基础卡不能搭便车', () => {
+test('可指定随权交付的实体卡，普通基础卡不能搭便车', () => {
   const {s,a,b,rights,card,offer,accept} = setup();
   const pid = rights(b)[0], anchor = card(b,pid), opts = {requestedOwnershipIds:[pid]};
   const extra = s.grantS4Card(s.accountTeam(a.id),rights(a)[0],{grantOwnership:false,upgradeLevel:2});
-  assert.throws(() => offer(a,b,[extra.id],[],0,opts), /随权交付/);
   assert.throws(() => offer(a,b,[extra.id],[anchor.id,card(b,rights(b)[1]).id],0,opts), /非强化/);
   assert.throws(() => offer(a,b,[extra.id],[],0,{requestedOwnershipIds:[rights(a)[0]]}), /本人持有/);
   anchor.favorite = true;
@@ -112,23 +111,79 @@ test('没有锚点卡必须明确随权交付，强化卡可直接换权，普�
   assert.equal(accept(b,id).status,'accepted');
   assert.deepEqual(anchor.specialAttributes,grades);
   assert.equal(anchor.ownerId,a.id);
+  assert.deepEqual(s.playerCards(a.id,pid).map(c=>c.id),[anchor.id]);
   assert.equal(s.state.s4Assets.ownerships[pid],a.id);
   assert.equal(s.state.s4Assets.cards[extra.id].ownerId,b.id);
+  assertS4AssetInvariants(s.state);
+});
+
+test('强化卡加金币购权可由系统补锚；存盘失败回滚，重试只发一次', () => {
+  const {s,a,b,c,rights,card,offer,accept,mail} = setup();
+  const pid = rights(b)[0], original = card(b,pid);
+  const extra = s.grantS4Card(s.accountTeam(a.id),rights(a)[0],{grantOwnership:false,upgradeLevel:2});
+  const options = {requestedOwnershipIds:[pid]};
+  const slots = s.rosterSlotsUsed(a.id), seq = s.state.s4Assets.nextCardSequence;
+  const {tradeOffer,previewKey} = offer(a,b,[extra.id],[],125,{...options,preview:true});
+  assert.equal(tradeOffer.ownershipPlans[0].issueBaseAnchor,true);
+  assert.equal(tradeOffer.rosterPreview.find(r=>r.ownerId===a.id).slots,slots+1);
+  const id = offer(a,b,[extra.id],[],125,{...options,requirePreview:true,previewKey}).cardTradeResult.tradeOfferId;
+  assert.equal(s.playerCards(a.id,pid).length,0);
+  assert.equal(s.state.s4Assets.nextCardSequence,seq);
+  const save=s.save;
+  s.save=()=>{throw new Error('disk full');};
+  try { assert.throws(()=>accept(b,id),/disk full/); } finally { s.save=save; }
+  assert.equal(s.playerCards(a.id,pid).length,0);
+  assert.equal(s.state.s4Assets.nextCardSequence,seq);
+  assert.equal(s.state.s4Assets.ownerships[pid],b.id);
+  assert.equal(s.state.s4Assets.cards[original.id].status,'active');
+  assert.equal(mail(c,id).length,0);
+  assert.equal(accept(b,id).status,'accepted');
+  assert.equal(s.state.s4Assets.ownerships[pid],a.id);
+  assert.equal(s.state.s4Assets.cards[original.id].status,'recycled');
+  const issued=s.playerCards(a.id,pid);
+  assert.equal(issued.length,1);
+  assert.equal(issued[0].upgradeLevel,0);
+  assert.equal(issued[0].externalAcquisition,true);
+  assert.equal(s.state.s4Assets.cards[extra.id].ownerId,b.id);
+  assert.equal(s.rosterSlotsUsed(a.id),slots+1);
+  assert.ok(s.accountTeam(a.id).rosterIds.includes(pid));
+  assert.throws(()=>accept(b,id),/无法处理/);
+  assert.equal(s.state.s4Assets.nextCardSequence,seq+1);
+  assert.equal(mail(c,id).length,1);
+  assertS4AssetInvariants(s.state);
+});
+
+test('接收方已有卡被锁定时不能重复领卡，同一笔报价中送走最后一张则补发', () => {
+  const {s,a,b,c,rights,offer,accept} = setup();
+  const pid=rights(b)[0], opts={requestedOwnershipIds:[pid]};
+  const existing=s.grantS4Card(s.accountTeam(a.id),pid,{grantOwnership:false,upgradeLevel:2});
+  const counter=s.grantS4Card(s.accountTeam(c.id),rights(c)[0],{grantOwnership:false,upgradeLevel:2});
+  const locked=offer(a,c,[existing.id],[counter.id],0,{}).cardTradeResult.tradeOfferId;
+  assert.throws(()=>offer(a,b,[],[],18000,opts),/锁定的同名卡/);
+  s.withdrawCardTradeOffer(a,locked,{compact:true});
+  const id=offer(a,b,[existing.id],[],0,opts).cardTradeResult.tradeOfferId;
+  assert.equal(accept(b,id).status,'accepted');
+  assert.equal(s.state.s4Assets.cards[existing.id].ownerId,b.id);
+  assert.deepEqual(s.playerCards(a.id,pid).map(card=>card.upgradeLevel),[0]);
   assertS4AssetInvariants(s.state);
 });
 
 test('满名单球队可以互换占位，单向购权超额和交易后不足十一人均被拒绝', () => {
   const {s,a,b,rights,card,offer,accept} = setup();
   const left = rights(a)[0], right = rights(b)[0];
-  const anchor = card(b,right), outgoing = card(a,left);
+  const anchor = card(b,right);
   const fill = REAL_PLAYERS.filter(p => !s.state.s4Assets.ownerships[p.id] && p.grade !== 'S' && p.cardSeries !== 'china');
   for (const user of [a,b]) {
     while (s.rosterSlotsUsed(user.id) < s.rosterLimit(user.id))
       s.grantS4Card(s.accountTeam(user.id),fill.pop().id,{grantOwnership:true});
   }
   assert.throws(() => offer(a,b,[],[anchor.id],18000,{requestedOwnershipIds:[right]}), /名单额度/);
-  const id = offer(a,b,[outgoing.id],[anchor.id],0,{offeredOwnershipIds:[left],requestedOwnershipIds:[right]}).cardTradeResult.tradeOfferId;
+  assert.throws(() => offer(a,b,[],[],18000,{requestedOwnershipIds:[right]}), /名单额度/);
+  const id = offer(a,b,[],[],0,{offeredOwnershipIds:[left],requestedOwnershipIds:[right]}).cardTradeResult.tradeOfferId;
   assert.equal(accept(b,id).status,'accepted');
+  assert.equal(card(a,right).upgradeLevel,0);
+  assert.equal(card(b,left).upgradeLevel,0);
+  assert.equal(s.rosterSlotsUsed(b.id),s.rosterLimit(b.id));
   assert.equal(s.rosterSlotsUsed(a.id),s.rosterLimit(a.id));
   const team = s.accountTeam(b.id);
   for (const pid of [...team.rosterIds]) {
@@ -141,7 +196,7 @@ test('满名单球队可以互换占位，单向购权超额和交易后不足�
   }
   // Give the buyer space so only the seller's eleven-player floor matters.
   s.state.s4Assets.rosterLimitBonuses[a.id]=2;
-  assert.throws(() => offer(a,b,[],[outgoing.id],18000,{requestedOwnershipIds:[left]}), /11名/);
+  assert.throws(() => offer(a,b,[],[],18000,{requestedOwnershipIds:[left]}), /11名/);
 });
 
 test('并发索权只成交一次；重复接受、资产变化及撤回不会多发通告或重复扣款', () => {
@@ -198,10 +253,10 @@ test('正式 API 从预览到创建、跨分片存档重启接受，收件箱保
     t.mock.method(yellowDogsLeague,key,(...args) => service[key](...args));
   const post = (route,user,body) => handleVersusApi({method:'POST',headers:{}},{},'/api/versus/league/card-trades/'+route,
     async () => ({...body,playerId:user.id}), (_res,_status,value) => value);
-  const terms = {targetOwnerId:b.id,offeredCardIds:[],requestedCardIds:[anchor.id],requestedOwnershipIds:[pid],coinAmount:18000};
+  const terms = {targetOwnerId:b.id,offeredCardIds:[],requestedCardIds:[],requestedOwnershipIds:[pid],coinAmount:18000};
   const {previewKey,tradeOffer} = await post('preview',a,terms);
   assert.ok(previewKey);
-  assert.equal(tradeOffer.ownershipPlans[0].cards[0].action,'deliver');
+  assert.equal(tradeOffer.ownershipPlans[0].issueBaseAnchor,true);
   await assert.rejects(post('create',a,terms),/预览/);
   const created = await post('create',a,{...terms,previewKey});
   const tradeOfferId = created.league.cardTradeResult.tradeOfferId;
@@ -210,7 +265,8 @@ test('正式 API 从预览到创建、跨分片存档重启接受，收件箱保
   assert.equal(result.league.cardTradeResult.status,'accepted');
   service = boot();
   assert.equal(service.state.s4Assets.ownerships[pid],a.id);
-  assert.equal(service.state.s4Assets.cards[anchor.id].ownerId,a.id);
+  assert.equal(service.state.s4Assets.cards[anchor.id].status,'recycled');
+  assert.deepEqual(service.playerCards(a.id,pid).map(card=>card.upgradeLevel),[0]);
   const messages = service.state.inbox[service.accountTeam(c.id).id].filter(m => m.type==='trade-public' && m.payload.tradeOfferId===tradeOfferId);
   assert.equal(messages.length,1);
   assert.equal(messages[0].payload.tradeOffer.ownershipPlans[0].playerId,pid);

@@ -9259,6 +9259,7 @@ export class YellowDogsLeagueService {
     const cardIds = new Set([...offer.offeredCardIds, ...offer.requestedCardIds, ...(offer.ownershipPlans ?? []).flatMap(p => p.cards.map(c => c.id))]);
     const cards = [...cardIds].filter(id => assets.cards[id]).map(id => [id,snapshotForReset(assets.cards[id])]);
     const rights = (offer.ownershipPlans ?? []).map(p => [p.playerId, assets.ownerships[p.playerId]]);
+    const issuedCardIds = [], nextCardSequence = assets.nextCardSequence;
     const teams = state.teams.flatMap((team,index) => both.has(team.ownerId) ? [[index,snapshotForReset(team)]] : []);
     const pending = state.cardTradeOffers.flatMap((item,index) => item.status === 'pending' ? [[index,{...item}]] : []);
     const listed = state.listings.flatMap((item,index) => item.status === 'active' ? [[index,{...item}]] : []);
@@ -9267,10 +9268,12 @@ export class YellowDogsLeagueService {
     const ledgerLength = state.ledger.length, offerCount = state.cardTradeOffers.length, updatedAt = state.updatedAt;
     this.maintainBackups();
     try {
-      mutate();
+      mutate(issuedCardIds);
       this.save({skipDailyBackup:true});
     } catch (error) {
       if (this.shardStore && this.shardStore.manifest !== manifest) return;
+      for (const id of issuedCardIds) delete assets.cards[id];
+      assets.nextCardSequence = nextCardSequence;
       for (const [id,card] of cards) assets.cards[id] = card;
       for (const [id,owner] of rights) {
         if (owner == null) delete assets.ownerships[id];
@@ -9288,6 +9291,12 @@ export class YellowDogsLeagueService {
       this.playerDirectoryCache = null;
       throw error;
     }
+  }
+
+  issueOwnershipAnchor(ownerId, playerId, acquisitionSource) {
+    return createS4Card(this.state, {
+      ownerId, playerId, upgradeLevel:0, acquisitionSource, externalAcquisition:true, acquiredAt:this.now(),
+    });
   }
 
   ownershipTradePlan(offer) {
@@ -9314,17 +9323,21 @@ export class YellowDogsLeagueService {
           return { id:card.id, level:card.upgradeLevel, action, favorite:Boolean(card.favorite),
             grades:specialAttributesCode(card.specialAttributes), penalty:card.permanentOverallPenalty ?? 0, traits:[...(card.traitIds ?? [])].sort(), growth:card.growthBonus ?? 0 };
         }).sort((a,b) => a.id.localeCompare(b.id));
-        let receiverAnchor = null;
+        let receiverAnchor = null, issueBaseAnchor = false;
         if (!cards.some(card => card.action === 'deliver')) {
           const returning = side === 'offered' ? offer.requestedCardIds : offer.offeredCardIds;
           const candidates = this.playerCards(buyerId, playerId).filter(card => !returning.includes(card.id));
-          if (!candidates.length) throw new Error(player.name + '的接收方需要持有同名卡，请选择随权交付的球员卡');
-          const listed = this.state.listings.filter(item => item.status === 'active' && item.sellerId === buyerId && item.playerId === playerId);
-          const anchor = candidates.find(card => !this.cardLockedByTrade(card.id, offer.id) && !listed.some(item => item.cardId === card.id));
-          if (!anchor) throw new Error(player.name + '的接收方需要一张未挂牌、未外租且未锁定的同名卡');
-          receiverAnchor = {id:anchor.id, level:anchor.upgradeLevel, grades:specialAttributesCode(anchor.specialAttributes)};
+          if (candidates.length) {
+            const listed = this.state.listings.filter(item => item.status === 'active' && item.sellerId === buyerId && item.playerId === playerId);
+            const anchor = candidates.find(card => !this.cardLockedByTrade(card.id, offer.id) && !listed.some(item => item.cardId === card.id));
+            if (!anchor) throw new Error(player.name + '的接收方需要一张未挂牌、未外租且未锁定的同名卡');
+            receiverAnchor = {id:anchor.id, level:anchor.upgradeLevel, grades:specialAttributesCode(anchor.specialAttributes)};
+          } else {
+            issueBaseAnchor = true;
+          }
         }
-        plans.push({side, playerId, name:player.name, ownerId, buyerId, cards, recoveryAmount, receiverAnchor});
+        plans.push({side, playerId, name:player.name, ownerId, buyerId, cards, recoveryAmount, receiverAnchor,
+          ...(issueBaseAnchor ? {issueBaseAnchor:true} : {})});
       }
     }
     return plans;
@@ -9382,6 +9395,10 @@ export class YellowDogsLeagueService {
       .filter(([, ownerId]) => ownerId));
     for (const plan of plans) {
       projectedOwnerships[plan.playerId] = plan.buyerId;
+      if (plan.issueBaseAnchor) {
+        const id = 'projected-anchor-' + plan.playerId;
+        projectedCardById[id] = {id, playerId:plan.playerId, ownerId:plan.buyerId, upgradeLevel:0, status:'active'};
+      }
       for (const card of plan.cards) if (card.action === 'recover') delete projectedCardById[card.id];
     }
     const projectedState = {
@@ -9568,7 +9585,7 @@ export class YellowDogsLeagueService {
     const fromTeam = this.accountTeam(offer?.fromOwnerId);
     const toTeam = this.accountTeam(offer?.toOwnerId);
     if (!offer || offer.status !== "pending" || offer.toOwnerId !== account.id || !["accept", "reject"].includes(action)) throw new Error("该交易报价已经无法处理");
-    this.persistCardTrade(offer, () => {
+    this.persistCardTrade(offer, issuedCardIds => {
       if (action === "reject") {
         offer.status = "rejected";
         offer.updatedAt = this.now();
@@ -9596,12 +9613,18 @@ export class YellowDogsLeagueService {
         for (const plan of offer.ownershipPlans ?? []) {
           const recovered = plan.cards.filter(card => card.action === 'recover');
           for (const card of recovered) recycleS4Card(this.state, card.id, 'ownership-trade-liquidation', this.now());
+          const settledCards = plan.cards.filter(c => c.action !== 'retain').map(c => c.id);
+          if (plan.issueBaseAnchor) {
+            const anchor = this.issueOwnershipAnchor(plan.buyerId, plan.playerId, 'direct-ownership-anchor');
+            issuedCardIds.push(anchor.id);
+            settledCards.push(anchor.id);
+          }
           transferPlayerOwnership(this.state, plan.playerId, plan.ownerId, plan.buyerId);
           this.wallet(plan.ownerId).balance += plan.recoveryAmount;
           if (plan.recoveryAmount) this.state.ledger.push({id:offer.id + '-recovery-' + plan.playerId, type:'ownership-trade-recovery',
             accountId:plan.ownerId, amount:plan.recoveryAmount, playerId:plan.playerId, tradeOfferId:offer.id, createdAt:this.now()});
           recordS4AssetTransaction(this.state, {id:offer.id + '-' + plan.playerId, type:'ownership-trade', playerId:plan.playerId,
-            fromOwnerId:plan.ownerId, toOwnerId:plan.buyerId, cardIds:plan.cards.filter(c => c.action !== 'retain').map(c => c.id),
+            fromOwnerId:plan.ownerId, toOwnerId:plan.buyerId, cardIds:settledCards,
             metadata:{tradeOfferId:offer.id, recoveryAmount:plan.recoveryAmount}, createdAt:this.now()});
         }
         if (offer.xTrade) {
@@ -10101,14 +10124,8 @@ export class YellowDogsLeagueService {
         : [];
       if (!retainedCards.length && seller.rosterIds.length <= 11) throw new Error("卖方必须保留至少11名可用球员");
       if (!buyerCards.length) {
-        transferredCard = createS4Card(this.state, {
-          playerId:listing.playerId,
-          ownerId:account.id,
-          upgradeLevel:0,
-          acquisitionSource:listing.channel === "direct-trade" ? "direct-ownership-anchor" : "market-ownership-anchor",
-          externalAcquisition:true,
-          acquiredAt:this.now(),
-        });
+        transferredCard = this.issueOwnershipAnchor(account.id, listing.playerId,
+          listing.channel === "direct-trade" ? "direct-ownership-anchor" : "market-ownership-anchor");
         this.ensureRosterFamily(buyer, listing.playerId);
       }
       recoveredCards = sellerCards.filter((card) => !retainedCards.some((retained) => retained.id === card.id));
