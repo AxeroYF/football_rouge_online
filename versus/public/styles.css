@@ -1780,6 +1780,8 @@ html[data-league-theme="light"] .world-cup-tactical-selects select{background:#f
   .league-theme-toggle::after{content:"";grid-column:3;grid-row:1/3;width:28px;height:16px;border-radius:999px;background:#1E293B;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
   .league-theme-toggle::before{content:"";position:absolute;right:24px;width:10px;height:10px;border-radius:50%;background:var(--muted);transition:transform .16s,background .16s}
 
+}
+@media screen{
   html[data-league-theme="light"]{
     color-scheme:light;
     --bg:#edf1f5;--panel:#ffffff;--panel2:#f6f8fb;--line:#d8dee7;--ink:#18212b;--muted:#6c7888;
@@ -1902,7 +1904,7 @@ html[data-league-theme="light"] .world-cup-tactical-selects select{background:#f
   html[data-league-theme="light"] .history-detail-dialog{border-color:#ccd5df;color:#18212b;background:#fff;box-shadow:0 24px 70px rgba(29,41,57,.18)}
   html[data-league-theme="light"] .league-dialog>header,
   html[data-league-theme="light"] .history-detail-dialog>header{border-color:#dfe5ec;background:#f7f9fc}
-}/* Desktop light appearance: component completion */
+}/* Light appearance: component completion */
 
 html[data-league-theme="light"] .league-club-resources,
 html[data-league-theme="light"] .league-match-centre>section>header{
@@ -1914,7 +1916,7 @@ html[data-league-theme="light"] .league-club-resources .league-wallet-balance b{
   color:#92400e;
 }
 
-@media(min-width:1051px){/* Club resources and overview */
+@media screen{/* Club resources and overview */
 
   html[data-league-theme="light"] .league-club-resources{box-shadow:inset 0 1px 0 #fff}
   html[data-league-theme="light"] .league-club-resources>span{border-color:#d8dee7;background:transparent}
@@ -2087,9 +2089,9 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .card-trade-target,
   html[data-league-theme="light"] .card-trade-history,
   html[data-league-theme="light"] .card-trade-status{border-color:#d8dee7;background:#fff}
-}/* Desktop light appearance: lobby and calendar */
+}/* Light appearance: lobby and calendar */
 
-@media(min-width:1051px){/* Account login and post-login lobby */
+@media screen{/* Account login and post-login lobby */
 
   html[data-league-theme="light"] .auth-panel,
   html[data-league-theme="light"] .room-console,
@@ -2132,9 +2134,9 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .league-schedule-now span{color:#526071}
   html[data-league-theme="light"] .league-schedule-now-marker i{border-color:#fff;background:#0b78f2}
   html[data-league-theme="light"] .league-schedule-now-marker span{color:#0b78f2;background:#fff}
-}/* Desktop light appearance: card typography and prediction inputs */
+}/* Light appearance: card typography and prediction inputs */
 
-@media(min-width:1051px){
+@media screen{
   html[data-league-theme="light"] .s4-player-card{color:#fff}
   html[data-league-theme="light"] .s4-player-card .s4-player-card-head>strong,
   html[data-league-theme="light"] .s4-player-card .s4-player-card-name h3,
@@ -2152,9 +2154,9 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .s4-market-sale-form input:focus{border-color:#0b78f2;outline:3px solid rgba(11,120,242,.12)}
   html[data-league-theme="light"] .s4-market-sale-form label>small{color:#627083}
   html[data-league-theme="light"] .broadcast-loading>section{border-color:#d8dee7;color:#18212b;background:#fff}
-}/* Desktop light appearance: live broadcast */
+}/* Light appearance: live broadcast */
 
-@media(min-width:1051px){
+@media screen{
   html[data-league-theme="light"] .broadcast-overlay{color:#18212b;background:linear-gradient(180deg,#f7f9fb 0%,#e8edf3 100%)}
   html[data-league-theme="light"] .broadcast-screen,
   html[data-league-theme="light"] .broadcast-match-shell{color:#18212b}
@@ -2228,9 +2230,9 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .match-audience{border-color:#d8dee7;color:#18212b;background:rgba(255,255,255,.96);box-shadow:0 10px 24px rgba(29,41,57,.10)}
   html[data-league-theme="light"] .broadcast-overlay ::-webkit-scrollbar-track{background:#edf1f5}
   html[data-league-theme="light"] .broadcast-overlay ::-webkit-scrollbar-thumb{background:#b8c4d1}
-}/* Desktop light appearance: monochrome pitches */
+}/* Light appearance: monochrome pitches */
 
-@media(min-width:1051px){
+@media screen{
   html[data-league-theme="light"] .pitch{border-color:#5f6873;background:repeating-linear-gradient(90deg,#e7eaee 0 12.5%,#d9dee4 12.5% 25%);box-shadow:inset 0 0 55px rgba(25,32,40,.10),0 12px 26px rgba(29,41,57,.12)}
   html[data-league-theme="light"] .pitch-lines{border-color:rgba(8,12,16,.82)}
   html[data-league-theme="light"] .pitch-lines:before{border-top-color:rgba(8,12,16,.78)}
@@ -2250,9 +2252,9 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .pitch-center-mark,
   html[data-league-theme="light"] .pitch-penalty-mark{background:#080c10}
   html[data-league-theme="light"] .league-chemistry-lines line{stroke:#19704a;filter:drop-shadow(0 0 2px rgba(255,255,255,.9));opacity:.9}
-}/* Desktop light appearance: player and match history surfaces */
+}/* Light appearance: player and match history surfaces */
 
-@media(min-width:1051px){/* Player club panel and public squad */
+@media screen{/* Player club panel and public squad */
 
   html[data-league-theme="light"] .league-team-detail-grid>section{border-color:#d8dee7;color:#18212b;background:#f7f9fc;box-shadow:0 10px 24px rgba(29,41,57,.07)}
   html[data-league-theme="light"] .league-team-detail-grid h3,
@@ -2368,9 +2370,9 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .timeline-event.event-red,
   html[data-league-theme="light"] .timeline-event.event-injury,
   html[data-league-theme="light"] .timeline-event.event-lightning{border-color:#e9aab2;background:#fff3f4}
-}/* Desktop light appearance: YellowDogs TV */
+}/* Light appearance: YellowDogs TV */
 
-@media(min-width:1051px){
+@media screen{
   html[data-league-theme="light"] .ydtv-shell{color:#18212b}
   html[data-league-theme="light"] .ydtv-hero{border-color:#d8dee7;color:#18212b;background:linear-gradient(135deg,#fff,#f1f6fb);box-shadow:0 12px 30px rgba(29,41,57,.09)}
   html[data-league-theme="light"] .ydtv-hero .button.secondary{border-color:#cfd8e3;color:#263343;background:#fff}
@@ -2411,9 +2413,9 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .ydtv-broadcast>div strong,
   html[data-league-theme="light"] .ydtv-broadcast footer b{color:#0b78f2}
   html[data-league-theme="light"] .ydtv-panel .league-empty{color:#627083;background:#fff}
-}/* Desktop light appearance: magnet tooltips */
+}/* Light appearance: magnet tooltips */
 
-@media(min-width:1051px){
+@media screen{
   html[data-league-theme="light"] .magnet[data-traits]:hover,
   html[data-league-theme="light"] .magnet[data-traits]:focus,
   html[data-league-theme="light"] .league-public-magnet[data-traits]:hover,
@@ -2423,9 +2425,9 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .league-public-magnet[data-traits]:hover::after,
   html[data-league-theme="light"] .league-public-magnet[data-traits]:focus::after,
   html[data-league-theme="light"] .league-magnet-tooltip{border-color:#0b78f2;color:#263343;background:rgba(255,255,255,.98);box-shadow:0 14px 38px rgba(29,41,57,.20),0 0 0 1px rgba(255,255,255,.8);text-shadow:none}
-}/* Desktop light appearance: lineup bond labels */
+}/* Light appearance: lineup bond labels */
 
-@media(min-width:1051px){
+@media screen{
   html[data-league-theme="light"] .league-bond-ready b{color:#4b3700;background:linear-gradient(145deg,#ffe783,#f2c94c);box-shadow:0 5px 12px rgba(171,132,0,.13)}
   html[data-league-theme="light"] .league-bond-ready span{border-color:#9edbc5;color:#1f6045;background:#F1F5F9}
   html[data-league-theme="light"] .league-bond-ready em{color:#0b78f2}
@@ -2433,12 +2435,14 @@ html[data-league-theme="light"] .overview-player-ownership>section span{backgrou
   html[data-league-theme="light"] .league-lineup-scheme-switcher label>span{color:#526474}
   html[data-league-theme="light"] .league-lineup-scheme-switcher select{color:#1e2b38;background:#e8eff5}
   html[data-league-theme="light"] .league-lineup-scheme-switcher button{border-color:#b9ccd9;color:#0b78f2;background:#f7fafc}
-}/* Desktop light appearance: light magnets and bond toolbar */
+}/* Light appearance: light magnets and bond toolbar */
 
 @media(min-width:1051px){/* Bond status occupies its own row above the board tools. */
 
   html[data-league-theme="light"] .league-board-controls .league-bond-ready{margin:0;justify-content:flex-end;flex-wrap:wrap}
-  html[data-league-theme="light"] .league-board-controls .league-board-toolbar{width:100%}/* All standard and legendary magnets join the light UI; X magnets stay unchanged. */
+  html[data-league-theme="light"] .league-board-controls .league-board-toolbar{width:100%}
+}
+@media screen{/* All standard and legendary magnets join the light UI; X magnets stay unchanged. */
 
 
   html[data-league-theme="light"] .league-squad-magnet:not(.grade-x),
@@ -4082,6 +4086,8 @@ html[data-league-theme="light"] .hrv2-rtable td { border-bottom-color: rgba(15, 
 .board-transfer pre,#multi-board pre {white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
 .landing-ai-manager {display:flex;align-items:center;justify-content:space-between;min-height:42px;margin-top:10px;padding:0 16px;border:1px solid #45645d;border-radius:8px;background:#172b2a;color:#baeadc;text-decoration:none;font-weight:650}
 .landing-ai-manager:hover,.landing-ai-manager:focus-visible {border-color:#47d2a7;color:white}
+html[data-league-theme="light"] .landing-ai-manager {background:#ecfdf5;border-color:#a7d9c5;color:#065f46}
+html[data-league-theme="light"] .landing-ai-manager:is(:hover,:focus-visible) {background:#d1fae5;border-color:#059669;color:#064e3b}
 .landing-more > summary { cursor: pointer; color: var(--muted); font-size: .86rem; }
 .landing-more-content { display: grid; gap: 12px; min-width: 0; padding-top: 14px; }
 .landing-more-content .account-history { min-width: 0; }

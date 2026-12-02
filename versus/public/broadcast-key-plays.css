@@ -74,6 +74,19 @@ html[data-league-theme=light] .key-play-toolbar label{color:#365e4c}
 
 .timeline-event.has-replay { grid-template-columns:30px minmax(0,1fr) auto; }
 .timeline-event.has-replay > button { align-self:center; padding-inline:10px; white-space:nowrap; }
+@media (max-width: 1050px), (pointer: coarse) {
+  /* Keep the native replay button as the single tab stop for the whole event. */
+  .timeline-event.has-replay > button { position:static; min-height:44px; }
+  .timeline-event.has-replay > button::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+  .timeline-event.has-replay:focus-within { outline:2px solid var(--cyan); outline-offset:-2px; }
+}
+@media (max-width: 1050px) {
+  .history-report-v2 .hrv2-timeline { padding-inline:8px; }
+  .hrv2-timeline .timeline-event { grid-template-columns:3ch 24px minmax(0,1fr); gap:6px; }
+  .hrv2-timeline .timeline-event time { position:static; width:auto; }
+  .hrv2-timeline .timeline-event::before, .hrv2-timeline::before { display:none; }
+  .hrv2-timeline .has-replay > button { grid-column:3; justify-self:start; }
+}
 .history-key-clips { width:min(520px, 94vw); max-height:92dvh; overflow:auto; margin:auto; padding:12px; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:14px; }
 .history-key-clips::backdrop { background:rgb(0 0 0 / .65); }
 .history-key-clips > header { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }

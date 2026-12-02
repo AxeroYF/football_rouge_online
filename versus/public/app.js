@@ -5991,6 +5991,17 @@ function bindLeagueSquad() {
     });
     return nearest;
   };
+  // A touch click follows pointerup. Open the sheet on that click so it cannot hit the new backdrop.
+  let tappedMagnet = null;
+  pitch.addEventListener("pointerdown", () => { tappedMagnet = null; }, true);
+  pitch.addEventListener("click", (event) => {
+    const magnet = tappedMagnet;
+    tappedMagnet = null;
+    if (!magnet || !event.detail) return;
+    event.preventDefault();
+    if (!magnet.contains(event.target)) event.stopPropagation();
+    openLeagueMobileDutySheet(magnet.dataset.leagueMagnet);
+  }, true);
   document.querySelectorAll("[data-league-magnet]").forEach((magnet) => magnet.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || event.target.closest("[data-league-duty-step], [data-league-duty-open]")) return;
     event.preventDefault();
@@ -6064,7 +6075,7 @@ function bindLeagueSquad() {
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", cancel);
       if (!moved && window.matchMedia("(max-width: 1050px), (pointer: coarse)").matches) {
-        openLeagueMobileDutySheet(playerId);
+        tappedMagnet = magnet;
         return;
       }
       if (benchTarget) {
