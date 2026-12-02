@@ -28,6 +28,20 @@ function setup(service = new YellowDogsLeagueService({statePath:null, rng:() => 
   return {s:service,a,b,c,rights,card,offer,accept,mail};
 }
 
+test('双方可直接交换各自唯一的 +0 传奇实体卡，不登记唯一所有权', () => {
+  const {s,a,b,offer,accept} = setup();
+  const [first,second] = REAL_PLAYERS.filter(p => p.grade === 'S' &&
+    !s.playerCards(a.id,p.id).length && !s.playerCards(b.id,p.id).length);
+  const give = s.grantS4Card(s.accountTeam(a.id),first.id,{grantOwnership:false,upgradeLevel:0});
+  const take = s.grantS4Card(s.accountTeam(b.id),second.id,{grantOwnership:false,upgradeLevel:0});
+  const id = offer(a,b,[give.id],[take.id],0,{}).cardTradeResult.tradeOfferId;
+  assert.equal(accept(b,id).status,'accepted');
+  assert.equal(s.state.s4Assets.cards[give.id].ownerId,b.id);
+  assert.equal(s.state.s4Assets.cards[take.id].ownerId,a.id);
+  for (const p of [first,second]) assert.equal(s.state.s4Assets.ownerships[p.id],undefined);
+  assertS4AssetInvariants(s.state);
+});
+
 test('双方各出三项所有权，强化卡、随权基础卡、金币一次结算并向每位玩家公示一次', () => {
   const {s,a,b,c,rights,card,offer,accept,mail} = setup();
   const left = rights(a).slice(0,3), right = rights(b).slice(0,3);

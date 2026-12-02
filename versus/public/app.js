@@ -6341,6 +6341,11 @@ function marketListingCard(item) {
   </article>`;
 }
 
+function selectableTradeCard(player, card, side) {
+  return player.grade === "S" || Number(card.upgradeLevel ?? 0) >= 1 ||
+    (X_PLAYER_FEATURE_ENABLED && player.xPlayer) || tradeOwnershipSelection[side].has(player.id);
+}
+
 function tradeCardChoiceMarkup(entry, side) {
   const card = entry.card;
   const player = entry.player;
@@ -6374,9 +6379,9 @@ function leagueCardTradeMarkup() {
   };
   const targetRightIds = new Set(targetRights.map(p => p.id));
   const targetCounts = new Map(targetRights.map(p => [p.id,p.holders.find(h => h.ownerId === targetTeam.ownerId)?.cardCount]));
-  const ownCards = league.ownTeam.roster.flatMap((player) => player.cards.filter((card) => (X_PLAYER_FEATURE_ENABLED && player.xPlayer) || Number(card.upgradeLevel ?? 0) >= 1 || tradeOwnershipSelection.offered.has(player.id)).map((card) => ({ player, card, lastAnchor:player.ownsRights && player.cards.length === 1 })))
+  const ownCards = league.ownTeam.roster.flatMap((player) => player.cards.filter((card) => selectableTradeCard(player, card, "offered")).map((card) => ({ player, card, lastAnchor:player.ownsRights && player.cards.length === 1 })))
     .sort((left, right) => comparePlayerGrade(left, right) || right.card.upgradeLevel - left.card.upgradeLevel || right.player.overall - left.player.overall);
-  const targetCards = targetTeam ? (league.playerDirectory?.enhancementRanking ?? []).filter((entry) => entry.ownerId === targetTeam.ownerId && ((X_PLAYER_FEATURE_ENABLED && entry.player.xPlayer) || Number(entry.upgradeLevel ?? 0) >= 1 || tradeOwnershipSelection.requested.has(entry.player.id))).map((entry) => ({ player:entry.player, card:rankedS4Card(entry), lastAnchor:targetRightIds.has(entry.player.id) && targetCounts.get(entry.player.id) === 1 }))
+  const targetCards = targetTeam ? (league.playerDirectory?.enhancementRanking ?? []).filter((entry) => entry.ownerId === targetTeam.ownerId && selectableTradeCard(entry.player, entry, "requested")).map((entry) => ({ player:entry.player, card:rankedS4Card(entry), lastAnchor:targetRightIds.has(entry.player.id) && targetCounts.get(entry.player.id) === 1 }))
     .sort((left, right) => comparePlayerGrade(left, right) || right.card.upgradeLevel - left.card.upgradeLevel || right.player.overall - left.player.overall) : [];
   const requestedEntries = targetCards.filter(({ card }) => leagueTradeRequestedCardIds.has(card.id));
   const offeredEntries = ownCards.filter(({ card }) => leagueTradeOfferedCardIds.has(card.id));
@@ -6394,12 +6399,11 @@ function leagueCardTradeMarkup() {
   const statusLabels = { pending:"等待接受", rejected:"被拒绝", accepted:"交易成功", withdrawn:"已撤回", failed:"交易失败" };
   const outgoing = (league.cardTradeOffers ?? []).filter((offer) => offer.fromOwnerId === account.profile.id);
   const history = outgoing.length ? outgoing.map((offer) => `<article class="card-trade-status status-${offer.status}" data-motion-trade-offer="${escapeHtml(offer.id)}" data-motion-trade-state="${escapeHtml(offer.status)}"><div><small>${new Date(offer.createdAt).toLocaleString("zh-CN", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false })}</small><b>与 ${escapeHtml(offer.toOwnerName)} 的交易</b><span>我方 ${offer.offeredCards.length} 张卡 / ${offer.offeredOwnershipIds?.length ?? 0} 项所有权 ⇄ 对方 ${offer.requestedCards.length} 张卡 / ${offer.requestedOwnershipIds?.length ?? 0} 项所有权${offer.coinAmount ? ` · ${offer.coinSide === "requested" ? "对方" : "我方"}附带 ${Number(offer.coinAmount).toLocaleString("zh-CN")} 金币` : ""}</span></div><strong class="trade-status-pill">${statusLabels[offer.status] ?? offer.status}</strong>${offer.status === "pending" ? `<button type="button" class="button secondary" data-card-trade-withdraw="${offer.id}">撤回</button>` : ""}</article>`).join("") : `<p class="s4-market-empty is-compact">你还没有发起过球员卡交易。</p>`;
-  const targetGrid = targetTeam ? targetCards.length ? targetCards.map((entry) => tradeCardChoiceMarkup(entry, "requested")).join("") : `<p class="s4-market-empty">该玩家没有可交易的强化卡。</p>` : `<p class="s4-market-empty">请先在上方协议单选择一名真人玩家。</p>`;
-  const ownGrid = ownCards.length ? ownCards.map((entry) => tradeCardChoiceMarkup(entry, "offered")).join("") : `<p class="s4-market-empty">你没有可用于交易的强化卡。</p>`;
+  const targetGrid = targetTeam ? targetCards.length ? targetCards.map((entry) => tradeCardChoiceMarkup(entry, "requested")).join("") : `<p class="s4-market-empty">该玩家没有可交易的球员卡。</p>` : `<p class="s4-market-empty">请先在上方协议单选择一名真人玩家。</p>`;
+  const ownGrid = ownCards.length ? ownCards.map((entry) => tradeCardChoiceMarkup(entry, "offered")).join("") : `<p class="s4-market-empty">你没有可交易的球员卡。</p>`;
   const renderDealChips = (entries, emptyText) => entries.length
     ? entries.map(({ player, card }) => `<div class="deal-sheet-chip"><span class="grade grade-${escapeHtml(player.grade)}">${escapeHtml(player.grade)}</span><b>${escapeHtml(player.name)}</b><small>${escapeHtml(ROLE_LABELS[player.role] ?? player.role)} · +${Number(card.upgradeLevel ?? 0)}</small><strong class="yffm-num">${player.overall}</strong></div>`).join("")
     : `<p class="deal-sheet-empty">${emptyText}</p>`;
-  const cardHeading = X_PLAYER_FEATURE_ENABLED ? "强化卡 / X球员" : "可交易强化卡";
   return `<section class="card-trade-shell exchange-shell">
     ${header}
     <div class="exchange-body">
@@ -6438,11 +6442,11 @@ function leagueCardTradeMarkup() {
 
       <div class="card-trade-columns">
         <section>
-          <header><h3>${targetTeam ? `${escapeHtml(targetTeam.ownerName)}的${cardHeading}` : `对方${cardHeading}`}</h3><span>点击卡片加入左侧协议</span></header>
+          <header><h3>${targetTeam ? `${escapeHtml(targetTeam.ownerName)}的球员卡` : "对方球员卡"}</h3><span>点击卡片加入左侧协议</span></header>
           <div class="s4-market-card-grid">${targetGrid}</div>
         </section>
         <section>
-          <header><h3>我的${cardHeading}</h3><span>点击卡片加入右侧协议</span></header>
+          <header><h3>我的球员卡</h3><span>点击卡片加入右侧协议</span></header>
           <div class="s4-market-card-grid">${ownGrid}</div>
         </section>
       </div>

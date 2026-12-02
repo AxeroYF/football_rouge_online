@@ -9350,7 +9350,9 @@ export class YellowDogsLeagueService {
 
   validateTradeCards(ownerId, cardIds, label, exceptOfferId = null, rights = []) {
     const cards = cardIds.map((id) => this.state.s4Assets.cards[id]);
-    if (cards.some((card) => !card || card.status !== "active" || card.ownerId !== ownerId || Number(card.upgradeLevel ?? 0) < 1 && !isXPlayer(card.playerId) && !rights.includes(card.playerId))) throw new Error(`${label}包含无效或非强化球员卡`);
+    if (cards.some(card => !card || card.status !== "active" || card.ownerId !== ownerId)) throw new Error(`${label}包含无效球员卡`);
+    if (cards.some(card => Number(card.upgradeLevel ?? 0) < 1 && !isS4Legend(REAL_PLAYER_BY_ID[card.playerId]) &&
+        !isXPlayer(card.playerId) && !rights.includes(card.playerId))) throw new Error(`${label}中的普通非强化卡须随该球员所有权交付`);
     if (cards.some((card) => this.state.listings.some((item) => item.sellerId === ownerId && item.status === "active" && (item.cardId === card.id || item.kind === "ownership" && item.playerId === card.playerId)))) throw new Error(`${label}包含已挂牌资产`);
     if (cards.some((card) => this.cardLockedByTrade(card.id, exceptOfferId))) throw new Error(`${label}包含其他交易中的球员卡`);
     const selectedByPlayer = new Map();
