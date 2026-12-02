@@ -214,7 +214,7 @@ let spectatorPollingFailures = 0;
 let spectatorJoinPending = false;
 let lastBroadcastRenderFingerprint = null;
 const broadcastHighlights = createBroadcastHighlights();
-const loadV4Clip=async(replay,clip)=>{const {loadV4KeyClip}=await import('./v4-key-clip.js');return loadV4KeyClip(replay,clip,leagueIdentity());};
+const loadV4Clip=async(replay,clip,signal)=>{const {loadV4KeyClip}=await import('./v4-key-clip.js');return loadV4KeyClip(replay,clip,leagueIdentity(),signal);};
 const renderReplayCard = player => {
   const card = spectatorCardPlayer(player);
   return card.grade ? s4PlayerCardMarkup(card, {interactive:false, upgradeLevel:card.upgradeLevel}) : "";
@@ -970,7 +970,7 @@ function historyMatchMarkup(detail) {
           <button type="button" data-hrv2-tab="lineups">双方阵型</button>
           <button type="button" data-hrv2-tab="ratings">球员评分</button>
         </div>
-        ${playable.size ? `<button type="button" class="hrv2-replay-cta" data-hrv2-open-replay>▶ 进球与红牌 (${playable.size})</button>` : ""}
+        ${playable.size ? `<button type="button" class="hrv2-replay-cta" data-hrv2-open-replay>▶ 关键事件 (${playable.size})</button>` : ""}
       </nav>
 
       <div class="hrv2-body">
@@ -1017,7 +1017,7 @@ function historyMatchMarkup(detail) {
         </div>
       </div>
 
-      ${playable.size ? `<dialog class="history-key-clips" aria-label="进球与红牌回放"><header><strong>进球与红牌回放</strong><button type="button" class="icon-button" data-dismiss-replay aria-label="关闭回放" autofocus>×</button></header><div data-history-key-host></div></dialog>` : ""}
+      ${playable.size ? `<dialog class="history-key-clips" aria-label="关键事件回放"><header><strong>关键事件回放</strong><button type="button" class="icon-button" data-dismiss-replay aria-label="关闭回放" autofocus>×</button></header><div data-history-key-host></div></dialog>` : ""}
     </div>`;
 }
 
@@ -1417,10 +1417,10 @@ function broadcastV2MatchLayoutMarkup(match, broadcast, highlight) {
   const pinnedFirst = pinnedEvent?.id != null && String(newestFirst[0]?.id) === String(pinnedEvent.id);
   const feedEvents = pinnedFirst ? newestFirst.slice(1) : newestFirst;
   const pinnedReplay = isReplayEvent(pinnedEvent) && clips.has(String(pinnedEvent.id))
-    ? `<button type="button" class="home-text-button broadcast-highlight-replay" data-live-replay="${escapeHtml(pinnedEvent.id)}">▶ 小圆点回放</button>` : "";
+    ? `<button type="button" class="home-text-button broadcast-highlight-replay" data-live-replay="${escapeHtml(pinnedEvent.id)}">▶ 关键事件回放</button>` : "";
   const eventFeed = feedEvents.length ? feedEvents.map(entry => {
     const event = matchEventMarkup(broadcastEventForDisplay(entry), true);
-    return isReplayEvent(entry) && clips.has(String(entry.id)) ? `<article class="broadcast-replay-event" data-render-key="clip-${escapeHtml(entry.id)}">${event}<button type="button" class="home-text-button" data-live-replay="${escapeHtml(entry.id)}">▶ 小圆点回放</button></article>` : event;
+    return isReplayEvent(entry) && clips.has(String(entry.id)) ? `<article class="broadcast-replay-event" data-render-key="clip-${escapeHtml(entry.id)}">${event}<button type="button" class="home-text-button" data-live-replay="${escapeHtml(entry.id)}">▶ 关键事件回放</button></article>` : event;
   }).join("") : pinnedEvent ? "" : `<p class="feed-empty">${broadcastEventFilter === "key" ? "暂无关键事件" : broadcast.live ? "比赛进行中" : "暂无解说记录"}</p>`;
   const filterControls = `<div class="broadcast-feed-filter" role="group" aria-label="战况筛选"><button type="button" data-broadcast-event-filter="all" class="${broadcastEventFilter === "all" ? "is-active" : ""}" aria-pressed="${broadcastEventFilter === "all"}">全部</button><button type="button" data-broadcast-event-filter="key" class="${broadcastEventFilter === "key" ? "is-active" : ""}" aria-pressed="${broadcastEventFilter === "key"}">仅看关键</button></div>`;
   const teamStrategies = match.teams.map((team, index) => {
@@ -1543,17 +1543,21 @@ function mountHistoryClips(dialog,detail){
     };
   }
   const host=dialog.querySelector('[data-history-key-host]');if(!host)return;
-  dialog.querySelector('[data-hrv2-open-replay]').onclick = () => dialog.querySelector('[data-history-replay]')?.click();
   const viewer = host.closest("dialog");
   viewer.querySelector("[data-dismiss-replay]").onclick = () => viewer.close();
   viewer.addEventListener("close", () => historyKeyPlays.reset());
   const match = historyReplayMatch(detail);
+  function openReplay(eventId) {
+    viewer.showModal();
+    historyKeyPlays.mount(host, {code:"history-" + (detail.id ?? detail.playedAt), history:true, live:false, match});
+    historyKeyPlays.play(eventId);
+  }
+  dialog.querySelector('[data-hrv2-open-replay]').onclick = () => {
+    const first = keyPlayEntries(match).find(entry => entry.clip);
+    if (first) openReplay(first.event.id);
+  };
   dialog.querySelectorAll("[data-history-replay]").forEach(button => {
-    button.onclick = () => {
-      viewer.showModal();
-      historyKeyPlays.mount(host, {code:"history-" + (detail.id ?? detail.playedAt), history:true, live:false, match});
-      historyKeyPlays.play(button.dataset.historyReplay);
-    };
+    button.onclick = () => openReplay(button.dataset.historyReplay);
   });
 }
 function scheduledWatchHeaders(){

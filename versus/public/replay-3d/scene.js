@@ -1,0 +1,195 @@
+import * as T from './vendor/build/three.module.min.js';
+import {GLTFLoader} from './vendor/examples/jsm/loaders/GLTFLoader.js';
+import {clone} from './vendor/examples/jsm/utils/SkeletonUtils.js';
+import {sculpt,kitTexture,doubleStride,isHalfStride} from './model.js';
+
+const assetUrl=name=>new URL('./assets/'+name+'.glb',import.meta.url);
+async function load(name,signal){
+  const response=await fetch(assetUrl(name),{signal});
+  if(!response.ok)throw new Error('无法加载回放模型');
+  return new GLTFLoader().parseAsync(await response.arrayBuffer(),'');
+}
+export async function createReplayScene(host,q,signal,onAngleChange){
+ const [clips,body]=await Promise.all([load('clips',signal),load('tpose_sculpted',signal)]);
+ signal.throwIfAborted();
+ const isSave=q.end.type!=='goal';
+const low=clone(clips.scene);
+sculpt(clips,body);
+const W=host.clientWidth||640,H=host.clientHeight||360,scene=new T.Scene(),cam=new T.PerspectiveCamera(33,W/H,.15,240);
+scene.background=new T.Color(0x9cb5c2);scene.fog=new T.FogExp2(0xc0cfd2,.006);
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); renderer.setSize(W,H,false); host.prepend(renderer.domElement);
+scene.add(new T.HemisphereLight(0xfff9e9,0xb0c3a7,1.85));
+const sun=new T.DirectionalLight(0xfff0d0,2);sun.position.set(-22,45,17);scene.add(sun);
+const V=(x,y,z)=>new T.Vector3(x,y,z),mix=T.MathUtils.lerp,clamp=T.MathUtils.clamp;
+function box(x,y,z,w,h,d,color,map){
+ const mat=new T.MeshStandardMaterial({color,map:map||null,roughness:.94});
+ const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);scene.add(mesh);return mesh;
+}
+function canvasTex(w,h,paint){const c=document.createElement('canvas');c.width=w;c.height=h;paint(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}
+let seed=538,rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+const turf=canvasTex(1024,512,(c,w,h)=>{
+ c.fillStyle='#578c58';c.fillRect(0,0,w,h);
+ for(let i=0;i<20;i++){c.fillStyle=i%2?'#66985d':'#619157';c.fillRect(i*w/20,0,w/20+.5,h);}
+ for(let i=0;i<90000;i++){c.fillStyle=rand()>.45?'rgba(25,67,39,.065)':'rgba(235,238,186,.065)';c.fillRect(rand()*w,rand()*h,1+rand()*1.3,.65);}
+});
+const field=new T.Mesh(new T.PlaneGeometry(120,83),new T.MeshStandardMaterial({map:turf,roughness:1}));field.rotation.x=-Math.PI/2;field.position.x=-52.5;scene.add(field);
+function lines(points,col=0xefefdf,opacity=1){const g=new T.BufferGeometry().setFromPoints(points);scene.add(new T.Line(g,new T.LineBasicMaterial({color:col,transparent:opacity<1,opacity})));}
+function white(x1,z1,x2,z2){const dx=x2-x1,dz=z2-z1;const m=box((x1+x2)/2,.012,(z1+z2)/2,Math.hypot(dx,dz),.018,.125,0xf0f1dd);m.rotation.y=-Math.atan2(dz,dx);}
+for(const x of [0,-105]){const dir=x===0?-1:1;white(x,-34,x,34);
+ for(const [d,r] of [[16.5,20.16],[5.5,9.16]]){white(x,-r,x+dir*d,-r);white(x,r,x+dir*d,r);white(x+dir*d,-r,x+dir*d,r);}
+}
+white(0,-34,-105,-34);white(0,34,-105,34);white(-52.5,-34,-52.5,34);
+for(const [cx,r,arc] of [[-11,9.15,true],[-52.5,9.15,false]]){let prev;for(let i=0;i<=100;i++){const a=i*Math.PI/50,x=cx+r*Math.cos(a),z=r*Math.sin(a);if(prev&&(!arc||x<=-16.5&&prev[0]<=-16.5))white(prev[0],prev[1],x,z);prev=[x,z];}}
+for(const z of [-3.66,3.66]){box(0,1.22,z,.12,2.44,.12,0xffffff);box(.98,2.43,z,1.96,.04,.04,0xc9d4cd);box(1.98,1.2,z,.045,2.4,.045,0xb8c9bb);}
+box(0,2.44,0,.12,.12,7.44,0xffffff);
+for(let i=0;i<=38;i++){const z=-3.66+i*7.32/38;lines([V(0,2.44,z),V(1.98,2.4,z),V(2,0,z)],0xd4e0dc,.56);}
+for(let i=0;i<=13;i++){let y=2.4*i/13;lines([V(2,y,-3.66),V(2,y,3.66)],0xe0e7dc,.6);for(const z of [-3.66,3.66])lines([V(0,y,z),V(2,y,z)],0xe0e7dc,.48);}
+for(let i=0;i<12;i++)lines([V(i/6,2.43,-3.66),V(i/6,2.43,3.66)],0xe0e7dc,.4);
+const crowd=canvasTex(1024,140,(g,w,h)=>{g.fillStyle='#293744';g.fillRect(0,0,w,h);for(let y=5;y<h;y+=10){g.fillStyle='#354957';g.fillRect(0,y+3,w,4);for(let x=-3;x<w;x+=8){let u=x+rand()*4;g.fillStyle=['#687d8a','#ab996b','#835c54','#a7ac9a','#52738a','#384451'][Math.floor(rand()*6)];g.fillRect(u,y,4,6);g.fillStyle='#a99380';g.fillRect(u+1,y-2,2,2);}}});
+for(const z of [-42,42]){const m=box(-49,4.9,z,126,10,1,0xb9bec4,crowd);box(-49,10.3,z,129,.46,4,0x3c4a56);}
+box(9,4.9,0,1,10,86,0xb3bcc2,crowd);box(9,10.3,0,4,.46,90,0x3c4a56);
+const ad=canvasTex(1024,80,(g,w,h)=>{g.fillStyle='#143536';g.fillRect(0,0,w,h);g.fillStyle='#dafa85';g.font='italic 700 35px Arial';for(let i=0;i<3;i++)g.fillText('YFFM1   /   REPLAY',18+i*341,53,300);});
+for(let x=-100;x<=0;x+=20)box(x,.62,-36,19.9,1.24,.18,'white',ad);
+for(let z=-31;z<=31;z+=14)box(4,.64,z,.16,1.28,13.9,'white',ad);
+function shadow(){
+ const material=new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false});
+ const m=new T.Mesh(new T.PlaneGeometry(2.1,1.24),material);m.rotation.x=-Math.PI/2;scene.add(m);return m;
+}
+const shade=canvasTex(64,64,(g,w,h)=>{let grad=g.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,'rgba(10,30,27,.49)');grad.addColorStop(.45,'rgba(10,30,27,.29)');grad.addColorStop(1,'rgba(10,30,27,0)');g.fillStyle=grad;g.fillRect(0,0,w,h);});
+const radius=.135;
+const ball=new T.Mesh(new T.IcosahedronGeometry(radius,2),new T.MeshStandardMaterial({vertexColors:true,roughness:.53}));
+const a=ball.geometry.attributes.position,colors=[];for(let i=0;i<a.count;i+=3){let color=new T.Color((Math.floor(i/3)*7%19)<4?0x152637:0xfff9e4);for(let j=0;j<3;j++)colors.push(color.r,color.g,color.b);}
+ball.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));scene.add(ball);const ballShade=shadow();
+const D=q.shot.target.x>50?1:-1;
+const point=(x,y,h=0)=>V(D===1?x-105:-x,h,(y-34)*D);
+const clipsBy=new Map(clips.animations.map(c=>[c.name,c]));
+for(const c of clips.animations)for(const t of c.tracks)if(t.name==='player.position')for(let i=0;i<t.values.length;i+=3)t.values[i]=t.values[i+1]=0;
+const jog=clipsBy.get('ballcontrol/walk/000'),sprint=clipsBy.get('movement/sprint/000_idlelevel1');
+const runClips=[jog,sprint].map(c=>isHalfStride(c)?doubleStride(c):c);
+const heroes=new Set([q.pass?.actor,q.shot.actor,q.end.actor]);for(const s of q.squad)if(s.role==='GK')heroes.add(s.key);
+const actors=q.squad.map((s,i)=>{
+ const model=clone(heroes.has(s.key)?clips.scene:low);
+ const attack=s.side===q.shot.side,gk=s.role==='GK';
+ const shirt=gk?'#ffe03c':attack?'#ed5947':'#5788cf',shorts=gk?'#27392f':attack?'#fff1de':'#1c345c',socks=gk?'#e7ce35':attack?'#d44939':'#6d99cf';
+ model.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const n=o.material.name;if(['kit','hands'].includes(n)){o.material=o.material.clone();o.material.color.set(0xffffff);o.material.map=kitTexture(shirt,shorts,socks,gk?'#dbf4db':'#a97962',String(s.number),attack||!gk?'#fff':'#182423');o.material.roughness=.9;}});
+ const rig=new T.Group();rig.add(model);scene.add(rig);const mixer=new T.AnimationMixer(model);
+ return {rig,mixer,model,shadow:shadow(),s,i};
+});
+const cues=[];
+function cue(e,clip,fraction,target){cues.push({actor:e.actor,time:e.time,clip:clipsBy.get(clip),fraction,target:target||e.target,position:e.position});}
+if(q.pass)cue(q.pass,q.pass.loft?'highpass/walk/000':'pass/walk/000',q.pass.loft?.32:.54);
+const receive=q.receive;
+if(receive)cue(receive,'trap/idle/000_IB000',.5,q.shot.target);
+cue(q.shot,q.head?'pass/idle/nonbase/000_header_jump_forwards':'shot/walk/010_short',q.head?.5:.32);
+if(isSave)cue(q.end,q.end.type==='parry'?'deflect/idle/090_midheight_deflect_far':'deflect/idle/000_trunk_holdball',q.end.type==='parry'?.45:.6,q.shot.position);
+const start=Math.max(q.frames[0].t,(q.pass??q.shot).time-.88),fin=q.end.time+.58,startClose=Math.max(start,q.shot.time-.74);
+const duration1=(fin-start)/.70,duration2=(fin-startClose)/.32,total=duration1+duration2;
+function sample(t){let n=q.frames.findIndex(f=>f.t>t);if(n<0)n=q.frames.length;const a=q.frames[Math.max(0,n-1)],b=q.frames[Math.min(n,q.frames.length-1)];return [a,b,clamp((t-a.t)/(b.t-a.t||1),0,1)];}
+// An event can fall between periodic samples. Passes start at the ball carrier,
+// and a contact frame can share its timestamp with the subsequent dead ball.
+const ballKeys=new Map(q.frames.map(f=>[f.t,f]));
+for(const e of [q.pass,q.receive,q.shot,q.end].filter(e=>e?.position)){
+ const [before,after,u]=sample(e.time);
+ const height=e.position.z??(e===q.pass||e===q.shot&&!q.head?0:mix(before.b[2],after.b[2],u));
+ ballKeys.set(e.time,{t:e.time,b:[e.position.x,e.position.y,height],h:null});
+}
+const ballFrames=[...ballKeys.values()].sort((a,b)=>a.t-b.t);
+function sampleBall(t){
+ let next=ballFrames.findIndex(f=>f.t>t);
+ if(next<0)next=ballFrames.length;
+ const a=ballFrames[Math.max(0,next-1)],b=ballFrames[Math.min(next,ballFrames.length-1)];
+ const u=clamp((t-a.t)/(b.t-a.t||1),0,1);
+ const p=point(mix(a.b[0],b.b[0],u),mix(a.b[1],b.b[1],u),Math.max(radius,mix(a.b[2],b.b[2],u)));
+ if(a.h&&a.h===b.h){const i=q.squad.findIndex(s=>s.key===a.h),v=a.p[i];if(v){p.x+=.34*Math.cos(v[2])*D;p.z+=.34*Math.sin(v[2])*D;}}
+ if(!isSave&&t>q.end.time){const dt=t-q.end.time;p.x=Math.min(1.5,dt*9);p.y=Math.max(.165,(q.end.position.z??q.frames.at(-1).b[2])-.5*8*dt*dt);}
+ return p;
+}
+const byKey=k=>q.squad.find(s=>s.key===k)?.name||'';
+const hud=document.createElement('div');
+hud.className='replay-3d-caption';
+const names=document.createElement('b'),angle=document.createElement('span');
+names.textContent=[q.pass && byKey(q.pass.actor)+(q.pass.loft?' 长传':' 传球'),byKey(q.shot.actor)+(q.head?' 头球':' 射门'),isSave && byKey(q.end.actor)+' 扑救'].filter(Boolean).join('　→　');
+hud.append(names,angle);host.append(hud);
+function sampleFrame(sec){
+ const close=sec>=duration1,t=close?startClose+(sec-duration1)*.32:start+sec*.70;
+ const [a,b,u]=sample(t),pb=sampleBall(t);
+ for(const pl of actors){
+  const v=a.p[pl.i],w=b.p[pl.i];pl.rig.visible=pl.shadow.visible=Boolean(v&&w);if(!v||!w)continue;
+  const p=point(mix(v[0],w[0],u),mix(v[1],w[1],u));pl.rig.position.copy(p);pl.shadow.position.set(p.x-.18,.035,p.z-.14);
+  const speed=Math.hypot(v[3],v[4]),loc=speed<.55?clipsBy.get('movement/idle/000_idlelevel1'):runClips[speed>5.7?1:0];
+  const base=pl.mixer.clipAction(loc);pl.mixer.stopAllAction();base.play().setEffectiveWeight(1);base.time=((t*clamp(speed/4.3,.42,1.45)+pl.i*.19)%loc.duration+loc.duration)%loc.duration;
+  let facing=v[2]+Math.atan2(Math.sin(w[2]-v[2]),Math.cos(w[2]-v[2]))*u;
+  for(const e of cues){if(e.actor!==pl.s.key)continue;const dt=t-e.time+e.fraction*e.clip.duration;if(dt<0||dt>e.clip.duration)continue;
+   const ac=pl.mixer.clipAction(e.clip);ac.play();ac.time=clamp(dt,0,e.clip.duration-.00001);
+   const weight=Math.min(1,dt/.09,(e.clip.duration-dt)/.1);ac.setEffectiveWeight(weight);base.setEffectiveWeight(1-weight);
+   if(e.target){const dir=Math.atan2(e.target.y-e.position.y,e.target.x-e.position.x);facing+=Math.atan2(Math.sin(dir-facing),Math.cos(dir-facing))*weight;}
+  }
+  pl.rig.rotation.y=Math.atan2(D*Math.cos(facing),D*Math.sin(facing));pl.mixer.update(0);
+  for(const e of cues.filter(e=>e.actor===pl.s.key)){
+   // Calibrate each actor against the replay ball once at the exact contact instant.
+   // Use the skinned surface so the diving hand, boot or forehead meets the ball.
+   if(!e.offset&&Math.abs(t-e.time)<.00001){
+    pl.rig.updateMatrixWorld(true);
+    let best=null,dist=Infinity;const tmp=new T.Vector3();
+    const material=e.time===q.end.time&&isSave?'hands':e.time===q.shot.time&&q.head?'skin':'shoe';
+    pl.model.traverse(mesh=>{if(!mesh.isSkinnedMesh||mesh.material.name!==material)return;
+     mesh.skeleton.update();
+     for(let n=0;n<mesh.geometry.attributes.position.count;n+=2){mesh.getVertexPosition(n,tmp);mesh.localToWorld(tmp);if(material==='skin'&&tmp.y<1.5)continue;
+      const d=tmp.distanceTo(pb);if(d<dist){dist=d;best=tmp.clone();}}
+    });
+    e.offset=best?pb.clone().sub(best):V(0,0,0);if(best)e.offset.multiplyScalar(Math.max(0,dist-radius*.84)/Math.max(.0001,dist));
+    if(material==='shoe')e.offset.y=0;
+    e.offset.clampLength(0,material==='hands'?2.35:1.05);
+   }
+   if(e.offset){const interval=t<e.time?.40:.52,k=clamp(1-Math.abs(t-e.time)/interval,0,1);pl.rig.position.addScaledVector(e.offset,k*k*(3-2*k));}
+  }
+  pl.shadow.position.x=pl.rig.position.x-.18;pl.shadow.position.z=pl.rig.position.z-.14;
+ }
+ ball.position.copy(pb);ball.rotation.set(0,t*3,t*5);ballShade.position.set(pb.x,.04,pb.z);
+ ballShade.scale.setScalar(.25+.06*pb.y);ballShade.material.opacity=1/(1+.45*pb.y);
+ const shot=point(q.shot.position.x,q.shot.position.y),result=point(q.end.position.x,q.end.position.y);
+ const aim=V(0,0,0);for(let k=-3;k<=3;k++)aim.add(sampleBall(t+k*.10));aim.multiplyScalar(1/7);
+ if(close){
+   const blend=clamp((t-q.shot.time+.10)/.65,0,1),ease=blend*blend*(3-2*blend);
+   const target=shot.clone().lerp(result,ease*.82);target.y=1.05;
+   cam.fov=31;cam.position.copy(target).add(V(6.8,4.4,11.5));cam.lookAt(target);
+ }else{
+   aim.x=aim.x*.72+(-10)*.28;aim.z*=.78;aim.y=.5;
+   cam.fov=35;cam.position.copy(aim).add(V(-10,14,25));cam.lookAt(aim);
+ }
+ cam.updateProjectionMatrix();renderer.render(scene,cam);
+ const label=close?'近景慢放　0.32×':'转播机位　0.70×';
+ if(angle.textContent!==label){
+   angle.textContent=label;
+   onAngleChange?.(label,names.textContent);
+ }
+}
+
+function fit(){
+  const w=host.clientWidth,h=host.clientHeight;
+  if(w&&h){renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+}
+const resize=new ResizeObserver(fit);resize.observe(host);
+function dispose(){
+  resize.disconnect();
+  const geometry=new Set(), materials=new Set(),textures=new Set(),skeletons=new Set();
+  for(const tree of [scene,clips.scene,body.scene,low])tree.traverse(o=>{
+    if(o.geometry)geometry.add(o.geometry);
+    if(o.skeleton)skeletons.add(o.skeleton);
+    for(const m of Array.isArray(o.material)?o.material:[o.material])if(m){
+      materials.add(m);
+      for(const value of Object.values(m))if(value?.isTexture)textures.add(value);
+    }
+  });
+  for(const actor of actors){actor.mixer.stopAllAction();actor.mixer.uncacheRoot(actor.model);}
+  for(const item of [...geometry,...materials,...textures,...skeletons])item.dispose();
+  for(const t of textures)t.source?.data?.close?.();
+  renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove();hud.remove();
+}
+try {
+  for(const e of cues)sampleFrame((e.time-start)/.70);
+  sampleFrame(0);
+} catch(error){dispose();throw error;}
+return {duration:total,paint:sampleFrame,dispose};
+}

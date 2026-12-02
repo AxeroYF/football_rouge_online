@@ -29,14 +29,14 @@ for(let n=1;n<=packets.length;n++){
   const value=await summary({read:i=>packets[i]},{matchId:id,segments:slices.slice(0,n),complete:false});
   snapshots.push(structuredClone(value));
 }
-assert.deepEqual(snapshots.map(b=>b.match.keyPlays.length),[0,0,1]);
+assert.deepEqual(snapshots.map(b=>b.match.keyPlays.filter(c=>c.eventId==='v4-'+goal.id).length),[0,0,1]);
 const scorerId='v4-'+goal.id;
 const scorer=match.state.input.teams[goal.side].players.concat(match.state.input.teams[goal.side].bench??[]).find(p=>p.id===goal.actor?.slice(2));
 assert.ok(scorer?.name);
 const goalText=snapshots[2].match.events.find(e=>e.id===scorerId).text;
 assert.ok(goalText.includes(scorer.name));
 assert.doesNotMatch(snapshots.flatMap(snapshot=>snapshot.match.events.map(e=>[e.text,e.detail].join(' '))).join('　'), /[蓝红](?:替补)?\d+号/u);
-const server=await startLocalServer({publicOnly:false});
+const server=await startLocalServer({publicOnly:false,v4Schedule:true});
 let browser;
 try {
   const post=async(route,body)=>(await fetch(server.url+'/api/versus'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
@@ -48,6 +48,7 @@ try {
   const page=await browser.newPage({viewport:{width:2560,height:1440},reducedMotion:'no-preference'}), errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.addInitScript(account=>{
+    localStorage.setItem('yffm1-key-play-view','2d');
     localStorage.setItem('football_test1_versus_account_v1',JSON.stringify(account));
     sessionStorage.setItem('football_test1_versus_browser_session_v1','1');
     localStorage.setItem('football_test1_versus_view_v1',JSON.stringify({playerId:account.profile.id,mode:'league',leagueTab:'television'}));
@@ -70,6 +71,11 @@ try {
   // Hold release time so polling, late frames, a long feed and a manual replay are deterministic.
   const routine=Array.from({length:130},(_,i)=>({id:'scroll-'+i,type:'pass',minute:12.75,text:'中场传递 '+i,teamIndex:i%2}));
   await page.route('**/v4/matches/'+id+'/**',async route=>{
+    const url=new URL(route.request().url());
+    const segment=url.pathname.match(/\/segments\/(\d+)$/);
+    if(segment)return route.fulfill({json:packets[Number(segment[1])]});
+    if(url.pathname.endsWith('/head'))return route.fulfill({json:{matchId:id,
+      segments:slices.slice(0,stage+1).map((s,index)=>({index,through:s[1]}))}});
     const value=structuredClone(snapshots[stage]);
     value.match.events.unshift(...routine);
     await route.fulfill({json:route.request().url().endsWith('/scoreboard')?{score:value.match.score,minute:value.match.minute}:value});
@@ -138,7 +144,7 @@ try {
   const anchor=await feed.evaluate(n=>[...n.children].find(el=>el.getBoundingClientRect().bottom>n.getBoundingClientRect().top+2)?.textContent);
   stage=1;
   await panel.getByText(snapshots[1].match.events.find(e=>e.id===scorerId).text,{exact:true}).first().waitFor({state:'attached'});
-  assert.equal(await panel.locator('[data-live-replay]').count(),0);
+  assert.equal(await panel.locator('[data-live-replay="'+scorerId+'"]').count(),0);
   assert.equal((await panel.boundingBox()).height,height);
   assert.equal(await feed.evaluate(n=>[...n.children].find(el=>el.getBoundingClientRect().bottom>n.getBoundingClientRect().top+2)?.textContent),anchor);
   stage=2;
@@ -169,6 +175,21 @@ try {
   await page.locator('[data-kp-view="plays"]').click();
   assert.ok(await page.locator('.broadcast-sideline img').first().isVisible());
   await archiveReplay.click();await changed();
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('[data-kp-dimension]').click();
+  const pitch=page.locator('.key-play-spatial canvas'),details=page.locator('.key-play-mobile-details');
+  await page.waitForFunction(()=>document.querySelector('[data-kp-action]')?.textContent==='3D 回放');
+  for(const [width,height] of [[320,740],[844,390],[390,844]]){
+    await page.setViewportSize({width,height});
+    await details.locator('summary').click();
+    const bounds=await pitch.boundingBox(),bar=await details.boundingBox();
+    assert.ok(bounds.width>180&&bounds.height>90&&bar.y>=bounds.y+bounds.height-1);
+    assert.equal(await page.locator('.replay-3d-caption').isVisible(),false);
+    assert.equal(await page.locator('#broadcast-overlay .broadcast-toolbar').evaluate(el=>getComputedStyle(el).position),'static');
+    await details.locator('summary').click();
+  }
+  await page.locator('[data-kp-stop]').click();
+  assert.equal(await pitch.count(),0);
   assert.deepEqual(errors,[]);
   console.log('PASS: released V4 goal autoplay, moving ball, celebration and manual replay; bounded scroll and stable reading position at 390–2560 px.');
 }finally{await browser?.close();await server.stop();}

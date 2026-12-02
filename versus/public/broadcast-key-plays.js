@@ -1,9 +1,10 @@
-import {isGoalEvent,isRedCardEvent,replayClipDetails} from './goal-event.js';
+import {isGoalEvent,isRedCardEvent,isSaveReplay,replayClipDetails} from './goal-event.js';
 const isShootout = event => event.type === 'penaltyShootoutKick' || event.type === 'shootoutResult';
 const goalLabel = event => isShootout(event) ? '点球大战进球' : event.type==='ownGoal'||event.ownGoal ? '乌龙球' : '进球';
 const scoringSide = event => event.scoringSide ?? event.teamIndex ?? event.side ?? event.attackingTeamIndex;
 
 export function scoringTeamLabel(event, teams) {
+  if(isSaveReplay(event))return [teams?.[scoringSide(event)]?.name,'门将扑救'].filter(Boolean).join(' · ');
   if(isRedCardEvent(event)){
     const team=teams?.[event.teamIndex??event.side],actor=team?.players?.find(p=>p.id===event.actorId);
     const label=replayClipDetails(event).cardKind==='secondYellow'?'两黄变红':'直接红牌';
@@ -102,7 +103,7 @@ export function sampleKeyPlay(clip, progress) {
     const t=b.time>a.time?clamp((time-a.time)/(b.time-a.time),0,1):1;
     return {players:b.players.map(p=>({...p,...mix(find(a.players,p.teamIndex,p.id)??p,p,t)})),
       ball:mix(a.ball,b.ball,t),from:a.ball,to:b.ball,teamIndex:clip.teamIndex,actorId:clip.actorId,
-      label:isRedCardEvent(clip)?(progress>=1?(clip.cardKind==='secondYellow'?'两黄变红':'直接红牌'):'判罚前'):'进球回放',progress};
+      label:isRedCardEvent(clip)?(progress>=1?(clip.cardKind==='secondYellow'?'两黄变红':'直接红牌'):'判罚前'):isSaveReplay(clip)?'扑救回放':'进球回放',progress};
   }
   const actions=clip.actions, span=1/(actions.length+1), index=Math.min(actions.length,Math.floor(progress/span));
   const a=actions[Math.min(index,actions.length-1)], terminal=index===actions.length;
@@ -144,9 +145,15 @@ export function keyPlayEntries(match) {
     if(clip.frames?.length>=2 || clip.actions?.length)clips.set(String(clip.eventId),clip);
     else if(match.v4Replay && Number.isFinite(clip.replayTime))clips.set(String(clip.eventId),{...clip,frames:null});
   }
-  return (match.events??[]).filter(e=>{
+  const events=[...(match.events??[])],ids=new Set(events.map(e=>String(e.id)));
+  // Commentary may combine a parry and the follow-up into a single timeline row.
+  for(const [id,clip] of clips){
+    if(!ids.has(id)&&isSaveReplay(clip))events.push({...clip,id:clip.eventId,frames:undefined,spatial:undefined});
+  }
+  if(events.length!==(match.events??[]).length)events.sort((a,b)=>(a.replayTime??a.time??0)-(b.replayTime??b.time??0));
+  return events.filter(e=>{
     const clip=clips.get(String(e.id));
-    if(isRedCardEvent(e))return clip?.frames?.length>=2||match.v4Replay&&Number.isFinite(clip?.replayTime);
+    if(isRedCardEvent(e)||isSaveReplay(e))return clip?.frames?.length>=2||match.v4Replay&&Number.isFinite(clip?.replayTime);
     return isGoalEvent(e)&&(match.engineProfile!=='v4-spatial'||clip);
   }).map(event=>{
     const clip=clips.get(String(event.id));
@@ -176,7 +183,13 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
   let root=null,controls=null,controlHost=null,broadcast=null,code=null,view='lineup',active=null,frame=0,auto=true,serial=0,loading=false,loadMessage='';
   try{auto=env.localStorage.getItem('yffm1-key-play-auto')!=='off';}catch{}
   const reduced=()=>doc.documentElement.dataset.uiMotion==='off'||env.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const cancel=()=>{serial++;loading=false;loadMessage='';env.cancelAnimationFrame(frame);frame=0;active=null;};
+  let prefer3D=true,loader=null;
+  try{prefer3D=env.localStorage.getItem('yffm1-key-play-view')!=='2d';}catch{}
+  const cancel=()=>{
+    serial++;loader?.abort();loader=null;
+    const scene=active?.scene;active=null;scene?.dispose();
+    loading=false;loadMessage='';env.cancelAnimationFrame(frame);frame=0;
+  };
   function archive(){return broadcast?keyPlayEntries(broadcast.match):[];}
   function draw() {
     if(!root)return;
@@ -190,8 +203,15 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
       const label = esc(replayCaption(event, teams));
       return `<button data-kp-replay="${esc(event.id)}" aria-label="回看 ${label}">${label}${clip ? '' : ' · 球员卡'}</button>`;
     }).join('');
-    root.innerHTML=`<div class="key-play-toolbar"><div role="tablist" aria-label="直播画面"><button role="tab" data-kp-view="lineup" aria-selected="${selected==='lineup'}" tabindex="${selected==='lineup'?0:-1}">阵容</button><button role="tab" data-kp-view="plays" aria-selected="${selected==='plays'}" tabindex="${selected==='plays'?0:-1}">进球与红牌</button></div><label><input type="checkbox" data-kp-auto ${auto?'checked':''}>自动播放</label></div><div class="key-play-stage" role="tabpanel" aria-label="进球与红牌回放" ${selected==='plays'?'':'hidden'}>${active?`${coachLine ? `<div class="key-play-coaches">${coachLine}</div>` : ''}<div class="key-play-caption"><span>${caption}</span><b data-kp-action></b><button data-kp-stop>跳过</button></div><svg class="key-play-field" viewBox="0 0 100 130" role="img" aria-label="${caption}回放"><defs><pattern id="kp-grass" width="100" height="20" patternUnits="userSpaceOnUse"><rect width="100" height="10" fill="#ffffff" opacity=".025"/></pattern></defs><rect width="100" height="130" fill="#103d32"/><rect width="100" height="130" fill="url(#kp-grass)"/><g class="key-play-lines" fill="none"><rect x="2" y="2" width="96" height="126"/><path d="M2 65H98M27 2V22H73V2M27 128V108H73V128M39 2V10H61V2M39 128V120H61V128"/><circle cx="50" cy="65" r="10"/></g><path data-kp-trail fill="none"/><g data-kp-players></g><circle data-kp-ball r=".9" fill="white" stroke="#0d1f25" stroke-width=".3"/></svg><div class="key-play-celebration" data-kp-celebration hidden></div><div class="key-play-progress"><i data-kp-progress></i></div>`:`<div class="key-play-idle"><span>进球与红牌</span><strong>${archive().length?'选择片段回看':'等待进球或红牌'}</strong></div>`}</div><div class="key-play-archive" ${selected==='plays'?'':'hidden'}>${buttons}</div>`;
+    root.innerHTML=`<div class="key-play-toolbar"><div role="tablist" aria-label="直播画面"><button role="tab" data-kp-view="lineup" aria-selected="${selected==='lineup'}" tabindex="${selected==='lineup'?0:-1}">阵容</button><button role="tab" data-kp-view="plays" aria-selected="${selected==='plays'}" tabindex="${selected==='plays'?0:-1}">关键事件</button></div><label><input type="checkbox" data-kp-auto ${auto?'checked':''}>自动播放</label></div><div class="key-play-stage" role="tabpanel" aria-label="关键事件回放" ${selected==='plays'?'':'hidden'}>${active?`${coachLine ? `<div class="key-play-coaches">${coachLine}</div>` : ''}<div class="key-play-caption"><span>${caption}</span><b data-kp-action></b><button data-kp-stop>跳过</button></div><svg class="key-play-field" viewBox="0 0 100 130" role="img" aria-label="${caption}回放"><defs><pattern id="kp-grass" width="100" height="20" patternUnits="userSpaceOnUse"><rect width="100" height="10" fill="#ffffff" opacity=".025"/></pattern></defs><rect width="100" height="130" fill="#103d32"/><rect width="100" height="130" fill="url(#kp-grass)"/><g class="key-play-lines" fill="none"><rect x="2" y="2" width="96" height="126"/><path d="M2 65H98M27 2V22H73V2M27 128V108H73V128M39 2V10H61V2M39 128V120H61V128"/><circle cx="50" cy="65" r="10"/></g><path data-kp-trail fill="none"/><g data-kp-players></g><circle data-kp-ball r=".9" fill="white" stroke="#0d1f25" stroke-width=".3"/></svg><div class="key-play-celebration" data-kp-celebration hidden></div><div class="key-play-progress"><i data-kp-progress></i></div>`:`<div class="key-play-idle"><span>关键事件</span><strong>${archive().length?'选择片段回看':'等待关键事件'}</strong></div>`}</div><div class="key-play-archive" ${selected==='plays'?'':'hidden'}>${buttons}</div>`;
     if(loadMessage)root.querySelector('.key-play-idle strong').textContent=loadMessage;
+    if(active){
+      root.querySelector('.key-play-stage').classList.add('is-playing');
+      const details=doc.createElement('details');
+      details.className='key-play-mobile-details';
+      details.innerHTML='<summary>片段信息</summary><p>'+caption+'</p><p data-kp-sequence></p>';
+      root.querySelector('.key-play-caption').prepend(details);
+    }
     root.closest('.broadcast-v2-field-column')?.classList.toggle('is-key-play-view',selected==='plays');
     root.querySelectorAll('[data-kp-view]').forEach((button,index,buttons)=>{
       const select=()=>{cancel();queue.clear();view=button.dataset.kpView;draw();controls.querySelector(`[data-kp-view="${view}"]`)?.focus({preventScroll:true});};
@@ -200,6 +220,18 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
     });
     root.querySelector('[data-kp-auto]').onchange=e=>{auto=e.target.checked;try{env.localStorage.setItem('yffm1-key-play-auto',auto?'on':'off');}catch{}if(!auto){cancel();queue.clear();draw();}};
     root.querySelector('[data-kp-stop]')?.addEventListener('click',finish);
+    if(active?.entry.clip?.spatial||active?.entry.clip?.spatialSource){
+      const button=doc.createElement('button');
+      button.dataset.kpDimension='';
+      button.textContent=prefer3D?'切换 2D':'切换 3D';
+      button.onclick=()=>{
+        const entry=active.entry;
+        prefer3D=!prefer3D;
+        try{env.localStorage.setItem('yffm1-key-play-view',prefer3D?'3d':'2d');}catch{}
+        start(entry,true);
+      };
+      root.querySelector('.key-play-caption').insertBefore(button,root.querySelector('[data-kp-stop]'));
+    }
     root.querySelectorAll('[data-kp-replay]').forEach(button=>button.onclick=()=>{queue.clear();view='plays';start(archive().find(x=>String(x.event.id)===button.dataset.kpReplay),true);});
     if(active)preparePlayers();
     controls=root.querySelector('.key-play-toolbar');
@@ -219,7 +251,7 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
     active.nodes=[...root.querySelectorAll('[data-kp-player]')];
   }
   function paint(progress){
-    const clip=active.entry.clip;if(!clip)return;
+    const clip=active.playback??active.entry.clip;if(!clip)return;
     const sample=sampleKeyPlay(clip,progress);
     for(const node of active.nodes){
       const p=sample.players.find(p=>p.teamIndex+':'+p.id===node.dataset.kpPlayer);if(!p)continue;
@@ -246,24 +278,65 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
   function finish(){cancel();draw();pump();}
   async function start(entry,manual=false){
     if(!entry||doc.hidden)return;
-    if(entry.clip?.replayTime!=null&&!entry.clip.frames?.length&&!entry.clip.actions?.length){
+    const still=!manual&&reduced();
+    const fetchSpatial=prefer3D&&!still&&entry.clip?.spatialSource&&!entry.clip.spatial&&broadcast.match.v4Replay;
+    if(entry.clip?.replayTime!=null&&(!entry.clip.frames?.length&&!entry.clip.actions?.length||fetchSpatial)){
       cancel();loading=true;const request=serial,matchCode=code;
       loadMessage='正在读取回放片段…';draw();
-      try{entry={...entry,clip:await loadClip(broadcast.match.v4Replay,entry.clip)};}
-      catch(error){if(request===serial){loading=false;loadMessage=error.message;draw();pump();}return;}
+      loader=new AbortController();
+      try{entry={...entry,clip:await loadClip(broadcast.match.v4Replay,entry.clip,loader.signal)};}
+      catch(error){if(!entry.clip?.frames?.length||error.status===403){
+        if(request===serial){loading=false;loadMessage=error.message;draw();pump();}return;
+      }}
       if(request!==serial||matchCode!==code||!root?.isConnected)return;
     }
+    const raw=entry;
     entry = {...entry, clip:prepareGoalPlayback(entry.clip)};
-    cancel();active={entry,start:null,celebrated:false};draw();
-    const still = !manual && reduced();
-    const playMs = entry.clip && still ? 200 : keyPlayDurationMs(entry.clip);
-    const goal = isGoalEvent(entry.event), endMs = playMs + (goal ? 3500 : 2200);
-    if (entry.clip) paint(still ? 1 : 0);
+    cancel();active={entry:raw,start:null,celebrated:false};draw();
+    // The original event clock is needed when switching views. The SVG uses the trimmed clock.
+    active.playback=entry.clip;
+    const session=active;
+    let playMs = entry.clip && still ? 200 : keyPlayDurationMs(entry.clip);
+    const stage=root.querySelector('.key-play-stage');
+    function classic(){
+      const scene=session.scene;session.scene=null;scene?.dispose();
+      stage.classList.remove('is-spatial');stage.querySelector('.key-play-spatial')?.remove();
+      stage.querySelector('.key-play-mobile-details summary').textContent='片段信息';
+      stage.querySelector('[data-kp-sequence]').textContent='';
+      playMs=keyPlayDurationMs(entry.clip);session.start=null;
+      root.querySelector('[data-kp-action]').textContent='经典 2D';
+      const button=root.querySelector('[data-kp-dimension]');if(button)button.hidden=true;
+    }
+    if(prefer3D&&!still&&entry.clip?.spatial?.version===1){
+      const host=doc.createElement('div');host.className='key-play-spatial';stage.prepend(host);
+      stage.classList.add('is-spatial');root.querySelector('[data-kp-action]').textContent='正在加载 3D';
+      const controller=new AbortController();loader=controller;
+      try{
+        const {createReplayScene}=await import('./replay-3d/scene.js');
+        if(active!==session)return;
+        const scene=await createReplayScene(host,entry.clip.spatial,controller.signal,(angle,sequence)=>{
+          stage.querySelector('.key-play-mobile-details summary').textContent=angle;
+          stage.querySelector('[data-kp-sequence]').textContent=sequence;
+        });
+        if(active!==session){scene.dispose();return;}
+        session.scene=scene;playMs=scene.duration*1000;
+        root.querySelector('[data-kp-action]').textContent='3D 回放';
+        host.querySelector('canvas').addEventListener('webglcontextlost',()=>{if(active===session&&session.scene)classic();},{once:true});
+      }catch{if(active!==session)return;classic();}
+    }
+    const goal = isGoalEvent(entry.event);
+    if (entry.clip&&!session.scene) paint(still ? 1 : 0);
     const tick=now=>{
-      if(!active||!root?.isConnected)return;
+      if(active!==session)return;
+      if(!root?.isConnected){cancel();return;}
       if(doc.hidden){cancel();queue.clear();draw();return;}
       active.start??=now;const elapsed=now-active.start;
-      if(entry.clip)paint(still?1:Math.min(1,elapsed/playMs));
+      if(session.scene){
+        try{session.scene.paint(Math.min(elapsed,playMs)/1000);}
+        catch{classic();frame=env.requestAnimationFrame(tick);return;}
+        root.querySelector('[data-kp-progress]').style.width=Math.min(100,100*elapsed/playMs)+'%';
+      }else if(entry.clip)paint(still?1:Math.min(1,elapsed/playMs));
+      const endMs=playMs+(goal?3500:2200);
       if(goal&&elapsed>=playMs&&!active.celebrated){active.celebrated=true;celebrate();}
       if(goal&&elapsed>=endMs-400)root.querySelector('[data-kp-celebration]')?.classList.add('is-leaving');
       if(elapsed>=endMs){finish();return;}frame=env.requestAnimationFrame(tick);
@@ -283,7 +356,7 @@ export function createBroadcastKeyPlays({renderCard,loadClip,env=globalThis}) {
       if(!active)draw();else root.closest('.broadcast-v2-field-column')?.classList.add('is-key-play-view');
       pump();
     },
-    play(id){queue.clear();view='plays';draw();start(archive().find(x=>String(x.event.id)===String(id)),true);},
+    play(id){queue.clear();view='plays';start(archive().find(x=>String(x.event.id)===String(id)),true);},
     reset(){cancel();queue.reset();root?.remove();controls?.remove();root=null;controls=null;controlHost=null;broadcast=null;code=null;},
   };
 }

@@ -18,6 +18,7 @@ import {dutyFor} from '../v4/execution.js';
 import {roleGroup} from '../../shared/football/schema.js';
 import {createMatchCommentary} from '../v4-host/match-commentary.js';
 import {isReplayEvent,replayClipDetails} from '../public/goal-event.js';
+import {makeSpatialReplay,replayMotionEvent,replayMotionFrame} from '../public/replay-spatial.js';
 import {createMatchMetrics,METRIC_DEFINITIONS} from '../v4-host/match-metrics.js';
 
 
@@ -174,11 +175,20 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
     const chunk=Math.min(steps,match.recordKeyPlays!==false?5:match.interactive&&!match.halftimeTaken?10:200);
     advanceMatch(spatial,chunk);
     if(match.recordKeyPlays!==false){
+    const motion=match.replayMotion??={frames:[],events:[]};
+    motion.frames=motion.frames.filter(f=>f.t>=state.time-16);
+    motion.frames.push(replayMotionFrame(state));
+    motion.events=motion.events.filter(e=>e.time>=state.time-16);
+    motion.events.push(...spatial.events.map(replayMotionEvent).filter(Boolean));
     (match.replayFrames??=[]).push(goalReplayFrame(state));
     match.replayFrames=match.replayFrames.filter(frame=>frame.time>=state.time-18);
     for(const clip of match.keyPlays??[])if(!clip.ready){
       if(state.time<=clip.replayTime+2 && clip.frames.at(-1)?.time<state.time)clip.frames.push(structuredClone(match.replayFrames.at(-1)));
       clip.ready=state.time>=clip.replayTime+2||state.phase==='finished';
+      if(clip.ready && ['goal','save'].includes(clip.type)){
+        const replay=makeSpatialReplay(clip,motion.frames,motion.events);
+        if(replay)clip.spatial=replay;
+      }
     }
     for(const event of spatial.events.filter(isReplayEvent)){
       (match.keyPlays??=[]).push({eventId:`v4-${event.id}`,...replayClipDetails(event),replayTime:event.time,ready:state.phase==='finished',frames:structuredClone(match.replayFrames.filter(frame=>frame.time>=event.time-13))});
@@ -215,6 +225,7 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
     match.finished=true;match.phase='finished';
     delete match.commentary;
     delete match.replayFrames;
+    delete match.replayMotion;
     delete match.spatial;delete match.ledger;delete match.kickoffInput;
   }
   tracked.nextChainIndex=state.tick;

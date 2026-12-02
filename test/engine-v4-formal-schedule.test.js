@@ -226,7 +226,7 @@ for(const [kind,store] of [['league','league.json'],['cup','shards']]){
     assert.equal(broadcast.data.match.phase,'finished');
     assert.deepEqual((await finalResponse('scoreboard')).data,{score:match.score,minute:broadcast.data.match.minute});
     assert.equal(broadcast.data.match.v4Replay,undefined);
-    assert.deepEqual(broadcast.data.match.keyPlays.map(c=>c.eventId),match.report.importantEvents.filter(e=>e.type==='goal'||e.type==='red'||e.shootoutGoal).map(e=>e.id));
+    assert.deepEqual(broadcast.data.match.keyPlays.map(c=>c.eventId),match.report.importantEvents.filter(e=>e.type==='goal'||e.type==='red'||e.type==='save'&&Number.isFinite(e.replayTime)||e.shootoutGoal).map(e=>e.id));
     assert.equal((await finalResponse('segments/0')).status,410);
     for(const [side,teamId] of [match.homeId,match.awayId].entries()){
       const account={id:'coach-'+side};
@@ -253,7 +253,7 @@ for(const [kind,store] of [['league','league.json'],['cup','shards']]){
       assert.ok(examples.length);
       assert.equal(detail.tacticalReview.replayAvailable,false);
       assert.equal(detail.v4Replay,undefined);
-      assert.deepEqual(detail.keyPlays.map(c=>c.eventId),match.report.importantEvents.filter(e=>e.type==='goal'||e.type==='red'||e.shootoutGoal).map(e=>e.id));
+      assert.deepEqual(detail.keyPlays.map(c=>c.eventId),match.report.importantEvents.filter(e=>e.type==='goal'||e.type==='red'||e.type==='save'&&Number.isFinite(e.replayTime)||e.shootoutGoal).map(e=>e.id));
       for(const clip of detail.keyPlays){
         assert.ok(clip.frames.length>=2);
         assert.ok(clip.frames.every(f=>f.time>=clip.replayTime-13&&f.time<=clip.replayTime+2));

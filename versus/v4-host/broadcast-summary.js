@@ -37,7 +37,8 @@ export function createBroadcastSummary(input, stadium){
       metrics.consume(packet.events);commentary.consume(packet.events,input.teams);next++;
       const frames=decodeFrames(packet.frames);
       for(const event of packet.events.filter(isReplayEvent)){
-        const clip={eventId:'v4-'+event.id,...replayClipDetails(event),replayTime:event.time,frames:[]};
+        const clip={eventId:'v4-'+event.id,...replayClipDetails(event),replayTime:event.time,frames:[],
+          ...(['save','parry','goal'].includes(event.type)&&!event.ownGoal?{spatialSource:true}:{})};
         appendGoalFrames(clip,recent);
         goals.push(clip);building.add(clip);
       }

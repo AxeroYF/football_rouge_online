@@ -7,6 +7,7 @@ import {replaceCommittedFile} from '../v4-stream/atomic-file.js';
 import {openArchive} from '../v4-stream/archive.js';
 import {readSettledMetrics} from './settled-tactical-review.js';
 import {isReplayEvent,replayClipDetails} from '../public/goal-event.js';
+import {makeSpatialReplay,replayMotionEvent,replayMotionFrame} from '../public/replay-spatial.js';
 
 const DAY = 86_400_000;
 export function historyDayStart(now) {
@@ -56,15 +57,30 @@ export async function collectGoalClips(reader,events) {
   const goals=events.filter(e=>isReplayEvent(e) && Number.isFinite(e.replayTime));
   if(!goals.length)return [];
   const clips=goals.map(e=>({eventId:e.id,...replayClipDetails(e),replayTime:e.replayTime,frames:[]}));
+  const windows=new Map();
   reader.publishUntil(reader.producedThrough);
   let previous=0;
-  for(const segment of reader.publishedHead().segments){
+  const segments=reader.publishedHead().segments;
+  for(const segment of segments){
     const active=clips.filter(c=>previous<=c.replayTime+2 && segment.through>=c.replayTime-13);
     previous=segment.through;
     if(!active.length)continue;
     const packet=await reader.read(segment.index,null);
     const frames=decodeFrames(packet.frames);
-    for(const c of active)appendGoalFrames(c,frames);
+    const motion=frames.map(replayMotionFrame), events=packet.events.map(replayMotionEvent).filter(Boolean);
+    for(const c of active){
+      appendGoalFrames(c,frames);
+      if(c.spatial||!['goal','save'].includes(c.type))continue;
+      const window=windows.get(c)??{frames:[],events:[]};
+      window.frames.push(...motion.filter(f=>f.t>=c.replayTime-13 && f.t<=c.replayTime+1));
+      window.events.push(...events.filter(e=>e.time>=c.replayTime-13 && e.time<=c.replayTime));
+      windows.set(c,window);
+      if(segment.through>=c.replayTime+1 || segment===segments.at(-1)){
+        const spatial=makeSpatialReplay(c,window.frames,window.events);
+        if(spatial)c.spatial=spatial;
+        windows.delete(c);
+      }
+    }
   }
   if(clips.some(c=>c.frames.length<2))throw new Error('进球片段不完整，保留原录像供重试');
   return clips;
