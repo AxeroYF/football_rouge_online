@@ -202,3 +202,57 @@ test('正式 API 从预览到创建、跨分片存档重启接受，收件箱保
   assert.equal(messages[0].payload.tradeOffer.ownershipPlans[0].playerId,pid);
   assertS4AssetInvariants(service.state);
 });
+
+test('对方付金币购权时只在接受后扣款，手续费由发起出售方承担', () => {
+  const {s,a,b,c,rights,card,offer,accept,mail} = setup();
+  const pid = rights(a)[0], anchor = card(a,pid);
+  const options = {offeredOwnershipIds:[pid],coinSide:'requested'};
+  const sale = amount => offer(a,b,[anchor.id],[],amount,options).cardTradeResult.tradeOfferId;
+  assert.throws(() => sale(1),/总价不得低于/);
+  const price = 18000, buyerBalance = s.wallet(b.id).balance;
+  s.wallet(a.id).balance = 0;
+  const id = sale(price);
+  assert.equal(s.wallet(b.id).balance,buyerBalance);
+  assert.equal(s.wallet(a.id).balance,0);
+  assert.equal(accept(b,id).status,'accepted');
+  assert.equal(s.wallet(b.id).balance,buyerBalance-price);
+  assert.equal(s.wallet(a.id).balance,17100);
+  assert.equal(s.state.s4Assets.ownerships[pid],b.id);
+  assert.deepEqual(s.state.ledger.filter(e=>e.tradeOfferId===id && e.accountId===b.id).map(e=>e.amount),[-price]);
+  assert.equal(mail(c,id)[0].payload.tradeOffer.coinSide,'requested');
+  assert.throws(()=>accept(b,id),/无法处理/);
+  assertS4AssetInvariants(s.state);
+});
+
+test('索要对方金币的报价被拒、撤回或因余额不足失败时都不会产生退款', () => {
+  const {s,a,b,c,rights,card,offer,accept,mail} = setup();
+  const pid=rights(a)[0], anchor=card(a,pid);
+  const sellerBalance=s.wallet(a.id).balance;
+  s.wallet(b.id).balance=7;
+  for (const action of ['reject','withdraw','accept']) {
+    const {tradeOfferId:id}=offer(a,b,[anchor.id],[],18000,{coinSide:'requested',offeredOwnershipIds:[pid]}).cardTradeResult;
+    const result=action==='withdraw' ? s.withdrawCardTradeOffer(a,id,{compact:true}).cardTradeResult :
+      action==='accept' ? accept(b,id) : s.resolveCardTradeOffer(b,id,'reject',{compact:true}).cardTradeResult;
+    assert.equal(result.refundedCoins,0);
+    if(action==='accept') assert.match(result.reason,/金币不足/);
+    assert.equal(s.wallet(b.id).balance,7);
+    assert.equal(s.wallet(a.id).balance,sellerBalance);
+    assert.equal(s.state.s4Assets.cards[anchor.id].ownerId,a.id);
+    assert.equal(s.state.ledger.filter(e=>e.tradeOfferId===id).length,0);
+    assert.equal(mail(c,id).length,0);
+  }
+});
+
+test('混合交易预览绑定付款方，反向补差价按原金额支付', () => {
+  const {s,a,b,rights,card,offer,accept}=setup();
+  const left=rights(a)[0], right=rights(b)[0];
+  const give=[card(a,left).id], take=[card(b,right).id];
+  const options={offeredOwnershipIds:[left],requestedOwnershipIds:[right]};
+  const preview=offer(a,b,give,take,1000,{...options,preview:true});
+  assert.throws(()=>offer(a,b,give,take,1000,{...options,coinSide:'requested',requirePreview:true,previewKey:preview.previewKey}),/重新预览/);
+  const beforeA=s.wallet(a.id).balance,beforeB=s.wallet(b.id).balance;
+  const {tradeOfferId:id}=offer(a,b,give,take,1000,{...options,coinSide:'requested'}).cardTradeResult;
+  assert.equal(accept(b,id).status,'accepted');
+  assert.equal(s.wallet(a.id).balance,beforeA+1000);
+  assert.equal(s.wallet(b.id).balance,beforeB-1000);
+});

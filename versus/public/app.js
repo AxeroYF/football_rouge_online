@@ -297,6 +297,7 @@ let leagueTradeOfferedCardIds = new Set();
 let leagueTradeRequestedCardIds = new Set();
 const tradeOwnershipSelection = {offered:new Set(), requested:new Set()};
 let leagueTradeCoinAmount = "";
+let leagueTradeCoinSide = "offered";
 let leaguePlayerInfoSection = null;
 let leaguePlayerSearchDraft = "";
 let leaguePlayerSearchQuery = "";
@@ -6383,13 +6384,16 @@ function leagueCardTradeMarkup() {
   const xTradeSelected = X_PLAYER_FEATURE_ENABLED && selectedEntries.some(({ player }) => player.xPlayer);
   const xTradeReady = xTradeSelected && selectedEntries.length === 2 && selectedEntries.every(({ player }) => player.xPlayer) && leagueTradeOfferedCardIds.size === 1 && leagueTradeRequestedCardIds.size === 1;
   const hasRights = tradeOwnershipSelection.offered.size + tradeOwnershipSelection.requested.size > 0;
-  const needsCoins = hasRights && !leagueTradeOfferedCardIds.size && !tradeOwnershipSelection.offered.size;
-  const assetsReady = targetTeam && (leagueTradeRequestedCardIds.size || tradeOwnershipSelection.requested.size) &&
-    (leagueTradeOfferedCardIds.size || tradeOwnershipSelection.offered.size || needsCoins) && (!xTradeSelected || xTradeReady && !hasRights);
+  const receiverPays = leagueTradeCoinSide === 'requested';
+  const offeringAssets = leagueTradeOfferedCardIds.size + tradeOwnershipSelection.offered.size;
+  const requestingAssets = leagueTradeRequestedCardIds.size + tradeOwnershipSelection.requested.size;
+  const needsCoins = !(receiverPays ? requestingAssets : offeringAssets);
+  const assetsReady = targetTeam && (offeringAssets || hasRights && !receiverPays) &&
+    (requestingAssets || hasRights && receiverPays) && (!xTradeSelected || xTradeReady && !hasRights);
   const tradeReady = assetsReady && (!needsCoins || Number(leagueTradeCoinAmount) > 0);
   const statusLabels = { pending:"等待接受", rejected:"被拒绝", accepted:"交易成功", withdrawn:"已撤回", failed:"交易失败" };
   const outgoing = (league.cardTradeOffers ?? []).filter((offer) => offer.fromOwnerId === account.profile.id);
-  const history = outgoing.length ? outgoing.map((offer) => `<article class="card-trade-status status-${offer.status}" data-motion-trade-offer="${escapeHtml(offer.id)}" data-motion-trade-state="${escapeHtml(offer.status)}"><div><small>${new Date(offer.createdAt).toLocaleString("zh-CN", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false })}</small><b>与 ${escapeHtml(offer.toOwnerName)} 的交易</b><span>我方 ${offer.offeredCards.length} 张卡 / ${offer.offeredOwnershipIds?.length ?? 0} 项所有权 ⇄ 对方 ${offer.requestedCards.length} 张卡 / ${offer.requestedOwnershipIds?.length ?? 0} 项所有权${offer.coinAmount ? ` · 附带 ${Number(offer.coinAmount).toLocaleString("zh-CN")} 金币` : ""}</span></div><strong class="trade-status-pill">${statusLabels[offer.status] ?? offer.status}</strong>${offer.status === "pending" ? `<button type="button" class="button secondary" data-card-trade-withdraw="${offer.id}">撤回</button>` : ""}</article>`).join("") : `<p class="s4-market-empty is-compact">你还没有发起过球员卡交易。</p>`;
+  const history = outgoing.length ? outgoing.map((offer) => `<article class="card-trade-status status-${offer.status}" data-motion-trade-offer="${escapeHtml(offer.id)}" data-motion-trade-state="${escapeHtml(offer.status)}"><div><small>${new Date(offer.createdAt).toLocaleString("zh-CN", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false })}</small><b>与 ${escapeHtml(offer.toOwnerName)} 的交易</b><span>我方 ${offer.offeredCards.length} 张卡 / ${offer.offeredOwnershipIds?.length ?? 0} 项所有权 ⇄ 对方 ${offer.requestedCards.length} 张卡 / ${offer.requestedOwnershipIds?.length ?? 0} 项所有权${offer.coinAmount ? ` · ${offer.coinSide === "requested" ? "对方" : "我方"}附带 ${Number(offer.coinAmount).toLocaleString("zh-CN")} 金币` : ""}</span></div><strong class="trade-status-pill">${statusLabels[offer.status] ?? offer.status}</strong>${offer.status === "pending" ? `<button type="button" class="button secondary" data-card-trade-withdraw="${offer.id}">撤回</button>` : ""}</article>`).join("") : `<p class="s4-market-empty is-compact">你还没有发起过球员卡交易。</p>`;
   const targetGrid = targetTeam ? targetCards.length ? targetCards.map((entry) => tradeCardChoiceMarkup(entry, "requested")).join("") : `<p class="s4-market-empty">该玩家没有可交易的强化卡。</p>` : `<p class="s4-market-empty">请先在上方协议单选择一名真人玩家。</p>`;
   const ownGrid = ownCards.length ? ownCards.map((entry) => tradeCardChoiceMarkup(entry, "offered")).join("") : `<p class="s4-market-empty">你没有可用于交易的强化卡。</p>`;
   const renderDealChips = (entries, emptyText) => entries.length
@@ -6413,9 +6417,9 @@ function leagueCardTradeMarkup() {
             ${rightsMarkup(targetRights, "requested")}<div class="deal-sheet-list">${renderDealChips(requestedEntries, "在下方左栏勾选期望获得的球员卡")}</div>
           </div>
           <div class="deal-sheet-center">
-            <div class="deal-swap-icon" aria-hidden="true">⇄</div>
+            <button type="button" class="deal-swap-icon" data-trade-coin-toggle aria-label="切换金币支付方" aria-pressed="${receiverPays}" title="切换为${receiverPays ? '我方' : '对方'}附带金币" ${xTradeSelected ? 'disabled' : ''}>⇄</button>
             <label class="deal-coin-field">
-              <span>我方附带金币</span>
+              <span>${receiverPays ? '对方' : '我方'}附带金币</span>
               <input type="number" min="0" step="1" value="${xTradeSelected ? "0" : escapeHtml(leagueTradeCoinAmount)}" placeholder="0" data-card-trade-coins ${xTradeSelected ? "disabled" : ""}>
             </label>
             <button type="button" class="button primary wide" data-card-trade-submit data-assets-ready="${Boolean(assetsReady)}" data-needs-coins="${needsCoins}" ${tradeReady ? "" : "disabled"}>${hasRights ? "预览交易报价" : "提交交易报价"}</button>
@@ -6593,28 +6597,37 @@ function leagueInboxMarkup() {
   return `<div class="league-inbox"><aside class="league-mail-list"><header><div><small>CLUB INBOX</small><h2>收件箱</h2></div><b title="当前筛选 / 全部邮件">${filteredMessages.length}<small>/${messages.length}</small></b></header><nav class="league-mail-categories">${categoryTabs}</nav><div class="league-mail-filter-tools"><button type="button" class="${leagueInboxUnreadOnly ? "active" : ""}" data-league-inbox-unread aria-pressed="${leagueInboxUnreadOnly}"><span>仅看未读</span><b>${unreadCount}</b></button><button type="button" data-league-inbox-read-batch ${filteredUnreadIds.length ? "" : "disabled"}>本类已读</button><button type="button" data-league-inbox-read-all ${allUnreadCount ? "" : "disabled"}>全部已读</button></div><nav class="league-mail-batch-actions"><button type="button" class="button secondary" data-league-inbox-delete-batch="read" ${deletableReadCount ? "" : "disabled"}>删除当前分类已读</button><button type="button" class="button secondary danger" data-league-inbox-delete-batch="all" ${deletable.length ? "" : "disabled"}>清空当前分类可删除邮件</button></nav><div data-league-mail-scroll>${list}</div></aside><main class="league-mail-reader">${reader}</main></div>`;
 }
 
-function tradeSideMarkup(offer, side) {
-  const actionLabels = {deliver:'随权交付', retain:'保留', recover:'回收'};
-  const plans = (offer.ownershipPlans ?? []).filter(p => p.side === side);
-  const rights = plans.map(p => `<section><b>${escapeHtml(p.name)} · 所有权</b><ul>${(p.cards ?? []).map(c =>
-    `<li>${actionLabels[c.action]} · +${Number(c.level)} ${escapeHtml(c.grades ?? '')}${c.favorite ? ' ★收藏' : ''} · ${escapeHtml(c.id)}</li>`).join('')}</ul>${p.receiverAnchor ? `<p>接收方已有卡 · +${p.receiverAnchor.level} ${escapeHtml(p.receiverAnchor.grades)} · ${escapeHtml(p.receiverAnchor.id)}</p>` : ''}${p.recoveryAmount ? `回收补偿 ${p.recoveryAmount} 金币` : ''}</section>`).join('');
-  const coins = side === 'offered' && offer.coinAmount ? `<strong>另付 ${Number(offer.coinAmount).toLocaleString('zh-CN')} 金币</strong>` : '';
-  const fee = side === 'requested' && offer.saleFee ? `<p>卖方手续费 ${offer.saleFee} 金币</p>` : '';
-  const roster = offer.rosterPreview?.find(r => r.ownerId === (side === 'offered' ? offer.fromOwnerId : offer.toOwnerId));
-  return `${rights}<ul>${tradeOfferCardsMarkup(offer[side+'Cards'])}</ul>${coins}${fee}${roster ? `<p>成交后名单占用 ${roster.slots}/${roster.limit}</p>` : ''}`;
+function tradeCardFigure(player, card, label) {
+  const traits = (card.traits ?? []).map(t => t.name).filter(Boolean).join('、');
+  const description = [player.name, '+' + Number(card.upgradeLevel ?? 0), card.specialAttributesCode, traits, label].filter(Boolean).join('，');
+  return `<figure class="trade-asset-card" aria-label="${escapeHtml(description)}">${s4PlayerCardMarkup(player, {card, compact:true, interactive:false, lazyImage:true})}<figcaption>${escapeHtml(label)}</figcaption></figure>`;
 }
 
-function tradeOfferCardsMarkup(entries = []) {
-  return entries.map((entry) => {
-    const player = entry.player;
-    const card = entry.card;
-    const roles = [player.role, player.secondaryRole].filter(Boolean).map((role) => ROLE_LABELS[role] ?? role).join(" / ");
-    const traits = [...(card.traits ?? [])];
-    const traitMarkup = traits.length
-      ? `<div class="trade-offer-card-traits">${traits.map((trait) => `<span class="${trait.legend ? "legend" : ""}"><b>${escapeHtml(trait.name)}</b><small>${escapeHtml(trait.summary ?? "强化获得的YDL特性")}</small></span>`).join("")}</div>`
-      : `<div class="trade-offer-card-traits empty">无特性</div>`;
-    return `<li class="trade-offer-card-detail"><header><i class="grade-${String(player.grade).toLowerCase()}">${escapeHtml(player.grade)}</i><span><b>${escapeHtml(player.name)}</b><small>${escapeHtml(player.club ?? "无俱乐部")} · ${escapeHtml(player.nationality ?? "无国家队")}</small></span><strong>+${card.upgradeLevel}</strong></header><dl><div><dt>默认能力</dt><dd>${player.overall}</dd></div><div><dt>位置</dt><dd>${escapeHtml(roles)}</dd></div><div><dt>评级</dt><dd>${escapeHtml(player.grade)}</dd></div><div><dt>特性</dt><dd>${traits.length}项</dd></div><div><dt>四项属性</dt><dd>${escapeHtml(card.specialAttributesCode || "—")}${card.favorite ? " ★收藏" : ""}</dd></div></dl>${traitMarkup}</li>`;
-  }).join("");
+function tradeSideMarkup(offer, side) {
+  const entries = offer[side + 'Cards'] ?? [];
+  const exchanged = new Map(entries.map(entry => [entry.card.id,entry]));
+  const labels = {deliver:'随权交付', retain:'留在原队', recover:'系统回收'};
+  const blocks = (offer.ownershipPlans ?? []).filter(p => p.side === side).map(plan => {
+    const player = plan.player ?? entries.find(e => e.player.id === plan.playerId)?.player ??
+      league?.playerDirectory?.players?.find(p => p.id === plan.playerId);
+    const disposition = (item, label) => {
+      const entry = exchanged.get(item.id);
+      if (entry) exchanged.delete(item.id);
+      if (!player) return `<span>${escapeHtml(label)} · +${Number(item.level)} ${escapeHtml(item.grades ?? '')}</span>`;
+      const card = {...(entry?.card ?? item.display), id:item.id, upgradeLevel:item.level, specialAttributesCode:item.grades, favorite:item.favorite};
+      return tradeCardFigure(player, card, label);
+    };
+    const cards = (plan.cards ?? []).map(c => disposition(c, labels[c.action])).join('');
+    const anchor = plan.receiverAnchor ? disposition(plan.receiverAnchor, '接收方已有卡') : '';
+    return `<section class="trade-asset-group"><h4>${escapeHtml(plan.name)} · 所有权</h4><div class="trade-asset-grid">${cards}${anchor}</div>${plan.recoveryAmount ? `<p>回收补偿 ${plan.recoveryAmount} 金币</p>` : ''}</section>`;
+  });
+  if (exchanged.size) blocks.push(`<div class="trade-asset-grid">${[...exchanged.values()].map(({player,card}) => tradeCardFigure(player,card,'转出球员卡')).join('')}</div>`);
+  const coinSide = offer.coinSide ?? 'offered';
+  if (side === coinSide && offer.coinAmount) blocks.push(`<strong class="trade-cash">另付 ${Number(offer.coinAmount).toLocaleString('zh-CN')} 金币</strong>`);
+  if (side !== coinSide && offer.saleFee) blocks.push(`<p>卖方手续费 ${offer.saleFee} 金币</p>`);
+  const roster = offer.rosterPreview?.find(r => r.ownerId === (side === 'offered' ? offer.fromOwnerId : offer.toOwnerId));
+  if (roster) blocks.push(`<p>成交后名单占用 ${roster.slots}/${roster.limit}</p>`);
+  return blocks.join('');
 }
 
 function mirrorBatchReportMarkup(report) {
@@ -6661,7 +6674,7 @@ function leagueInboxDetailMarkup(message) {
     const offer = message.tradeOffer ?? (league.cardTradeOffers ?? []).find((entry) => entry.id === message.payload?.tradeOfferId);
     if (!offer) return `${header}<div class="league-mail-body"><p>该交易报价已经不存在。</p></div>`;
     const statusLabels = { pending:"等待你处理", rejected:"已拒绝", accepted:"交易成功", withdrawn:"发起方已撤回", failed:"交易失败" };
-    return `${header}<div class="league-mail-body trade-offer-mail"><p>${escapeHtml(message.body)}</p><div class="trade-offer-mail-grid"><section><h3>对方提供</h3>${tradeSideMarkup(offer,'offered')}</section><section><h3>对方希望获得</h3>${tradeSideMarkup(offer,'requested')}</section></div><footer><b>${statusLabels[offer.status] ?? offer.status}</b>${offer.status === "pending" && offer.toOwnerId === account.profile.id ? `<div><button type="button" class="button secondary danger" data-card-trade-respond="reject" data-card-trade-offer="${offer.id}">拒绝</button><button type="button" class="button primary" data-card-trade-respond="accept" data-card-trade-offer="${offer.id}">接受交易</button></div>` : ""}</footer>${inboxActionsMarkup(message)}</div>`;
+    return `${header}<div class="league-mail-body trade-offer-mail"><p>${escapeHtml(message.body)}</p><div class="trade-offer-mail-grid"><section><h3>对方提供</h3>${tradeSideMarkup(offer,'offered')}</section><section><h3>对方希望获得</h3>${tradeSideMarkup(offer,'requested')}</section></div><footer><b>${statusLabels[offer.status] ?? offer.status}</b>${offer.status === "pending" && offer.toOwnerId === account.profile.id ? `<div><button type="button" class="button secondary danger" data-card-trade-respond="reject" data-card-trade-offer="${offer.id}">拒绝</button><button type="button" class="button primary" data-card-trade-respond="accept" data-payment="${offer.coinSide === 'requested' ? offer.coinAmount : 0}" data-card-trade-offer="${offer.id}">接受交易</button></div>` : ""}</footer>${inboxActionsMarkup(message)}</div>`;
   }
   if (message.type === "loan-offer") {
     const offer = (league.loanMarket?.loanOffers ?? []).find((entry) => entry.id === message.payload?.loanOfferId) ?? message.payload?.loanOffer;
@@ -10419,6 +10432,12 @@ app.addEventListener("click", async (event) => {
     renderLeague();
     return;
   }
+  if (event.target.closest('[data-trade-coin-toggle]')) {
+    leagueTradeCoinSide = leagueTradeCoinSide === 'offered' ? 'requested' : 'offered';
+    renderLeague();
+    app.querySelector('[data-trade-coin-toggle]')?.focus();
+    return;
+  }
   const removeRight = event.target.closest('[data-remove-trade-right]');
   if (removeRight) {
     const side = removeRight.dataset.side, id = removeRight.dataset.removeTradeRight;
@@ -10456,16 +10475,16 @@ app.addEventListener("click", async (event) => {
   if (event.target.closest("[data-card-trade-submit]")) {
     const trigger = event.target.closest("[data-card-trade-submit]");
     const body = { targetOwnerId:leagueTradeTargetOwnerId, offeredCardIds:[...leagueTradeOfferedCardIds], requestedCardIds:[...leagueTradeRequestedCardIds],
-      offeredOwnershipIds:[...tradeOwnershipSelection.offered], requestedOwnershipIds:[...tradeOwnershipSelection.requested], coinAmount:leagueTradeCoinAmount };
+      offeredOwnershipIds:[...tradeOwnershipSelection.offered], requestedOwnershipIds:[...tradeOwnershipSelection.requested], coinAmount:leagueTradeCoinAmount, coinSide:leagueTradeCoinSide };
     const send = previewKey => leagueRequest("/card-trades/create", {...body,previewKey}, { trigger, beforeRender:() => {
       leagueTradeOfferedCardIds.clear(); leagueTradeRequestedCardIds.clear();
-      tradeOwnershipSelection.offered.clear(); tradeOwnershipSelection.requested.clear(); leagueTradeCoinAmount = "";
+      tradeOwnershipSelection.offered.clear(); tradeOwnershipSelection.requested.clear(); leagueTradeCoinAmount = ""; leagueTradeCoinSide = "offered";
     } }).then(() => showToast("交易报价已发送"));
     try {
       if (body.offeredOwnershipIds.length || body.requestedOwnershipIds.length) {
         const preview = await api("/api/versus/league/card-trades/preview", {method:"POST",body:leagueIdentity(body),trigger});
         const offer = preview.tradeOffer;
-        const overlay = openLeagueDialog(`<header><h2>确认交易报价</h2><button class="icon-button" data-close-league-dialog>×</button></header><div class="league-confirm-body"><h3>我方给出</h3>${tradeSideMarkup(offer,'offered')}<h3>对方给出</h3>${tradeSideMarkup(offer,'requested')}<button type="button" class="button primary" data-send-ownership-offer>确认发送</button></div>`, "league-confirm-dialog");
+        const overlay = openLeagueDialog(`<header><h2>确认交易报价</h2><button class="icon-button" data-close-league-dialog>×</button></header><div class="trade-preview-sides"><section><h3>我方给出</h3>${tradeSideMarkup(offer,'offered')}</section><section><h3>对方给出</h3>${tradeSideMarkup(offer,'requested')}</section></div><footer><button type="button" class="button secondary" data-close-league-dialog>返回修改</button><button type="button" class="button primary" data-send-ownership-offer>确认发送</button></footer>`, "trade-preview-dialog");
         overlay.querySelector('[data-send-ownership-offer]').onclick = async e => {
           const button = e.currentTarget;
           if (button.disabled) return;
@@ -10479,7 +10498,7 @@ app.addEventListener("click", async (event) => {
   }
   const cardTradeWithdraw = event.target.closest("[data-card-trade-withdraw]");
   if (cardTradeWithdraw) {
-    openLeagueConfirm({ title:"撤回交易报价", text:"撤回后交易关闭，托管金币会立即退回，对方将收到撤回邮件。", confirmText:"确认撤回", onConfirm:() => leagueRequest("/card-trades/withdraw", { tradeOfferId:cardTradeWithdraw.dataset.cardTradeWithdraw }).then(() => showToast("交易报价已撤回")) });
+    openLeagueConfirm({ title:"撤回交易报价", text:"撤回后交易关闭，已托管的金币会退回，对方将收到撤回邮件。", confirmText:"确认撤回", onConfirm:() => leagueRequest("/card-trades/withdraw", { tradeOfferId:cardTradeWithdraw.dataset.cardTradeWithdraw }).then(() => showToast("交易报价已撤回")) });
     return;
   }
   const loanCreateBtn = event.target.closest("[data-loan-create-submit]");
@@ -10508,7 +10527,9 @@ app.addEventListener("click", async (event) => {
   const cardTradeRespond = event.target.closest("[data-card-trade-respond]");
   if (cardTradeRespond) {
     const action = cardTradeRespond.dataset.cardTradeRespond;
-    openLeagueConfirm({ title:action === "accept" ? "接受球员卡交易" : "拒绝球员卡交易", text:action === "accept" ? "接受后系统会重新检查双方卡片状态，检查通过后立即完成结算。" : "拒绝后交易关闭，托管金币将退回发起方。", confirmText:action === "accept" ? "确认接受" : "确认拒绝", onConfirm:() => leagueRequest("/card-trades/respond", { tradeOfferId:cardTradeRespond.dataset.cardTradeOffer, action }).then((result) => { leagueInboxMessageId = null; if (result.cardTradeResult?.status === "accepted") void loadLeaguePlayerDirectory({force:true}); showToast(result.cardTradeResult?.status === "failed" ? `交易失败：${result.cardTradeResult.reason}` : action === "accept" ? "交易已经达成" : "交易报价已拒绝"); }) });
+    const payment = Number(cardTradeRespond.dataset.payment ?? 0);
+    const acceptText = payment ? `确认接受后，你将支付 ${payment.toLocaleString('zh-CN')} 金币并完成交易。` : "接受后系统会重新检查双方资产并完成结算。";
+    openLeagueConfirm({ title:action === "accept" ? "接受球员卡交易" : "拒绝球员卡交易", text:action === "accept" ? acceptText : "拒绝后交易关闭，已托管的金币将退回发起方。", confirmText:action === "accept" ? "确认接受" : "确认拒绝", onConfirm:() => leagueRequest("/card-trades/respond", { tradeOfferId:cardTradeRespond.dataset.cardTradeOffer, action }).then((result) => { leagueInboxMessageId = null; if (result.cardTradeResult?.status === "accepted") void loadLeaguePlayerDirectory({force:true}); showToast(result.cardTradeResult?.status === "failed" ? `交易失败：${result.cardTradeResult.reason}` : action === "accept" ? "交易已经达成" : "交易报价已拒绝"); }) });
     return;
   }
   const friendlyRespond = event.target.closest("[data-friendly-respond]");

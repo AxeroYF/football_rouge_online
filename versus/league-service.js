@@ -9221,6 +9221,16 @@ export class YellowDogsLeagueService {
       return card && player ? { card:publicLeagueS4Card(this.state, card), player:playerSummary(player) } : null;
     };
     const view = clone(offer);
+    for (const plan of view.ownershipPlans ?? []) {
+      plan.player = playerSummary(REAL_PLAYER_BY_ID[plan.playerId]);
+      for (const item of [...plan.cards, ...(plan.receiverAnchor ? [plan.receiverAnchor] : [])]) {
+        const source = this.state.s4Assets.cards[item.id];
+        if (source) {
+          const card = publicLeagueS4Card(this.state, source);
+          item.display = {effectiveOverall:card.effectiveOverall, traits:card.traits, ballonDorWins:card.ballonDorWins};
+        }
+      }
+    }
     delete view.previewKey;
     if (offer.ownershipPlans?.length) {
       delete view.cardSnapshots;
@@ -9238,7 +9248,7 @@ export class YellowDogsLeagueService {
   }
 
   persistCardTrade(offer, mutate) {
-    if (!offer.ownershipPlans?.length) {
+    if (!offer.ownershipPlans?.length && !(offer.coinSide === "requested" && offer.coinAmount)) {
       mutate();
       this.save();
       return;
@@ -9246,9 +9256,9 @@ export class YellowDogsLeagueService {
     // Keep the rollback local to trade assets. Match reports and replay shards can be large.
     const state = this.state, assets = state.s4Assets, manifest = this.shardStore?.manifest;
     const both = new Set([offer.fromOwnerId, offer.toOwnerId]);
-    const cardIds = new Set([...offer.offeredCardIds, ...offer.requestedCardIds, ...offer.ownershipPlans.flatMap(p => p.cards.map(c => c.id))]);
+    const cardIds = new Set([...offer.offeredCardIds, ...offer.requestedCardIds, ...(offer.ownershipPlans ?? []).flatMap(p => p.cards.map(c => c.id))]);
     const cards = [...cardIds].filter(id => assets.cards[id]).map(id => [id,snapshotForReset(assets.cards[id])]);
-    const rights = offer.ownershipPlans.map(p => [p.playerId, assets.ownerships[p.playerId]]);
+    const rights = (offer.ownershipPlans ?? []).map(p => [p.playerId, assets.ownerships[p.playerId]]);
     const teams = state.teams.flatMap((team,index) => both.has(team.ownerId) ? [[index,snapshotForReset(team)]] : []);
     const pending = state.cardTradeOffers.flatMap((item,index) => item.status === 'pending' ? [[index,{...item}]] : []);
     const listed = state.listings.flatMap((item,index) => item.status === 'active' ? [[index,{...item}]] : []);
@@ -9435,6 +9445,16 @@ export class YellowDogsLeagueService {
     });
   }
 
+  refundCardTradeEscrow(offer) {
+    const amount = offer.coinSide === 'requested' ? 0 : offer.coinAmount;
+    if (amount) {
+      this.wallet(offer.fromOwnerId).balance += amount;
+      this.state.ledger.push({id:makeId("ledger", `trade-refund-${offer.id}`), accountId:offer.fromOwnerId,
+        amount, type:"card-trade-refund", tradeOfferId:offer.id, createdAt:this.now()});
+    }
+    return amount;
+  }
+
   failCardTradeOffer(offer, reason) {
     if (!offer || offer.status !== "pending") return false;
     const fromTeam = this.accountTeam(offer.fromOwnerId);
@@ -9443,9 +9463,8 @@ export class YellowDogsLeagueService {
     offer.failureReason = reason;
     offer.updatedAt = this.now();
     offer.resolvedAt = this.now();
-    this.wallet(offer.fromOwnerId).balance += offer.coinAmount;
-    if (offer.coinAmount) this.state.ledger.push({ id:makeId("ledger", `trade-failed-refund-${offer.id}`), accountId:offer.fromOwnerId, amount:offer.coinAmount, type:"card-trade-refund", tradeOfferId:offer.id, createdAt:this.now() });
-    this.pushInbox(fromTeam, { id:`card-trade-failed:${offer.id}:sender`, type:"transfer", title:"球员卡交易未能完成", summary:"交易涉及的资产状态已经发生变化。", body:`交易已关闭${offer.coinAmount ? `，托管的${offer.coinAmount}金币已经退回。` : "。"} 原因：${reason}`, payload:{ tradeOfferId:offer.id } });
+    this.refundCardTradeEscrow(offer);
+    this.pushInbox(fromTeam, { id:`card-trade-failed:${offer.id}:sender`, type:"transfer", title:"球员卡交易未能完成", summary:"交易涉及的资产状态已经发生变化。", body:`交易已关闭${offer.coinSide !== "requested" && offer.coinAmount ? `，托管的${offer.coinAmount}金币已经退回。` : "。"} 原因：${reason}`, payload:{ tradeOfferId:offer.id } });
     this.pushInbox(toTeam, { id:`card-trade-failed:${offer.id}:receiver`, type:"transfer", title:"球员卡交易未能完成", summary:"交易涉及的资产状态已经发生变化。", body:`交易已关闭。原因：${reason}`, payload:{ tradeOfferId:offer.id } });
     return true;
   }
@@ -9468,11 +9487,15 @@ export class YellowDogsLeagueService {
     const offeredOwnershipIds = readRights(options.offeredOwnershipIds);
     const requestedOwnershipIds = readRights(options.requestedOwnershipIds);
     const hasRights = Boolean(offeredOwnershipIds.length || requestedOwnershipIds.length);
-    if (!(offeredCardIds.length || offeredOwnershipIds.length || hasRights && coinAmount > 0) ||
-        !(requestedCardIds.length || requestedOwnershipIds.length)) throw new Error('双方均需提供交易资产');
+    const coinSide = options.coinSide ?? 'offered';
+    if (!['offered','requested'].includes(coinSide)) throw new Error('无效的金币支付方');
+    const receiverPays = coinSide === 'requested';
+    const cash = hasRights && coinAmount > 0;
+    if (!(offeredCardIds.length || offeredOwnershipIds.length || cash && !receiverPays) ||
+        !(requestedCardIds.length || requestedOwnershipIds.length || cash && receiverPays)) throw new Error('双方均需提供交易资产');
     if (!options.preview && hasRights && typeof options.previewKey === 'string') {
       const pending = this.state.cardTradeOffers.find(existing => existing.status === 'pending' && existing.fromOwnerId === account.id &&
-        existing.toOwnerId === targetOwnerId && existing.previewKey === options.previewKey && existing.coinAmount === coinAmount &&
+        existing.toOwnerId === targetOwnerId && existing.previewKey === options.previewKey && existing.coinAmount === coinAmount && (existing.coinSide ?? "offered") === coinSide &&
         [[existing.offeredCardIds,offeredCardIds],[existing.requestedCardIds,requestedCardIds],
          [existing.offeredOwnershipIds,offeredOwnershipIds],[existing.requestedOwnershipIds,requestedOwnershipIds]]
           .every(([previous,next]) => JSON.stringify(previous) === JSON.stringify(next)));
@@ -9484,7 +9507,7 @@ export class YellowDogsLeagueService {
     if (xTrade && (hasRights || offeredCardIds.length !== 1 || requestedCardIds.length !== 1 || offeredX.length !== 1 || requestedX.length !== 1 || coinAmount !== 0)) throw new Error("X级球员只能与另一名X级球员一换一，且不能附带金币或其他卡片");
     this.validateTradeCards(account.id, offeredCardIds, "己方报价", null, offeredOwnershipIds);
     this.validateTradeCards(targetOwnerId, requestedCardIds, "对方报价", null, requestedOwnershipIds);
-    if (!canAffordCoins(this.wallet(account.id).balance, coinAmount)) throw new Error("金币不足，无法发起交易");
+    if (!receiverPays && !canAffordCoins(this.wallet(account.id).balance, coinAmount)) throw new Error("金币不足，无法发起交易");
     if (options.preview && !hasRights) throw new Error("请选择需要预览的所有权");
     const offer = {
       id:"card-trade-" + randomUUID(),
@@ -9492,7 +9515,7 @@ export class YellowDogsLeagueService {
       toOwnerId:targetOwnerId,
       offeredCardIds,
       requestedCardIds,
-      coinAmount,
+      coinAmount, coinSide,
       xTrade:Boolean(xTrade), offeredOwnershipIds, requestedOwnershipIds,
       cardSnapshots:this.cardTradeSnapshot([...offeredCardIds, ...requestedCardIds], hasRights),
       ownershipSnapshots:this.cardTradeOwnershipSnapshot([...offeredCardIds, ...requestedCardIds]),
@@ -9505,28 +9528,30 @@ export class YellowDogsLeagueService {
     if (hasRights) {
       offer.ownershipPlans = plans;
       offer.rosterPreview = rosterPreview;
-      const cashPurchase = !offeredCardIds.length && !offeredOwnershipIds.length;
+      const cashPurchase = receiverPays ? !requestedCardIds.length && !requestedOwnershipIds.length : !offeredCardIds.length && !offeredOwnershipIds.length;
       if (cashPurchase) {
-        const minimum = requestedOwnershipIds.reduce((total,id) => total + ownershipMinimumListingPrice(REAL_PLAYER_BY_ID[id]), 0);
+        const minimum = (receiverPays ? offeredOwnershipIds : requestedOwnershipIds).reduce((total,id) => total + ownershipMinimumListingPrice(REAL_PLAYER_BY_ID[id]), 0);
         if (coinAmount < minimum) throw new Error(`所有权购买总价不得低于${minimum}金币`);
-        const coach = teamHeadCoach(toTeam, this.state);
+        const coach = teamHeadCoach(receiverPays ? fromTeam : toTeam, this.state);
         const multiplier = coach?.tacticEnabled ? HEAD_COACH_BY_ID[coach.id]?.engineModifiers?.marketFeeMultiplier ?? 1 : 1;
         offer.saleFee = coinAmount - Math.floor(coinAmount * (1 - S4_ECONOMY.marketFeeRate * multiplier));
       }
-      const previewKey = createHash('sha256').update(JSON.stringify([account.id,targetOwnerId,plans,rosterPreview,offer.cardSnapshots,coinAmount,offer.saleFee])).digest('hex');
+      const previewKey = createHash('sha256').update(JSON.stringify([account.id,targetOwnerId,plans,rosterPreview,offer.cardSnapshots,coinAmount,coinSide,offer.saleFee])).digest('hex');
       if (options.preview) return {tradeOffer:this.cardTradeOfferView(offer), previewKey};
       if (options.requirePreview && options.previewKey !== previewKey) throw new Error('交易资产已变化，请重新预览报价');
       offer.previewKey = previewKey;
     }
     this.persistCardTrade(offer, () => {
-      this.wallet(account.id).balance -= coinAmount;
-      if (coinAmount) this.state.ledger.push({ id:makeId("ledger", `trade-escrow-${offer.id}`), accountId:account.id, amount:-coinAmount, type:"card-trade-escrow", tradeOfferId:offer.id, createdAt:this.now() });
+      if (coinAmount && !receiverPays) {
+        this.wallet(account.id).balance -= coinAmount;
+        this.state.ledger.push({ id:makeId("ledger", `trade-escrow-${offer.id}`), accountId:account.id, amount:-coinAmount, type:"card-trade-escrow", tradeOfferId:offer.id, createdAt:this.now() });
+      }
       this.state.cardTradeOffers.push(offer);
       this.pushInbox(toTeam, {
         id:`card-trade-offer:${offer.id}`,
         type:"trade-offer",
         title:`${fromTeam.ownerName}向你发起球员交易`,
-        summary:`对方提供${offeredOwnershipIds.length}项所有权、${offeredCardIds.length}张卡${coinAmount ? `及${coinAmount}金币` : ""}，希望交换你的${requestedOwnershipIds.length}项所有权、${requestedCardIds.length}张卡。`,
+        summary:`对方提供${offeredOwnershipIds.length}项所有权、${offeredCardIds.length}张卡${coinAmount && !receiverPays ? `及${coinAmount}金币` : ""}，希望交换你的${requestedOwnershipIds.length}项所有权、${requestedCardIds.length}张卡${coinAmount && receiverPays ? `及${coinAmount}金币（接受时支付）` : ""}。`,
         body:"请核对交易内容后选择接受或拒绝。交易处理前仅锁定发起方提供的卡片；你方卡片状态会在接受时重新检查。",
         payload:{ tradeOfferId:offer.id, tradeOffer:this.cardTradeOfferView(offer) },
       });
@@ -9546,11 +9571,13 @@ export class YellowDogsLeagueService {
         offer.status = "rejected";
         offer.updatedAt = this.now();
         offer.resolvedAt = this.now();
-        this.wallet(offer.fromOwnerId).balance += offer.coinAmount;
-        if (offer.coinAmount) this.state.ledger.push({ id:makeId("ledger", `trade-refund-${offer.id}`), accountId:offer.fromOwnerId, amount:offer.coinAmount, type:"card-trade-refund", tradeOfferId:offer.id, createdAt:this.now() });
-        this.pushInbox(fromTeam, { id:`card-trade-rejected:${offer.id}`, type:"transfer", title:"球员卡交易报价被拒绝", summary:`${toTeam.ownerName}拒绝了你的交易报价。`, body:`交易已关闭${offer.coinAmount ? `，托管的${offer.coinAmount}金币已经退回。` : "。"}`, payload:{ tradeOfferId:offer.id } });
+        this.refundCardTradeEscrow(offer);
+        this.pushInbox(fromTeam, { id:`card-trade-rejected:${offer.id}`, type:"transfer", title:"球员卡交易报价被拒绝", summary:`${toTeam.ownerName}拒绝了你的交易报价。`, body:`交易已关闭${offer.coinSide !== "requested" && offer.coinAmount ? `，托管的${offer.coinAmount}金币已经退回。` : "。"}`, payload:{ tradeOfferId:offer.id } });
       } else {
+        const receiverPays = offer.coinSide === 'requested';
         try {
+          if (receiverPays && offer.coinAmount && !canAffordCoins(this.wallet(account.id).balance, offer.coinAmount))
+            throw new Error('接收方金币不足，无法完成交易');
           this.validateCardTradeSnapshots(offer);
           this.validateTradeCards(offer.fromOwnerId, offer.offeredCardIds, "发起方报价", offer.id, offer.offeredOwnershipIds);
           this.validateTradeCards(offer.toOwnerId, offer.requestedCardIds, "接收方报价", offer.id, offer.requestedOwnershipIds);
@@ -9587,9 +9614,15 @@ export class YellowDogsLeagueService {
           this.synchronizeRosterAfterCardTrade(team);
           if (offer.ownershipPlans?.length) this.reconcileRosterOverlimitState(team);
         }
-        this.wallet(offer.toOwnerId).balance += offer.coinAmount - (offer.saleFee ?? 0);
-        if (offer.saleFee) this.state.ledger.push({id:offer.id + '-fee', type:'ownership-trade-fee', accountId:offer.toOwnerId, amount:-offer.saleFee, tradeOfferId:offer.id, createdAt:this.now()});
-        if (offer.coinAmount) this.state.ledger.push({ id:makeId("ledger", `trade-settlement-${offer.id}`), accountId:offer.toOwnerId, amount:offer.coinAmount, type:"card-trade-settlement", tradeOfferId:offer.id, createdAt:this.now() });
+        const payee = receiverPays ? offer.fromOwnerId : offer.toOwnerId;
+        if (receiverPays && offer.coinAmount) {
+          this.wallet(account.id).balance -= offer.coinAmount;
+          this.state.ledger.push({id:offer.id + '-payment', type:'card-trade-payment', accountId:account.id,
+            amount:-offer.coinAmount, tradeOfferId:offer.id, createdAt:this.now()});
+        }
+        this.wallet(payee).balance += offer.coinAmount - (offer.saleFee ?? 0);
+        if (offer.saleFee) this.state.ledger.push({id:offer.id + '-fee', type:'ownership-trade-fee', accountId:payee, amount:-offer.saleFee, tradeOfferId:offer.id, createdAt:this.now()});
+        if (offer.coinAmount) this.state.ledger.push({ id:makeId("ledger", `trade-settlement-${offer.id}`), accountId:payee, amount:offer.coinAmount, type:"card-trade-settlement", tradeOfferId:offer.id, createdAt:this.now() });
         [...offer.offeredCardIds, ...offer.requestedCardIds].forEach((cardId) => {
           const card = this.state.s4Assets.cards[cardId];
           recordS4AssetTransaction(this.state, { id:makeId("asset-card-trade", `${offer.id}-${cardId}`), type:"player-card-trade", playerId:card.playerId, cardIds:[cardId], fromOwnerId:card.previousOwnerId, toOwnerId:card.ownerId, amount:0, metadata:{ tradeOfferId:offer.id }, createdAt:this.now() });
@@ -9602,7 +9635,7 @@ export class YellowDogsLeagueService {
           .filter((entry) => entry.player.xPlayer || Number(entry.card.upgradeLevel ?? 0) >= 5);
         const rightsTrade = Boolean(offer.ownershipPlans?.length);
         const notifyAll = rightsTrade || importantCards.length > 0;
-        if (!rightsTrade) this.pushInbox(fromTeam, { id:`card-trade-accepted:${offer.id}`, type:notifyAll ? "trade-result" : "transfer", title:"球员卡交易已经达成", summary:`${toTeam.ownerName}接受了你的交易报价。`, body:`双方球员卡已经完成交换${offer.coinAmount ? `，${offer.coinAmount}金币已支付给对方。` : "。"}`, payload:{ tradeOfferId:offer.id, ...(notifyAll ? { tradeOffer:publicOffer } : {}) } });
+        if (!rightsTrade) this.pushInbox(fromTeam, { id:`card-trade-accepted:${offer.id}`, type:notifyAll ? "trade-result" : "transfer", title:"球员卡交易已经达成", summary:`${toTeam.ownerName}接受了你的交易报价。`, body:`双方球员卡已经完成交换${offer.coinAmount ? `，${offer.coinAmount}金币已由${receiverPays ? toTeam.name : fromTeam.name}支付给${receiverPays ? fromTeam.name : toTeam.name}。` : "。"}`, payload:{ tradeOfferId:offer.id, ...(notifyAll ? { tradeOffer:publicOffer } : {}) } });
         if (notifyAll) {
           const importantNames = [...(offer.ownershipPlans ?? []).map(p => p.name + "所有权"), ...importantCards.map(entry => `${entry.player.name} +${entry.card.upgradeLevel}`)].join("、");
           const publicReason = rightsTrade ? "本次成交涉及球员所有权" : offer.xTrade ? "本次成交涉及全服唯一的X级球员" : "本次成交涉及+5及以上球员卡";
@@ -9634,7 +9667,7 @@ export class YellowDogsLeagueService {
         });
       }
     });
-    const cardTradeResult = {tradeOfferId:offer.id, status:offer.status, refundedCoins:offer.status === 'accepted' ? 0 : offer.coinAmount,
+    const cardTradeResult = {tradeOfferId:offer.id, status:offer.status, refundedCoins:offer.status === 'accepted' || offer.coinSide === 'requested' ? 0 : offer.coinAmount,
       ...(offer.status === 'failed' ? {reason:offer.failureReason} : {})};
     if (options.compact) return this.cardTradeMutationView(account, {cardTradeResult});
     return {...this.view(account), cardTradeResult};
@@ -9649,11 +9682,10 @@ export class YellowDogsLeagueService {
       offer.status = "withdrawn";
       offer.updatedAt = this.now();
       offer.resolvedAt = this.now();
-      this.wallet(offer.fromOwnerId).balance += offer.coinAmount;
-      if (offer.coinAmount) this.state.ledger.push({ id:makeId("ledger", `trade-withdraw-refund-${offer.id}`), accountId:offer.fromOwnerId, amount:offer.coinAmount, type:"card-trade-refund", tradeOfferId:offer.id, createdAt:this.now() });
+      this.refundCardTradeEscrow(offer);
       this.pushInbox(toTeam, { id:`card-trade-withdrawn:${offer.id}`, type:"transfer", title:"球员卡交易报价已撤回", summary:`${fromTeam.ownerName}撤回了此前的交易报价。`, body:"该报价已经关闭，对应球员卡已解除锁定。", payload:{ tradeOfferId:offer.id } });
     });
-    if (options.compact) return this.cardTradeMutationView(account, { cardTradeResult:{ tradeOfferId:offer.id, status:offer.status, refundedCoins:offer.coinAmount } });
+    if (options.compact) return this.cardTradeMutationView(account, { cardTradeResult:{ tradeOfferId:offer.id, status:offer.status, refundedCoins:offer.coinSide === "requested" ? 0 : offer.coinAmount } });
     return this.view(account);
   }
 

@@ -163,7 +163,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/card-trades/create" || pathname === "/api/versus/league/card-trades/preview") {
       const preview = pathname.endsWith("/preview");
       const value = yellowDogsLeague.createCardTradeOffer(account, body.targetOwnerId, body.offeredCardIds, body.requestedCardIds, body.coinAmount, {
-        compact:true, preview, requirePreview:true, previewKey:body.previewKey,
+        compact:true, preview, requirePreview:true, previewKey:body.previewKey, coinSide:body.coinSide,
         offeredOwnershipIds:body.offeredOwnershipIds, requestedOwnershipIds:body.requestedOwnershipIds,
       });
       result = preview ? value : {league:value};
