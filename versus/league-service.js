@@ -7408,13 +7408,23 @@ export class YellowDogsLeagueService {
     const privateBoard = !team.ownerId || team.ownerId === account.id;
     const publicStarter = (player) => ({...applyS4Enhancement(playerSummary(player), activeCard(player.id)),assignedRole:player.assignedRole,state:{...(team.playerState[player.id]??player.state??{})}});
     const publicRosterPlayer = (player) => {
-      if (!privateBoard) return {id:player.id, name:player.name, role:player.role, secondaryRole:player.secondaryRole};
       const card = activeCard(player.id);
-      return { id:player.id, name:player.name, role:player.role, secondaryRole:player.secondaryRole, grade:player.grade, overall:s4EffectiveOverall(player, card), upgradeLevel:card?.upgradeLevel ?? 0 };
+      if (privateBoard) return { id:player.id, name:player.name, role:player.role, secondaryRole:player.secondaryRole, grade:player.grade, overall:s4EffectiveOverall(player, card), upgradeLevel:card?.upgradeLevel ?? 0 };
+      const config = isXPlayer(player) ? this.xPlayerConfig(player.id) : null;
+      const profile = playerSummary(player, config);
+      if (config?.attributes) profile.overall = playerOverallFromAttributes(config.attributes, profile.role);
+      const {overall, baseOverall, upgradeLevel, attributes, specialAttributes, growthBonus} = applyS4Enhancement(profile, card);
+      const {effectiveHeightCm, traitPositionFit} = traitBoardPresentation(profile, card?.traitIds);
+      const traits = (card?.traitIds ?? []).map(id => YDL_TRAIT_BY_ID[id]).filter(Boolean).map(({name,summary}) => ({name,summary}));
+      return {...profile, overall, baseOverall, upgradeLevel, attributes, specialAttributes, growthBonus, effectiveHeightCm, traitPositionFit,
+        traits, ballonDorWins:card?.ballonDorWins ?? 0};
     };
     const roster = team.ownerId || team.aiClub
       ? team.rosterIds.map((id) => publicRosterPlayer(REAL_PLAYER_BY_ID[id]))
       : lineup.map(publicRosterPlayer);
+    const rosterById = new Map(roster.map(player => [player.id, player]));
+    const formation = privateBoard ? analyzeElevenFormation(lineup, positions)
+      : analyzeElevenBoardFormation(lineup, positions, team.formationLinePresets?.position1);
     const recentHistoryPage = this.teamHistoryPage(account, team.id, 0, 5);
     return clone({
       id:team.id,
@@ -7425,8 +7435,8 @@ export class YellowDogsLeagueService {
       equippedBadge:this.equippedTeamBadge(team.ownerId),
       equippedClubBadge:team.ownerId ? this.equippedClubBadge(team.ownerId) : aiClubBadge(team),
       table:{ ...team.table },
-      formation:lineup.length === 11 ? analyzeElevenFormation(lineup, positions).name : null,
-      starters:lineup.map((player) => ({ ...(privateBoard ? {...publicStarter(player), captain:player.id === team.captainId} : publicRosterPlayer(player)), position:{ x:positions[player.id].x, y:positions[player.id].y } })),
+      formation:lineup.length === 11 ? formation.name : null,
+      starters:lineup.map((player) => ({ ...(privateBoard ? {...publicStarter(player), captain:player.id === team.captainId} : {...rosterById.get(player.id), assignedRole:formation.roles[player.id]}), position:{ x:positions[player.id].x, y:positions[player.id].y } })),
       roster,
       aiClub:!team.ownerId ? team.aiClub ?? null : null,
       aiDecision:!team.ownerId ? team.aiDecision ?? null : null,

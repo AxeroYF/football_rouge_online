@@ -3919,7 +3919,7 @@ function leaguePlayerTooltip(player, assignedRole = player.role) {
   return `${player.nationality ?? ""}${player.club ? ` · ${player.club}` : ""}\n综合能力：${player.effectiveOverall ?? player.overall}${player.upgradeLevel ? `（基础 ${player.baseOverall ?? player.overall}，强化 +${player.upgradeLevel}）` : ""}\n主位置：${ROLE_LABELS[player.role] ?? player.role} · 副位置：${ROLE_LABELS[player.secondaryRole] ?? "无"}\n当前位置：${ROLE_LABELS[assignedRole] ?? assignedRole}\n身高：${Math.round(player.effectiveHeightCm ?? player.heightCm ?? 0)}cm · ${leaguePlayerStatus(player)}\n${attributes}${enhancementTraits}`;
 }
 
-function leaguePlayerTooltipPayload(player, assignedRole = player.role, isBench = false, live = false, specificCard = null) {
+function leaguePlayerTooltipPayload(player, assignedRole = player.role, isBench = false, live = false, specificCard = null, {showCondition = true} = {}) {
   const assignedGroup = assignedRole === "GK" ? "GK" : ["CB", "LB", "RB", "LWB", "RWB"].includes(assignedRole) ? "DEF" : ["ST", "LW", "RW"].includes(assignedRole) ? "ATT" : "MID";
   const keys = LEAGUE_ROLE_CORE_ATTRIBUTES[assignedGroup] ?? [];
   const attributes = player.effectiveAttributes ?? player.attributes ?? {};
@@ -3934,8 +3934,8 @@ function leaguePlayerTooltipPayload(player, assignedRole = player.role, isBench 
   const growthCap = specialAttrs ? growthCapForPlayer(player) : 0;
   const traits = (representativeCard?.traits ?? player.traits ?? []).filter(trait => trait?.name)
     .map(trait => ({ name:trait.name, summary:trait.summary ?? "" }));
-  const avail = live ? null : competitionAvailability(player, leaguePreviewCompetition());
-  const rawFitness = live ? player.fitness : avail?.fitness ?? player.state?.fitness ?? 100;
+  const avail = live || !showCondition ? null : competitionAvailability(player, leaguePreviewCompetition());
+  const rawFitness = !showCondition ? null : live ? player.fitness : avail?.fitness ?? player.state?.fitness ?? 100;
   const fitness = Number.isFinite(rawFitness) ? Math.max(0, Math.min(100, rawFitness)) : null;
   const heightCm = Math.round(player.effectiveHeightCm ?? player.heightCm);
   const fit = isBench ? "primary" : positionFit(player, assignedRole);
@@ -5719,7 +5719,7 @@ let dismissRadarTooltip = null;
 function bindLeagueMagnetTooltips() {
   if (magnetTooltipBound) return;
   magnetTooltipBound = true;
-  const selector = ".league-squad-magnet[data-tooltip-card],.league-bench-magnet[data-tooltip-card],.s4-player-card[data-tooltip-card],[data-bond-tooltip],[data-radar-axis],[data-radar-point]";
+  const selector = ".dossier-player-item[data-tooltip-card],.league-squad-magnet[data-tooltip-card],.league-bench-magnet[data-tooltip-card],.s4-player-card[data-tooltip-card],[data-bond-tooltip],[data-radar-axis],[data-radar-point]";
   let owner = null, tooltip = null, pointer = null, payload = null;
   const coarse = window.matchMedia("(hover: none), (pointer: coarse)");
   function hide() {
@@ -5784,10 +5784,11 @@ function bindLeagueMagnetTooltips() {
   });
   document.addEventListener("focusout", event => { if (owner?.contains(event.target)) hide(); });
   document.addEventListener("click", event => {
-    const badge = event.target.closest?.("[data-bond-tooltip], .s4-broadcast-magnet[data-tooltip-card], [data-radar-axis], [data-radar-point]");
+    const badge = event.target.closest?.(".dossier-player-item[data-tooltip-card], .league-public-magnet[data-tooltip-card], [data-bond-tooltip], .s4-broadcast-magnet[data-tooltip-card], [data-radar-axis], [data-radar-point]");
     if (!badge) return;
     const rect = badge.getBoundingClientRect();
     show(badge, rect.left + rect.width / 2, rect.top);
+    if (event.detail > 0) pointer = {x:event.clientX, y:event.clientY};
   });
   window.addEventListener("resize", hide);
   document.addEventListener("pointerdown", hide);
@@ -8221,20 +8222,18 @@ async function openLeagueMatch(matchId,focusQuery=null,playClip=false) {
 
 function leaguePublicPitch(team) {
   const showCards = gameSettings.value.tacticsPieceDisplay === "cards";
+  const publicProfile = team.isOwn === false && !team.isAi;
   const magnets = team.starters.map((player) => {
-    if (team.isOwn === false && !team.isAi) {
-      const role = fieldRoleAbbreviation(player.assignedRole ?? player.role);
-      return `<span class="magnet league-squad-magnet league-public-magnet" style="left:${player.position.x}%;top:${player.position.y}%"><span class="league-magnet-role">${escapeHtml(role)}</span><b>${escapeHtml(player.name)}</b></span>`;
-    }
-    const publicPlayer = { ...player, state:{ fitness:100, suspension:0, injuryRounds:0, ...player.state } };
-    const tooltip = leaguePlayerTooltip(publicPlayer, player.assignedRole ?? player.role);
-    const tooltipCard = leaguePlayerTooltipPayload(publicPlayer, player.assignedRole ?? player.role, false);
+    const publicPlayer = publicProfile ? player : { ...player, state:{ fitness:100, suspension:0, injuryRounds:0, ...player.state } };
+    const assignedRole = player.assignedRole ?? player.role;
+    const tooltip = publicProfile ? player.name + " · " + (ROLE_LABELS[assignedRole] ?? assignedRole) : leaguePlayerTooltip(publicPlayer, assignedRole);
+    const tooltipCard = leaguePlayerTooltipPayload(publicPlayer, assignedRole, false, false, null, {showCondition:!publicProfile});
     const upgrade = Number(player.upgradeLevel ?? 0);
     const role = fieldRoleAbbreviation(player.assignedRole ?? player.role, player.tacticalDuty);
     const piece = showCards
       ? `<div class="league-magnet-card" aria-hidden="true">${tacticsShieldCardMarkup({ ...player, role })}</div>`
       : `<span class="league-magnet-role">${escapeHtml(role)}</span><b>${escapeHtml(player.name)}</b><i>${player.overall}</i>${upgrade ? `<em class="league-magnet-upgrade level-${Math.min(8, upgrade)}">+${upgrade}</em>` : ""}`;
-    return `<button type="button" class="magnet league-squad-magnet league-public-magnet${showCards ? " is-card-mode" : ""} grade-${player.grade.toLowerCase()}" data-traits="${escapeHtml(tooltip)}" data-tooltip-card="${escapeHtml(tooltipCard)}" aria-label="${escapeHtml(tooltip)}" style="left:${player.position.x}%;top:${player.position.y}%">${captainBadgeMarkup(Boolean(player.captain))}${piece}<span class="league-magnet-fitness" aria-label="体力 ${Math.round(publicPlayer.state.fitness)}"><span style="width:${Math.max(0,Math.min(100,publicPlayer.state.fitness))}%"></span></span></button>`;
+    return `<button type="button" class="magnet league-squad-magnet league-public-magnet${showCards ? " is-card-mode" : ""} grade-${player.grade.toLowerCase()}" data-traits="${escapeHtml(tooltip)}" data-tooltip-card="${escapeHtml(tooltipCard)}" aria-label="${escapeHtml(tooltip)}" style="left:${player.position.x}%;top:${player.position.y}%">${captainBadgeMarkup(Boolean(player.captain))}${piece}${publicProfile ? "" : `<span class="league-magnet-fitness" aria-label="体力 ${Math.round(publicPlayer.state.fitness)}"><span style="width:${Math.max(0,Math.min(100,publicPlayer.state.fitness))}%"></span></span>`}</button>`;
   }).join("");
   return pitchMarkup(magnets, "", "league-public-pitch s4-readonly-pitch");
 }
@@ -8339,6 +8338,9 @@ async function openLeagueTeam(teamId) {
       escape: escapeHtml,
       badge: teamBadgeMarkup,
       pitch: leaguePublicPitch,
+      playerTooltip:team.isOwn === false && !team.isAi
+        ? player => leaguePlayerTooltipPayload(player, player.role, true, false, null, {showCondition:false})
+        : null,
       matchRow: leagueMatchRow,
       aiBoards,
       roleLabels: ROLE_LABELS,

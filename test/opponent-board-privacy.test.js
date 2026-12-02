@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {YellowDogsLeagueService} from '../versus/league-service.js';
+import {YDL_TRAIT_CARDS} from '../versus/trait-pool.js';
 import {scoutAiOpponent} from '../versus/ai-match-tactics.js';
 import {visibleMatch, visibleMirrorReport} from '../versus/match-tactics-privacy.js';
 import {agentMatchHistory} from '../versus/agent-match-history.js';
@@ -13,7 +14,7 @@ function join(service, id) {
   return user;
 }
 
-test('opponent team overview and pitch expose lineup only, while owner retains full schemes', () => {
+test('club visitors see equipped player cards and one default formation independently of private tactics', () => {
   const service = new YellowDogsLeagueService({statePath:null,rng:()=>.37});
   const owner = join(service,'board-owner'), other = join(service,'board-visitor');
   const team = service.accountTeam(owner.id);
@@ -24,9 +25,38 @@ test('opponent team overview and pitch expose lineup only, while owner retains f
   assert.deepEqual(detail.roster.map(p=>p.id), team.rosterIds);
   for (const p of detail.starters) {
     assert.deepEqual(p.position,team.positionPresets.position1[p.id]);
-    assert.ok(Object.keys(p).every(k=>['id','name','role','secondaryRole','position'].includes(k)));
+    assert.ok(p.assignedRole && p.grade && Number.isFinite(p.overall) && Object.keys(p.attributes).length);
   }
-  assert.ok(detail.roster.every(p=>Object.keys(p).every(k=>['id','name','role','secondaryRole'].includes(k))));
+  for (const p of detail.roster) {
+    assert.ok(p.grade && Number.isInteger(p.upgradeLevel) && Array.isArray(p.traits));
+    for (const key of ['position','state','tacticalDuty','cards','matchCardId','activeCardId','favorite','lastOfficialAppearance']) assert.ok(!(key in p),key);
+  }
+
+  const [firstId] = team.preferredStarterIds;
+  team.tacticalPlans.opening.positionPreset = 'position2';
+  team.tacticalPlans.leading.triggerGoalDifference = 3;
+  team.tacticalPlans.trailing.playerDuties = {[firstId]:'private-duty'};
+  team.positionPresets.position2 = {...team.positionPresets.position1,[firstId]:{x:12,y:16}};
+  team.fitnessThreshold = 50;
+  team.captainId = firstId;
+  team.lineupSchemeAssignments.cup = 'private-cup-scheme';
+  assert.deepEqual(service.teamDetail(other, team.id),detail);
+  for (const key of ['tacticalPlans','lineupSchemes','positionPresets','formationLinePresets','lineupSchemeAssignments','fitnessThreshold','playerDuties']) assert.ok(!(key in detail),key);
+
+  team.positionPresets.position1[firstId] = {x:21,y:68};
+  const card = service.matchLineupCard(team,firstId);
+  card.upgradeLevel = 4;
+  card.traitIds = [YDL_TRAIT_CARDS[0].id];
+  const changed = service.teamDetail(other,team.id);
+  const first = changed.starters.find(p=>p.id===firstId);
+  assert.deepEqual(first.position,{x:21,y:68});
+  assert.equal(first.upgradeLevel,4);
+  assert.ok(first.overall > detail.starters[0].overall);
+  assert.deepEqual(first.traits,[{name:YDL_TRAIT_CARDS[0].name,summary:YDL_TRAIT_CARDS[0].summary}]);
+  assert.equal(changed.roster.find(p=>p.id===firstId).overall,first.overall);
+  const substitute = team.rosterIds.find(id=>!team.preferredStarterIds.includes(id));
+  team.preferredStarterIds[0] = substitute;
+  assert.equal(service.teamDetail(other,team.id).starters[0].id,substitute);
   assert.ok(service.view(owner).ownTeam.tacticalPlans.leading);
   assert.equal(service.agentTeamSnapshot(owner).teamId,team.id);
   assert.ok(service.agentTeamSnapshot(owner).schemes.every(s=>s.tacticalPlans.opening));

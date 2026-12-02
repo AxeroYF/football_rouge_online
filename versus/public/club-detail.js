@@ -18,7 +18,7 @@ function matchResultForTeam(match, teamId) {
   return { code, label: { W: '胜', D: '平', L: '负' }[code], scoreText: `${ownGoals}-${oppGoals}`, opponentName, id: match.id };
 }
 
-function renderPlayerRow(player, { escape, roleLabels, isAi, fitnessMap, compact = false }) {
+function renderPlayerRow(player, { escape, roleLabels, isAi, fitnessMap, playerTooltip, compact = false }) {
   const grade = String(player.grade ?? '').toUpperCase();
   const roleLabel = roleLabels[player.role] ?? player.role ?? '球员';
   const upgrade = Number(player.upgradeLevel ?? 0) > 0 ? `<span class="dossier-upgrade">+${Number(player.upgradeLevel)}</span>` : '';
@@ -27,7 +27,9 @@ function renderPlayerRow(player, { escape, roleLabels, isAi, fitnessMap, compact
   const fitnessHtml = fitnessVal !== null
     ? `<div class="dossier-fitness"><i class="${fitnessColor}" style="width:${Math.max(0, Math.min(100, fitnessVal))}%"></i><span>${fitnessVal}%</span></div>`
     : '';
-  return `<article class="dossier-player-item ${compact ? 'is-compact' : ''}">
+  const tag = playerTooltip ? 'button' : 'article';
+  const buttonAttrs = playerTooltip ? ` type="button" data-tooltip-card="${escape(playerTooltip(player))}"` : '';
+  return `<${tag}${buttonAttrs} class="dossier-player-item ${compact ? 'is-compact' : ''}">
     ${grade ? `<span class="grade grade-${escape(grade)}">${escape(grade)}</span>` : ''}
     <div class="dossier-player-meta">
       <div class="dossier-player-name"><b>${escape(player.name)}</b>${upgrade}</div>
@@ -35,7 +37,7 @@ function renderPlayerRow(player, { escape, roleLabels, isAi, fitnessMap, compact
       ${fitnessHtml}
     </div>
     <strong class="yffm-num dossier-ovr">${finite(player.overall) ? Number(player.overall) : '—'}</strong>
-  </article>`;
+  </${tag}>`;
 }
 
 export function clubDetailMarkup(team, {
@@ -43,6 +45,7 @@ export function clubDetailMarkup(team, {
   badge,
   pitch,
   matchRow,
+  playerTooltip,
   aiBoards = '',
   roleLabels = {},
   leagueTeams = [],
@@ -87,7 +90,7 @@ export function clubDetailMarkup(team, {
   // Key 4 players for Overview tab
   const topPlayers = sortedByOvr.filter(p => finite(p.overall)).slice(0, 4);
   const topPlayersHtml = topPlayers.length
-    ? `<section class="dossier-section"><header><h3>核心主力</h3><small>按总评前 ${topPlayers.length} 名</small></header><div class="dossier-key-grid">${topPlayers.map(p => renderPlayerRow(p, { escape: e, roleLabels, isAi: team.isAi, fitnessMap: team.playerFitness })).join('')}</div></section>`
+    ? `<section class="dossier-section"><header><h3>核心主力</h3><small>按总评前 ${topPlayers.length} 名</small></header><div class="dossier-key-grid">${topPlayers.map(p => renderPlayerRow(p, { escape: e, roleLabels, isAi: team.isAi, playerTooltip, fitnessMap: team.playerFitness })).join('')}</div></section>`
     : '';
 
   // Quick last 3 matches strip for Overview tab
@@ -102,11 +105,11 @@ export function clubDetailMarkup(team, {
     const players = sortedByOvr.filter(p => group.roles.has(String(p.role ?? '').toUpperCase()));
     players.forEach(p => usedIds.add(p.id));
     if (!players.length) return '';
-    return `<div class="dossier-roster-group"><header><h4>${group.label}</h4><span>${players.length} 人</span></header><div class="dossier-roster-grid">${players.map(p => renderPlayerRow(p, { escape: e, roleLabels, isAi: team.isAi, fitnessMap: team.playerFitness, compact: true })).join('')}</div></div>`;
+    return `<div class="dossier-roster-group"><header><h4>${group.label}</h4><span>${players.length} 人</span></header><div class="dossier-roster-grid">${players.map(p => renderPlayerRow(p, { escape: e, roleLabels, isAi: team.isAi, playerTooltip, fitnessMap: team.playerFitness, compact: true })).join('')}</div></div>`;
   }).filter(Boolean);
   const others = sortedByOvr.filter(p => !usedIds.has(p.id));
   if (others.length) {
-    groupedSections.push(`<div class="dossier-roster-group"><header><h4>其他位置</h4><span>${others.length} 人</span></header><div class="dossier-roster-grid">${others.map(p => renderPlayerRow(p, { escape: e, roleLabels, isAi: team.isAi, fitnessMap: team.playerFitness, compact: true })).join('')}</div></div>`);
+    groupedSections.push(`<div class="dossier-roster-group"><header><h4>其他位置</h4><span>${others.length} 人</span></header><div class="dossier-roster-grid">${others.map(p => renderPlayerRow(p, { escape: e, roleLabels, isAi: team.isAi, playerTooltip, fitnessMap: team.playerFitness, compact: true })).join('')}</div></div>`);
   }
   const fullRosterHtml = groupedSections.length
     ? groupedSections.join('')
