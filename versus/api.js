@@ -160,7 +160,14 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/player/release") result = { league:yellowDogsLeague.releasePlayer(account, body.leaguePlayerId, { compact:true }) };
     else if (pathname === "/api/versus/league/card/release") result = { league:yellowDogsLeague.releaseCard(account, body.cardId, body.confirmOwnershipReturn === true, { compact:true }) };
     else if (pathname === "/api/versus/league/cards/release") result = { league:yellowDogsLeague.releaseCards(account, body.cardIds, { compact:true }) };
-    else if (pathname === "/api/versus/league/card-trades/create") result = { league:yellowDogsLeague.createCardTradeOffer(account, body.targetOwnerId, body.offeredCardIds, body.requestedCardIds, body.coinAmount, { compact:true }) };
+    else if (pathname === "/api/versus/league/card-trades/create" || pathname === "/api/versus/league/card-trades/preview") {
+      const preview = pathname.endsWith("/preview");
+      const value = yellowDogsLeague.createCardTradeOffer(account, body.targetOwnerId, body.offeredCardIds, body.requestedCardIds, body.coinAmount, {
+        compact:true, preview, requirePreview:true, previewKey:body.previewKey,
+        offeredOwnershipIds:body.offeredOwnershipIds, requestedOwnershipIds:body.requestedOwnershipIds,
+      });
+      result = preview ? value : {league:value};
+    }
     else if (pathname === "/api/versus/league/card-trades/respond") result = { league:yellowDogsLeague.resolveCardTradeOffer(account, body.tradeOfferId, body.action, { compact:true }) };
     else if (pathname === "/api/versus/league/card-trades/withdraw") result = { league:yellowDogsLeague.withdrawCardTradeOffer(account, body.tradeOfferId, { compact:true }) };
     else if (pathname === "/api/versus/league/card/favorite") result = { cardFavorite:yellowDogsLeague.setS4CardFavorite(account, body.cardId, body.favorite) };

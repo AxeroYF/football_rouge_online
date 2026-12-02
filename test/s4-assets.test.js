@@ -2370,7 +2370,7 @@ test("单卡合成在超时重试时复用requestId并由API传给服务端", ()
   assert.match(performEnhancement, /for \(let attempt = 0; attempt < 2; attempt \+= 1\)/);
   assert.match(performEnhancement, /startsWith\("请求超时"\)/);
   assert.match(performEnhancement, /leagueEnhancementPendingRequest = null/);
-  assert.match(apiSource, /enhanceS4Card\(account, body\.mainCardId, body\.materialCardId, body\.useProtection === true, \{ compact:true, requestId:body\.requestId \}\)/);
+  assert.match(apiSource, /enhanceS4Card\(account, body\.mainCardId, body\.materialCardId, body\.useProtection === true, \{ compact:true, requestId:body\.requestId, confirmedFavoriteIds:body\.confirmedFavoriteIds \}\)/);
 });
 test("enhancement result never falls back to a stale account trait offer", () => {
   const appSource = readFileSync(new URL("../versus/public/app.js", import.meta.url), "utf8");

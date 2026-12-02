@@ -162,7 +162,7 @@ test("loading an older nine-player card-trade lineup repairs it from saved prese
 
 test("card trade API requests compact mutation responses", async () => {
   const source = await import("node:fs/promises").then((fs) => fs.readFile(new URL("../versus/api.js", import.meta.url), "utf8"));
-  assert.match(source, /createCardTradeOffer\([^\n]+\{ compact:true \}\)/);
+  assert.match(source, /createCardTradeOffer\([^;]+?compact:true, preview, requirePreview:true/);
   assert.match(source, /resolveCardTradeOffer\([^\n]+\{ compact:true \}\)/);
   assert.match(source, /withdrawCardTradeOffer\([^\n]+\{ compact:true \}\)/);
 });
