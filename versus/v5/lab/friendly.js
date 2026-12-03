@@ -1,11 +1,12 @@
 import {createHash} from 'node:crypto';
-import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {compileRealMatch} from '../../v4-adapter/compile-match.js';
 import {createSourceSnapshot} from '../../v4-adapter/source-snapshot.js';
 import {dependencyHashes} from '../../../scripts/v4-source-hashes.mjs';
+import {publishRecord} from './record-file.js';
 import {verifyLock,loadReserveBundle,readBundleReport} from '../../../scripts/v5-kernel.mjs';
 import {bundleDigest,loadEngineBundle} from '../../v4-rollout/bundle.js';
 import {createReserveMetrics} from '../reporting/match-metrics.js';
@@ -27,12 +28,13 @@ export async function openFriendlyKernel(engine,{bundle,digest}={}) {
       return {engine,...expected,api:await loadEngineBundle(bundle,expected)};
     }
     const api=await loadReserveBundle(bundle,expected);
-    const reportModel=await readBundleReport(bundle,digest)??(DEFAULT_MODEL.simulationDigest===digest?DEFAULT_MODEL:null);
+    const candidate=await readBundleReport(bundle,digest);
+    const reportModel=candidate?.simulationDigest===digest?candidate:DEFAULT_MODEL.simulationDigest===digest?DEFAULT_MODEL:null;
     return {engine,...expected,reportModel,api};
   }
   if (engine==='v5') {
     const {engineVersion,sourceDigest}=await verifyLock();
-    return {engine,engineVersion,sourceDigest,reportModel:DEFAULT_MODEL,api:await import('../core/engine.js')};
+    return {engine,engineVersion,sourceDigest,reportModel:DEFAULT_MODEL.simulationDigest===sourceDigest?DEFAULT_MODEL:null,api:await import('../core/engine.js')};
   }
   const m=JSON.parse(await readFile(new URL('../../v4-rollout/scheduled-kernel.json',import.meta.url),'utf8'));
   if (bundleDigest(dependencyHashes([path.join(root,m.entry)],root))!==m.sourceDigest) throw new Error('Patch 35 内核锁不匹配');
@@ -115,14 +117,12 @@ if (process.argv[1] && import.meta.url===pathToFileURL(path.resolve(process.argv
       if (match.state.time>match.state.input.duration*3+1800) throw new Error('友谊赛超出预计时长');
     }
   }
-  await mkdir(path.dirname(values.out),{recursive:true});
-  await mkdir(values.out);
   if (match.state.phase==='finished') {
     const result=friendlyResult(kernel,match);
-    await writeFile(path.join(values.out,'result.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+    await publishRecord(values.out,result,'result.json',2);
     console.log(kernel.engineVersion,result.score.join('–'),result.fixture);
   } else {
-    await writeFile(path.join(values.out,'checkpoint.json'),JSON.stringify(saveFriendly(kernel,match))+'\n',{flag:'wx'});
+    await publishRecord(values.out,saveFriendly(kernel,match),'checkpoint.json');
     console.log(kernel.engineVersion,'checkpoint',match.state.time);
   }
 }

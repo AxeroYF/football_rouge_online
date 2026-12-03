@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -83,6 +83,39 @@ try {
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:path.join(output,'patch35-mobile.png'),fullPage:true});
+  const archiveDirectory=process.argv.find(arg=>arg.startsWith('--archive='))?.slice(10);
+  if(archiveDirectory) {
+    const manifest=JSON.parse(await readFile(path.join(archiveDirectory,'manifest.json'),'utf8'));
+    const archive=await startV5Lab({port:0,archiveDirectory});
+    try {
+      await page.goto(archive.url);
+      await ready();
+      assert.equal(await page.locator('#home').innerText(),manifest.teams[0].name);
+      const end=manifest.segments.at(-1).through;
+      const seek=async t=>{
+        await page.locator('#time').evaluate((element,value)=>{element.value=value;element.dispatchEvent(new Event('input'));},t);
+        await ready();
+      };
+      await seek(end);
+      assert.equal(await page.locator('#score').innerText(),manifest.score.join(' – '));
+      assert.ok(await page.locator('#coaching').isHidden());
+      for(const [view,owner] of [['home','0'],['away','1'],['spectator','null']]) {
+        await page.locator('#view').selectOption(view);
+        await ready();
+        assert.equal(await page.locator('body').getAttribute('data-owner'),owner);
+        assert.equal(await page.locator('#time').inputValue(),String(end));
+        assert.equal(await page.locator('#coaching').isHidden(),owner==='null');
+      }
+      await page.locator('#play').click();
+      await page.waitForFunction(()=>Number(document.querySelector('#time').value)>0 && Number(document.querySelector('#time').value)<20);
+      await page.locator('#play').click();
+      await seek(end/2);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.screenshot({path:path.join(output,'reserve-archive-mobile.png'),fullPage:true});
+      assert.equal((await fetch(archive.url+'/manifest.json')).status,404);
+      console.log('Recorded V5 fixture: Chromium decoded the final score, switched three views, replayed, and sought halfway on mobile.');
+    } finally {await archive.stop();}
+  }
   assert.deepEqual(errors,[]);
   console.log('Node / Chromium checkpoint hashes agree for an aerial clip, three full synthetic fixtures and two league-roster fixtures. V5/V4 replay, worker, transport, heatmaps and mobile layout OK');
 } finally {

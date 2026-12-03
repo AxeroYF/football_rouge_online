@@ -50,7 +50,7 @@ export async function readBundleReport(directory, sourceDigest) {
   return validateModel(saved.model);
 }
 
-export async function packReserveKernel(directory, manifest) {
+export async function packReserveKernel(directory, manifest, model=DEFAULT_MODEL) {
   const target=path.resolve(directory),parent=path.dirname(target);
   try {await lstat(target);throw new Error('封存目录已经存在');}
   catch(e){if(e.code!=='ENOENT')throw e;}
@@ -58,10 +58,14 @@ export async function packReserveKernel(directory, manifest) {
   const staging=path.join(temp,'kernel');
   try {
     const packed=await createEngineBundle(staging,{...manifest,sourceRoot:root});
-    const report={format:'yffm-reserve-report-model-1',sourceDigest:manifest.sourceDigest,
-      digest:modelHash(DEFAULT_MODEL),model:DEFAULT_MODEL};
-    await writeFile(path.join(staging,modelFile),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
-    await writeFile(path.join(staging,'manifest.json'),JSON.stringify({...packed,reportDigest:report.digest},null,2)+'\n');
+    // A newly changed simulation can be frozen before collecting its training
+    // matches. Only attach a reporter fitted on that simulation.
+    if (model?.simulationDigest===manifest.sourceDigest) {
+      validateModel(model);
+      const report={format:'yffm-reserve-report-model-1',sourceDigest:manifest.sourceDigest,digest:modelHash(model),model};
+      await writeFile(path.join(staging,modelFile),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+      await writeFile(path.join(staging,'manifest.json'),JSON.stringify({...packed,reportDigest:report.digest},null,2)+'\n');
+    }
     await loadReserveBundle(staging,manifest);
     await readBundleReport(staging,manifest.sourceDigest);
     await rename(staging,target);

@@ -1,0 +1,497 @@
+{
+  "format": "yffm-v5-club-validation-1",
+  "pairedInputDigest": "d966bd391d257b3c20c94f325d33656a57031d0c9e61461f46705c36f7f49581",
+  "roster": "Fixed shipped club squads, two 8-team divisions and 14 rounds. No cross-round finance, transfers, injuries or fatigue settlement.",
+  "seasons": {
+    "patch35": {
+      "format": "yffm-reserve-season-1",
+      "engine": "v4",
+      "engineVersion": "4.0.0-prototype.35",
+      "sourceDigest": "1902217c41b12548becf2db031e11d47afb19de0493726cd016d5145cd014b77",
+      "reportModel": "4.0.0-prototype.35",
+      "seed": "reserve-league-compare",
+      "duration": 5400,
+      "sourceFingerprint": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+      "scheduleDigest": "1127417e86b7ff5b192a8503a169da375472415ad5b04bfad7588bb101f760bd",
+      "scheduledRounds": 14,
+      "settlementAllowed": false,
+      "completedRounds": 14,
+      "fixtures": 112,
+      "resultsDigest": "192754e224a0c1a7376263df62ebdf4f48035f444b78ddf2449fa3d49b6285bb",
+      "abandoned": 0,
+      "goals": 203,
+      "shots": 2679,
+      "standings": [
+        {
+          "division": "A",
+          "rank": 1,
+          "id": "ydl-team-7",
+          "played": 14,
+          "won": 8,
+          "drawn": 4,
+          "lost": 2,
+          "points": 28,
+          "goalsFor": 14,
+          "goalsAgainst": 4
+        },
+        {
+          "division": "A",
+          "rank": 2,
+          "id": "ydl-team-3",
+          "played": 14,
+          "won": 8,
+          "drawn": 3,
+          "lost": 3,
+          "points": 27,
+          "goalsFor": 15,
+          "goalsAgainst": 8
+        },
+        {
+          "division": "A",
+          "rank": 3,
+          "id": "ydl-team-6",
+          "played": 14,
+          "won": 7,
+          "drawn": 3,
+          "lost": 4,
+          "points": 24,
+          "goalsFor": 24,
+          "goalsAgainst": 13
+        },
+        {
+          "division": "A",
+          "rank": 4,
+          "id": "ydl-team-8",
+          "played": 14,
+          "won": 7,
+          "drawn": 3,
+          "lost": 4,
+          "points": 24,
+          "goalsFor": 15,
+          "goalsAgainst": 15
+        },
+        {
+          "division": "A",
+          "rank": 5,
+          "id": "ydl-team-2",
+          "played": 14,
+          "won": 6,
+          "drawn": 1,
+          "lost": 7,
+          "points": 19,
+          "goalsFor": 18,
+          "goalsAgainst": 18
+        },
+        {
+          "division": "A",
+          "rank": 6,
+          "id": "ydl-team-4",
+          "played": 14,
+          "won": 4,
+          "drawn": 5,
+          "lost": 5,
+          "points": 17,
+          "goalsFor": 8,
+          "goalsAgainst": 10
+        },
+        {
+          "division": "A",
+          "rank": 7,
+          "id": "ydl-team-5",
+          "played": 14,
+          "won": 2,
+          "drawn": 3,
+          "lost": 9,
+          "points": 9,
+          "goalsFor": 5,
+          "goalsAgainst": 20
+        },
+        {
+          "division": "A",
+          "rank": 8,
+          "id": "ydl-team-1",
+          "played": 14,
+          "won": 2,
+          "drawn": 2,
+          "lost": 10,
+          "points": 8,
+          "goalsFor": 8,
+          "goalsAgainst": 19
+        },
+        {
+          "division": "B",
+          "rank": 1,
+          "id": "ydl-team-14",
+          "played": 14,
+          "won": 9,
+          "drawn": 3,
+          "lost": 2,
+          "points": 30,
+          "goalsFor": 26,
+          "goalsAgainst": 9
+        },
+        {
+          "division": "B",
+          "rank": 2,
+          "id": "ydl-team-10",
+          "played": 14,
+          "won": 8,
+          "drawn": 5,
+          "lost": 1,
+          "points": 29,
+          "goalsFor": 23,
+          "goalsAgainst": 6
+        },
+        {
+          "division": "B",
+          "rank": 3,
+          "id": "ydl-team-15",
+          "played": 14,
+          "won": 7,
+          "drawn": 4,
+          "lost": 3,
+          "points": 25,
+          "goalsFor": 13,
+          "goalsAgainst": 7
+        },
+        {
+          "division": "B",
+          "rank": 4,
+          "id": "ydl-team-13",
+          "played": 14,
+          "won": 7,
+          "drawn": 4,
+          "lost": 3,
+          "points": 25,
+          "goalsFor": 16,
+          "goalsAgainst": 11
+        },
+        {
+          "division": "B",
+          "rank": 5,
+          "id": "ydl-team-11",
+          "played": 14,
+          "won": 2,
+          "drawn": 7,
+          "lost": 5,
+          "points": 13,
+          "goalsFor": 3,
+          "goalsAgainst": 9
+        },
+        {
+          "division": "B",
+          "rank": 6,
+          "id": "ydl-team-9",
+          "played": 14,
+          "won": 3,
+          "drawn": 3,
+          "lost": 8,
+          "points": 12,
+          "goalsFor": 6,
+          "goalsAgainst": 20
+        },
+        {
+          "division": "B",
+          "rank": 7,
+          "id": "ydl-team-16",
+          "played": 14,
+          "won": 2,
+          "drawn": 4,
+          "lost": 8,
+          "points": 10,
+          "goalsFor": 7,
+          "goalsAgainst": 20
+        },
+        {
+          "division": "B",
+          "rank": 8,
+          "id": "ydl-team-12",
+          "played": 14,
+          "won": 0,
+          "drawn": 6,
+          "lost": 8,
+          "points": 6,
+          "goalsFor": 2,
+          "goalsAgainst": 14
+        }
+      ]
+    },
+    "v5": {
+      "format": "yffm-reserve-season-1",
+      "engine": "v5",
+      "engineVersion": "5.0.0-prototype.1",
+      "sourceDigest": "842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b",
+      "reportModel": "ee16b12da5214897d75b6d414a2faae22eb0364e356dd4c3da3237d8a67168f2",
+      "seed": "reserve-league-compare",
+      "duration": 5400,
+      "sourceFingerprint": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+      "scheduleDigest": "1127417e86b7ff5b192a8503a169da375472415ad5b04bfad7588bb101f760bd",
+      "scheduledRounds": 14,
+      "settlementAllowed": false,
+      "completedRounds": 14,
+      "fixtures": 112,
+      "resultsDigest": "8755c5d520c487a9a2a16c3f0d52719e0b38656a8cfc5de94848921939f0df04",
+      "abandoned": 0,
+      "goals": 185,
+      "shots": 1564,
+      "standings": [
+        {
+          "division": "A",
+          "rank": 1,
+          "id": "ydl-team-4",
+          "played": 14,
+          "won": 9,
+          "drawn": 2,
+          "lost": 3,
+          "points": 29,
+          "goalsFor": 26,
+          "goalsAgainst": 11
+        },
+        {
+          "division": "A",
+          "rank": 2,
+          "id": "ydl-team-3",
+          "played": 14,
+          "won": 8,
+          "drawn": 5,
+          "lost": 1,
+          "points": 29,
+          "goalsFor": 25,
+          "goalsAgainst": 11
+        },
+        {
+          "division": "A",
+          "rank": 3,
+          "id": "ydl-team-1",
+          "played": 14,
+          "won": 7,
+          "drawn": 5,
+          "lost": 2,
+          "points": 26,
+          "goalsFor": 18,
+          "goalsAgainst": 9
+        },
+        {
+          "division": "A",
+          "rank": 4,
+          "id": "ydl-team-8",
+          "played": 14,
+          "won": 4,
+          "drawn": 5,
+          "lost": 5,
+          "points": 17,
+          "goalsFor": 9,
+          "goalsAgainst": 14
+        },
+        {
+          "division": "A",
+          "rank": 5,
+          "id": "ydl-team-5",
+          "played": 14,
+          "won": 3,
+          "drawn": 6,
+          "lost": 5,
+          "points": 15,
+          "goalsFor": 13,
+          "goalsAgainst": 17
+        },
+        {
+          "division": "A",
+          "rank": 6,
+          "id": "ydl-team-2",
+          "played": 14,
+          "won": 3,
+          "drawn": 5,
+          "lost": 6,
+          "points": 14,
+          "goalsFor": 13,
+          "goalsAgainst": 23
+        },
+        {
+          "division": "A",
+          "rank": 7,
+          "id": "ydl-team-7",
+          "played": 14,
+          "won": 2,
+          "drawn": 6,
+          "lost": 6,
+          "points": 12,
+          "goalsFor": 9,
+          "goalsAgainst": 15
+        },
+        {
+          "division": "A",
+          "rank": 8,
+          "id": "ydl-team-6",
+          "played": 14,
+          "won": 1,
+          "drawn": 4,
+          "lost": 9,
+          "points": 7,
+          "goalsFor": 6,
+          "goalsAgainst": 19
+        },
+        {
+          "division": "B",
+          "rank": 1,
+          "id": "ydl-team-13",
+          "played": 14,
+          "won": 7,
+          "drawn": 5,
+          "lost": 2,
+          "points": 26,
+          "goalsFor": 17,
+          "goalsAgainst": 7
+        },
+        {
+          "division": "B",
+          "rank": 2,
+          "id": "ydl-team-14",
+          "played": 14,
+          "won": 5,
+          "drawn": 4,
+          "lost": 5,
+          "points": 19,
+          "goalsFor": 12,
+          "goalsAgainst": 12
+        },
+        {
+          "division": "B",
+          "rank": 3,
+          "id": "ydl-team-11",
+          "played": 14,
+          "won": 4,
+          "drawn": 6,
+          "lost": 4,
+          "points": 18,
+          "goalsFor": 6,
+          "goalsAgainst": 5
+        },
+        {
+          "division": "B",
+          "rank": 4,
+          "id": "ydl-team-15",
+          "played": 14,
+          "won": 4,
+          "drawn": 6,
+          "lost": 4,
+          "points": 18,
+          "goalsFor": 5,
+          "goalsAgainst": 6
+        },
+        {
+          "division": "B",
+          "rank": 5,
+          "id": "ydl-team-9",
+          "played": 14,
+          "won": 4,
+          "drawn": 5,
+          "lost": 5,
+          "points": 17,
+          "goalsFor": 8,
+          "goalsAgainst": 9
+        },
+        {
+          "division": "B",
+          "rank": 6,
+          "id": "ydl-team-16",
+          "played": 14,
+          "won": 4,
+          "drawn": 5,
+          "lost": 5,
+          "points": 17,
+          "goalsFor": 7,
+          "goalsAgainst": 8
+        },
+        {
+          "division": "B",
+          "rank": 7,
+          "id": "ydl-team-12",
+          "played": 14,
+          "won": 2,
+          "drawn": 10,
+          "lost": 2,
+          "points": 16,
+          "goalsFor": 3,
+          "goalsAgainst": 3
+        },
+        {
+          "division": "B",
+          "rank": 8,
+          "id": "ydl-team-10",
+          "played": 14,
+          "won": 2,
+          "drawn": 7,
+          "lost": 5,
+          "points": 13,
+          "goalsFor": 8,
+          "goalsAgainst": 16
+        }
+      ]
+    }
+  },
+  "friendlies": {
+    "format": "yffm-reserve-friendly-soak-1",
+    "engine": "v5",
+    "sourceDigest": "842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b",
+    "clubs": 16,
+    "sourceFingerprint": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+    "matches": 1200,
+    "workers": 6,
+    "seedPrefix": "v5-final-clubs-",
+    "restoreEvery": 4,
+    "reportModelId": "ee16b12da5214897d75b6d414a2faae22eb0364e356dd4c3da3237d8a67168f2",
+    "distinctPairings": 240,
+    "restored": 300,
+    "weatherStops": 240,
+    "abandoned": 1,
+    "goals": 1676,
+    "redCards": 253,
+    "injuries": 408,
+    "verifiedEvents": 5928358,
+    "rawSha256": "fb286a4e743e2ed91d667fd2f8c547668e50643c000d70b6089e4631e4b636bf",
+    "restoredByPhase": {
+      "playing": 100,
+      "halftime": 100,
+      "restart": 100
+    },
+    "weather": {
+      "sunny": {
+        "matches": 240,
+        "shortened": 0,
+        "abandoned": 1
+      },
+      "rain": {
+        "matches": 240,
+        "shortened": 0,
+        "abandoned": 0
+      },
+      "storm": {
+        "matches": 240,
+        "shortened": 0,
+        "abandoned": 0
+      },
+      "snow": {
+        "matches": 240,
+        "shortened": 0,
+        "abandoned": 0
+      },
+      "superStorm": {
+        "matches": 240,
+        "shortened": 240,
+        "abandoned": 0
+      }
+    },
+    "abandonmentReplays": [
+      {
+        "fixture": 937,
+        "active": [
+          11,
+          6
+        ],
+        "explanation": "人数不足，比赛终止",
+        "eventsDigest": "9e1e489d19a8aba33d6f3ecd1918c4f04e4e493edc2349037509e8a7cbd3d31d"
+      }
+    ]
+  }
+}

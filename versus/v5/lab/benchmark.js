@@ -133,7 +133,7 @@ export async function benchmark({engine, duration, matches, workers, seedPrefix=
   let done = 0;
   try {
     await Promise.all(Array.from({length: workers}, (_, start) => new Promise((resolve, reject) => {
-      const worker = new Worker(new URL(import.meta.url), {workerData: {engine, duration, matches, start, stride: workers, seedPrefix, bundle, expected, collectShots}});
+      const worker = new Worker(new URL(import.meta.url), {workerData: {job:'v5-benchmark',engine, duration, matches, start, stride: workers, seedPrefix, bundle, expected, collectShots}});
       pool.push(worker);
       worker.on('message', row => {
         rows[row.index] = row;
@@ -164,7 +164,7 @@ function integer(text, min, max, label) {
   return n;
 }
 
-if (!isMainThread && workerData?.stride) {
+if (!isMainThread && workerData?.job==='v5-benchmark') {
   await runWorker(workerData);
 } else if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const {values} = parseArgs({options:{...Object.fromEntries(['engine','matches','workers','duration','seed-prefix','bundle','digest','out','compact-from'].map(k => [k, {type:'string'}])),

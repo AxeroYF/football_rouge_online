@@ -9,6 +9,7 @@ import {createEngineBundle} from '../versus/v4-rollout/bundle.js';
 import {demoInput} from '../versus/v4/fixtures.js';
 import * as current from '../versus/v5/core/engine.js';
 import {openFriendlyKernel,saveFriendly,resumeFriendly} from '../versus/v5/lab/friendly.js';
+import {DEFAULT_MODEL} from '../versus/v5/reporting/shot-xg.js';
 
 test('a sealed V5 kernel reproduces in-flight state and rejects a changed dependency or engine identity',async t=>{
   const root=await mkdtemp(path.join(tmpdir(),'yffm-v5-bundle-'));
@@ -53,6 +54,16 @@ test('a failed pack leaves no published kernel and the same target can be retrie
   await packReserveKernel(target,expected);
   await assert.rejects(packReserveKernel(target,expected),/已经存在/);
   assert.deepEqual(await readdir(root),['sealed']);
+});
+
+test('a candidate kernel can be sealed for training without attaching weights from an earlier simulation',async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'yffm-v5-training-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const expected=await verifyLock(),target=path.join(root,'candidate');
+  await packReserveKernel(target,expected,{...DEFAULT_MODEL,simulationDigest:'0'.repeat(64)});
+  assert.equal(await readBundleReport(target,expected.sourceDigest),null);
+  assert.equal(JSON.parse(await readFile(path.join(target,'manifest.json'))).reportDigest,undefined);
+  assert.equal(typeof (await loadReserveBundle(target,expected)).simulateMatch,'function');
 });
 
 test('a Patch 35 local friendly resumes using the saved digest and its own historical bundle',async t=>{

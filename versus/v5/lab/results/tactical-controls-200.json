@@ -1,0 +1,300 @@
+{
+  "format": "yffm-v5-tactical-controls-1",
+  "sourceDigest": "842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b",
+  "seedPrefix": "v5-controls-final-",
+  "pairsPerControl": 200,
+  "matches": 1600,
+  "interval": "1200 paired fixture bootstrap draws; descriptive, unadjusted 95% intervals",
+  "sample": "Balanced test team, alternating venue. Both arms share an opponent, lineup and seed. Width samples are 10 s apart during own possession with all ten outfield players.",
+  "observationsDigest": "34a3cf8892d095ed46c8ffb8f6d027def6550a2d879462d79bfab6bf175e4cc4",
+  "controls": {
+    "width": {
+      "levels": [
+        0.55,
+        1.15
+      ],
+      "primary": "inPossessionWidth",
+      "metrics": {
+        "inPossessionWidth": {
+          "reference": 49.30457811429731,
+          "candidate": 53.38529059143349,
+          "difference": 4.080712477136181,
+          "ci95": [
+            3.9702301079170255,
+            4.19359246358993
+          ]
+        },
+        "pressingPlayerSeconds": {
+          "reference": 275.73899999999287,
+          "candidate": 272.7239999999929,
+          "difference": -3.0149999999999864,
+          "ci95": [
+            -12.62899999999945,
+            5.971999999999525
+          ]
+        },
+        "forwardMetresPerPass": {
+          "reference": 2.7224685052364164,
+          "candidate": 3.365622933092268,
+          "difference": 0.6431544278558516,
+          "ci95": [
+            0.5757217030075092,
+            0.707371346790191
+          ]
+        },
+        "secondsFromReceptionToPass": {
+          "reference": 1.6710744417409342,
+          "candidate": 1.7365204800853427,
+          "difference": 0.06544603834440843,
+          "ci95": [
+            0.056190364994426645,
+            0.07357148486548248
+          ]
+        },
+        "throughShare": {
+          "reference": 0.03580802521801994,
+          "candidate": 0.04328694791265607,
+          "difference": 0.007478922694636125,
+          "ci95": [
+            0.005768713870145624,
+            0.009127086888949719
+          ]
+        },
+        "passCompletion": {
+          "reference": 0.7667368578441756,
+          "candidate": 0.7638674076598422,
+          "difference": -0.0028694501843333775,
+          "ci95": [
+            -0.005588433295918849,
+            -0.0000447884774685825
+          ]
+        },
+        "goals": {
+          "reference": 0.925,
+          "candidate": 0.76,
+          "difference": -0.16500000000000004,
+          "ci95": [
+            -0.32999999999999996,
+            0.010000000000000009
+          ]
+        }
+      }
+    },
+    "press": {
+      "levels": [
+        0.15,
+        0.9
+      ],
+      "primary": "pressingPlayerSeconds",
+      "metrics": {
+        "inPossessionWidth": {
+          "reference": 50.79502971145116,
+          "candidate": 50.133306991814536,
+          "difference": -0.6617227196366215,
+          "ci95": [
+            -0.7576743122285023,
+            -0.5681316086126387
+          ]
+        },
+        "pressingPlayerSeconds": {
+          "reference": 288.74099999999225,
+          "candidate": 429.0149999999878,
+          "difference": 140.27399999999557,
+          "ci95": [
+            129.51099999999553,
+            151.643999999995
+          ]
+        },
+        "forwardMetresPerPass": {
+          "reference": 2.898703767289398,
+          "candidate": 2.7993414005393085,
+          "difference": -0.09936236675008958,
+          "ci95": [
+            -0.17703611559386534,
+            -0.02025711389200957
+          ]
+        },
+        "secondsFromReceptionToPass": {
+          "reference": 1.7116678286642188,
+          "candidate": 1.6861444208298637,
+          "difference": -0.02552340783435514,
+          "ci95": [
+            -0.034561887865494745,
+            -0.016297990349923186
+          ]
+        },
+        "throughShare": {
+          "reference": 0.03713829722759076,
+          "candidate": 0.042900675819326245,
+          "difference": 0.0057623785917354856,
+          "ci95": [
+            0.0037562213858609167,
+            0.007636793910235196
+          ]
+        },
+        "passCompletion": {
+          "reference": 0.7680263858676472,
+          "candidate": 0.759270693125548,
+          "difference": -0.008755692742099197,
+          "ci95": [
+            -0.011507374535280168,
+            -0.0057509350672777515
+          ]
+        },
+        "goals": {
+          "reference": 0.695,
+          "candidate": 1.385,
+          "difference": 0.6900000000000001,
+          "ci95": [
+            0.47,
+            0.9149999999999999
+          ]
+        }
+      }
+    },
+    "directness": {
+      "levels": [
+        0.15,
+        0.9
+      ],
+      "primary": "forwardMetresPerPass",
+      "metrics": {
+        "inPossessionWidth": {
+          "reference": 51.52925834048641,
+          "candidate": 48.94914795435956,
+          "difference": -2.5801103861268473,
+          "ci95": [
+            -2.708611296157372,
+            -2.462101757710215
+          ]
+        },
+        "pressingPlayerSeconds": {
+          "reference": 263.3109999999936,
+          "candidate": 325.1479999999901,
+          "difference": 61.836999999996465,
+          "ci95": [
+            53.62399999999735,
+            70.83599999999603
+          ]
+        },
+        "forwardMetresPerPass": {
+          "reference": 2.009988257224125,
+          "candidate": 5.654307736324741,
+          "difference": 3.644319479100616,
+          "ci95": [
+            3.5499771888462184,
+            3.7353493435006304
+          ]
+        },
+        "secondsFromReceptionToPass": {
+          "reference": 1.7376347555114755,
+          "candidate": 1.6371003949298772,
+          "difference": -0.10053436058159826,
+          "ci95": [
+            -0.11027645401007069,
+            -0.09050458468302547
+          ]
+        },
+        "throughShare": {
+          "reference": 0.03260548834464444,
+          "candidate": 0.04377852653714723,
+          "difference": 0.011173038192502788,
+          "ci95": [
+            0.00943029047981437,
+            0.012968692994366884
+          ]
+        },
+        "passCompletion": {
+          "reference": 0.7859155761675479,
+          "candidate": 0.7014954360069916,
+          "difference": -0.08442014016055632,
+          "ci95": [
+            -0.08749914605131093,
+            -0.08136247014655984
+          ]
+        },
+        "goals": {
+          "reference": 0.725,
+          "candidate": 0.805,
+          "difference": 0.08000000000000007,
+          "ci95": [
+            -0.09999999999999998,
+            0.26
+          ]
+        }
+      }
+    },
+    "tempo": {
+      "levels": [
+        0.15,
+        0.9
+      ],
+      "primary": "secondsFromReceptionToPass",
+      "metrics": {
+        "inPossessionWidth": {
+          "reference": 50.71542411327252,
+          "candidate": 50.594726304487025,
+          "difference": -0.12069780878549352,
+          "ci95": [
+            -0.23300285326160974,
+            -0.016846527680208112
+          ]
+        },
+        "pressingPlayerSeconds": {
+          "reference": 267.72899999999333,
+          "candidate": 277.93799999999277,
+          "difference": 10.208999999999435,
+          "ci95": [
+            1.3570000000000846,
+            19.049999999998818
+          ]
+        },
+        "forwardMetresPerPass": {
+          "reference": 2.8889003504569684,
+          "candidate": 2.8529763015940635,
+          "difference": -0.0359240488629049,
+          "ci95": [
+            -0.10141895287936586,
+            0.03239339340642644
+          ]
+        },
+        "secondsFromReceptionToPass": {
+          "reference": 1.7633475192119668,
+          "candidate": 1.6240993641662924,
+          "difference": -0.13924815504567434,
+          "ci95": [
+            -0.14922306315541767,
+            -0.12846639260813109
+          ]
+        },
+        "throughShare": {
+          "reference": 0.03797754152029697,
+          "candidate": 0.03919479059063509,
+          "difference": 0.0012172490703381209,
+          "ci95": [
+            -0.0004300336891739018,
+            0.0029689574016616427
+          ]
+        },
+        "passCompletion": {
+          "reference": 0.768297175083833,
+          "candidate": 0.7660837718585553,
+          "difference": -0.0022134032252777436,
+          "ci95": [
+            -0.005105203235387434,
+            0.0006472395366621253
+          ]
+        },
+        "goals": {
+          "reference": 0.81,
+          "candidate": 0.655,
+          "difference": -0.15500000000000003,
+          "ci95": [
+            -0.31500000000000006,
+            0.010000000000000009
+          ]
+        }
+      }
+    }
+  }
+}
