@@ -68,5 +68,35 @@
       "patch35": 8,
       "reserve": 8
     }
+  },
+  "v5Prototype2": {
+    "files": 208,
+    "passed": 186,
+    "failed": 19,
+    "timedOut": 3,
+    "nonPassing": {
+      "a-player-balance.test.js": "fail",
+      "china-traits.test.js": "fail",
+      "club-finance.test.js": "fail",
+      "engine-v4-canonical-penalties.test.js": "fail",
+      "engine-v33.test.js": "fail",
+      "engine-v4-cup-lifecycle.test.js": "timeout",
+      "engine-v4-formal-schedule.test.js": "timeout",
+      "engine-v4-local-replay-retention.test.js": "fail",
+      "engine-v4-scheduled-crash.test.js": "fail",
+      "friendly-invitation-performance.test.js": "fail",
+      "head-coach.test.js": "fail",
+      "kickoff-traits.test.js": "fail",
+      "match-engine-v2.test.js": "fail",
+      "s-player-peak.test.js": "fail",
+      "season-simulation.test.js": "fail",
+      "s4-assets.test.js": "fail",
+      "team-snapshot-v2.test.js": "fail",
+      "v4-tactical-bonds.test.js": "fail",
+      "ydl-traits.test.js": "fail",
+      "versus.test.js": "fail",
+      "ydl-league-engine-v2.test.js": "fail",
+      "league.test.js": "timeout"
+    }
   }
 }

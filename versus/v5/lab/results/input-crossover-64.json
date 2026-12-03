@@ -1,0 +1,245 @@
+{
+  "format": "yffm-v5-input-crossover-1",
+  "fixtures": 64,
+  "matches": 512,
+  "seedPrefix": "reserve-input-crossover-",
+  "sourceFingerprint": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+  "engines": [
+    "1902217c41b12548becf2db031e11d47afb19de0493726cd016d5145cd014b77",
+    "842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b"
+  ],
+  "design": "Each cell compares V5 to Patch 35 on identical inputs. Team input includes players, tactics, roles, bench and roster-bound trait effects. Match settings include competition, substitution policy and incidents. Intervals are unadjusted paired fixture bootstrap estimates.",
+  "cells": {
+    "demoWithDemoRules": {
+      "shots": {
+        "reference": 9.953125,
+        "candidate": 16.515625,
+        "difference": 6.5625,
+        "ci95": [
+          4.84375,
+          8.453125
+        ]
+      },
+      "goals": {
+        "reference": 0.921875,
+        "candidate": 1.890625,
+        "difference": 0.96875,
+        "ci95": [
+          0.5,
+          1.4375
+        ]
+      },
+      "passes": {
+        "reference": 1221.8125,
+        "candidate": 1397.25,
+        "difference": 175.4375,
+        "ci95": [
+          120.890625,
+          219.578125
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 73.82137807656252,
+        "candidate": 66.33271634843751,
+        "difference": -7.48866172812501,
+        "ci95": [
+          -9.922618361458333,
+          -5.46500685208332
+        ]
+      }
+    },
+    "demoWithLeagueRules": {
+      "shots": {
+        "reference": 9.921875,
+        "candidate": 16.453125,
+        "difference": 6.53125,
+        "ci95": [
+          4.8125,
+          8.4375
+        ]
+      },
+      "goals": {
+        "reference": 0.9375,
+        "candidate": 1.875,
+        "difference": 0.9375,
+        "ci95": [
+          0.484375,
+          1.40625
+        ]
+      },
+      "passes": {
+        "reference": 1222.046875,
+        "candidate": 1396.65625,
+        "difference": 174.609375,
+        "ci95": [
+          120.65625,
+          219.46875
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 73.85177187083336,
+        "candidate": 66.28618820520835,
+        "difference": -7.565583665625013,
+        "ci95": [
+          -9.951745996093749,
+          -5.566831316145823
+        ]
+      }
+    },
+    "clubWithDemoRules": {
+      "shots": {
+        "reference": 24.328125,
+        "candidate": 14.40625,
+        "difference": -9.921875,
+        "ci95": [
+          -12.75,
+          -7.234375
+        ]
+      },
+      "goals": {
+        "reference": 1.921875,
+        "candidate": 1.640625,
+        "difference": -0.28125,
+        "ci95": [
+          -0.8125,
+          0.25
+        ]
+      },
+      "passes": {
+        "reference": 1070,
+        "candidate": 1432.953125,
+        "difference": 362.953125,
+        "ci95": [
+          330.59375,
+          395.96875
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 68.17875996770833,
+        "candidate": 66.82327657239583,
+        "difference": -1.355483395312504,
+        "ci95": [
+          -2.71820478333332,
+          -0.11073885156251606
+        ]
+      }
+    },
+    "clubWithLeagueRules": {
+      "shots": {
+        "reference": 24.546875,
+        "candidate": 14.4375,
+        "difference": -10.109375,
+        "ci95": [
+          -13.03125,
+          -7.375
+        ]
+      },
+      "goals": {
+        "reference": 1.96875,
+        "candidate": 1.640625,
+        "difference": -0.328125,
+        "ci95": [
+          -0.859375,
+          0.21875
+        ]
+      },
+      "passes": {
+        "reference": 1069.796875,
+        "candidate": 1431.46875,
+        "difference": 361.671875,
+        "ci95": [
+          329.625,
+          394.28125
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 68.15224995520833,
+        "candidate": 66.76375855520833,
+        "difference": -1.3884914000000066,
+        "ci95": [
+          -2.7779637182291594,
+          -0.1259983062500254
+        ]
+      }
+    }
+  },
+  "changeInEngineDifference": {
+    "swapTeamInputsUnderDemoSettings": {
+      "shots": {
+        "reference": 6.5625,
+        "candidate": -9.921875,
+        "difference": -16.484375,
+        "ci95": [
+          -20.25,
+          -13.046875
+        ]
+      },
+      "goals": {
+        "reference": 0.96875,
+        "candidate": -0.28125,
+        "difference": -1.25,
+        "ci95": [
+          -1.90625,
+          -0.59375
+        ]
+      },
+      "passes": {
+        "reference": 175.4375,
+        "candidate": 362.953125,
+        "difference": 187.515625,
+        "ci95": [
+          134.59375,
+          246.375
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": -7.4886617281250025,
+        "candidate": -1.355483395312499,
+        "difference": 6.133178332812504,
+        "ci95": [
+          3.8398471716145863,
+          8.629435803906242
+        ]
+      }
+    },
+    "enableLeagueSettingsWithClubTeams": {
+      "shots": {
+        "reference": -9.921875,
+        "candidate": -10.109375,
+        "difference": -0.1875,
+        "ci95": [
+          -0.609375,
+          0.046875
+        ]
+      },
+      "goals": {
+        "reference": -0.28125,
+        "candidate": -0.328125,
+        "difference": -0.046875,
+        "ci95": [
+          -0.21875,
+          0.0625
+        ]
+      },
+      "passes": {
+        "reference": 362.953125,
+        "candidate": 361.671875,
+        "difference": -1.28125,
+        "ci95": [
+          -3.421875,
+          0.15625
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": -1.355483395312499,
+        "candidate": -1.3884913999999993,
+        "difference": -0.033008004687500314,
+        "ci95": [
+          -0.16868882734375057,
+          0.06966481328125029
+        ]
+      }
+    }
+  },
+  "rowsDigest": "f0478350445e20e9be6fc31ccca11a69e57f23ea17c89b628c5b2a165a36b54a"
+}
