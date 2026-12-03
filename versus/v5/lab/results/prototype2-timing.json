@@ -1,0 +1,29 @@
+{
+  "format": "yffm-v5-paired-timing-1",
+  "node": "v22.17.1",
+  "platform": "win32",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700K",
+  "logicalProcessors": 20,
+  "workers": 4,
+  "fixtures": 96,
+  "seedPrefix": "reserve-paired-timing-",
+  "sourceDigests": [
+    "1902217c41b12548becf2db031e11d47afb19de0493726cd016d5145cd014b77",
+    "4cf30cb98dd6e187cb8eddd6f1e74acaa23b6b2cb50e23df35a1cc7ca3091bdc"
+  ],
+  "method": "One full warm-up fixture per engine per worker. Each worker runs both engines for the same seed, alternating first engine. Duration covers non-recorded simulation, initialization and event generation. Wall time includes OS scheduling and GC.",
+  "patch35First": 48,
+  "engines": {
+    "patch35": {
+      "medianMs": 6661.055800000002,
+      "p95Ms": 7918.146200000003,
+      "maximumMs": 8541.836599999999
+    },
+    "v5": {
+      "medianMs": 3538.2826999999816,
+      "p95Ms": 4057.2837999999756,
+      "maximumMs": 5662.606499999998
+    }
+  },
+  "pairedMedianRatio": 0.5340771134002874
+}

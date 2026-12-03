@@ -14,7 +14,7 @@ import {DEFAULT_MODEL} from '../versus/v5/reporting/shot-xg.js';
 test('a sealed V5 kernel reproduces in-flight state and rejects a changed dependency or engine identity',async t=>{
   const root=await mkdtemp(path.join(tmpdir(),'yffm-v5-bundle-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
-  const directory=path.join(root,'kernel'), expected=await verifyLock();
+  const directory=path.join(root,'fresh','kernel'), expected=await verifyLock();
   await packReserveKernel(directory,expected);
   const archived=await loadReserveBundle(directory,expected);
   const match=current.createMatch(demoInput({seed:'v5-pack',duration:35}));

@@ -36,11 +36,12 @@ function playRound(kernel,snapshot,round,seed,duration) {
   });
 }
 
-export async function runReserveSeason({out,engine='v5',seed='reserve-season-1',duration=5400,rounds,bundle,digest}) {
+export async function runReserveSeason({out,engine='v5',seed='reserve-season-1',duration=5400,rounds,onlyRound,bundle,digest}) {
   const {snapshot,schedule}=await sampleLeague(),kernel=await openFriendlyKernel(engine,{bundle,digest});
   const limit=rounds??schedule.length;
   if(!out || !seed || !Number.isSafeInteger(limit) || limit<1 || limit>schedule.length ||
-      !Number.isSafeInteger(duration) || duration<60 || duration>5400) throw new Error('实验联赛参数无效');
+      !Number.isSafeInteger(duration) || duration<60 || duration>5400 ||
+      onlyRound!==undefined && (rounds!==undefined || !Number.isSafeInteger(onlyRound) || onlyRound<1 || onlyRound>schedule.length)) throw new Error('实验联赛参数无效');
   const manifest={format:'yffm-reserve-season-1',engine,engineVersion:kernel.engineVersion,sourceDigest:kernel.sourceDigest,
     reportModel:kernel.reportModel?.modelId??kernel.engineVersion,seed,duration,sourceFingerprint:snapshot.fingerprint,
     scheduleDigest:hash(schedule),scheduledRounds:schedule.length,settlementAllowed:false};
@@ -49,7 +50,8 @@ export async function runReserveSeason({out,engine='v5',seed='reserve-season-1',
   if(stored) assert.deepEqual(stored,manifest,'存档与本次实验联赛条件不一致');
   else await publishRecord(manifestPath,manifest);
   const identity=hash(manifest),all=[];
-  for(const r of schedule.slice(0,limit)) {
+  const selected=onlyRound===undefined?schedule.slice(0,limit):schedule.slice(onlyRound-1,onlyRound);
+  for(const r of selected) {
     const file=path.join(out,'round-'+String(r.number).padStart(2,'0'));
     let record=await readRecord(file);
     if(record) {
@@ -63,6 +65,9 @@ export async function runReserveSeason({out,engine='v5',seed='reserve-season-1',
     }
     all.push(...record.matches);
   }
+  // Club inputs are fixed for this experiment. A worker can prepare one
+  // immutable round. Only a run reading every preceding round publishes a table.
+  if(onlyRound!==undefined)return {round:onlyRound,fixtures:all.length,roundDigest:hash(all),sourceDigest:kernel.sourceDigest};
   const report={...manifest,completedRounds:limit,fixtures:all.length,resultsDigest:hash(all),abandoned:all.filter(m=>m.abandoned).length,
     goals:all.reduce((n,m)=>n+m.score[0]+m.score[1],0),shots:all.reduce((n,m)=>n+m.shots[0]+m.shots[1],0),standings:standings(snapshot,all)};
   const file=path.join(out,'standings-after-'+limit);
@@ -71,7 +76,7 @@ export async function runReserveSeason({out,engine='v5',seed='reserve-season-1',
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href) {
-  const {values}=parseArgs({options:Object.fromEntries(['out','engine','seed','duration','rounds','bundle','digest'].map(k=>[k,{type:'string'}]))});
-  const result=await runReserveSeason({...values,duration:values.duration?Number(values.duration):5400,rounds:values.rounds?Number(values.rounds):undefined});
+  const {values}=parseArgs({options:Object.fromEntries(['out','engine','seed','duration','rounds','only-round','bundle','digest'].map(k=>[k,{type:'string'}]))});
+  const result=await runReserveSeason({...values,duration:values.duration?Number(values.duration):5400,rounds:values.rounds?Number(values.rounds):undefined,onlyRound:values['only-round']===undefined?undefined:Number(values['only-round'])});
   console.log(JSON.stringify(result,null,2));
 }

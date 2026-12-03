@@ -9,6 +9,10 @@ test('a reserve season resumes whole rounds once, with divisional standings and 
   const out=await mkdtemp(path.join(tmpdir(),'yffm-v5-season-'));
   t.after(()=>rm(out,{recursive:true,force:true}));
   const options={out,duration:60,seed:'season-test'};
+  const staged=await runReserveSeason({...options,onlyRound:2});
+  assert.equal(staged.round,2);assert.equal(staged.fixtures,8);
+  await assert.rejects(readFile(path.join(out,'standings-after-2','result.json')),{code:'ENOENT'});
+  await assert.rejects(runReserveSeason({...options,onlyRound:2,rounds:1}),/参数无效/);
   const one=await runReserveSeason({...options,rounds:1});
   assert.equal(one.fixtures,8);assert.equal(one.scheduledRounds,14);assert.equal(one.settlementAllowed,false);
   const firstRound=path.join(out,'round-01','result.json');

@@ -54,6 +54,7 @@ export async function packReserveKernel(directory, manifest, model=DEFAULT_MODEL
   const target=path.resolve(directory),parent=path.dirname(target);
   try {await lstat(target);throw new Error('封存目录已经存在');}
   catch(e){if(e.code!=='ENOENT')throw e;}
+  await mkdir(parent,{recursive:true});
   const temp=await mkdtemp(path.join(parent,'.reserve-pack-'));
   const staging=path.join(temp,'kernel');
   try {
