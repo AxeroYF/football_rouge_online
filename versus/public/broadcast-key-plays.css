@@ -148,11 +148,20 @@ html[data-league-theme="light"] .key-play-archive button:hover { border-color: #
     width:min(92vw, 1440px, calc(147dvh - 160px));
     max-width:94vw;
   }
+  :root[data-league-theme] .broadcast-screen .broadcast-v2-layout:has(.key-play-stage.is-spatial) {
+    grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+  }
   :root[data-league-theme] .broadcast-screen .broadcast-v2-layout:has(.key-play-stage.is-spatial)>.broadcast-v2-field-column {
     grid-column:1/-1; grid-row:1;
   }
   :root[data-league-theme] .broadcast-screen .broadcast-v2-layout:has(.key-play-stage.is-spatial) .broadcast-v2-sidebar>.broadcast-v2-commentary {
-    grid-row:auto;grid-column:1/-1; max-height:420px;contain:none;
+    grid-row:2; grid-column:1; max-height:420px; contain:none;
+  }
+  :root[data-league-theme] .broadcast-screen .broadcast-v2-layout:has(.key-play-stage.is-spatial) .broadcast-v2-data-stack {
+    grid-row:2; grid-column:2; display:flex; contain:none;
+  }
+  :root[data-league-theme] .broadcast-screen .broadcast-v2-layout:has(.key-play-stage.is-spatial) .broadcast-v2-data-stack > .broadcast-data {
+    height:auto; max-height:460px; contain:inline-size;
   }
   .broadcast-v2-field-column:has(.is-spatial) [data-key-play-host] {
     grid-column:1/-1; width:min(100%,1440px,135dvh);justify-self:center;

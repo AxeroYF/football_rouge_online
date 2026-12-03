@@ -49,8 +49,9 @@ for(let i=0;i<=38;i++){const z=-3.66+i*7.32/38;lines([V(0,2.44,z),V(1.98,2.4,z),
 for(let i=0;i<=13;i++){let y=2.4*i/13;lines([V(2,y,-3.66),V(2,y,3.66)],0xe0e7dc,.6);for(const z of [-3.66,3.66])lines([V(0,y,z),V(2,y,z)],0xe0e7dc,.48);}
 for(let i=0;i<12;i++)lines([V(i/6,2.43,-3.66),V(i/6,2.43,3.66)],0xe0e7dc,.4);
 const crowd=canvasTex(1024,140,(g,w,h)=>{g.fillStyle='#293744';g.fillRect(0,0,w,h);for(let y=5;y<h;y+=10){g.fillStyle='#354957';g.fillRect(0,y+3,w,4);for(let x=-3;x<w;x+=8){let u=x+rand()*4;g.fillStyle=['#687d8a','#ab996b','#835c54','#a7ac9a','#52738a','#384451'][Math.floor(rand()*6)];g.fillRect(u,y,4,6);g.fillStyle='#a99380';g.fillRect(u+1,y-2,2,2);}}});
-for(const z of [-42,42]){const m=box(-49,4.9,z,126,10,1,0xb9bec4,crowd);box(-49,10.3,z,129,.46,4,0x3c4a56);}
-box(9,4.9,0,1,10,86,0xb3bcc2,crowd);box(9,10.3,0,4,.46,90,0x3c4a56);
+// Both cameras look across the pitch from positive Z. Keep seating beyond the far touchline.
+box(-49,4.9,-42,126,10,1,0xb9bec4,crowd);
+box(-49,10.3,-42,129,.46,4,0x3c4a56);
 const ad=canvasTex(1024,80,(g,w,h)=>{g.fillStyle='#143536';g.fillRect(0,0,w,h);g.fillStyle='#dafa85';g.font='italic 700 35px Arial';for(let i=0;i<3;i++)g.fillText('YFFM1   /   REPLAY',18+i*341,53,300);});
 for(let x=-100;x<=0;x+=20)box(x,.62,-36,19.9,1.24,.18,'white',ad);
 for(let z=-31;z<=31;z+=14)box(4,.64,z,.16,1.28,13.9,'white',ad);

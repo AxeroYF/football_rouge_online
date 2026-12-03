@@ -185,6 +185,13 @@ try {
   await page.waitForFunction(()=>document.querySelector('[data-kp-action]')?.textContent==='3D 回放');
   assert.ok((await pitch.boundingBox()).width>width2D+80,'desktop 3D uses the space across the broadcast columns');
   assert.equal(await page.locator('[data-kp-dimension]').count(),0);
+  const dataStack=page.locator('#broadcast-overlay .broadcast-v2-data-stack');
+  for(const width of [2560,1607,1400,1399,1024]){
+    await page.setViewportSize({width,height:985});
+    const [canvas,data,commentary]=await Promise.all([pitch.boundingBox(),dataStack.boundingBox(),panel.boundingBox()]);
+    assert.ok(data.y>=canvas.y+canvas.height-1 && commentary.y>=canvas.y+canvas.height-1,'clear replay at '+width);
+    assert.ok(data.height>0 && data.x>=commentary.x+commentary.width-1,'usable panels below replay at '+width);
+  }
   for(const [width,height] of [[320,740],[844,390],[390,844]]){
     await page.setViewportSize({width,height});
     await details.locator('summary').click();
@@ -196,6 +203,11 @@ try {
   }
   await page.locator('[data-kp-stop]').click();
   assert.equal(await pitch.count(),0);
+  await page.setViewportSize({width:1607,height:985});
+  const field=await page.locator('.broadcast-v2-field-column').boundingBox(),data=await dataStack.boundingBox();
+  assert.ok(Math.abs(data.y-field.y)<2 && data.x>=field.x+field.width-1,'data column restored after playback');
+  await dataStack.locator('[data-broadcast-data-tab="details"]').click();
+  assert.equal(await dataStack.locator('[data-broadcast-data-tab="details"]').getAttribute('aria-selected'),'true');
   assert.deepEqual(errors,[]);
   console.log('PASS: released V4 goal autoplay, moving ball, celebration and manual replay; bounded scroll and stable reading position at 390–2560 px.');
 }finally{await browser?.close();await server.stop();}
