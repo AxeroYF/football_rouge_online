@@ -10,6 +10,7 @@ const actorsFor = {
 };
 const onPitch = target => Number.isFinite(target?.x) && target.x>=0 && target.x<=105 &&
   Number.isFinite(target.y) && target.y>=0 && target.y<=68;
+const finitePoint = target => Number.isFinite(target?.x) && Number.isFinite(target.y);
 
 // Deep checks run at the storage boundary. The hot loop checks football
 // invariants separately. The cache of Float32 maps never enters the save.
@@ -26,6 +27,25 @@ export function validateCheckpoint(match) {
       !integer(b.playSerial) || b.playSerial < 0 || !b.cooldown || Array.isArray(b.cooldown) ||
       typeof b.cooldown !== 'object') throw new Error('V5 决策检查点损坏');
   const players = new Map(state.players.map(p => [p.key, p]));
+  const validTime=t=>Number.isFinite(t) && t>=0 && t<=state.time+1e-6;
+  const validEvent=id=>integer(id) && id>0 && id<state.nextEventId;
+  const pass=state.lastPass,receipt=state.lastReception;
+  if (pass && (![0,1].includes(pass.side) || players.get(pass.from)?.side!==pass.side ||
+      pass.to!=null && players.get(pass.to)?.side!==pass.side || !validTime(pass.at) || typeof pass.backward!=='boolean')) {
+    throw new Error('V5 上次传球记录损坏');
+  }
+  if (receipt && (!players.has(receipt.from) || players.get(receipt.to)?.side!==players.get(receipt.from).side ||
+      receipt.to===receipt.from || !validTime(receipt.at) || !validEvent(receipt.decisionId) ||
+      !integer(receipt.restart) || receipt.restart<0 || receipt.restart>state.restartSerial)) throw new Error('V5 接应记录损坏');
+  if (state.lastKeeperRelease && (!Array.isArray(state.lastKeeperRelease) || state.lastKeeperRelease.length!==2 ||
+      !state.lastKeeperRelease.every(t=>t===null || validTime(t)))) throw new Error('V5 门将出球记录损坏');
+  const flight=state.ball.flight;
+  if (state.ball.mode==='flight' && (![0,1].includes(flight.side) || players.get(flight.from)?.side!==flight.side ||
+      flight.to!=null && players.get(flight.to)?.side!==flight.side || !validTime(flight.startedAt) ||
+      !Number.isFinite(flight.endsAt) || flight.endsAt<flight.startedAt || !validEvent(flight.decisionId) ||
+      !onPitch(flight.start) || !finitePoint(flight.target) || flight.receivePoint && !finitePoint(flight.receivePoint))) {
+    throw new Error('V5 在途球路记录损坏');
+  }
   for (const [side,team] of state.input.teams.entries()) {
     for (const member of [...team.players,...team.bench]) {
       const p=players.get(side+':'+member.id);
@@ -48,6 +68,7 @@ export function validateCheckpoint(match) {
         !integer(play.id) || play.id < 1 || play.id > b.playSerial || ids.has(play.id) || typeof play.attack !== 'boolean' ||
         !integer(play.startTick) || play.startTick < 0 || play.startTick > state.tick ||
         !integer(play.untilTick) || play.untilTick <= play.startTick || ![1,2].includes(play.stage) ||
+        play.pivotDecisionId!=null && !validEvent(play.pivotDecisionId) ||
         !play.actors || typeof play.actors !== 'object' || Array.isArray(play.actors)) throw new Error('V5 剧本检查点损坏');
     sides.add(play.side); ids.add(play.id);
     const actors = Object.values(play.actors);

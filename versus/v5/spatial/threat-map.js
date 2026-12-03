@@ -1,14 +1,13 @@
-import {CELLS, centerX, centerY} from './grid.js';
+import {CELLS, centerX, centerY, COLUMNS, ROWS} from './grid.js';
+import area from '../tactics/weights/area-epv.json' with {type:'json'};
 
 const clamp01 = n => Math.max(0, Math.min(1, n));
-const baseThreat = Float32Array.from(centerX, (x, i) => {
-  const progress = x / 105;
-  const centrality = 1 - Math.abs(centerY[i] - 34) / 34;
-  return .025 + progress ** 2.6 * (.16 + .69 * centrality);
-});
+if (area.columns!==COLUMNS || area.rows!==ROWS || area.values.length!==CELLS || !(area.upper>area.lower&&area.lower>0) ||
+    !area.values.every(x=>Number.isFinite(x)&&x>0&&x<=1)) throw new Error('V5 区域价值表损坏');
+const baseThreat = Float32Array.from(area.values,v=>.025+.83*clamp01((v-area.lower)/(area.upper-area.lower)));
 
-// A side-relative heuristic, not a fitted xT probability. Position of the
-// deepest defender and the keeper distinguish runs behind and far-post space.
+// Start with a spatial fit to pre-possession attacking EPV. Normalize it
+// for utility scoring, then account for the defending line and the far post.
 export function updateThreat(field, state, attackDirection) {
   for (let side = 0; side < 2; side++) {
     const direction = side === 0 ? attackDirection : -attackDirection;

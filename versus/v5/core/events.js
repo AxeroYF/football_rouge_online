@@ -23,7 +23,7 @@ export function contactRecord(match,oldPlayers,alpha,point,event) {
   frame.time=round(match.state.time+STEP*alpha);
   frame.clock=clockSnapshot(match.state,frame.time);
   frame.contact=true;
-  frame.players=frame.players.map(p=>{const old=oldPlayers.find(q=>q.key===p.key);return {...p,x:old.x+(p.x-old.x)*alpha,y:old.y+(p.y-old.y)*alpha};});
+  for(const p of frame.players){const old=oldPlayers.get(p.key);p.x=old.x+(p.x-old.x)*alpha;p.y=old.y+(p.y-old.y)*alpha;}
   frame.ball={...structuredClone(match.state.ball),x:point.x,y:point.y};
   if(frame.ball.mode==='held'){frame.ball.mode='loose';frame.ball.holder=null;}
   frame.score=[...event.score];frame.eventCursor=event.id;

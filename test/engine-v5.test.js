@@ -58,6 +58,26 @@ test('extended snapshots work in V4 replay, presentation codec and match metrics
   assert.equal(metrics.view().stats.reduce((sum,s)=>sum+s.passes,0),m.events.filter(e=>e.type==='pass').length);
 });
 
+test('restore validates in-flight references, ball timing, and the recent pass used by tactical triggers',()=>{
+  const match=engine.createMatch(input(),{recording:false});
+  while (match.state.phase!=='finished' && !(match.state.ball.mode==='flight' && match.state.lastReception)) engine.advanceMatch(match);
+  assert.equal(match.state.ball.mode,'flight');
+  const pristine=engine.exportCheckpoint(match);
+  for (const change of [
+    s=>{s.ball.flight.endsAt=s.ball.flight.startedAt-1;},
+    s=>{s.ball.flight.from='absent';},
+    s=>{s.ball.flight.decisionId=s.nextEventId;},
+    s=>{s.lastPass.at=s.time+10;},
+    s=>{s.lastReception.to='missing';},
+    s=>{s.lastReception.restart=s.restartSerial+1;},
+    s=>{s.lastKeeperRelease=[null,-1];},
+  ]) {
+    const saved=JSON.parse(pristine);change(saved.state);
+    assert.throws(()=>engine.restoreCheckpoint(saved),/记录损坏/);
+  }
+  assert.deepEqual(engine.restoreCheckpoint(pristine),match);
+});
+
 test('L2 explanations link only an actual participant and stop at the playback cursor', () => {
   const m = engine.simulateMatch(input());
   const choices = m.events.filter(e => e.decision && e.playContext);

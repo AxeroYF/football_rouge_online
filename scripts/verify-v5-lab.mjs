@@ -20,6 +20,9 @@ try {
   const ready = () => page.waitForSelector('body[data-ready="true"]');
   await ready();
   assert.match(await page.locator('#status').innerText(),/V5 开发版/);
+  assert.ok(await page.locator('#seek-play').isEnabled());
+  await page.locator('#seek-play').click();
+  assert.match(await page.locator('#plays').innerText(),/号/);
   await page.locator('#next').click();
   assert.ok((await page.locator('#candidates li').count())>=1);
   assert.match(await page.locator('#cell').innerText(),/本方控场/);
@@ -43,6 +46,7 @@ try {
   await page.locator('button[type=submit]').click();
   await ready();
   assert.match(await page.locator('#status').innerText(),/V4 Patch 35/);
+  assert.ok(await page.locator('#play-search').isHidden());
   await page.locator('#layer').selectOption('control');
   await page.setViewportSize({width:390,height:844});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

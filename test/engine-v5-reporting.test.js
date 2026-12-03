@@ -39,7 +39,7 @@ test('raw, public and resumed V5 ledgers agree on xG, scoring and repeated batch
   for (const ledger of [pub,restored]) assert.deepEqual(ledger.view().stats,raw.view().stats);
   assert.equal(raw.view().stats[0].shots,2);
   assert.equal(raw.view().stats[0].shotsOnTarget,2);
-  assert.deepEqual(raw.view().events.filter(e=>e.type==='shot').map(e=>e.xg),[shot,events[2]].map(estimateShotXg));
+  assert.deepEqual(raw.view().events.filter(e=>e.type==='shot').map(e=>e.xg),[shot,events[2]].map(e=>estimateShotXg(e)));
   assert.equal(raw.view().metricDefinitions.model,'v5-playtest-xg-'+MODEL_REVISION);
 });
 

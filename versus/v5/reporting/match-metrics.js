@@ -1,11 +1,11 @@
 import {createMatchMetrics} from '../../v4-host/match-metrics.js';
 import {publicEvent as projectEvent,publicFrame as projectFrame} from '../../v4-stream/codec.js';
-import {MODEL_REVISION,estimateShotXg} from './shot-xg.js';
+import {DEFAULT_MODEL,MODEL_REVISION,estimateShotXg,validateModel} from './shot-xg.js';
 
 const playEvents=new Set(['playStart','playStage','playEnd']);
 const definitions={model:'v5-playtest-xg-'+MODEL_REVISION,xg:'V5 合成对局留出集验证的射门前估值，点球单独校准。'};
 
-export function publicEvent(event,ownerSide=null) {
+export function publicEvent(event,ownerSide=null,model=DEFAULT_MODEL) {
   if (playEvents.has(event.type)) {
     if (ownerSide===null || event.side!==ownerSide) return null;
     const {id,time,tick,type,side,clock,playId,playKind,stage,actors,reason,text}=event;
@@ -13,8 +13,8 @@ export function publicEvent(event,ownerSide=null) {
   }
   const out=projectEvent(event,ownerSide);
   if (out?.type==='shot') {
-    const xg=estimateShotXg(event);
-    if (xg!==null) out.shotContext={...out.shotContext,modelRevision:MODEL_REVISION,xg};
+    const xg=estimateShotXg(event,model);
+    if (xg!==null) out.shotContext={...out.shotContext,modelRevision:model.modelRevision,modelId:model.modelId,xg};
   }
   return out;
 }
@@ -30,8 +30,9 @@ export function publicFrame(frame,ownerSide=null) {
 
 // The Patch 35 ledger still owns all counting and clock rules. V5 supplies
 // a separate, read-only xG column and a model-pinned reporting checkpoint.
-export function createReserveMetrics(saved) {
-  if (saved && (saved.modelRevision!==MODEL_REVISION || !Array.isArray(saved.shots) ||
+export function createReserveMetrics(saved,model=DEFAULT_MODEL) {
+  validateModel(model);
+  if (saved && (saved.modelRevision!==MODEL_REVISION || saved.modelId!==model.modelId || !Array.isArray(saved.shots) ||
       !saved.base || !Array.isArray(saved.totals) || saved.totals.length!==2 || !saved.totals.every(Number.isFinite))) {
     throw new Error('V5 报告检查点损坏');
   }
@@ -45,7 +46,7 @@ export function createReserveMetrics(saved) {
         cursor=event.id;
         if (event.type==='shootoutStart') shootout=true;
         if (event.type==='shot' && !shootout && [0,1].includes(event.side)) {
-          const xg=estimateShotXg(event);
+          const xg=estimateShotXg(event,model);
           if (xg!==null) {shots.set('v4-'+event.id,xg);totals[event.side]+=xg;}
         }
         base.consume([event]);
@@ -55,11 +56,11 @@ export function createReserveMetrics(saved) {
       const result=base.view(time);
       for (const [i,stats] of result.stats.entries()) stats.xg=Number(totals[i].toFixed(4));
       for (const row of result.events) if (row.type==='shot') row.xg=shots.get(row.id)??null;
-      result.metricDefinitions={...result.metricDefinitions,...definitions};
+      result.metricDefinitions={...result.metricDefinitions,...definitions,modelId:model.modelId,trainingKernel:model.simulationDigest};
       return result;
     },
     checkpoint() {
-      return {modelRevision:MODEL_REVISION,base:base.checkpoint(),totals:[...totals],shots:[...shots]};
+      return {modelRevision:MODEL_REVISION,modelId:model.modelId,base:base.checkpoint(),totals:[...totals],shots:[...shots]};
     },
   };
 }

@@ -64,6 +64,19 @@ export function createMatch(input,{recording=true,frameInterval=input.format==='
 }
 
 const incidentActions={emit,awardRestart,injurePlayer,checkInjuryAbandonment,dismiss,finishWeather:match=>finishPeriod(match,true)};
+// Previous positions last for one physics tick. They are recreated from the
+// live roster after a restore and are never retained by replay frames.
+const movementBuffers = new WeakMap();
+function capturePositions(state) {
+  let positions = movementBuffers.get(state);
+  if (!positions) {positions = new Map();movementBuffers.set(state,positions);}
+  for (const p of state.players) {
+    const old = positions.get(p.key);
+    if (old) {old.x=p.x;old.y=p.y;}
+    else positions.set(p.key,{x:p.x,y:p.y});
+  }
+  return positions;
+}
 export function advanceMatch(match,steps=1) {
   if (match?.state?.version !== VERSION) throw new Error('V5 比赛版本不匹配');
   if(!Number.isSafeInteger(steps)||steps<0||steps>100000)throw new Error('推进步数无效');
@@ -87,9 +100,9 @@ export function advanceMatch(match,steps=1) {
         decide(match, field);
         if (s.ball.holder !== held) refreshTeamDecisions(match);
       }
-      const old=s.players.map(p=>({key:p.key,x:p.x,y:p.y}));
+      const old=capturePositions(s);
       steerPlayers(s);
-      for(const [index,p] of s.players.entries()){s.stats[p.side].distance+=distance(p,old[index]);if(['press','counterPress'].includes(p.task?.type))s.stats[p.side].pressSeconds+=STEP;}
+      for(const p of s.players){s.stats[p.side].distance+=distance(p,old.get(p.key));if(p.task?.type==='press'||p.task?.type==='counterPress')s.stats[p.side].pressSeconds+=STEP;}
       if(['flight','loose'].includes(s.ball.mode))ballStep(match,old);
       else if(s.ball.mode==='held')heldStep(match);
     }

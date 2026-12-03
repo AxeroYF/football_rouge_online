@@ -9,6 +9,7 @@ import {dependencyHashes} from '../../../scripts/v4-source-hashes.mjs';
 import {verifyLock,loadReserveBundle} from '../../../scripts/v5-kernel.mjs';
 import {bundleDigest} from '../../v4-rollout/bundle.js';
 import {createReserveMetrics} from '../reporting/match-metrics.js';
+import {DEFAULT_MODEL,validateModel} from '../reporting/shot-xg.js';
 import {createMatchMetrics} from '../../v4-host/match-metrics.js';
 
 const root=fileURLToPath(new URL('../../../',import.meta.url));
@@ -21,10 +22,10 @@ export async function openFriendlyKernel(engine,{bundle,digest}={}) {
       if (!/^[a-f0-9]{64}$/.test(digest)) throw new Error('恢复已封存的 V5 包需要固定摘要');
       const manifest=JSON.parse(await readFile(path.join(bundle,'manifest.json'),'utf8'));
       const expected={engineVersion:manifest.engineVersion,sourceDigest:digest};
-      return {engine,...expected,api:await loadReserveBundle(bundle,expected)};
+      return {engine,...expected,reportModel:DEFAULT_MODEL,api:await loadReserveBundle(bundle,expected)};
     }
     const {engineVersion,sourceDigest}=await verifyLock();
-    return {engine,engineVersion,sourceDigest,api:await import('../core/engine.js')};
+    return {engine,engineVersion,sourceDigest,reportModel:DEFAULT_MODEL,api:await import('../core/engine.js')};
   }
   if (engine!=='v4' || bundle) throw new Error('储备实验室引擎选择无效');
   const m=JSON.parse(await readFile(new URL('../../v4-rollout/scheduled-kernel.json',import.meta.url),'utf8'));
@@ -41,7 +42,7 @@ export function saveFriendly(kernel,match) {
   const checkpoint=JSON.parse(kernel.api.exportCheckpoint(match));
   if (kinds[checkpoint.format]!==kernel.engine || checkpoint.state.version!==kernel.engineVersion) throw new Error('保存时引擎身份不匹配');
   return {format:'yffm-reserve-friendly-1',engineVersion:kernel.engineVersion,sourceDigest:kernel.sourceDigest,
-    inputDigest:hash(match.state.input),checkpoint};
+    inputDigest:hash(match.state.input),checkpoint,...(kernel.reportModel?{reportModel:structuredClone(kernel.reportModel),reportDigest:hash(kernel.reportModel)}:{})};
 }
 
 export async function resumeFriendly(saved,options={}) {
@@ -49,18 +50,24 @@ export async function resumeFriendly(saved,options={}) {
   const kernel=await openFriendlyKernel(kinds[saved.checkpoint?.format],options);
   if (kernel.engineVersion!==saved.engineVersion || kernel.sourceDigest!==saved.sourceDigest ||
       saved.inputDigest!==hash(saved.checkpoint.state.input)) throw new Error('友谊赛存档与锁定的内核或输入不匹配');
+  if (saved.reportModel || saved.reportDigest) {
+    if (kernel.engine!=='v5' || hash(saved.reportModel)!==saved.reportDigest) throw new Error('友谊赛报告参数校验失败');
+    kernel.reportModel=validateModel(structuredClone(saved.reportModel));
+  }
   return {kernel,match:kernel.api.restoreCheckpoint(saved.checkpoint)};
 }
 
 export function friendlyResult(kernel,match) {
   if (match.state.phase!=='finished' || match.state.version!==kernel.engineVersion) throw new Error('友谊赛尚未完成或引擎版本不符');
-  const metrics=kernel.engine==='v5'?createReserveMetrics():createMatchMetrics(null,kernel.engineVersion);
+  const metrics=kernel.engine==='v5'?createReserveMetrics(null,kernel.reportModel):createMatchMetrics(null,kernel.engineVersion);
   metrics.consume(match.events);
   const view=metrics.view(match.state.time);
   return {format:'yffm-reserve-friendly-result-1',engineVersion:kernel.engineVersion,sourceDigest:kernel.sourceDigest,
     fixture:match.state.input.fixtureId,inputDigest:hash(match.state.input),sourceFingerprint:match.state.input.sourceFingerprint,
     score:match.state.score,result:match.state.result,periods:match.state.clock.completed,
-    abandoned:Boolean(match.state.abandoned),metricModel:view.metricDefinitions.model,stats:view.stats,settlementAllowed:false};
+    abandoned:Boolean(match.state.abandoned),metricModel:view.metricDefinitions.model,
+    ...(kernel.reportModel?{reportModelId:kernel.reportModel.modelId,trainingKernel:kernel.reportModel.simulationDigest}:{}),
+    stats:view.stats,settlementAllowed:false};
 }
 
 // Start a new in-memory league using shipped player/card catalogues. No

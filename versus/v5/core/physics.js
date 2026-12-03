@@ -94,8 +94,7 @@ function clearRebound(match,world,player,actual,point,time,profile,roll,contact,
 // Resolve contacts and rebounds in chronological order within the same fixed step.
 export function ballStep(match,oldPlayers) {
   const s=match.state;
-  const oldPositions=new Map(oldPlayers.map(p=>[p.key,p]));
-  const positionAt=(p,offset)=>{const old=oldPositions.get(p.key);return {...p,x:old.x+(p.x-old.x)*offset/STEP,y:old.y+(p.y-old.y)*offset/STEP};};
+  const positionAt=(p,offset)=>{const old=oldPlayers.get(p.key);return {...p,x:old.x+(p.x-old.x)*offset/STEP,y:old.y+(p.y-old.y)*offset/STEP};};
   let offset=0,iterations=0;
   while(offset<STEP-1e-9&&['flight','loose'].includes(s.ball.mode)) {
     if(++iterations>30)throw new Error('V5 单步触球链超过安全上限');
@@ -117,7 +116,9 @@ export function ballStep(match,oldPlayers) {
       if(validFrom>offset+duration+1e-9)continue;
       const skip=duration>0?(validFrom-offset)/duration:0;
       const ballFrom={x:start.x+(end.x-start.x)*skip,y:start.y+(end.y-start.y)*skip};
-      const from=positionAt(p,validFrom),to=positionAt(p,offset+duration);
+      const old=oldPlayers.get(p.key);
+      const from={x:old.x+(p.x-old.x)*validFrom/STEP,y:old.y+(p.y-old.y)*validFrom/STEP};
+      const to={x:old.x+(p.x-old.x)*(offset+duration)/STEP,y:old.y+(p.y-old.y)*(offset+duration)/STEP};
       const handInterval=mayHandle(p,b)?penaltyAreaInterval(ballFrom,end,p.side,s):null;
       const penaltyKeeper=f?.restartType==='penalty'||s.shootout?.current?.keeper===p.key;
       let radius=handInterval?keeperContactRadius(p,penaltyKeeper):.72;

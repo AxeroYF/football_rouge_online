@@ -1,6 +1,7 @@
 """Fit a regularized V5 shot model on whole matches and score it on unseen fixtures."""
 import argparse
 from collections import defaultdict
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -156,6 +157,7 @@ def main():
     examples=[s for m in train["matches"] for s in m["shots"]]
     model=fit(examples)
     model["simulationDigest"]=train["sourceDigest"]
+    model["modelId"]=hashlib.sha256(json.dumps(model,sort_keys=True,separators=(",",":")).encode()).hexdigest()
     result={"model":model,"trainingFixtures":len(train["matches"]),"holdoutFixtures":len(holdout["matches"]),
             "trainingSeedPrefix":train["scenario"]["seedPrefix"],"holdoutSeedPrefix":holdout["scenario"]["seedPrefix"],
             "trainingShots":len(examples),"trainingGoals":sum(s["goal"] for s in examples),"holdout":evaluation(model,holdout["matches"])}

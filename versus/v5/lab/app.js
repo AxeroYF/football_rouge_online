@@ -22,6 +22,7 @@ config.elements.away.value='press';
 let frames=[], events=[], pace={}, worker=null, playing=false, previousTime=0, cursor=0;
 let lastFieldFrame=null, lastDecisionId=null, renderedLayer=null;
 let decisions=[[],[]], selectedIndex=-1;
+let starts=[[],[]], reserveReplay=false;
 const pitchColor = '#214936', homeColor = '#88d9fb', awayColor = '#ffaf89';
 
 function baseFrame(time) {
@@ -87,11 +88,23 @@ function displayCandidates(decision,frame) {
   $('candidates').replaceChildren(...nodes);
 }
 
-function jumpDecision(delta) {
-  const list=decisions[Number($('side').value)],target=list[selectedIndex+delta];
+function jumpEvent(target) {
   if (!target) return;
   const visible=frames.find(f=>f.time>=target.time && f.eventCursor>=target.id);
   if (visible) {setPlaying(false);cursor=visible.time;render();}
+}
+
+function updatePlayList() {
+  const list=starts[Number($('side').value)];
+  const counts=new Map();
+  for (const e of list) counts.set(e.playKind,(counts.get(e.playKind)??0)+1);
+  const select=$('play-kind'),previous=select.value;
+  select.replaceChildren(...Array.from(counts,([key,count])=>new Option(PLAY_LABELS[key]+' · '+count+' 段',key)));
+  if (counts.has(previous)) select.value=previous;
+  if (!counts.size) select.add(new Option('本队在此片段未触发配合',''));
+  select.disabled=!counts.size;
+  $('seek-play').disabled=!counts.size;
+  $('play-search').hidden=!reserveReplay;
 }
 
 function render() {
@@ -109,7 +122,10 @@ function render() {
   $('clock').textContent=formatMatchClock(frame.clock);
   $('phase').textContent=frame.tacticalPhase ? phaseNames[frame.tacticalPhase[side]] : 'Patch 35 回放';
   const plays=frame.activePlays?.filter(p=>p.side===side) ?? [];
-  $('plays').textContent=plays.map(p=>PLAY_LABELS[p.kind]+' · 第 '+p.stage+' 步').join('、') || '当前无剧本';
+  $('plays').textContent=plays.map(p=>{
+    const numbers=Object.values(p.actors).map(key=>frame.players.find(player=>player.key===key)?.number);
+    return PLAY_LABELS[p.kind]+' · 第 '+p.stage+' 步 · '+numbers.join('、')+' 号';
+  }).join('；') || (reserveReplay?'当前无剧本':'Patch 35 未记录剧本');
   const list=decisions[side];
   selectedIndex=list.findLastIndex(e=>e.id<=frame.eventCursor && e.time<=cursor);
   const decision=list[selectedIndex];
@@ -149,7 +165,7 @@ function generate(event) {
   worker?.terminate();
   const current=new Worker(new URL('./simulation-worker.js',import.meta.url),{type:'module'});
   worker=current;
-  $('play').disabled=true;$('time').disabled=true;$('previous').disabled=true;$('next').disabled=true;
+  for (const id of ['play','time','previous','next','seek-play','play-kind']) $(id).disabled=true;
   $('status').textContent='正在模拟比赛…';document.body.dataset.ready='false';
   const {engine,scenario,home,away,seed}=Object.fromEntries(new FormData(config));
   const failed=message=>{if(worker===current){$('status').textContent=message;current.terminate();worker=null;}};
@@ -159,6 +175,8 @@ function generate(event) {
     if(data.error){failed('模拟失败 · '+data.error);return;}
     ({frames,events,pace}=data);
     decisions=[0,1].map(side=>events.filter(e=>e.side===side&&e.decision));
+    starts=[0,1].map(side=>events.filter(e=>e.side===side&&e.type==='playStart'));
+    reserveReplay=engine==='v5';updatePlayList();
     cursor=0;lastDecisionId=null;lastFieldFrame=null;
     $('time').max=frames.at(-1).time;$('play').disabled=false;$('time').disabled=false;
     $('status').textContent=(engine==='v5'?'V5 开发版':'V4 Patch 35')+' · '+SCENARIOS[scenario].name+' · 种子 '+seed;
@@ -170,8 +188,13 @@ function generate(event) {
 config.addEventListener('submit',generate);
 $('play').onclick=()=>{if(cursor>=frames.at(-1).time)cursor=0;setPlaying(!playing);};
 $('time').oninput=()=>{setPlaying(false);cursor=Number($('time').value);render();};
-$('side').onchange=()=>{lastDecisionId=null;render();};
+$('side').onchange=()=>{lastDecisionId=null;updatePlayList();render();};
 $('layer').onchange=render;
-$('previous').onclick=()=>jumpDecision(-1);
-$('next').onclick=()=>jumpDecision(1);
+$('previous').onclick=()=>jumpEvent(decisions[Number($('side').value)][selectedIndex-1]);
+$('next').onclick=()=>jumpEvent(decisions[Number($('side').value)][selectedIndex+1]);
+$('seek-play').onclick=()=>{
+  const candidates=starts[Number($('side').value)].filter(e=>e.playKind===$('play-kind').value);
+  const visible=baseFrame(cursor).eventCursor;
+  jumpEvent(candidates.find(e=>e.id>visible)??candidates[0]);
+};
 generate();

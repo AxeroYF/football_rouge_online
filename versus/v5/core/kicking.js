@@ -64,7 +64,7 @@ export function release(match,carrier,choice,candidates,restartType=null) {
   }
   const d=distance(carrier,target),toKeeper=!special&&choice.trajectory!=='loft'&&playerByKey(s,choice.to)?.role==='GK';
   const speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:groundPassSpeed(skill,d,toKeeper);
-  let travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):d/speed;
+  let travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):Math.max(.02,d/speed);
   const loft=choice.trajectory==='loft'&&!special;
   const openShot=choice.type==='shot'&&!restartType&&!special&&shotWindow;
   if(openShot){

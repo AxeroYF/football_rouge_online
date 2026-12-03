@@ -11,6 +11,7 @@ import {bundleDigest} from '../../v4-rollout/bundle.js';
 import {dependencyHashes} from '../../../scripts/v4-source-hashes.mjs';
 import {loadReserveBundle, sourceManifest} from '../../../scripts/v5-kernel.mjs';
 import {labeledShots} from './shot-samples.js';
+import {auditPlays} from './play-audit.js';
 
 const styles = ['balanced', 'left', 'press', 'counter'];
 const touchEvents = new Set(['pass', 'shot', 'receive', 'carry', 'interception', 'tackle', 'secondBall', 'save']);
@@ -53,7 +54,7 @@ export function measureMatch(match) {
   const active = state.players.filter(p => p.active && p.role !== 'GK');
   for (const p of active) {styles[p.side].fitnessSum += p.fitness; styles[p.side].fitnessCount++;}
   return {
-    score: state.score, stats, touches, styles,
+    score: state.score, stats, touches, styles, ...(state.brain?{playAudit:auditPlays(events)}:{}),
     periodsCompleted:state.clock.completed.length, abandoned:Boolean(state.abandoned), elapsedSeconds:state.time,
     inPlaySeconds:state.clock.played.reduce((a,b)=>a+b,0),
     fitnessSum: active.reduce((sum, p) => sum + p.fitness, 0), fitnessCount: active.length,

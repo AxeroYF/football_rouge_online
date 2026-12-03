@@ -32,3 +32,16 @@ python versus/v5/lab/calibrate-shape.py --input outputs/v5/skillcorner --train 1
 ```
 
 五场逐场观测数、被排除的样本、传球起点分布、无球启动时间和留出误差见 `results/skillcorner-shape.json`。原始数据和许可证随下载保存在本地实验目录。
+
+## 区域价值与配合回放
+
+区域价值使用同一公开版本的十场事件文件。训练标签为供应商在球员开始持球时给出的 `possession_epv_for_start`。按进攻方向对齐两个半场，沿球场宽度镜像，在七场训练比赛内逐场交叉验证平滑带宽。三场独立比赛均比经过线性校准的旧经验公式有更低的绝对误差和均方根误差。引擎读取固定的 294 格表，再根据门将横移和防线位置调整。该指标的单位经归一化用于排序，不能直接解释成进球概率。[逐场留出报告](results/skillcorner-epv.json)
+
+```powershell
+python versus/v5/lab/fetch-skillcorner.py --out outputs/v5/skillcorner-events --matches 1874553 1886347 1899585 1925299 1927964 1953632 1959846 1986691 1996435 1996436
+python versus/v5/lab/fit-threat.py --input outputs/v5/skillcorner-events --train 1874553 1886347 1899585 1925299 1927964 1953632 1959846 --holdout 1986691 1996435 1996436 --weights outputs/v5/area-epv.json --out outputs/v5/epv-fit.json
+```
+
+实验回放中的「定位本场配合」列出选中球队实际触发的剧本。可跳到起点查看参与者号码、跑位和出球选择。批量模拟逐个检查开始、支点接应、结束、占人和冷却时间。第三人前插只有原持球者传给支点，随后支点传给跑动者并由其接稳，才统计为完成。
+
+本地名单友谊赛可用 `node versus/v5/lab/friendly-soak.js --engine=v5 --matches=240 --workers=4 --restore-every=4 --out=outputs/v5/friendlies-240.json` 批量验证。脚本遍历 16 家俱乐部的有序对阵，轮换天气与裁判。抽中的比赛在传球途中、中场休息或下半场死球恢复，并对照完整终场状态和逐条事件的 SHA-256。暴风雨导致的提前结束在报告中单列。

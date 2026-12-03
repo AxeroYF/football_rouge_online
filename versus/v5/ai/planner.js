@@ -21,7 +21,7 @@ export function createBrain() {
 
 function decisionDue(state, third, activeCount) {
   const b = state.brain, ball = state.ball;
-  return state.tick >= b.nextTick || b.holder !== ball.holder || b.mode !== ball.mode ||
+  return state.tick >= b.nextTick || b.plays.some(play=>state.tick>=play.untilTick) || b.holder !== ball.holder || b.mode !== ball.mode ||
     b.flightId !== (ball.flight?.decisionId ?? null) || b.restart !== state.restartSerial ||
     b.period !== state.clock.period || b.third !== third || b.activeCount !== activeCount ||
     b.planModes[0] !== state.activePlans[0] || b.planModes[1] !== state.activePlans[1];
@@ -47,10 +47,18 @@ function context(state, side, owner, teams, field) {
   const outlets = carrier?.side === side ? own.filter(p => p!==carrier && ['DM','CM','LB','RB'].includes(p.role))
     .sort((a,b) => distance(a,carrier)-distance(b,carrier)).slice(0,2) : [];
   const phase = state.brain.phases[side];
-  return {state, side, owner, own, opponents, ball, carrier, ballSide, field,
+  const ctx={state, side, owner, own, opponents, ball, carrier, ballSide, field,
     weights:weightsFor(state, side), phase, geometry:phaseGeometry.metresAt105x68[phase], direction:heading,
     onside:Math.max(52.5, ball.x, depths[1] ?? 105), interceptor, outlets,
     challenger:nearestFieldPlayer(own, state.ball)};
+  if (flight?.side===side && flight.intent==='targetBall') {
+    const at=localPoint(flight.receivePoint??flight.target,side,state);
+    const point={x:clamp(at.x-6,4,100),y:clamp(at.y+(at.y<34?5:-5),3,65)};
+    const options=own.filter(p=>p.key!==flight.to && p.key!==flight.from && ['CM','DM','LW','RW','ST'].includes(p.role));
+    ctx.secondSupport={point,player:nearestFieldPlayer(options,worldPoint(point,side,state))};
+  }
+  if (side!==owner && ball.x<49) ctx.marks=assignMarks(ctx);
+  return ctx;
 }
 
 const task = (type, x, y, reason, partners = []) => ({type, target:{x,y}, reason, partners});
@@ -104,8 +112,8 @@ function attackShape(ctx, p) {
   return base;
 }
 
-function defendShape(ctx, p) {
-  const {ball, weights, state, side} = ctx;
+function defensiveSlot(ctx,p) {
+  const {ball,weights}=ctx;
   const tactics=weights.tactics;
   const strategy=tactics.lineStrategy==='drop'?-3:tactics.lineStrategy==='offside'&&ball.x>23?3:0;
   const depth = clamp(ball.x*.65 - 6 + weights.depth*13 + strategy, 3.5, 55);
@@ -113,20 +121,43 @@ function defendShape(ctx, p) {
   const x = depth + layer[p.role]/23 * lineSpan;
   const width=tactics.defensiveWidth==='protectCenter'?.88:tactics.defensiveWidth==='forceWide'?1.1:1;
   const y = 34 + (p.anchor.y-34) * ctx.geometry.width/50 * (1.12-.2*weights.compactness)*width + (ball.y-34) * .32;
-  if (backLine.has(p.role) && ball.x < 49) {
-    let mark = null, best = tactics.marking==='man'?21:tactics.marking==='zonal'?9:16;
-    for (const q of ctx.opponents) {
-      if (q.role === 'GK' || q === ctx.carrier) continue;
-      const rival = localPoint(q, side, state);
-      const priority=tactics.defensiveFocus==='striker'&&q.role==='ST'||tactics.defensiveFocus==='creator'&&['CM','DM'].includes(q.role)||
-        tactics.defensiveFocus==='wide'&&['LW','RW'].includes(q.role);
-      const cost = Math.abs(rival.y-y)*.8 + Math.abs(rival.x-x)*.45 - (priority?3.5:0);
-      if (cost < best && rival.x < ball.x + 8) {mark=rival; best=cost;}
+  return {x,y,depth};
+}
+
+function assignMarks(ctx) {
+  const {ball,state,side,weights:{tactics}}=ctx;
+  const threshold=tactics.marking==='man'?21:tactics.marking==='zonal'?9:16;
+  const pairs=[];
+  for (const q of ctx.opponents) {
+    if (q.role==='GK'||q===ctx.carrier) continue;
+    const rival=localPoint(q,side,state);
+    if (rival.x>=ball.x+8) continue;
+    const priority=tactics.defensiveFocus==='striker'&&q.role==='ST'||tactics.defensiveFocus==='creator'&&['CM','DM'].includes(q.role)||
+      tactics.defensiveFocus==='wide'&&['LW','RW'].includes(q.role);
+    for (const p of ctx.own) {
+      if (!backLine.has(p.role)) continue;
+      const at=defensiveSlot(ctx,p);
+      const cost=Math.abs(rival.y-at.y)*.8+Math.abs(rival.x-at.x)*.45-(priority?3.5:0)-(p.task?.targetPlayer===q.key?1.8:0);
+      if (cost<threshold) pairs.push({p,q,rival,cost});
     }
-    if (mark) {
-      const lineFloor=tactics.lineStrategy==='offside'&&ball.x>23?Math.max(2,depth-2):2;
-      return task('mark',clamp(mark.x-1.5,lineFloor,x+4),y*.25+mark.y*.75,'跟住本侧接应者并保留球门侧距离');
-    }
+  }
+  pairs.sort((a,b)=>a.cost-b.cost);
+  const marks=new Map(),covered=new Set();
+  for (const pair of pairs) if (!marks.has(pair.p.key)&&!covered.has(pair.q.key)) {
+    marks.set(pair.p.key,pair);covered.add(pair.q.key);
+  }
+  return marks;
+}
+
+function defendShape(ctx, p) {
+  const {ball,state,weights:{tactics}}=ctx;
+  const {x,y,depth}=defensiveSlot(ctx,p),mark=ctx.marks?.get(p.key);
+  if (mark) {
+    const lineFloor=tactics.lineStrategy==='offside'&&ball.x>23?Math.max(2,depth-2):2;
+    const assignment=task('mark',clamp(mark.rival.x-1.5,lineFloor,x+4),y*.25+mark.rival.y*.75,
+      '跟住本侧接应者并保留球门侧距离',[mark.q.key]);
+    assignment.targetPlayer=mark.q.key;
+    return assignment;
   }
   return roleTask(state, p, task('recover', x, y, '随本队防线同步横移，回到本方防守层次'), ball, false);
 }
@@ -151,6 +182,10 @@ function ballTask(ctx, p) {
   if (flight?.to === p.key) {
     const at = localPoint(flight.receivePoint ?? flight.target, side, state);
     return task('receive',at.x,at.y,'对准已经出脚的球接应',[flight.from]);
+  }
+  if (p===ctx.secondSupport?.player) {
+    const point=ctx.secondSupport.point;
+    return task('secondSupport',point.x,point.y,'向支点侧后方接应争顶后的摆渡或第二落点',[flight.to]);
   }
   if (p.role === 'GK') return keeperTask(ctx, p);
   if (state.ball.mode === 'loose' && interceptor === p) {

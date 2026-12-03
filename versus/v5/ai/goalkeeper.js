@@ -6,6 +6,11 @@ export function keeperTask(ctx, keeper) {
   const {state, side, own, opponents, carrier, ball, weights} = ctx;
   const flight = state.ball.flight;
   const duty = dutyFor(state, keeper);
+  if (duty==='ballPlayingGoalkeeper' && carrier?.side===side && carrier.role!=='GK' && ball.x<45) {
+    const x=clamp(ball.x-13,3,12);
+    const y=clamp(34+(ball.y-34)*.48+(ball.y<34?5:-5),18,50);
+    return {type:'keeper',target:{x,y},reason:'在持球中卫的斜后方形成安全回传角度',partners:[carrier.key]};
+  }
   if (duty === 'sweeperKeeper') {
     const sweep = sweeperIntervention(state, keeper, own.filter(p => p.role === 'CB'), opponents, carrier, weights.tactics, null);
     if (sweep) return {type:'keeper', target:localPoint(sweep.target, side, state), reason:'比较门将、中卫与对手到球时间，保护身后空间', partners:[]};

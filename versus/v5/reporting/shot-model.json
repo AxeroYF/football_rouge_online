@@ -18,5 +18,6 @@
   ],
   "penalty": 0.823376623,
   "penaltyPriorAttempts": 20,
-  "simulationDigest": "28a20ce703011c0ee0d87c000ac254eaf65895ae6b45a40edb0845ec03b72d94"
+  "simulationDigest": "28a20ce703011c0ee0d87c000ac254eaf65895ae6b45a40edb0845ec03b72d94",
+  "modelId": "6a899beee6a52f38291dea0d02f808cb0e0b7fc13c96264362a5d427179dd164"
 }

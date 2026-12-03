@@ -29,6 +29,8 @@
         <output id="cell" aria-label="球所在网格的空间值"></output>
         <h2>战术阶段</h2><p id="phase">等待比赛</p>
         <h2>局部配合</h2><p id="plays">等待比赛</p>
+        <div id="play-search" hidden><label>定位本场配合<select id="play-kind"></select></label>
+          <button id="seek-play" type="button" disabled>跳至下一段配合</button></div>
         <h2>最近一次决策</h2><p id="decision">等待比赛</p>
         <ol id="candidates" aria-label="决策候选"></ol>
         <div class="decision-nav"><button id="previous" type="button" disabled>上一次</button><button id="next" type="button" disabled>下一次</button></div>

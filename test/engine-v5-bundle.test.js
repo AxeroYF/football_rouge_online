@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {verifyLock, loadReserveBundle} from '../scripts/v5-kernel.mjs';
+import {createEngineBundle} from '../versus/v4-rollout/bundle.js';
+import {demoInput} from '../versus/v4/fixtures.js';
+import * as current from '../versus/v5/core/engine.js';
+
+test('a sealed V5 kernel reproduces in-flight state and rejects a changed dependency or engine identity',async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'yffm-v5-bundle-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const directory=path.join(root,'kernel'), expected=await verifyLock();
+  const sourceRoot=fileURLToPath(new URL('..',import.meta.url));
+  await createEngineBundle(directory,{...expected,sourceRoot});
+  const archived=await loadReserveBundle(directory,expected);
+  const match=current.createMatch(demoInput({seed:'v5-pack',duration:35}));
+  while (match.state.ball.mode!=='flight' && match.state.phase!=='finished') current.advanceMatch(match);
+  assert.equal(match.state.ball.mode,'flight');
+  const copy=archived.restoreCheckpoint(current.exportCheckpoint(match));
+  while (match.state.phase!=='finished') current.advanceMatch(match,17);
+  while (copy.state.phase!=='finished') archived.advanceMatch(copy,31);
+  assert.equal(archived.exportCheckpoint(copy),current.exportCheckpoint(match));
+  await assert.rejects(loadReserveBundle(directory,{...expected,sourceDigest:'0'.repeat(64)}),/版本不一致/);
+  await assert.rejects(loadReserveBundle(directory,{...expected,engineVersion:'4.0.0-prototype.35'}),/版本不一致/);
+  const manifestPath=path.join(directory,'manifest.json'), original=await readFile(manifestPath,'utf8');
+  await writeFile(manifestPath,JSON.stringify({...expected,entry:'versus/v4/world.js'}));
+  await assert.rejects(loadReserveBundle(directory,expected),/入口无效/);
+  await writeFile(manifestPath,original);
+  const weightPath=path.join(directory,'versus/v5/tactics/weights/area-epv.json');
+  await writeFile(weightPath,(await readFile(weightPath,'utf8'))+' ');
+  await assert.rejects(loadReserveBundle(directory,expected),/文件校验失败/);
+});
