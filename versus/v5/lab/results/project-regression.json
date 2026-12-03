@@ -97,6 +97,16 @@
       "versus.test.js": "fail",
       "ydl-league-engine-v2.test.js": "fail",
       "league.test.js": "timeout"
+    },
+    "isolatedRerun": {
+      "kickoff-traits.test.js": {
+        "status": "fail",
+        "durationMs": 1879
+      },
+      "engine-v4-formal-schedule.test.js": {
+        "status": "pass",
+        "durationMs": 98932
+      }
     }
   }
 }
