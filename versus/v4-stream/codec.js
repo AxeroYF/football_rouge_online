@@ -63,6 +63,13 @@ export function publicEvent(event,ownerSide=null){
   if((ownerSide===null||event.side!==ownerSide)&&['tacticalPlanChanged','pressCoordination','pressBeaten','overlapCoordination','coverReleased','transition','transitionEnd','playerEffectsChanged'].includes(event.type))return null;
   const keys=['id','time','tick','type','actor','side','position','score','clock','text','scoringSide','traitOpening','traitNarration','sponsorGoal','ownGoal','special','restartType','yellowCards'];
   const out=Object.fromEntries(keys.filter(key=>Object.hasOwn(event,key)).map(key=>[key,copy(event[key])]));
+  if(event.type==='shot'&&['bicycle','divingHeader'].includes(event.technique)||
+     event.type==='tackle'&&event.technique==='slide')out.technique=event.technique;
+  if(event.type==='parry'&&Number.isFinite(event.rebound?.vx)&&Number.isFinite(event.rebound?.vy))
+    out.rebound={vx:cm(event.rebound.vx),vy:cm(event.rebound.vy)};
+  if(event.type==='tackle'&&typeof event.from==='string'&&Number.isFinite(event.contactDistance)){
+    out.from=event.from;out.contactDistance=cm(event.contactDistance);
+  }
   if(['pass','receive','shot','save','parry'].includes(event.type) && event.contact?.point){
     const {point,playerPoint}=event.contact;
     out.contact={point:{...projectPoint(point),...(Number.isFinite(point.z)&&{z:cm(point.z)})},playerPoint:projectPoint(playerPoint)};

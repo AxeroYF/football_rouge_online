@@ -3,6 +3,7 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {planReplayMotion,poseAt,turn} from '../versus/public/replay-3d/motion.js';
 import {publicEvent} from '../versus/v4-stream/codec.js';
+import {replayMotionEvent,makeSpatialReplay} from '../versus/public/replay-spatial.js';
 import {planReplayBall} from '../versus/public/replay-3d/ball-motion.js';
 import {planDribbling} from '../versus/public/replay-3d/dribble.js';
 import {calibrateContact,kicks} from '../versus/public/replay-3d/contact-ik.js';
@@ -28,7 +29,8 @@ test('feet follow distance travelled between two stationary packet velocities',(
 });
 
 test('header pass, marker and keeper follow one clock in either sampling order',()=>{
-  const m=planReplayMotion(clip),markers=m.byActor.get('1:mark');
+  const m=planReplayMotion({...clip,shot:{...shot,challengers:['1:mark']}}),markers=m.byActor.get('1:mark');
+  assert.equal(planReplayMotion(clip).byActor.get('1:mark').length,0);
   assert.equal(markers[0].name,'interfere/idle/000_header_jump');
   assert.equal(m.attention.get('1:mark').length,1);
   assert.equal(m.attention.get(shot.actor).length,1);
@@ -171,4 +173,96 @@ test('first touch opens to the recorded run, with exact ball positions at receip
   const settle=ball(1.2);assert.ok(settle.x>85);
   assert.equal(ball(q.shot.time).x,q.shot.position.x);
   assert.deepEqual(ball(1.2),settle);
+});
+
+test('directional passes preserve approach facing and choose the opposite boot when mirrored',()=>{
+  for(const [degrees,length,loft,expected] of [[45,12,false,'pass/walk/045'],[90,6,false,'pass/walk/090_short'],
+    [90,26,true,'highpass/walk/090_long'],[5,26,true,'highpass/walk/000_long']]){
+    for(const sign of [-1,1]){
+      const angle=sign*degrees*Math.PI/180;
+      const kick={...pass,position:{x:76,y:34},target:{x:76+length*Math.cos(angle),y:34+length*Math.sin(angle)},loft};
+      const q={...clip,pass:kick,frames:frames.map(f=>({...f,p:f.p.map((p,i)=>i===0?[p[0],p[1],0,1,0]:p)}))};
+      const e=planReplayMotion(q).byActor.get(kick.actor)[0];
+      assert.equal(e.name,expected);assert.ok(animations.has(e.name));
+      if(degrees>5){assert.equal(e.facing,0);assert.equal(e.mirror,sign<0);}
+    }
+  }
+});
+
+test('a slowing side reception selects the deceleration clip; a headed layoff uses the head',()=>{
+  const receive={time:1,actor:'0:finish',position:{x:85,y:34}};
+  const q={...clip,head:false,receive,pass:{...pass,time:.6,position:{x:85,y:29},target:receive.position,loft:false},
+    frames:frames.map(f=>({...f,p:f.p.map((p,i)=>i===1?[f.t===0?82:85,34,0,f.t===0?3:0,0]:p)}))};
+  const trap=planReplayMotion(q).byActor.get(receive.actor).find(e=>e.time===1);
+  assert.equal(trap.name,'trap/walk/000_D000_IB090_decel_decel');
+  const headed={...q,pass:{...q.pass,bodyPart:'head'}};
+  const motion=planReplayMotion(headed),e=motion.byActor.get(pass.actor)[0];
+  assert.equal(e.name,'pass/idle/nonbase/000_header');assert.equal(e.part,'head');
+  assert.ok(planReplayBall(headed,motion,.135)(e.time).z>=1.65);
+});
+
+test('running attackers and recorded challengers reach a header at distinct times',()=>{
+  const quick=frames.map(f=>({...f,p:f.p.map((p,i)=>[1,2].includes(i)?[74+4*f.t,34+i*.1,0,4,0]:p)}));
+  const q={...clip,frames:quick,shot:{...shot,challengers:['1:mark']}};
+  const motion=planReplayMotion(q),a=motion.byActor.get(shot.actor)[0],b=motion.byActor.get('1:mark')[0];
+  assert.equal(a.name,'pass/sprint/nonbase/000_header_jump');assert.equal(b.name,'interfere/sprint/000_header_jump');
+  assert.ok(b.time>a.time);assert.equal(planReplayMotion({...q,shot}).byActor.get('1:mark').length,0);
+});
+
+test('keeper catch heights, a saved penalty and its loose rebound use distinct poses and paths',()=>{
+  for(const [type,y,z,name] of [['save',34,.2,'000_ground_holdball'],['save',34,1.8,'000_high_holdball'],
+    ['parry',36,1,'090_midheight_deflect_far']]){
+    const result={...end,type,actor:'1:keeper',position:{x:104,y,z},reboundVelocity:{vx:-6,vy:2}};
+    const q={...clip,kind:'penalty',pass:null,head:false,end:result};
+    const m=planReplayMotion(q),keeper=m.byActor.get('1:keeper').at(-1),ball=planReplayBall(q,m,.135);
+    assert.equal(keeper.name,'deflect/idle/'+name);assert.equal(keeper.hold,type==='save');
+    if(type==='parry'){assert.ok(ball(end.time+.05).x<104);assert.ok(ball(end.time+.05).y>36);}
+    else assert.deepEqual(ball(end.time+.3),ball(end.time));
+  }
+});
+
+test('red card reactions use the recorded victim and the side of the approach',()=>{
+  const foul={...end,type:'redCard',actor:'1:mark',time:3,foulId:14,victim:'0:finish',victimPosition:{x:87,y:34}};
+  for(const [x,y,name] of [[86,34,'idle/000_protectback'],[87,35,'walk/028_D045_sidebump']]){
+    const e={...foul,position:{x,y}},source=frames.map(f=>({...f,p:f.p.map((p,i)=>i===2?[x,y,0,0,0]:p)}));
+    const m=planReplayMotion({...clip,kind:'red',frames:source,shot:e,end:e,pass:null});
+    assert.equal(m.byActor.get(e.victim)[0].name,'trip/trip_t1/'+name);
+  }
+});
+
+test('turn shots need a measured turn; special techniques require a recorded event',()=>{
+  const seq=[0,2.65,2.85,3.1,3.3,3.9,4.5].map(t=>({t,b:[85,34,0],h:null,
+    p:frames[0].p.map((p,i)=>i===1?[87,34,t<=2.85?3:t<=3.1?2.4:.3,0,0]:p)}));
+  const q={...clip,frames:seq,head:false,pass:null};
+  const name=p=>planReplayMotion(p).byActor.get(shot.actor).find(e=>e.part)?.name;
+  assert.equal(name(q),'shot/walk/180_turn');
+  assert.notEqual(name({...q,frames:seq.map(f=>({...f,p:f.p.map(p=>[p[0],p[1],3,0,0])}))}),'shot/walk/180_turn');
+  for(const [head,technique,asset] of [[false,'bicycle','shot/idle/180_bicycle'],[true,'divingHeader','shot/sprint/000_headerdive']]){
+    assert.equal(publicEvent({type:'shot',technique}).technique,technique);
+    assert.equal(name({...q,head,shot:{...shot,technique}}),asset);assert.ok(animations.has(asset));
+  }
+  for(const technique of [undefined,'slide']){
+    const tackle={type:'tackle',technique,actor:'1:mark',time:1,position:{x:86,y:34}};
+    const slides=planReplayMotion({...q,control:[tackle]}).byActor.get(tackle.actor).filter(e=>e.name.startsWith('sliding/'));
+    assert.equal(slides.length,technique?1:0);assert.ok(slides.every(e=>animations.has(e.name)));
+  }
+});
+
+test('a first-time headed layoff survives spectator projection and only animates once',()=>{
+  const p='0:pass',r='0:finish';
+  const events=[['pass',p],['pass',r],['receive',p],['shot',p],['goal',p]].map(([type,actor],i)=>{
+    const position={x:80+i,y:34,z:i===1?1.8:0};
+    return replayMotionEvent(publicEvent({id:i+1,time:i+.3,type,actor,side:0,position,
+      ...(i===1?{bodyPart:'head',contact:{point:position,playerPoint:position}}:{}),
+      ...(type==='goal'?{decisionId:4}:{})}));
+  });
+  const source=frames.map(f=>({...f,players:squad.map((s,i)=>({...s,pose:f.p[i]}))}));
+  const q=makeSpatialReplay({eventId:'v4-5'},source,events);
+  assert.equal(q.buildup[0].receive.bodyPart,'head');assert.equal(q.pass.bodyPart,'head');
+  const cues=planReplayMotion(q).byActor.get(r).filter(c=>c.time===1.3);
+  assert.equal(cues.length,1);assert.equal(cues[0].part,'head');
+  const parry={type:'parry',rebound:{vx:-6.231,vy:4.123,private:8}};
+  assert.deepEqual(replayMotionEvent(publicEvent(parry)).reboundVelocity,{vx:-6.23,vy:4.12});
+  const tackle={type:'tackle',from:p,contactDistance:1.14};
+  assert.equal(replayMotionEvent(publicEvent(tackle)).opponent,p);
 });

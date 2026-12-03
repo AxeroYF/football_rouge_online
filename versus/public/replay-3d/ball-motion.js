@@ -34,10 +34,27 @@ export function planReplayBall(q,motion,radius){
     const a=q.frames.findLast(f=>f.t<=e.time)??q.frames[0],b=q.frames.find(f=>f.t>=e.time)??q.frames.at(-1);
     const sampled=mix(a.b[2],b.b[2],clamp((e.time-a.t)/(b.t-a.t||1),0,1));
     const release=e===shot||pairs.some(({pass})=>pass===e);
-    const z=e.position.z??(q.head&&e===shot?clamp(sampled,1.65,2.45):release?0:sampled);
+    const headed=e.bodyPart==='head'||q.head&&e===shot;
+    const z=e.position.z??(headed?clamp(sampled,1.65,2.45):release?0:sampled);
     keys.set(e.time,{t:e.time,x:e.position.x,y:e.position.y,z});
   }
   const knots=[...keys.values()].sort((a,b)=>a.t-b.t);
+  // A reset or the next possession can be present in the packet after a penalty.
+  // Only reconstruct a rebound through positions recorded while the ball is loose.
+  if(end.type==='parry'){
+    let last=knots.find(k=>k.t===end.time);
+    let cutoff=end.time+.58;
+    for(const k of knots.filter(k=>k.t>end.time)){
+      if(!last||k.owner!=null||Math.hypot(k.x-last.x,k.y-last.y)>32*(k.t-last.t)+.25){
+        cutoff=Math.min(cutoff,k.t);knots.splice(knots.indexOf(k));break;
+      }
+      last=k;
+    }
+    if(last?.t===end.time&&end.reboundVelocity){
+      const dt=cutoff-end.time,{vx,vy}=end.reboundVelocity;
+      if(dt>0)knots.push({t:cutoff,x:last.x+vx*dt,y:last.y+vy*dt,z:Math.max(0,last.z-4.905*dt*dt)});
+    }
+  }
   let rx=0,rz=0;
   for(let i=0;i<knots.length;i++){
     const a=knots[i],b=knots[i+1]??a;
@@ -56,7 +73,7 @@ export function planReplayBall(q,motion,radius){
   }
   return function sample(t){
     if(q.kind==='penalty'&&t<=shot.time)t=shot.time;
-    if(q.kind==='red')t=Math.min(t,end.time);
+    if(q.kind==='red'||end.type==='save')t=Math.min(t,end.time);
     const dtGoal=goal?Math.max(0,t-end.time):0;
     if(dtGoal)t=end.time;
     // Camera smoothing samples both sides of the visible time window.

@@ -34,8 +34,33 @@ export const kicks=new Map([
   ['shot/walk/010_short_bit_longer',[0,.37]],['shot/walk/010_short',[0,.27]],
   ['shot/sprint/010_close',[0,.28]],['pass/sprint/000',[0,.41]],['pass/walk/000',[0,.41]],
   ['pass/idle/000',[1,.39]],['pass/walk/000_short',[1,.32]],
-  ['highpass/walk/000',[1,.26]],['highpass/walk/000_long',[1,.60]]
+  ['highpass/walk/000',[1,.26]],['highpass/walk/000_long',[1,.60]],
+  ['pass/walk/045',[0,.46]],['pass/walk/090_short',[1,.36]],
+  ['highpass/walk/090_long',[0,.33]],['shot/walk/180_turn',[0,.30]],['shot/idle/180_bicycle',[0,.52]]
 ]);
+// Bind each palm centre to its forearm once, then sample both animated palms on any seek.
+export function keeperPalms(model){
+  let palms=null;
+  model.updateMatrixWorld(true);
+  model.traverse(mesh=>{
+    if(!mesh.isSkinnedMesh||mesh.material.name!=='hands')return;
+    const {skinIndex,skinWeight,position}=mesh.geometry.attributes;
+    const bones=['left_elbow','right_elbow'].map(n=>model.getObjectByName(n));
+    if(!bones.every(Boolean))return;
+    const sums=[v(),v()],counts=[0,0],point=v();
+    mesh.skeleton.update();
+    for(let i=0;i<position.count;i++){
+      let k=0;
+      for(let j=1;j<4;j++)if(skinWeight.getComponent(i,j)>skinWeight.getComponent(i,k))k=j;
+      const side=bones.indexOf(mesh.skeleton.bones[skinIndex.getComponent(i,k)]);
+      if(side<0)continue;
+      mesh.getVertexPosition(i,point);
+      sums[side].add(bones[side].worldToLocal(mesh.localToWorld(point)));counts[side]++;
+    }
+    if(counts.every(Boolean))palms=bones.map((bone,i)=>({bone,point:sums[i].divideScalar(counts[i])}));
+  });
+  return palms;
+}
 // Refine the authored contact marker on the actual skeleton within its strike window.
 export function contactPhase(actor,clip,part,mark){
   const nodes=({shoe:actor.legs.map(l=>l[2]),head:[actor.model.getObjectByName('neck')],
@@ -72,7 +97,7 @@ function surfaceGap(actor,event,ball,radius){
         if(!mesh.skeleton.bones[skinIndex.getComponent(i,strongest)].name.startsWith(side))continue;
       }
       mesh.getVertexPosition(i,vertex);mesh.localToWorld(vertex);
-      if(event.part==='head'&&vertex.y<1.45)continue;
+      if(event.part==='head'&&vertex.y<(event.name==='shot/sprint/000_headerdive'?.75:1.45))continue;
       const d=vertex.distanceTo(ball);
       if(d<dist){best=vertex.clone();dist=d;}
     }
@@ -84,7 +109,7 @@ function surfaceGap(actor,event,ball,radius){
 export function calibrateContact(actor,event,ball,radius){
   const hit=surfaceGap(actor,event,ball,radius);if(!hit)return;
   const {best,delta}=hit;
-  if(event.part!=='shoe'||!actor.legs.every(l=>l.every(Boolean))){
+  if(event.part!=='shoe'||event.name==='shot/idle/180_bicycle'||!actor.legs.every(l=>l.every(Boolean))){
     event.rootOffset=delta.clampLength(0,event.part==='hands'?.32:.16);return;
   }
   const ankles=actor.legs.map(l=>l[2].getWorldPosition(v()));

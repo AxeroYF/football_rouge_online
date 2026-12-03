@@ -10,6 +10,12 @@ export function replayMotionEvent(event) {
   if (position && Number.isFinite(ball.z)) position.z = ball.z;
   const player=event.contact?.playerPoint;
   return {id,time,type,actor,side,position,bodyPart,ownGoal,
+    ...(type==='parry'&&Number.isFinite(event.rebound?.vx)&&Number.isFinite(event.rebound?.vy)
+      ?{reboundVelocity:{vx:cm(event.rebound.vx),vy:cm(event.rebound.vy)}}:{}),
+    ...(type==='tackle'&&typeof event.from==='string'&&Number.isFinite(event.contactDistance)
+      ?{opponent:event.from,gap:cm(event.contactDistance)}:{}),
+    ...(type==='shot'&&['bicycle','divingHeader'].includes(event.technique)||type==='tackle'&&event.technique==='slide'
+      ?{technique:event.technique}:{}),
     ...(player&&{playerPoint:{x:player.x,y:player.y}}),
     ...(event.duel?.candidates && {challengers:event.duel.candidates.map(c=>c.key).filter(k=>k!==actor)}),
     ...(type==='redCard' && event.foulId!=null && event.victimPosition && {foulId:event.foulId,victim:event.victim,
@@ -78,7 +84,8 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
     const touches=eventWindow.filter(e=>e.time>=source[0].t && e.id<shot.id && e.side===shot.side && e.position);
     for(let i=0;i<touches.length-1;i++){
       const kick=touches[i],arrival=touches[i+1];
-      if(kick.type==='pass' && arrival.type==='receive' && kick.id!==pass?.id && arrival.actor!==kick.actor)
+      if(kick.type==='pass' && (arrival.type==='receive'||arrival.type==='pass'&&arrival.bodyPart==='head') &&
+          kick.id!==pass?.id && arrival.actor!==kick.actor)
         buildup.push({pass:{...kick,target:arrival.position,loft:frames.some(f=>f.t>kick.time && f.t<arrival.time && f.b[2]>1.2)},receive:arrival});
     }
   }
@@ -86,7 +93,9 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
     e.time<=shot.time && e.time>=shot.time-2 && [-1,0,1].includes(e.sign));
   return {version:1,kind:card?'red':penalty?'penalty':'goal',buildup,squad,frames,end,shot:{...shot,target:{x:direction===1?105:0,y:end.position.y}},head,
     ...(!penalty&&{control:eventWindow.filter(e=>e.time>=source[0].t&&e.time<=shot.time&&possessionEvents.has(e.type))
-      .map(({time,type,actor,position})=>({time,type,actor,...(type!=='carry'&&position&&{position})}))}),
+      .map(({time,type,actor,position,technique,opponent,gap})=>({time,type,actor,...(type!=='carry'&&position&&{position}),
+        ...(type==='tackle'&&opponent&&{opponent,gap}),
+        ...(type==='tackle'&&technique==='slide'&&{technique})}))}),
     ...(commitment&&{keeperCommitment:{actor:commitment.actor,sign:commitment.sign}}),
     pass:pass && {...pass,target:shot.position,loft:Boolean(highPass)},
     receive:pass && reception?.id>pass.id && reception.actor===shot.actor ? reception : null};

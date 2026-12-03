@@ -121,6 +121,9 @@ export function planReplayMotion(q){
     measure(track);tracks.set(player.key,track);byActor.set(player.key,[]);attention.set(player.key,[]);
   }
   const pose=(actor,t)=>poseAt(tracks.get(actor)??[],t);
+  // Classify the recorded approach before contact anchors adjust the rendered track.
+  const original=new Map([...tracks].map(([key,track])=>[key,track.slice()]));
+  const recorded=(actor,t)=>poseAt(original.get(actor)??[],t);
   const dribble=planDribbling(q,pose);
   function anchor(actor,t,point,facing,speed){
     const track=tracks.get(actor),p=pose(actor,t);
@@ -136,25 +139,54 @@ export function planReplayMotion(q){
     byActor.get(actor).push(action);
     return action;
   }
-  function touch(e,name,fraction,target,part,approach){
+  function touch(e,name,fraction,target,part,approach,facing){
     const p=pose(e.actor,e.time);if(!p)return;
     const angle=target?bearing(e.position,target):p.facing;
     const plant=e.playerPoint??offset(e.position,angle,-(part==='head'?.12:.42));
-    anchor(e.actor,e.time,plant,angle,Math.min(p.speed,part==='hands'?2:4));
-    cue(e.actor,e.time,name,fraction,target,part);
+    anchor(e.actor,e.time,plant,facing??angle,Math.min(p.speed,part==='hands'?2:4));
+    const action=cue(e.actor,e.time,name,fraction,target,part);
+    action.facing=facing;
     if(approach){
       // Turn towards the incoming ball before opening up for the next pass.
       const at=e.time-.36,previous=pose(e.actor,at);
       if(previous)anchor(e.actor,at,previous,bearing(previous,approach),previous.speed);
     }
+    return action;
+  }
+  function aerialContest(e){
+    const rivals=q.squad.filter(s=>s.side!==q.squad.find(p=>p.key===e.actor)?.side&&
+      s.role!=='GK'&&e.challengers?.includes(s.key));
+    for(const rival of rivals){
+      const p=recorded(rival.key,e.time),before=recorded(rival.key,e.time-.22);
+      if(!p||distance(p,e.position)>2.4)continue;
+      const closing=before&&(distance(before,e.position)-distance(p,e.position))/.22;
+      const delay=clamp((distance(p,e.position)-.45)/Math.max(3,closing||0),.025,.16);
+      cue(rival.key,e.time+delay,p.speed>=3.5?'interfere/sprint/000_header_jump':'interfere/idle/000_header_jump',.5,e.position);
+    }
   }
   function passPair(pass,receive){
     if(!pass)return;
-    const moving=pose(pass.actor,pass.time)?.speed??0;
-    const length=distance(pass.position,pass.target);
-    const name=pass.loft?(length>22?'highpass/walk/000_long':'highpass/walk/000'):
+    const approach=recorded(pass.actor,pass.time-.18)??recorded(pass.actor,pass.time);
+    const moving=approach?.speed??0,destination=receive?.position??pass.target;
+    const length=distance(pass.position,destination);
+    const angle=turn(approach?.facing??0,bearing(pass.position,destination)),side=Math.abs(angle);
+    const lateral=moving>=.8&&length>=3&&side>=Math.PI/8&&side<=Math.PI*.75;
+    let name=pass.loft?(length>22?'highpass/walk/000_long':'highpass/walk/000'):
       moving>5?'pass/sprint/000':moving<.8?'pass/idle/000':length<9?'pass/walk/000_short':'pass/walk/000';
-    touch(pass,name,pass.loft?.33:.52,pass.target,'shoe');
+    let authoredSide=false;
+    if(pass.bodyPart==='head'){
+      name=moving>=3.5?'pass/sprint/nonbase/000_header_jump':'pass/idle/nonbase/000_header';
+      touch(pass,name,.5,destination,'head');
+      aerialContest(pass);
+    }else{
+      if(lateral&&!pass.loft&&(side<Math.PI*.375||length<=16)){
+        name=side>=Math.PI*.375?'pass/walk/090_short':'pass/walk/045';authoredSide=true;
+      }else if(lateral&&pass.loft&&length>=22&&side>=Math.PI*.375){
+        name='highpass/walk/090_long';authoredSide=true;
+      }
+      const kick=touch(pass,name,pass.loft?.33:.52,destination,'shoe',null,authoredSide?approach.facing:undefined);
+      if(kick&&authoredSide)kick.mirror=angle<0;
+    }
     // The receiver tracks the flight. A nearby marker opens towards the pass,
     // keeping the recorded defensive run and separation.
     const arrival=receive??(pass===q.pass?shot:null);
@@ -186,7 +218,8 @@ export function planReplayMotion(q){
       if(cover)attention.get(cover).push(watch);
       if(support)attention.get(support).push(watch);
     }
-    if(!receive || (q.head&&receive.actor===shot.actor&&Math.abs(receive.time-shot.time)<.25))return;
+    if(!receive || receive.bodyPart==='head'&&receive.type==='pass' ||
+      (q.head&&receive.actor===shot.actor&&Math.abs(receive.time-shot.time)<.25))return;
     const before=q.frames.findLast(f=>f.t<=receive.time),after=q.frames.find(f=>f.t>=receive.time);
     const height=pass.loft&&before&&after?mix(before.b[2],after.b[2],(receive.time-before.t)/(after.t-before.t||1)):0;
     const z=receive.position.z??height;
@@ -195,11 +228,13 @@ export function planReplayMotion(q){
     const here=span?.samples[0].p;
     const run=span?.samples.findLast(s=>s.t<=receive.time+.55)?.p;
     const runsOn=here&&run&&distance(here,run)>.24;
-    const target=runsOn?offset(receive.position,bearing(here,run),2):next?.target??pass.position;
+    const into=recorded(receive.actor,receive.time-.26),away=recorded(receive.actor,receive.time+.26);
+    const slows=into&&away&&receive.time+.26<=q.frames.at(-1).t&&into.speed>1.5&&away.speed<.55*into.speed;
+    const target=runsOn?offset(receive.position,bearing(here,run),2):slows?offset(receive.position,away.facing,2):next?.target??pass.position;
     const incoming=bearing(pass.position,receive.position),out=bearing(receive.position,target);
     const change=turn(incoming,out),sideOn=Math.abs(change)>.66&&Math.abs(change)<2.5;
     const nameIn=z>1.1?(runsOn&&here.speed>4?'trap/sprint/highballs/000_chest':'trap/idle/highballs/000_chest'):
-      z>.55?(runsOn&&sideOn&&here.speed>4?'trap/sprint/highballs/000_fromside_kneeheight':'trap/walk/highballs/000_knee'):sideOn?'trap/walk/000_D000_IB090':
+      z>.55?(runsOn&&sideOn&&here.speed>4?'trap/sprint/highballs/000_fromside_kneeheight':'trap/walk/highballs/000_knee'):sideOn?(slows?'trap/walk/000_D000_IB090_decel_decel':'trap/walk/000_D000_IB090'):
       runsOn?'trap/walk/000_D000_IB000_short':'trap/idle/000_IB000';
     if(next&&next.time-receive.time<.15)return;
     touch(receive,nameIn,.48,target,z>1.1?'chest':z>.55?'knee':'shoe',pass.position);
@@ -211,6 +246,17 @@ export function planReplayMotion(q){
   }
   for(const pair of q.buildup??[])passPair(pair.pass,pair.receive);
   passPair(q.pass,q.receive);
+  for(const e of q.control??[]){
+    if(e.type!=='tackle'||!e.position)continue;
+    const p=recorded(e.actor,e.time-.18);
+    if(!p)continue;
+    const victim=recorded(e.opponent,e.time-.18),gap=victim&&distance(p,victim);
+    const closing=gap?((victim.x-p.x)*(p.vx-victim.vx)+(victim.y-p.y)*(p.vy-victim.vy))/gap:0;
+    // A successful tackle at full reach, closed quickly from in front of the carrier.
+    const extended=victim&&e.gap>1.05&&e.gap<1.46&&gap<3&&p.speed>4&&closing>3&&
+      Math.abs(turn(victim.facing,bearing(victim,p)))<Math.PI*.6;
+    if(e.technique==='slide'||extended)cue(e.actor,e.time,p.speed>=3.5?'sliding/sprint/000_ballside':'sliding/walk/000',.48,e.position);
+  }
   if(red){
     const p=pose(shot.actor,shot.time);
     const contact=end.foulId!=null&&end.victim&&end.victimPosition&&pose(end.victim,end.time);
@@ -221,7 +267,14 @@ export function planReplayMotion(q){
     if(contact && p){
       anchor(end.victim,end.time,end.victimPosition,contact.facing,0);
       cue(end.actor,end.time,'interfere/idle/000_front',.44,end.victimPosition);
-      cue(end.victim,end.time+.06,'trip/trip_t1/sprint/000_sidebump',.25);
+      const victim=recorded(end.victim,end.time-.20)??contact;
+      const offender=recorded(end.actor,end.time-.20)??p;
+      const impact=turn(victim.facing,bearing(victim,offender));
+      const behind=Math.abs(impact)>Math.PI*.72;
+      const name=behind?'trip/trip_t1/idle/000_protectback':victim.speed>=4.5?
+        'trip/trip_t1/sprint/000_sidebump':'trip/trip_t1/walk/028_D045_sidebump';
+      const reaction=cue(end.victim,end.time+.06,name,.25);
+      reaction.mirror=!behind&&impact<0;
     }
   }else{
     const dir=bearing(shot.position,end.position);
@@ -230,9 +283,23 @@ export function planReplayMotion(q){
       anchor(shot.actor,Math.max(q.frames[0].t,shot.time-1.1),behind,dir,1.1);
       anchor(shot.actor,shot.time-.28,offset(shot.position,dir,-1.05),dir,2.8);
     }
-    const fast=(pose(shot.actor,shot.time)?.speed??0)>5;
-    touch(shot,q.head?'pass/idle/nonbase/000_header_jump_forwards':penalty?'shot/walk/010_short_bit_longer':
-      fast?'shot/sprint/010_close':'shot/walk/010_short',q.head?.50:penalty?.41:.34,end.position,q.head?'head':'shoe');
+    const run=recorded(shot.actor,shot.time-.18),early=recorded(shot.actor,shot.time-.52);
+    const release=recorded(shot.actor,shot.time);
+    const error=p=>Math.abs(turn(p.facing,dir));
+    const turns=!penalty&&!q.head&&early&&run&&release&&error(early)>2.3&&error(run)>1.15&&error(early)-error(release)>.55;
+    let finish=q.head?(run?.speed>=3.5?'pass/sprint/nonbase/000_header_jump':'pass/idle/nonbase/000_header_jump_forwards'):
+      penalty?'shot/walk/010_short_bit_longer':turns?'shot/walk/180_turn':run?.speed>5?'shot/sprint/010_close':'shot/walk/010_short';
+    const at=shot.playerPoint;
+    const reachAhead=at&&run?.speed>0?((shot.position.x-at.x)*run.vx+(shot.position.y-at.y)*run.vy)/run.speed:0;
+    const lowHeader=shot.position.z>1.15&&shot.position.z<=1.42&&run?.speed>=4&&reachAhead>.42;
+    if(!penalty&&q.head&&(shot.technique==='divingHeader'||lowHeader))finish='shot/sprint/000_headerdive';
+    const overhead=shot.bodyPart==='foot'&&shot.position.z>=1.55&&at&&distance(at,shot.position)<.85&&
+      run&&run.speed<2&&release&&error(run)>2.55&&error(release)>2.55;
+    if(!penalty&&!q.head&&(shot.technique==='bicycle'||overhead))finish='shot/idle/180_bicycle';
+    const facing=finish==='shot/idle/180_bicycle'?dir+Math.PI:turns?early.facing:undefined;
+    const strike=touch(shot,finish,q.head?.50:penalty?.41:.34,end.position,q.head?'head':'shoe',null,facing);
+    if(turns&&strike&&finish==='shot/walk/180_turn')strike.mirror=turn(early.facing,release.facing)<0;
+    if(q.head)aerialContest(shot);
     const attackersSide=q.squad.find(s=>s.key===shot.actor)?.side;
     const opponents=q.squad.filter(s=>s.side!==attackersSide);
     const keeper=opponents.find(s=>s.role==='GK'&&pose(s.key,shot.time));
@@ -240,21 +307,25 @@ export function planReplayMotion(q){
       const saved=['save','parry'].includes(end.type)&&end.actor===keeper.key;
       const p=pose(keeper.key,shot.time);
       const z=end.position.z??.6,sign=penalty&&q.keeperCommitment?.actor===keeper.key?q.keeperCommitment.sign:null;
-      const target=sign==null?end.position:{x:p.x+(shot.target.x>50?-1:1)*.3,y:p.y+sign*2};
+      const target=saved||sign==null?end.position:{x:p.x+(shot.target.x>50?-1:1)*.3,y:p.y+sign*2};
       cue(keeper.key,shot.time-.22,'interfere/idle/000_front',.42,shot.position);
       const lateral=Math.abs(target.y-p.y)>.75;
       const dive=lateral?(z>.95?'deflect/idle/090_high_deflect_far':'deflect/idle/090_ground_deflect_far'):
         z>1.3?'deflect/idle/000_high_deflect_close':'interfere/idle/000_front';
-      const name=saved&&end.type==='save'?(lateral?'deflect/idle/090_midheight_holdball_close':'deflect/idle/000_trunk_holdball'):dive;
+      const catchBall=saved&&end.type==='save';
+      const name=catchBall?(lateral?'deflect/idle/090_midheight_holdball_close':z<.55?'deflect/idle/000_ground_holdball':
+        z>1.45?'deflect/idle/000_high_holdball':'deflect/idle/000_trunk_holdball'):
+        saved&&lateral&&z>=.55&&z<=1.45?'deflect/idle/090_midheight_deflect_far':dive;
       // Lateral dives in this skeleton extend along local -X.
-      cue(keeper.key,end.time,name,.54,lateral?target:shot.position,saved?'hands':null,lateral?-Math.PI/2:0);
+      const save=cue(keeper.key,end.time,name,.54,lateral?target:shot.position,saved?'hands':null,lateral?-Math.PI/2:0);
+      save.hold=catchBall;
       if(saved&&end.playerPoint)anchor(keeper.key,end.time,end.playerPoint,p.facing,p.speed);
     }
     const defenders=opponents.filter(s=>s.role!=='GK').map(s=>({key:s.key,p:pose(s.key,shot.time)}))
       .filter(({p})=>p).sort((a,b)=>distance(a.p,shot.position)-distance(b.p,shot.position));
     const challenger=defenders.find(d=>shot.challengers?.includes(d.key))??defenders[0];
-    if(!penalty&&challenger&&distance(challenger.p,shot.position)<(q.head?2.4:2)){
-      cue(challenger.key,shot.time+.04,q.head?'interfere/idle/000_header_jump':'interfere/walk/000_stretch',.5,shot.position);
+    if(!penalty&&!q.head&&challenger&&distance(challenger.p,shot.position)<2){
+      cue(challenger.key,shot.time+.04,'interfere/walk/000_stretch',.5,shot.position);
     }
   }
   if(['goal','shootoutGoal'].includes(end.type)){
