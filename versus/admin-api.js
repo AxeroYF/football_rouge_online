@@ -247,6 +247,11 @@ export async function handleAdminApi(request, response, pathname, readJson, send
       return sendJson(response, 200, { ok:true, enforcement:yellowDogsLeague.applyRosterEnforcement(body) });
     }
     if (request.method === "GET" && pathname === "/api/admin/league/simulation-baseline") return sendJson(response, 200, { ok:true, baseline:yellowDogsLeague.adminSimulationBaseline() });
+    if (request.method === "GET" && pathname === "/api/admin/league/predictions/training") {
+      const {matchPredictions,season} = yellowDogsLeague.state;
+      const params = new URL(request.url,"http://localhost").searchParams;
+      return sendJson(response,200,{ok:true,probe:yellowDogsLeague.predictionProbe.page(matchPredictions,season.id,params)});
+    }
     if (request.method === "GET" && pathname === "/api/admin/league/predictions/today") return sendJson(response, 200, { ok:true, predictions:yellowDogsLeague.adminPredictionBetsToday() });
     if (request.method === "GET" && pathname === "/api/admin/content") return sendJson(response, 200, { ok:true, content:ydlContentView() });
     const contentSectionMatch = pathname.match(/^\/api\/admin\/content\/(summary|players|studio|analytics|traits)$/);

@@ -1,3 +1,8 @@
+import {quote as modelQuote, modelId, modelVersion} from './odds/model.js';
+import {PredictionProbe} from './odds/probe.js';
+import {teamFeatures} from './odds/team_features.mjs';
+import {scheduledCoachSnapshot} from './matchday-coach.js';
+import {compileRealMatch} from './v4-adapter/compile-match.js';
 import {clubKits, validateClubKits} from './public/club-kits.js';
 import {packOddsText} from "./pack-odds.js";
 import {medicalInjuryDelta,finalInjuryRounds} from './v4/injury.js';
@@ -69,7 +74,6 @@ import {
   OUT_OF_POSSESSION_DETAIL_OPTIONS,
 } from "./public/v2-tactical-profiles.js";
 import { measureRuntimeSync, measureRuntimeAsync } from "../src/runtime-metrics.js";
-import { runPredictionSimulation } from "./prediction-simulation.js";
 import {
   MIRROR_BATCH_CLOUD_NODE,
   MIRROR_BATCH_DIRECTOR_CONCURRENCY,
@@ -313,7 +317,6 @@ const GOALKEEPER_FITNESS_DRAIN_FACTOR = 0.5;
 const CHEMISTRY_GAIN_PER_MATCH = 6;
 const CHEMISTRY_VISIBLE_THRESHOLD = 30;
 const CHEMISTRY_MAX_BONUS = 0.015;
-const MATCH_PREDICTION_SIMULATIONS = Math.max(20, Math.min(200, Number(process.env.YDL_PREDICTION_SIMULATIONS ?? 24)));
 const MATCH_PREDICTION_MAX_STAKE = 10000;
 const MATCH_ENGINE_BY_COMPETITION = resolveMatchEngines();
 const DEFAULT_MATCH_ENGINE = MATCH_ENGINE_BY_COMPETITION.default;
@@ -333,9 +336,10 @@ const publicLeagueMatch = (match, now, viewerIndex = null, revealAllStrategies =
 const MATCH_PREDICTION_LOCK_LEAD_MS = 2 * 60 * 1000;
 const MATCH_PREDICTION_MARGIN = 0.1;
 const MATCH_PREDICTION_MAX_PAYOUT_RATE = 12;
-const MATCH_PREDICTION_PRICING_VERSION = 9;
+const MATCH_PREDICTION_PRICING_VERSION = 10;
 const MATCH_PREDICTION_MAX_STAKE_BY_CATEGORY = Object.freeze({ goals:5000, halfFull:5000 });
 const MATCH_PREDICTION_OPTIONS = Object.freeze({
+  winDrawLoss:Object.freeze(["home","draw","away"]),
   result:Object.freeze(["home", "draw", "away"]),
   goals:Object.freeze(["0-3", "4-5", "6+"]),
   cards:Object.freeze(["0", "1", "2", "3", "4+"]),
@@ -362,7 +366,7 @@ const MATCH_PREDICTION_DIRECTED_RESULT_DISCOUNT = Object.freeze({ 1:.77, 2:.62 }
 // Cap the return of the entire 1X2 board instead of judging each displayed
 // number independently. A 72% board turns the former 1.88 / 2.58 / 3.10
 // example into roughly 1.68 / 2.31 / 2.77 while preserving its probability shape.
-const MATCH_PREDICTION_MAX_MARKET_RTP = Object.freeze({ result:.72 });
+const MATCH_PREDICTION_MAX_MARKET_RTP = Object.freeze({ result:.72, winDrawLoss:.72, goals:.80, halfFull:.80, cards:.80 });
 export const S4_BOND_CATALOG = Object.freeze(createS4BondCatalog(REAL_PLAYERS));
 const INITIAL_WALLET_BALANCE = S4_ECONOMY.initialWalletBalance;
 const CLUB_SPONSOR_OFFER_CHANCE = .22;
@@ -1340,6 +1344,7 @@ export class YellowDogsLeagueService {
     this.shardStore = options.shardStore ?? openLeagueStore(this.statePath, {
       backupDir:options.backupDir, promote:options.autoShard ?? (options.statePath === undefined && process.env.YFFM_AUTO_SHARD === "1"),
     }, this.now());
+    this.predictionProbe = new PredictionProbe(this.shardStore?.root ?? (this.statePath ? path.dirname(this.statePath) : null));
     this.backupDir = options.backupDir === undefined && this.statePath
       ? path.join(this.shardStore?.root ?? path.dirname(this.statePath), "yellowdogs-league-backups")
       : options.backupDir;
@@ -6610,11 +6615,11 @@ export class YellowDogsLeagueService {
   }
 
   predictionCategoryLabel(category) {
-    return { result:"胜平负", goals:"总进球", cards:"红黄牌总数", halfFull:"半全场" }[category] ?? category;
+    return { winDrawLoss:"胜平负", result:"让球胜平负", goals:"总进球", cards:"红黄牌总数", halfFull:"半全场" }[category] ?? category;
   }
 
   predictionSelectionLabel(market, category, selection) {
-    if (category === "result") return selection === "home" ? `${market.homeName}胜` : selection === "away" ? `${market.awayName}胜` : "平局";
+    if (category === "result" || category === "winDrawLoss") return selection === "home" ? `${market.homeName}胜` : selection === "away" ? `${market.awayName}胜` : "平局";
     if (category === "goals") return {
       "0-3":"0–3球", "4-5":"4–5球", "6+":"6球及以上",
       "0-5":"0–5球", "6-10":"6–10球", "11+":"11球及以上",
@@ -6770,102 +6775,41 @@ export class YellowDogsLeagueService {
     }));
   }
 
-  generatePredictionMarket(entry, reports = null) {
-    if (reports && reports.length !== MATCH_PREDICTION_SIMULATIONS) throw new Error("预测模拟样本不完整");
-    const existing = this.state.matchPredictions.markets[entry.id];
-    if (existing && existing.status !== "preparing" && Number.isInteger(existing.resultHandicap)) return existing;
-    const goalCounts = Object.fromEntries(MATCH_PREDICTION_OPTIONS.goals.map((key) => [key, 0]));
-    const cardCounts = Object.fromEntries(MATCH_PREDICTION_OPTIONS.cards.map((key) => [key, 0]));
-    const halfFullCounts = Object.fromEntries(MATCH_PREDICTION_OPTIONS.halfFull.map((key) => [key, 0]));
-    const simulatedScores = [];
-    const totals = {
-      goals:[0, 0],
-      xg:[0, 0],
-      yellowCards:[0, 0],
-      redCards:[0, 0],
-    };
-    for (let index = 0; index < MATCH_PREDICTION_SIMULATIONS; index += 1) {
-      let report = reports?.[index];
-      if (reports && !report) throw new Error("预测模拟样本缺失");
-      if (!report) {
-        const created = this.createFixtureMatch(entry.fixture, entry.round, entry.startsAt, {
-          ...entry.matchOptions,
-          seed:`prediction:${entry.id}:${index + 1}`,
-          recordEvents:false,
-          matchEngine:"v1",
-        });
-        settleAutomatedMatch(created.match, created.startedAt);
-        report = created.match.report;
-      }
-      const totalGoals = report.score[0] + report.score[1];
-      const totalCards = report.teams.reduce((sum, team) => sum + Number(team.stats.yellowCards ?? 0) + Number(team.stats.redCards ?? 0), 0);
-      const halfFull = this.predictionHalfFullOutcome(report);
-      simulatedScores.push([...report.score]);
-      goalCounts[this.predictionGoalBand(totalGoals)] += 1;
-      cardCounts[this.predictionCardBand(totalCards)] += 1;
-      halfFullCounts[halfFull.outcome] += 1;
-      report.teams.forEach((team, teamIndex) => {
-        totals.goals[teamIndex] += Number(report.score[teamIndex] ?? 0);
-        totals.xg[teamIndex] += Number(team.stats.xg ?? 0);
-        totals.yellowCards[teamIndex] += Number(team.stats.yellowCards ?? 0);
-        totals.redCards[teamIndex] += Number(team.stats.redCards ?? 0);
-      });
+  predictFixture(entry) {
+    const league = trackedRawReference(this.state);
+    const at = this.now();
+    const cup = entry.competition === "cup";
+    const home = league.teams.find(t => t.id === entry.fixture.homeId);
+    const away = league.teams.find(t => t.id === entry.fixture.awayId);
+    const history = this.predictionProbe.history(league.matchPredictions,league.season.id,home.name,away.name,cup,at);
+    const features = {cup,history,simulationWeight:0};
+    let lineupStatus = "complete", sourceFingerprint = null;
+    try {
+      const snapshot = scheduledCoachSnapshot({league,catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS,bondCatalog:S4_BOND_CATALOG},
+        [entry.fixture], entry.competition, entry.round);
+      const compiled = compileRealMatch(snapshot,{...entry.fixture,fixtureId:entry.id,seed:entry.id,competition:entry.competition});
+      const [h,a] = compiled.input.teams.map(teamFeatures);
+      Object.assign(features,{home:h,away:a,simulationWeight:.65});
+      sourceFingerprint = compiled.fingerprint;
+    } catch (error) {
+      // Short-handed or unavailable lineups still have a trained history expert.
+      lineupStatus = String(error.message).slice(0,180);
     }
-    const home = this.state.teams.find((team) => team.id === entry.fixture.homeId);
-    const away = this.state.teams.find((team) => team.id === entry.fixture.awayId);
-    const samples = MATCH_PREDICTION_SIMULATIONS;
-    const resultBalance = this.predictionResultHandicap(simulatedScores);
-    const resultCounts = resultBalance.counts;
-    const halfFullPricingProbabilities = this.predictionHalfFullPricingProbabilities(halfFullCounts, samples);
-    const probabilities = {
-      result:Object.fromEntries(MATCH_PREDICTION_OPTIONS.result.map((key) => [key, Number((resultCounts[key] / samples).toFixed(4))])),
-      goals:Object.fromEntries(MATCH_PREDICTION_OPTIONS.goals.map((key) => [key, Number((goalCounts[key] / samples).toFixed(4))])),
-      cards:Object.fromEntries(MATCH_PREDICTION_OPTIONS.cards.map((key) => [key, Number((cardCounts[key] / samples).toFixed(4))])),
-      halfFull:Object.fromEntries(MATCH_PREDICTION_OPTIONS.halfFull.map((key) => [key, Number((halfFullCounts[key] / samples).toFixed(4))])),
-    };
-    const rawPayoutRates = {
-      result:this.predictionPayoutRates(resultCounts, samples, MATCH_PREDICTION_OPTIONS.result),
-      goals:this.predictionPayoutRates(goalCounts, samples, MATCH_PREDICTION_OPTIONS.goals),
-      cards:this.predictionCardPayoutRates(cardCounts, samples),
-      halfFull:this.predictionHalfFullPayoutRates(halfFullPricingProbabilities),
-    };
-    const market = {
-      id:entry.id,
-      seasonId:this.state.season.id,
-      competition:entry.competition,
-      competitionName:entry.competitionName,
-      round:entry.round,
-      stage:entry.stage,
-      leg:entry.leg,
-      roundKey:entry.roundKey,
-      fixtureId:entry.fixture.id ?? null,
-      homeId:entry.fixture.homeId,
-      awayId:entry.fixture.awayId,
-      homeName:home?.name ?? "待定",
-      awayName:away?.name ?? "待定",
-      startsAt:entry.startsAt,
-      closesAt:this.predictionClosesAt(entry.startsAt),
-      generatedAt:this.now(),
-      status:"open",
-      resultHandicap:resultBalance.handicap,
-      simulation:{
-        samples,
-        counts:{ result:resultCounts, goals:goalCounts, cards:cardCounts, halfFull:halfFullCounts },
-        probabilities,
-        pricingProbabilities:{ halfFull:halfFullPricingProbabilities },
-        expected:{
-          goals:totals.goals.map((value) => Number((value / samples).toFixed(3))),
-          xg:totals.xg.map((value) => Number((value / samples).toFixed(3))),
-          yellowCards:totals.yellowCards.map((value) => Number((value / samples).toFixed(3))),
-          redCards:totals.redCards.map((value) => Number((value / samples).toFixed(3))),
-        },
-      },
-      pricingVersion:MATCH_PREDICTION_PRICING_VERSION,
-      rawPayoutRates,
-      payoutRates:this.predictionPublishedPayoutRates(rawPayoutRates, entry.id, resultBalance.handicap),
-      settlement:null,
-    };
-    this.state.matchPredictions.markets[market.id] = market;
+    const {line,probabilities} = modelQuote(features);
+    return {line,modelProbe:{modelVersion,modelId,at,sourceFingerprint,lineupStatus,features,probabilities}};
+  }
+
+  generatePredictionMarket(entry, prediction = null) {
+    this.registerPredictionMarket(entry);
+    const pending = this.state.matchPredictions.markets[entry.id];
+    if (pending.status !== "preparing") return pending;
+    const {line,modelProbe} = prediction ?? this.predictFixture(entry);
+    const rawPayoutRates = Object.fromEntries(Object.entries(modelProbe.probabilities).map(([category,p]) =>
+      [category,category === "halfFull" ? this.predictionHalfFullPayoutRates(p) : this.predictionPayoutRatesFromProbabilities(p,Object.keys(p))]));
+    const market = {...pending,status:"open",generatedAt:modelProbe.at,resultHandicap:line,modelProbe,
+      pricingVersion:MATCH_PREDICTION_PRICING_VERSION,rawPayoutRates,
+      payoutRates:this.predictionPublishedPayoutRates(rawPayoutRates,entry.id,line)};
+    this.state.matchPredictions.markets[entry.id] = market;
     return market;
   }
 
@@ -6901,10 +6845,6 @@ export class YellowDogsLeagueService {
     return true;
   }
 
-  runPredictionSimulation(input) {
-    return runPredictionSimulation(input);
-  }
-
   startPredictionMarketGeneration(entry) {
     if (this.predictionGenerationJob || this.now() < (this.predictionRetryAt.get(entry.id) ?? 0)) return false;
     const markets = this.state.matchPredictions.markets;
@@ -6915,14 +6855,12 @@ export class YellowDogsLeagueService {
     this.predictionGenerationJob = job;
     job.promise = (async () => {
       try {
-        const input = measureRuntimeSync("league.prediction.prepare", () => this.prepareFixtureMatch(
-          snapshot.fixture, snapshot.round, snapshot.startsAt,
-          { ...snapshot.matchOptions, recordEvents:false, matchEngine:"v1", snapshotTeams:true },
-        ));
-        const identities = [input.home, input.away].map(team => [team.id, team.ownerId, team.name]);
-        const reports = await measureRuntimeAsync("league.prediction.worker", () => this.runPredictionSimulation({
-          seats:input.seats, options:input.matchOptions, marketId:snapshot.id, samples:MATCH_PREDICTION_SIMULATIONS,
-        }));
+        const identities = [snapshot.fixture.homeId,snapshot.fixture.awayId].map(id => {
+          const team = this.state.teams.find(t => t.id === id);
+          return [id,team?.ownerId,team?.name];
+        });
+        await new Promise(resolve => setImmediate(resolve));
+        const prediction = await this.predictFixture(snapshot);
         // A season reset, fixture reschedule/takeover or deadline must not revive a stale market.
         const current = this.nextPredictionFixtures().find(item => item.id === snapshot.id);
         if (this.state.season.id !== seasonId || this.state.matchPredictions.markets !== markets
@@ -6932,7 +6870,7 @@ export class YellowDogsLeagueService {
           || identities.some(([id, ownerId, name]) => !this.state.teams.some(team => team.id === id && team.ownerId === ownerId && team.name === name))) return false;
         return measureRuntimeSync("league.prediction.publish", () => {
           try {
-            this.generatePredictionMarket(snapshot, reports);
+            this.generatePredictionMarket(snapshot, prediction);
             this.save({ skipDailyBackup:true });
             this.predictionRetryAt.delete(snapshot.id);
           } catch (error) {
@@ -6976,7 +6914,7 @@ export class YellowDogsLeagueService {
         changed = true;
       }
       if (market.status === "open"
-        && (!Number.isInteger(market.resultHandicap) || Number(market.pricingVersion ?? 0) !== MATCH_PREDICTION_PRICING_VERSION)
+        && !Number.isInteger(market.resultHandicap)
         && !this.state.matchPredictions.bets.some((bet) => bet.marketId === market.id)) {
         market.status = "preparing";
         changed = true;
@@ -7079,6 +7017,7 @@ export class YellowDogsLeagueService {
             MATCH_PREDICTION_MAX_STAKE_BY_CATEGORY[category] ?? MATCH_PREDICTION_MAX_STAKE,
           ])),
           options:{
+            ...(market.payoutRates?.winDrawLoss ? {winDrawLoss:MATCH_PREDICTION_OPTIONS.winDrawLoss.map(id => ({id,label:this.predictionSelectionLabel(market,"winDrawLoss",id),payoutRate:publicPayoutRate("winDrawLoss",id)}))} : {}),
             result:[
               { id:"home", label:`${market.homeName}胜`, payoutRate:publicPayoutRate("result", "home") },
               { id:"draw", label:"平局", payoutRate:publicPayoutRate("result", "draw") },
@@ -7209,7 +7148,7 @@ export class YellowDogsLeagueService {
       type:"prediction",
       title:"比赛预测已受理",
       summary:`${market.homeName} vs ${market.awayName}：${categoryLabel}选择“${selectionLabel}”，赔率${payoutRate.toFixed(2)}，投资${amount}金币。`,
-      body:`你的比赛预测已经提交成功。比赛：${market.homeName} vs ${market.awayName}；本场胜平负按主队${resultHandicap >= 0 ? "+" : ""}${resultHandicap}球结算；${category === "halfFull" ? "半全场按主队视角的45分钟结果和90分钟常规时间结果结算，加时赛与点球大战不计入；" : ""}预测类别：${categoryLabel}；本玩法单场最多投入${maxStake}金币；预测选项：${selectionLabel}；锁定赔率：${payoutRate.toFixed(2)}；投入：${amount}金币；命中预计返还：${potentialPayout}金币（含本金）。比赛结束后系统会自动结算。`,
+      body:`你的比赛预测已经提交成功。比赛：${market.homeName} vs ${market.awayName}；本场让球玩法按主队${resultHandicap >= 0 ? "+" : ""}${resultHandicap}球结算；${category === "halfFull" ? "半全场按主队视角的45分钟结果和90分钟常规时间结果结算，加时赛与点球大战不计入；" : ""}预测类别：${categoryLabel}；本玩法单场最多投入${maxStake}金币；预测选项：${selectionLabel}；锁定赔率：${payoutRate.toFixed(2)}；投入：${amount}金币；命中预计返还：${potentialPayout}金币（含本金）。比赛结束后系统会自动结算。`,
       payload:{
         marketId,
         betId:bet.id,
@@ -7244,6 +7183,7 @@ export class YellowDogsLeagueService {
     const resultHandicap = Number.isInteger(market.resultHandicap) ? market.resultHandicap : 0;
     const adjustedScore = [Number(record.score[0] ?? 0) + resultHandicap, Number(record.score[1] ?? 0)];
     const outcomes = {
+      ...(market.payoutRates?.winDrawLoss ? {winDrawLoss:this.predictionResult(record.score)} : {}),
       result:this.predictionResult(record.score, resultHandicap),
       goals:this.predictionGoalBandForMarket(totalGoals, market),
       cards:this.predictionCardBand(totalCards),
@@ -7259,6 +7199,8 @@ export class YellowDogsLeagueService {
       adjustedScore,
       totalGoals,
       totalCards,
+      yellowCards:record.report.teams.map(t => Number(t.stats.yellowCards ?? 0)),
+      redCards:record.report.teams.map(t => Number(t.stats.redCards ?? 0)),
       halfTimeScore:halfFull.halfTimeScore,
       regulationScore:halfFull.regulationScore,
     };
@@ -7294,7 +7236,7 @@ export class YellowDogsLeagueService {
           summary:won
             ? `投入${bet.amount}金币，返还${bet.payout}金币，净收益+${netProfit}金币。`
             : `投入${bet.amount}金币，本次返还0金币，净收益-${bet.amount}金币。`,
-          body:`比赛结果：${market.homeName} ${record.score[0]}:${record.score[1]} ${market.awayName}。胜平负按主队${resultHandicap >= 0 ? "+" : ""}${resultHandicap}球结算，让球后比分为${adjustedScore[0]}:${adjustedScore[1]}。${bet.category === "halfFull" ? `半场比分${halfFull.halfTimeScore[0]}:${halfFull.halfTimeScore[1]}，90分钟常规时间比分${halfFull.regulationScore[0]}:${halfFull.regulationScore[1]}。` : ""}你的${categoryLabel}预测为“${selectionLabel}”，实际结果为“${outcomeLabel}”。本次投入${bet.amount}金币，返还${bet.payout}金币，净收益${netProfit >= 0 ? "+" : ""}${netProfit}金币。`,
+          body:`比赛结果：${market.homeName} ${record.score[0]}:${record.score[1]} ${market.awayName}。让球玩法按主队${resultHandicap >= 0 ? "+" : ""}${resultHandicap}球结算，让球后比分为${adjustedScore[0]}:${adjustedScore[1]}。${bet.category === "halfFull" ? `半场比分${halfFull.halfTimeScore[0]}:${halfFull.halfTimeScore[1]}，90分钟常规时间比分${halfFull.regulationScore[0]}:${halfFull.regulationScore[1]}。` : ""}你的${categoryLabel}预测为“${selectionLabel}”，实际结果为“${outcomeLabel}”。本次投入${bet.amount}金币，返还${bet.payout}金币，净收益${netProfit >= 0 ? "+" : ""}${netProfit}金币。`,
           matchId:record.id,
           payload:{
             marketId,
@@ -10337,6 +10279,7 @@ export class YellowDogsLeagueService {
     while(this.state.teams.length<TEAM_COUNT)this.state.teams.push(initialTeam(this.state.teams.length));
     assignInitialDivisions(this.state.teams);
     const now=this.now(),status=this.state.season.status==='registration'?'registration':'active';
+    this.predictionProbe.archive(this.state.matchPredictions,this.state.season.id);
     this.state.competitionFormat={version:LEAGUE_FORMAT_VERSION,migratedAt:now,promotionCount:PROMOTION_COUNT,movements:[],initialPlacement:'human-first'};
     this.state.season={...this.state.season,id:`${this.state.season.name}-divisions-${now.toString(36)}`,date:localDateKey(new Date(now)),status,currentRound:0,totalRounds:LEAGUE_ROUNDS,startedAt:status==='active'?now:null,completedAt:null,nextRoundAt:status==='active'?this.nextLeagueSlot(now):null,firstRoundAt:status==='active'?this.nextLeagueSlot(now):null,seasonFinalLeagueRanks:null,seasonFinalLeagueRound:null,seasonFinalLeagueLockedAt:null};
     this.state.teams.forEach(team=>{team.table=freshTable();team.form=[];});
@@ -14058,6 +14001,7 @@ export class YellowDogsLeagueService {
       this.returnSeasonLoans(this.state.season.id);
       this.upgradeAiClubs(true);
       if (completedSeason) for (const team of this.state.teams) developAiClub(team,this.state.season.id);
+      this.predictionProbe.archive(this.state.matchPredictions,this.state.season.id);
       const firstRoundAt = daily ? this.nextLeagueSlot(now) : null;
       const seasonId = `${name}-${date}-${(firstRoundAt ?? now).toString(36)}`;
       const launch = this.state.swissLaunchDraw;
@@ -14713,6 +14657,7 @@ export class YellowDogsLeagueService {
     this.commitSeasonReset(`before-full-reset-${localDateKey(new Date(resetAt))}-${resetAt}.json`, {}, () => {
       const discipline = clone(this.state.discipline);
       const adminCoinPenalties = clone(this.state.adminCoinPenalties);
+      this.predictionProbe.archive(this.state.matchPredictions,this.state.season.id);
       this.adoptState(createState(resetAt, options.seasonName ?? "S1"));
       this.state.season.id = makeId(this.state.season.id, resetAt);
       this.upgradeAiClubs(true);

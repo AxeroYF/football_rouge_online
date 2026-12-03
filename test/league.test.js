@@ -1160,22 +1160,14 @@ test("比赛预测公开压缩让球和最终赔率并隐藏后台模拟，同�
   assert.equal(placedMail.payload.potentialPayout, Math.floor(10000 * publicBet.payoutRate));
   assert.throws(() => service.placeMatchPrediction(user, eligibleMarket.id, "result", "away", 100), /只能投资一次/);
   const internalMarket = service.state.matchPredictions.markets[eligibleMarket.id];
-  assert.equal(internalMarket.simulation.samples, 24);
-  assert.ok(internalMarket.simulation.expected.goals.every(Number.isFinite));
-  assert.equal(internalMarket.pricingVersion, 9);
-  assert.equal(Object.values(internalMarket.simulation.counts.halfFull).reduce((sum, value) => sum + value, 0), internalMarket.simulation.samples);
-  assert.ok(Object.keys(internalMarket.simulation.counts.halfFull).includes("away-home"));
-  assert.deepEqual(
-    internalMarket.rawPayoutRates.halfFull,
-    service.predictionHalfFullPayoutRates(internalMarket.simulation.pricingProbabilities.halfFull),
-  );
-  assert.deepEqual(internalMarket.payoutRates, service.predictionPublishedPayoutRates(internalMarket.rawPayoutRates, internalMarket.id, internalMarket.resultHandicap));
-  assert.ok(service.predictionMarketRtp(internalMarket.payoutRates.result) <= .72);
-  assert.ok(Math.abs(Object.values(internalMarket.simulation.pricingProbabilities.halfFull).reduce((sum, probability) => sum + probability, 0) - 1) < .00001);
-  assert.deepEqual(
-    internalMarket.rawPayoutRates.cards,
-    service.predictionCardPayoutRates(internalMarket.simulation.counts.cards, internalMarket.simulation.samples),
-  );
+  assert.equal(internalMarket.pricingVersion,10);
+  assert.equal(internalMarket.modelProbe.modelVersion,'YFFM1-Odds-V2');
+  assert.ok(view.matchPredictions.every(m=>!('modelProbe' in m)&&m.options.winDrawLoss.length===3));
+  for(const [category,p] of Object.entries(internalMarket.modelProbe.probabilities)) {
+    assert.ok(Math.abs(Object.values(p).reduce((a,b)=>a+b,0)-1)<1e-5);
+    assert.ok(service.predictionMarketRtp(internalMarket.payoutRates[category])<=
+      (['result','winDrawLoss'].includes(category)?.72:.80)+1e-9);
+  }
   assert.ok(Object.values(internalMarket.payoutRates.cards).every((rate) => rate >= 1.02));
   assert.ok(internalMarket.payoutRates.result.home > 1);
   service.simulateNextRound();
@@ -1313,7 +1305,7 @@ test("比赛预测同时登记下一轮联赛与下一轮杯赛全部比赛并�
   const cupMarket = service.view(user).matchPredictions.find((market) => market.id === cupEntry.id);
   assert.equal(cupMarket.status, "open");
   assert.equal("simulation" in cupMarket, false);
-  assert.equal(service.state.matchPredictions.markets[cupEntry.id].simulation.samples, 24);
+  assert.equal(service.state.matchPredictions.markets[cupEntry.id].modelProbe.features.cup, true);
 });
 
 test("比赛预测按轮统计系统收益并将正收益的50%均分给所有玩家且不会重复发放", () => {
