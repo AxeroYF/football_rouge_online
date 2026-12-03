@@ -52,6 +52,73 @@ function measure(track){
     a.phase=phase;
   }
 }
+
+const angledStarts=['movement/idle/045_accel','movement/idle/090_accel',
+  'movement/idle/135_accel','movement/idle/180_accel'];
+const runningCut='movement/sprint/newangles/D000_to_D045_decel';
+
+function offBallStep(p,r){
+  const speed=Math.hypot(p[3],p[4]),after=Math.hypot(r[3],r[4]);
+  const launch=speed<1.2&&after>=2.5;
+  if(!launch&&!(speed>=4&&after>=1.5&&after<=speed*.8))return null;
+  const facing=launch?p[2]:Math.atan2(p[4],p[3]);
+  const bend=turn(facing,Math.atan2(r[4],r[3]));
+  const sector=Math.round(Math.abs(bend)/(Math.PI/4));
+  if(launch?!sector:sector!==1)return null;
+  return {name:launch?angledStarts[sector-1]:runningCut,facing,mirror:bend<0,
+    strength:launch?after-speed:speed-after};
+}
+
+function addOffBallSteps(q,start,byActor,spans){
+  if(q.kind==='penalty')return;
+  const pairs=[...(q.buildup??[]),{pass:q.pass,receive:q.receive}];
+  const events=[...(q.control??[]),...pairs.flatMap(p=>[p.pass,p.receive]),q.shot].filter(Boolean);
+  for(const [i,player] of q.squad.entries()){
+    if(player.role==='GK')continue;
+    const actor=player.key,actions=byActor.get(actor);
+    const busy=[...events.filter(e=>e.actor===actor).map(e=>e.time),...actions.map(e=>e.time)];
+    const carries=spans.filter(s=>s.actor===actor);
+    const candidates=[];
+    let cluster=null,j=1;
+    for(let k=0;k<q.frames.length-1;k++){
+      const a=q.frames[k];
+      if(a.t<start)continue;
+      j=Math.max(k+1,j);
+      while(j<q.frames.length-1&&q.frames[j].t-a.t<.45)j++;
+      const b=q.frames[j],dt=b.t-a.t;
+      if(b.t>q.shot.time)break;
+      const p=a.p[i],r=b.p[i];
+      if(!p||!r||dt<.12||dt>1.05||Math.hypot(p[0]-a.b[0],p[1]-a.b[1])>14)continue;
+      const step=offBallStep(p,r);
+      if(!step||Math.hypot(r[0]-p[0],r[1]-p[1])<.5)continue;
+      const blocked=busy.some(t=>t>=a.t-.25&&t<=b.t+.25)||carries.some(s=>s.from<b.t&&s.to>a.t);
+      if(blocked)continue;
+      // Reject possession changes, missing poses and teleports inside dense packet windows.
+      let continuous=true;
+      for(let n=k;n<=j;n++){
+        const f=q.frames[n],now=f.p[i],prev=n>k?q.frames[n-1].p[i]:null;
+        if(f.h===actor||!now||(prev&&Math.hypot(now[0]-prev[0],now[1]-prev[1])>10*(f.t-q.frames[n-1].t)+.05)){
+          continuous=false;break;
+        }
+      }
+      if(!continuous)continue;
+      const time=(a.t+b.t)/2;
+      if(cluster&&a.t<=cluster.to&&step.name===cluster.best.name&&step.mirror===cluster.best.mirror){
+        cluster.to=b.t;
+        if(step.strength>cluster.best.strength)cluster.best={...step,time};
+      }else{
+        cluster={to:b.t,best:{...step,time}};candidates.push(cluster);
+      }
+    }
+    let last=-Infinity;
+    for(const {best} of candidates){
+      const {time,name,facing,mirror}=best;
+      if(time-last<.48)continue;
+      actions.push({actor,time,name,facing,mirror,contactFraction:.5});
+      last=time;
+    }
+  }
+}
 function penaltyPositions(q,side){
   const result=new Map(),spot=q.shot.position,dir=q.shot.target.x>50?1:-1;
   const frame=q.frames.findLast(f=>f.t<=q.shot.time)??q.frames[0];
@@ -183,6 +250,8 @@ export function planReplayMotion(q){
         name='pass/idle/090';authoredSide=true;
       }else if(!pass.loft&&lateral&&moving>=4&&side<=2*Math.PI/3){
         name=side>=Math.PI*.375?'pass/sprint/090':'pass/sprint/045';authoredSide=true;
+      }else if(!pass.loft&&moving>=.8&&moving<4&&length>=3&&side>=110*Math.PI/180&&side<160*Math.PI/180){
+        name='pass/walk/135';authoredSide=true;
       }else if(lateral&&!pass.loft&&(side<Math.PI*.375||length<=16)){
         name=side>=Math.PI*.375?'pass/walk/090_short':'pass/walk/045';authoredSide=true;
       }else if(lateral&&pass.loft&&length>=22&&side>=Math.PI*.375){
@@ -380,5 +449,6 @@ export function planReplayMotion(q){
       attention.get(m.defender).push({from:m.time-.28,to:Math.min(m.time+.5,m.to)});
     }
   }
+  addOffBallSteps(q,start,byActor,dribble.spans);
   return {tracks,byActor,attention,pose,start,dribble};
 }

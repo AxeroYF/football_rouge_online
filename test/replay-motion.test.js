@@ -363,3 +363,52 @@ test('braking clips follow the bend of an uninterrupted carry',()=>{
     assert.equal(steps[0].name,bend?'ballcontrol/sprint/045_decel':'ballcontrol/sprint/000_decel');
   }
 });
+
+test('off-ball launches use recorded facing and mirror all four sectors without moving the track',()=>{
+  for(const degrees of [45,90,135,179])for(const sign of [-1,1]){
+    const heading=sign*degrees*Math.PI/180,vx=3*Math.cos(heading),vy=3*Math.sin(heading);
+    const source=frames.map(f=>({...f,b:[80,34,0],p:f.p.map((p,i)=>i===0?
+      [80+f.t*vx/2,34+f.t*vy/2,f.t?heading:0,f.t?vx:0,f.t?vy:0]:p)}));
+    const q={...clip,head:false,pass:null,control:[],frames:source};
+    const m=planReplayMotion(q),starts=m.byActor.get('0:pass').filter(e=>e.name.startsWith('movement/idle/'));
+    assert.equal(starts.length,1);const [e]=starts;
+    assert.equal(e.name,'movement/idle/'+(degrees===179?'180':String(degrees).padStart(3,'0'))+'_accel');
+    assert.equal(e.mirror,sign<0);assert.equal(e.facing,0);assert.ok(animations.has(e.name));
+    assert.equal(m.pose('0:pass',1).x,source[1].p[0][0]);
+    for(const blocked of [
+      {...q,frames:source.map((f,i)=>i===0?{...f,h:'0:pass'}:f)},
+      {...q,control:[{type:'receive',actor:'0:pass',time:.5}]},
+      {...q,frames:source.map((f,i)=>i===1?{...f,p:f.p.map((p,j)=>j===0?null:p)}:f)},
+      {...q,kind:'penalty'}]){
+      assert.ok(!planReplayMotion(blocked).byActor.get('0:pass').some(e=>e.name.startsWith('movement/idle/')));
+    }
+  }
+});
+
+test('adjacent braking intervals in one off-ball turn produce one cut on the stronger interval',()=>{
+  const v=[[9,0],[4.5,4.5],[0,3.6]],xy=[[80,30],[86,32],[88,36]];
+  const source=frames.map(f=>{
+    const k=Math.min(2,f.t);
+    return {...f,b:[85,34,0],p:f.p.map((p,i)=>i===0?[...xy[k],Math.atan2(v[k][1],v[k][0]),...v[k]]:p)};
+  });
+  const q={...clip,head:false,pass:null,frames:source};
+  const cuts=planReplayMotion(q).byActor.get('0:pass').filter(e=>e.name.includes('newangles/'));
+  assert.equal(cuts.length,1);assert.equal(cuts[0].time,1.5);
+  assert.equal(cuts[0].name,'movement/sprint/newangles/D000_to_D045_decel');
+  assert.equal(cuts[0].mirror,false);assert.ok(animations.has(cuts[0].name));
+});
+
+test('walking backpasses retain the approach angle, signed kick and measured contact',()=>{
+  for(const sign of [-1,1]){
+    const angle=135*sign*Math.PI/180,origin={x:78,y:34,z:0};
+    const framesIn=frames.map(f=>({...f,p:f.p.map((p,i)=>i===0?[78+2*(f.t-1.3),34,0,2,0]:p)}));
+    const kick={...pass,loft:false,position:origin,target:{x:78+7*Math.cos(angle),y:34+7*Math.sin(angle)}};
+    const q={...clip,frames:framesIn,pass:kick};
+    const m=planReplayMotion(q),action=m.byActor.get(kick.actor).find(e=>e.time===kick.time);
+    assert.equal(action.name,'pass/walk/135');assert.equal(action.facing,0);assert.equal(action.mirror,sign<0);
+    assert.ok(kicks.has(action.name)&&animations.has(action.name));
+    const b=planReplayBall(q,m,.135)(kick.time);assert.equal(b.x,origin.x);assert.equal(b.y,origin.y);
+    const loft=planReplayMotion({...q,pass:{...kick,loft:true}});
+    assert.notEqual(loft.byActor.get(kick.actor).find(e=>e.time===kick.time).name,action.name);
+  }
+});

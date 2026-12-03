@@ -4,8 +4,8 @@ import {GLTFLoader} from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import {clone} from './vendor/examples/jsm/utils/SkeletonUtils.js';
 import {sculpt,kitTexture,doubleStride,isHalfStride} from './model.js';
 
-import {planReplayMotion,smooth,turn} from './motion.js?v=e506f747a090';
-import {kicks,applyContact,calibrateContact,measureApproach,contactPhase,replayLegs,keeperPalms} from './contact-ik.js?v=4675bc4fb0a7';
+import {planReplayMotion,smooth,turn} from './motion.js?v=02554c3f1ec9';
+import {kicks,applyContact,calibrateContact,measureApproach,contactPhase,replayLegs,keeperPalms} from './contact-ik.js?v=38b83e1c5836';
 
 import {planReplayBall} from './ball-motion.js?v=91f8c4820cba';
 
@@ -165,7 +165,7 @@ function sampleFrame(sec){
      const retained=e.from==null?1:smooth(e.from,e.from+.12,t)*(1-smooth(e.to-.12,e.to,t));
      const weight=retained*smooth(0,Math.min(.14,e.clip.duration*.25),local)*
        (gathering?1:smooth(0,Math.min(.19,e.clip.duration*.3),e.clip.duration-local));
-     if(e.target){
+     if(e.facing!=null||e.target){
        const direction=e.facing??Math.atan2(e.target.y-p.y,e.target.x-p.x)+e.yawOffset;
        // Actual positions coincide at some contacts. Use the approach direction then.
        if(e.facing!=null||Math.hypot(e.target.x-p.x,e.target.y-p.y)>.12)facing+=turn(facing,direction)*weight;

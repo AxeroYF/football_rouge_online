@@ -1,5 +1,5 @@
 import {arrangeHomeModules} from './club-home-modular.js';
-import {broadcastMinuteLabel} from "./broadcast-key-plays.js?v=327df74d9e6f";
+import {broadcastMinuteLabel} from "./broadcast-key-plays.js?v=acc3901c2b21";
 import {competitionAvailability, assignedLineupScheme} from './lineup-competition.js';
 import {divisionStandingsMarkup} from './division-ui.js';
 import {normalizeFitnessThreshold} from './fitness-rules.js';
