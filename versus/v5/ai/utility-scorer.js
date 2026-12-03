@@ -143,7 +143,7 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
   const offside = ['goalKick','corner','throwIn'].includes(restartType) ? [] : offsideSnapshot(state, carrier).candidates;
   const duty = dutyFor(state, carrier);
   const play = state.brain.plays.find(p => p.side === side && p.attack);
-  const direct = usesLongBallPlan(state,side) || distributionStyle(state,side,tactics) === 'direct';
+  const direct = usesLongBallPlan(state,side) || carrier.role === 'GK' && distributionStyle(state,side,tactics) === 'direct';
   const depths=defenders.map(p=>localPoint(p,side,state).x).sort((a,b)=>b-a);
   const line=Math.max(52.5,origin.x,depths[1]??105);
   for (const receiver of teammates) {

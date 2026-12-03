@@ -88,3 +88,37 @@ test('a high delivery meets the head in flight, while the bar and wide shots res
   assert.ok(post.events.some(e=>e.type==='woodwork'));assert.ok(post.state.ball.vx<0);
   assert.ok(high.events.some(e=>e.type==='out'));assert.deepEqual(high.state.score,[0,0]);
 });
+
+for(const side of [0,1]) test('vertical build-up keeps outfield target-ball and goalkeeper distribution separate, side '+side,()=>{
+  const s=createMatch(demoInput({duration:60}),{recording:false}).state;
+  s.input=structuredClone(s.input);
+  const team=s.input.teams[side],plan={possessionStyle:'longBall',style:'balanced'};
+  team.sourcePlans={normal:plan};
+  const own=s.players.filter(p=>p.side===side),opp=s.players.filter(p=>p.side!==side);
+  const place=(p,x,y)=>Object.assign(p,worldPoint({x,y},side,s),{vx:0,vy:0});
+  for(const p of own)place(p,13,10);
+  for(const p of opp)place(p,14,65);
+  const cb=own.find(p=>p.role==='CB'),st=own.find(p=>p.role==='ST'),keeper=own.find(p=>p.role==='GK');
+  const marker=opp.find(p=>p.role==='CB');
+  place(cb,20,34);place(st,73,34);place(marker,74,34);place(opp.find(p=>p.role==='GK'),101,34);
+  const outlet=p=>actionCandidates(s,p).find(c=>c.intent==='targetBall' && c.to===st.key);
+  assert.ok(outlet(cb));
+  plan.possessionStyle='vertical';plan.style='longBall';assert.equal(outlet(cb),undefined);
+  place(keeper,20,34);assert.ok(outlet(keeper));
+  team.tactics.buildUpOutlet='target';assert.ok(outlet(cb));
+  place(marker,65,50);assert.equal(outlet(cb),undefined);
+});
+
+test('a live aerial delivery resumes with its recorded event identity and rejects a future kick',()=>{
+  const m=createScenario('aerialCross',{duration:24,seed:'air-v5'});
+  advanceMatch(m,2);
+  assert.equal(m.state.ball.mode,'flight');
+  assert.ok(m.state.ball.z>0 && m.state.ball.flight.decisionId<m.state.nextEventId);
+  const valid=exportCheckpoint(m), restored=restoreCheckpoint(valid);
+  const invalid=JSON.parse(valid);
+  invalid.state.ball.flight.decisionId=invalid.state.nextEventId+99;
+  assert.throws(()=>restoreCheckpoint(invalid),/在途球路/);
+  while(m.state.phase!=='finished')advanceMatch(m,19);
+  while(restored.state.phase!=='finished')advanceMatch(restored,37);
+  assert.equal(exportCheckpoint(m),exportCheckpoint(restored));
+});
