@@ -28,7 +28,7 @@ export function poseAt(track,t){
   const i=interval(track,t),a=track[i],b=track[i+1]??a;
   if(!a.present || t<a.t)return null;
   const dt=b.t-a.t,u=dt>0?clamp((t-a.t)/dt,0,1):0;
-  if(!b.present||!dt)return {...a,speed:0,vx:0,vy:0};
+  if(!b.present||b.cut||!dt)return {...a,speed:0,vx:0,vy:0};
   const [x,vx]=sampleAxis(a.x,b.x,a.vx,b.vx,dt,u);
   const [y,vy]=sampleAxis(a.y,b.y,a.vy,b.vy,dt,u);
   const dx=b.x-a.x,dy=b.y-a.y;
@@ -42,7 +42,7 @@ function measure(track){
     const a=track[i],b=track[i-1];
     if(a.present){
       a.speed=Math.hypot(a.vx,a.vy);
-      if(b?.present){
+      if(b?.present&&!a.cut){
         const speed=distance(a,b)/Math.max(.001,a.t-b.t);
         // Distances of a complete left/right cycle of the adapted walk and sprint.
         phase+=distance(a,b)/mix(2.52,3.36,smooth(3,7,speed));
@@ -51,15 +51,54 @@ function measure(track){
     a.phase=phase;
   }
 }
+function penaltyPositions(q,side){
+  const result=new Map(),spot=q.shot.position,dir=q.shot.target.x>50?1:-1;
+  const frame=q.frames.findLast(f=>f.t<=q.shot.time)??q.frames[0];
+  for(const [i,s] of q.squad.entries()){
+    const raw=frame.p[i];
+    if(!raw||s.key===q.shot.actor||(s.role==='GK'&&s.side!==side))continue;
+    let x=raw[0],y=raw[1];
+    if(q.shot.type==='shootoutShot'){
+      x=s.role==='GK'?q.shot.target.x:52.5+(i%5-2)*2;
+      y=s.role==='GK'?13.4:34+(Math.floor(i/5)-2)*2;
+    }else{
+      const lateral=Math.abs(y-spot.y);
+      const behind=Math.max(.45,lateral<20.55?5.95:0,Math.sqrt(Math.max(0,9.6**2-lateral**2)));
+      x=spot.x-dir*Math.max(behind,(spot.x-x)*dir);
+      const used=[...result.values()];
+      while(used.some(p=>Math.hypot(p.x-x,p.y-y)<1.05)){
+        const next=x-dir*1.1;
+        if(next>=.2&&next<=104.8)x=next;
+        else y+=raw[1]>34?-1.1:1.1;
+      }
+    }
+    result.set(s.key,{x,y});
+  }
+  return result;
+}
 export function planReplayMotion(q){
   const tracks=new Map(),byActor=new Map(),attention=new Map();
   const shot=q.shot,end=q.end,red=q.kind==='red',penalty=q.kind==='penalty';
+  const shotSide=shot.side??q.squad.find(s=>s.key===shot.actor)?.side;
+  const waiting=penalty?penaltyPositions(q,shotSide):new Map();
+  let start=q.frames[0].t;
   for(const [i,player] of q.squad.entries()){
     const track=[];
     for(const f of q.frames){
       let p=f.p[i];
       const previous=track.at(-1);
       if(red && f.t>end.time)break;
+      const wait=waiting.get(player.key);
+      if(wait&&p){
+        const face=bearing(wait,shot.position);
+        if(f.t<=shot.time)p=[wait.x,wait.y,face,0,0];
+        else if(previous?.present){
+          if(previous.t<shot.time)track.push({...previous,t:shot.time});
+          const last=track.at(-1),travel=Math.hypot(p[0]-last.x,p[1]-last.y);
+          const follow=q.shot.type==='shootoutShot'?0:Math.min(1,4*(f.t-last.t)/Math.max(.001,travel));
+          p=[mix(last.x,p[0],follow),mix(last.y,p[1],follow),face,0,0];
+        }
+      }
       // Periodic packets before the kick may still show the preceding foul.
       if(penalty && p && f.t<=shot.time){
         const dir=bearing(shot.position,end.position);
@@ -67,14 +106,16 @@ export function planReplayMotion(q){
           if(previous)continue;
           const start=offset(shot.position,dir,-2.4);
           p=[start.x,start.y,dir,0,0];
-        }else if(player.role==='GK' && player.side!==shot.side){
+        }else if(player.role==='GK' && player.side!==shotSide){
           const x=shot.target.x+(shot.target.x>50?-.35:.35);
           p=[x,34,bearing({x,y:34},shot.position),0,0];
         }
       }
       // Dead-ball packets can already contain the ensuing kickoff or penalty reset.
       if(f.t>=end.time && previous?.present && (!p || Math.hypot(p[0]-previous.x,p[1]-previous.y)>10*Math.max(.25,f.t-previous.t)+1))break;
-      track.push(p?{t:f.t,present:true,x:p[0],y:p[1],facing:p[2],vx:p[3],vy:p[4]}:{t:f.t,present:false});
+      const cut=Boolean(!penalty&&previous?.present&&p&&Math.hypot(p[0]-previous.x,p[1]-previous.y)>11.5*(f.t-previous.t)+.5);
+      if(cut&&red&&(player.key===end.actor||player.key===end.victim))start=Math.max(start,f.t);
+      track.push(p?{t:f.t,present:true,cut,x:p[0],y:p[1],facing:p[2],vx:p[3],vy:p[4]}:{t:f.t,present:false});
     }
     measure(track);tracks.set(player.key,track);byActor.set(player.key,[]);attention.set(player.key,[]);
   }
@@ -125,6 +166,21 @@ export function planReplayMotion(q){
         if(d<closest){closest=d;marker=s.key;}
       }
       if(marker)attention.get(marker).push(watch);
+      // A second defender who is already closing watches the passing lane.
+      // Keep his recorded run, including when he never reaches the receiver.
+      let cover=null,best=10,support=null,supportDistance=14;
+      for(const s of q.squad){
+        if(s.key===marker||s.key===arrival.actor||s.key===pass.actor||s.role==='GK')continue;
+        const p=pose(s.key,arrival.time),prior=pose(s.key,pass.time);
+        if(!p||!prior)continue;
+        const d=distance(p,arrival.position);
+        if(distance(prior,arrival.position)<=d+.6)continue;
+        if(s.side===side){
+          if(d<supportDistance){support=s.key;supportDistance=d;}
+        }else if(d<best){cover=s.key;best=d;}
+      }
+      if(cover)attention.get(cover).push(watch);
+      if(support)attention.get(support).push(watch);
     }
     if(!receive || (q.head&&receive.actor===shot.actor&&Math.abs(receive.time-shot.time)<.25))return;
     const z=receive.position.z??0,stationary=(pose(receive.actor,receive.time)?.speed??0)<1;
@@ -182,5 +238,22 @@ export function planReplayMotion(q){
       cue(challenger.key,shot.time+.04,q.head?'interfere/idle/000_header_jump':'interfere/walk/000_stretch',.5,shot.position);
     }
   }
-  return {tracks,byActor,attention,pose};
+  if(['goal','shootoutGoal'].includes(end.type)){
+    const scorer=pose(shot.actor,end.time);
+    const team=q.squad.filter(s=>s.side===shotSide&&s.key!==shot.actor&&s.role!=='GK')
+      .map(s=>({key:s.key,p:pose(s.key,end.time)})).filter(s=>s.p&&scorer&&distance(s.p,scorer)<20)
+      .sort((a,b)=>distance(a.p,scorer)-distance(b.p,scorer));
+    for(const actor of [shot.actor,team[0]?.key].filter(Boolean)){
+      const p=pose(actor,end.time),track=tracks.get(actor);
+      if(!p)continue;
+      while(track.at(-1)?.t>end.time)track.pop();
+      const facing=p.speed>.5?Math.atan2(p.vy,p.vx):p.facing;
+      const speed=Math.min(6,p.speed),stop=offset(p,facing,.24*speed);
+      stop.x=clamp(stop.x,.25,104.75);stop.y=clamp(stop.y,.25,67.75);
+      anchor(actor,end.time,p,facing,speed);
+      anchor(actor,end.time+.48,stop,actor===shot.actor?facing:bearing(stop,scorer),0);
+      cue(actor,end.time+(actor===shot.actor?.57:.88),'celebration/happy_normal/000',0);
+    }
+  }
+  return {tracks,byActor,attention,pose,start};
 }

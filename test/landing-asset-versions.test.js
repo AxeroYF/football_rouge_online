@@ -26,6 +26,7 @@ test('both paths from the game entry to the 3D replay scene use content-versione
     ['v4-key-clip.js', 'replay-spatial.js'],
     ['replay-3d/scene.js', 'replay-3d/motion.js'],
     ['replay-3d/scene.js', 'replay-3d/contact-ik.js'],
+    ['replay-3d/scene.js', 'replay-3d/ball-motion.js'],
   ]) {
     const importer = await readFile(new URL(parent, base), 'utf8');
     const dependency = await readFile(new URL(child, base), 'utf8');

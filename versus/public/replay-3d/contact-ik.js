@@ -28,6 +28,14 @@ function reach(leg,target){
 export function replayLegs(model){
   return ['left','right'].map(side=>['thigh','knee','ankle'].map(name=>model.getObjectByName(side+'_'+name)));
 }
+// Contact on the authored swing, measured from the ankle tracks in clips.glb.
+// Leg indices match replayLegs. Receipts keep their separate trap calibration.
+export const kicks=new Map([
+  ['shot/walk/010_short_bit_longer',[0,.37]],['shot/walk/010_short',[0,.27]],
+  ['shot/sprint/010_close',[0,.28]],['pass/sprint/000',[0,.41]],['pass/walk/000',[0,.41]],
+  ['pass/idle/000',[1,.39]],['pass/walk/000_short',[1,.32]],
+  ['highpass/walk/000',[1,.26]],['highpass/walk/000_long',[1,.60]]
+]);
 // Refine the authored contact marker on the actual skeleton within its strike window.
 export function contactPhase(actor,clip,part,mark){
   const nodes=({shoe:actor.legs.map(l=>l[2]),head:[actor.model.getObjectByName('neck')],
@@ -55,7 +63,14 @@ function surfaceGap(actor,event,ball,radius){
   actor.model.traverse(mesh=>{
     if(!mesh.isSkinnedMesh || mesh.material.name!==material)return;
     mesh.skeleton.update();
+    const side=event.foot===0?'left_':'right_';
+    const {skinIndex,skinWeight}=mesh.geometry.attributes;
     for(let i=0;i<mesh.geometry.attributes.position.count;i+=2){
+      if(event.foot!=null){
+        let strongest=0;
+        for(let k=1;k<4;k++)if(skinWeight.getComponent(i,k)>skinWeight.getComponent(i,strongest))strongest=k;
+        if(!mesh.skeleton.bones[skinIndex.getComponent(i,strongest)].name.startsWith(side))continue;
+      }
       mesh.getVertexPosition(i,vertex);mesh.localToWorld(vertex);
       if(event.part==='head'&&vertex.y<1.45)continue;
       const d=vertex.distanceTo(ball);
@@ -73,7 +88,7 @@ export function calibrateContact(actor,event,ball,radius){
     event.rootOffset=delta.clampLength(0,event.part==='hands'?.32:.16);return;
   }
   const ankles=actor.legs.map(l=>l[2].getWorldPosition(v()));
-  const foot=ankles[0].distanceTo(best)<=ankles[1].distanceTo(best)?0:1;
+  const foot=event.foot??(ankles[0].distanceTo(best)<=ankles[1].distanceTo(best)?0:1);
   const rootOffset=delta.clone().setY(0).clampLength(0,.12);
   event.rootOffset=rootOffset;
   event.plant={foot,support:ankles[1-foot],reach:delta.sub(rootOffset).clampLength(0,.32)};

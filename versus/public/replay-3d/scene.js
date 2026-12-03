@@ -4,8 +4,10 @@ import {GLTFLoader} from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import {clone} from './vendor/examples/jsm/utils/SkeletonUtils.js';
 import {sculpt,kitTexture,doubleStride,isHalfStride} from './model.js';
 
-import {planReplayMotion,smooth,turn} from './motion.js?v=c01e4bc14e6e';
-import {applyContact,calibrateContact,measureApproach,contactPhase,replayLegs} from './contact-ik.js?v=5ded16bdd95d';
+import {planReplayMotion,smooth,turn} from './motion.js?v=3a6600cc483a';
+import {kicks,applyContact,calibrateContact,measureApproach,contactPhase,replayLegs} from './contact-ik.js?v=4b405c11efcf';
+
+import {planReplayBall} from './ball-motion.js?v=9e01494d23b9';
 
 const assetUrl=name=>new URL('./assets/'+name+'.glb',import.meta.url);
 async function load(name,signal){
@@ -89,12 +91,15 @@ const actors=q.squad.map((s,i)=>{
  const {shirt,shorts,socks}=design;
  model.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const n=o.material.name;if(['kit','hands'].includes(n)){o.material=o.material.clone();o.material.color.set(0xffffff);o.material.map=kitTexture(shirt,shorts,socks,gk?'#dbf4db':'#a97962',String(s.number),numberInk(shirt),design);o.material.roughness=.9;}});
  const rig=new T.Group();rig.add(model);scene.add(rig);const mixer=new T.AnimationMixer(model);
- return {rig,mixer,model,shadow:shadow(),s,i,legs:replayLegs(model),playing:new Map(),cues:motion.byActor.get(s.key)};
+ return {rig,mixer,model,shadow:shadow(),s,i,head:model.getObjectByName('neck'),chest:model.getObjectByName('middle'),
+   legs:replayLegs(model),playing:new Map(),cues:motion.byActor.get(s.key)};
 });
 const phases=new Map(),cues=[];
 for(const actor of actors)for(const e of actor.cues){
  e.clip=clipsBy.get(e.name);
- if(e.part){
+ const strike=e.part==='shoe'&&kicks.get(e.name);
+ if(strike){[e.foot,e.contactFraction]=strike;}
+ else if(e.part){
    const key=e.name+'/'+e.part;
    if(!phases.has(key))phases.set(key,contactPhase(actor,e.clip,e.part,e.contactFraction));
    e.contactFraction=phases.get(key);
@@ -102,37 +107,11 @@ for(const actor of actors)for(const e of actor.cues){
  cues.push(e);
 }
 let calibrating=null;
-const start=q.frames[0].t,fin=q.end.time+(isCard?1:.58),startClose=Math.max(start,q.shot.time-1.15);
-const duration1=(fin-start)/.70,duration2=(fin-startClose)/.32,total=duration1+duration2;
+const start=motion.start,fin=q.end.time+(isGoal?1.95:isCard?1:.58),startClose=Math.max(start,q.shot.time-1.15);
+const duration1=(fin-start)/.70,duration2=(q.end.time+(isCard?1:.58)-startClose)/.32,total=duration1+duration2;
 function sample(t){let n=q.frames.findIndex(f=>f.t>t);if(n<0)n=q.frames.length;const a=q.frames[Math.max(0,n-1)],b=q.frames[Math.min(n,q.frames.length-1)];return [a,b,clamp((t-a.t)/(b.t-a.t||1),0,1)];}
-// An event can fall between periodic samples. Passes start at the ball carrier,
-// and a contact frame can share its timestamp with the subsequent dead ball.
-const ballKeys=new Map(q.frames.map(f=>[f.t,f]));
-for(const e of (isCard?[]:[...(q.buildup??[]).flatMap(pair=>[pair.pass,pair.receive]),q.pass,q.receive,q.shot,q.end]).filter(e=>e?.position)){
- const [before,after,u]=sample(e.time);
- const sampledHeight=mix(before.b[2],after.b[2],u);
- const height=e.position.z??(e===q.shot&&q.head?clamp(sampledHeight,1.65,2.45):e===q.pass||e===q.shot?0:sampledHeight);
- ballKeys.set(e.time,{t:e.time,b:[e.position.x,e.position.y,height],h:null});
-}
-// Ease the carry offset into the measured release/receipt knot on either side.
-// Offsetting an entire interval would make the ball jump at the next packet.
-const ballFrames=[...ballKeys.values()].sort((a,b)=>a.t-b.t).map(frame=>{
- const carrier=frame.h&&motion.pose(frame.h,frame.t);
- if(!carrier)return frame;
- const lead=.29+.055*Math.cos(carrier.phase*Math.PI*4);
- return {...frame,b:[frame.b[0]+lead*Math.cos(carrier.facing),frame.b[1]+lead*Math.sin(carrier.facing),frame.b[2]]};
-});
-function sampleBall(t){
- if(q.kind==='penalty'&&t<=q.shot.time)return point(q.shot.position.x,q.shot.position.y,radius);
- if(isCard)t=Math.min(t,q.end.time);
- let next=ballFrames.findIndex(f=>f.t>t);
- if(next<0)next=ballFrames.length;
- const a=ballFrames[Math.max(0,next-1)],b=ballFrames[Math.min(next,ballFrames.length-1)];
- const u=clamp((t-a.t)/(b.t-a.t||1),0,1);
- const p=point(mix(a.b[0],b.b[0],u),mix(a.b[1],b.b[1],u),Math.max(radius,mix(a.b[2],b.b[2],u)));
- if(isGoal&&t>q.end.time){const dt=t-q.end.time;p.x=Math.min(1.5,dt*9);p.y=Math.max(.165,(q.end.position.z??q.frames.at(-1).b[2])-.5*8*dt*dt);}
- return p;
-}
+const sampleBallState=planReplayBall(q,motion,radius);
+function sampleBall(t){const p=sampleBallState(t);return point(p.x,p.y,p.z);}
 const byKey=k=>q.squad.find(s=>s.key===k)?.name||'';
 const hud=document.createElement('div');
 hud.className='replay-3d-caption';
@@ -144,7 +123,7 @@ hud.append(names,angle);host.append(hud);
 
 function sampleFrame(sec){
  const close=sec>=duration1,t=close?startClose+(sec-duration1)*.32:start+sec*.70;
- const [a,b,u]=sample(t),pb=sampleBall(t);
+ const [a,b,u]=sample(t),ballState=sampleBallState(t),pb=point(ballState.x,ballState.y,ballState.z);
  if(cardMarker)cardMarker.visible=t>=q.end.time;
  for(const pl of actors){
    if(calibrating && calibrating.actor!==pl.s.key)continue;
@@ -163,9 +142,9 @@ function sampleFrame(sec){
      const anticipation=smooth(watch.from,watch.from+.24,t)*(1-smooth(watch.to-.2,watch.to,t));
      focus=Math.max(focus,anticipation*(1-.6*smooth(2,6,p.speed)));
    }
-   if(focus>0 && distanceToBall>.6){
-     facing+=turn(facing,Math.atan2(ballY-p.y,ballX-p.x))*focus;
-   }
+   const watch=distanceToBall>.6&&t<=q.end.time?
+     turn(facing,Math.atan2(ballY-p.y,ballX-p.x))*focus:0;
+   facing+=watch*(pl.s.role==='GK'?.58:.24);
    const active=[];
    for(const e of pl.cues){
      const local=t-e.time+e.contactFraction*e.clip.duration;
@@ -205,7 +184,16 @@ function sampleFrame(sec){
    for(const [clip,{time,weight}] of pending){
      const action=pl.mixer.clipAction(clip);action.play().setEffectiveWeight(weight);action.time=time;
    }
+   if(pl.lookPose){
+     for(const [bone,original] of pl.lookPose)bone.quaternion.copy(original);
+     pl.lookPose=null;
+   }
    pl.playing=pending;pl.mixer.update(0);
+   const glance=clamp(watch,-1.1,1.1)*base;
+   if(glance&&pl.head&&pl.chest){
+     pl.lookPose=[[pl.head,pl.head.quaternion.clone()],[pl.chest,pl.chest.quaternion.clone()]];
+     pl.chest.rotateZ(-glance*.25);pl.head.rotateZ(-glance*.5);
+   }
    if(calibrating?.actor===pl.s.key)calibrateContact(pl,calibrating,pb,radius);
    for(const {e,weight} of active){
      if(!e.part)continue;
@@ -224,7 +212,7 @@ function sampleFrame(sec){
    }
    pl.shadow.position.set(pl.rig.position.x-.18,.035,pl.rig.position.z-.14);
  }
- ball.position.copy(pb);ball.rotation.set(0,t*3,t*5);ballShade.position.set(pb.x,.04,pb.z);
+ ball.position.copy(pb);ball.rotation.set(D*ballState.rx,0,D*ballState.rz);ballShade.position.set(pb.x,.04,pb.z);
  ballShade.scale.setScalar(.25+.06*pb.y);ballShade.material.opacity=1/(1+.45*pb.y);
  const shot=point(q.shot.position.x,q.shot.position.y),result=point(q.end.position.x,q.end.position.y);
  const aim=V(0,0,0);for(let k=-3;k<=3;k++)aim.add(sampleBall(t+k*.10));aim.multiplyScalar(1/7);
@@ -236,6 +224,10 @@ function sampleFrame(sec){
    const goalWeight=.28*clamp((t-q.shot.time+3)/3,0,1);
    aim.x=mix(aim.x,-10,goalWeight);aim.z*=1-goalWeight*.78;aim.y=.5;
    if(isCard)aim.lerp(result,clamp((t-q.end.time+3)/3,0,1));
+   if(isGoal&&t>q.end.time){
+     const scorer=motion.pose(q.shot.actor,t);
+     if(scorer)aim.lerp(point(scorer.x,scorer.y,.85),smooth(q.end.time,q.end.time+1,t)*.85);
+   }
    cam.fov=35;cam.position.copy(aim).add(V(-10,14,25));cam.lookAt(aim);
  }
  cam.updateProjectionMatrix();if(!calibrating)renderer.render(scene,cam);

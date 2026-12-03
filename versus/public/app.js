@@ -5,7 +5,7 @@ import {showCardArtSettings, toggleCardArtDownload} from './card-art-download.js
 import {createClubHistoryController} from "./club-history.js";
 import {spectatorCardPlayer} from './spirit-form.js';
 import {loadHomeLayout,saveHomeLayout,mountHomeSurface,maybeOpenSeasonRecapModal,openSeasonRecapModal} from './club-home-modular.js';
-import {clubHomeMarkup,clubHomeStatsMarkup,recentClubMatches} from './club-home.js?v=49c1f20a4de2';
+import {clubHomeMarkup,clubHomeStatsMarkup,recentClubMatches} from './club-home.js?v=6954a33f8753';
 import {estimateLineupMatchWage,canAffordCoins,coinBalanceMarkup} from './club-finance-rules.js';
 import {clubNavMarkup,clubMobileNavMarkup,clubSubnavMarkup} from './club-navigation.js?v=584ee25d47e9';
 import {clubDetailMarkup,bindClubDetailTabs} from './club-detail.js';
@@ -39,7 +39,7 @@ import { applyTacticsCardDisplay } from "./tactics-card-display.js?v=0782f10e230
 import { broadcastCommentaryRows, broadcastDataMarkup } from "./broadcast-data.js";
 import {isReplayEvent,replayClipDetails} from "./goal-event.js";
 import { historyTimelineEvents } from "./history-timeline.js";
-import { createBroadcastKeyPlays,keyPlayEntries,broadcastMinuteLabel,scoringTeamLabel } from "./broadcast-key-plays.js?v=ebfd30308880";
+import { createBroadcastKeyPlays,keyPlayEntries,broadcastMinuteLabel,scoringTeamLabel } from "./broadcast-key-plays.js?v=9477d2097d3d";
 import { createBroadcastHighlights, broadcastTacticalSummary, broadcastRenderFingerprint } from "./broadcast-presentation.js";
 import { principlePlanMarkup, createTacticalWorkspaceLayoutController, arrangeTacticalBoardToolbar } from "./tactics-interface.js";
 import { isPrinciplesPlan, compilePrincipleDimensions, tacticalPrincipleFields, changeTacticalPrinciple, applyPrinciplePreset, MENTALITY_VALUES } from "./tactical-principles.js";

@@ -3,6 +3,9 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {planReplayMotion,poseAt,turn} from '../versus/public/replay-3d/motion.js';
 import {publicEvent} from '../versus/v4-stream/codec.js';
+import {planReplayBall} from '../versus/public/replay-3d/ball-motion.js';
+import {calibrateContact,kicks} from '../versus/public/replay-3d/contact-ik.js';
+import {Vector3} from '../versus/public/replay-3d/vendor/build/three.module.min.js';
 
 const squad=['0:pass','0:finish','1:mark','1:keeper'].map((key,i)=>({key,side:i<2?0:1,role:i===3?'GK':'CM'}));
 const frames=[0,1,2,3,4,5].map(t=>({t,b:[80+t,34,0],h:null,p:[
@@ -67,4 +70,69 @@ test('spectators get measured contact and participant IDs without private duel o
   assert.deepEqual(e.duel,{candidates:[{key:'1:mark'}]});
   assert.equal(publicEvent({type:'keeperCommitment',direction:1}).direction,undefined);
   assert.equal(Object.hasOwn(publicEvent({type:'pass',contact:{point:{x:1,y:2}}}).contact.point,'z'),false);
+});
+
+test('a discontinuity before a foul trims both cameras to the known approach',()=>{
+  const foul={...end,type:'redCard',actor:'1:mark',time:3,position:{x:89,y:34},
+    foulId:10,victim:'0:finish',victimPosition:{x:88,y:34}};
+  const source=frames.map(f=>({...f,p:f.p.map((p,i)=>i===1&&f.t<2?[55,30,0,0,0]:p)}));
+  const m=planReplayMotion({...clip,kind:'red',frames:source,pass:null,shot:foul,end:foul});
+  assert.equal(m.start,2);assert.equal(m.pose('0:finish',1.5).speed,0);
+  assert.equal(m.pose('0:finish',3).x,88);
+});
+
+test('a support boot already beside the ball cannot be selected as the striking surface',()=>{
+  const marker=kicks.get('shot/walk/010_short_bit_longer');
+  assert.deepEqual(marker,[0,.37]);
+  for(const name of kicks.keys())assert.ok(animations.has(name),name);
+  const boots=[new Vector3(-.35,.13,0),new Vector3(0,.13,0)];
+  const legs=boots.map(p=>[{}, {}, {getWorldPosition:v=>v.copy(p)}]);
+  const mesh={isSkinnedMesh:true,material:{name:'shoe'},skeleton:{update(){},bones:[{name:'left_ankle'},{name:'right_ankle'}]},
+    geometry:{attributes:{position:{count:4},skinWeight:{getComponent:(_,k)=>Number(k===0)},skinIndex:{getComponent:i=>i>>1}}},
+    getVertexPosition:(i,v)=>v.copy(boots[i>>1]),localToWorld:v=>v};
+  const actor={rig:{updateMatrixWorld(){}},legs,model:{traverse:f=>f(mesh)}};
+  const e={part:'shoe',foot:marker[0]};
+  calibrateContact(actor,e,boots[1],.135);
+  assert.equal(e.plant.foot,0);assert.ok(e.rootOffset.x>.1);
+  assert.deepEqual(e.plant.support,boots[1]);
+});
+
+test('penalty bystanders hold legal separated positions through the actual kick at either end',()=>{
+  for(const dir of [1,-1]){
+    const spot={x:dir===1?94:11,y:34};
+    const source=frames.map(f=>({...f,p:f.p.map(()=>[spot.x,34,0,0,0])}));
+    const kick={...shot,position:spot,target:{x:dir===1?105:0,y:34}};
+    const m=planReplayMotion({...clip,kind:'penalty',frames:source,pass:null,shot:kick,head:false});
+    for(const actor of ['1:mark','0:pass']){
+      const p=m.pose(actor,kick.time);
+      assert.ok((spot.x-p.x)*dir>=9.15);
+      assert.equal(p.x,m.pose(actor,kick.time-.01).x);
+    }
+    assert.ok(Math.abs(m.pose('1:mark',1).x-m.pose('0:pass',1).x)>=1);
+  }
+});
+
+test('loft, carry and stationary penalty seek to the same position and spin',()=>{
+  const q={...clip,frames:frames.map(f=>({...f,b:[75+f.t,34,0]}))};
+  const m=planReplayMotion(q),ball=planReplayBall(q,m,.135);
+  const mid=(q.pass.time+2)/2;
+  assert.ok(ball(mid).z>.4);
+  assert.equal(ball(q.shot.time).z,q.shot.position.z);
+  const strike=ball(q.shot.time);ball(0);assert.deepEqual(ball(q.shot.time),strike);
+  const pen={...q,kind:'penalty',pass:null};
+  const pk=planReplayBall(pen,planReplayMotion(pen),.135);
+  assert.deepEqual(pk(0),pk(shot.time));
+  const dribble={...q,pass:null,frames:frames.map(f=>({...f,h:'0:pass'}))};
+  const run=planReplayMotion(dribble),carry=planReplayBall(dribble,run,.135);
+  assert.notEqual(carry(.4).x-run.pose('0:pass',.4).x,carry(.7).x-run.pose('0:pass',.7).x);
+});
+
+test('scorer slows and reacts after a goal, with a nearby teammate joining later',()=>{
+  const m=planReplayMotion(clip),scorer=m.byActor.get(shot.actor).at(-1);
+  assert.match(scorer.name,/celebration/);assert.ok(scorer.time>end.time);
+  assert.equal(m.pose(shot.actor,end.time+.6).speed,0);
+  const partner=m.byActor.get('0:pass').at(-1);
+  assert.match(partner.name,/celebration/);assert.ok(partner.time>scorer.time);
+  const miss=planReplayMotion({...clip,end:{...end,type:'out'}});
+  assert.ok(![...miss.byActor.values()].flat().some(c=>c.name.startsWith('celebration')));
 });
