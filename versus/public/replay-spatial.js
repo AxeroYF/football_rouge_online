@@ -1,13 +1,19 @@
 // Only these visible presentation fields can cross from a private match into a replay.
 export const REPLAY_LOOKBACK = 20;
-const motionEvents = new Set(['pass','receive','shot','goal','save','parry','restart','kickoff','tackle','interception','miscontrol','stoppage','redCard','out','shootoutShot','shootoutResult','shootoutGoal','shootoutMiss']);
+const motionEvents = new Set(['pass','receive','shot','goal','save','parry','restart','kickoff','tackle','interception','miscontrol','stoppage','redCard','out','keeperCommitment','shootoutShot','shootoutResult','shootoutGoal','shootoutMiss']);
 const cm = value => Math.round(value * 100) / 100;
 export function replayMotionEvent(event) {
   if (!motionEvents.has(event.type)) return null;
   const {id,time,type,actor,side,bodyPart,ownGoal} = event;
-  const position = event.position && {x:event.position.x,y:event.position.y};
-  if (position && Number.isFinite(event.position.z)) position.z = event.position.z;
+  const ball=event.contact?.point??event.position, position=ball&&{x:ball.x,y:ball.y};
+  if (position && Number.isFinite(ball.z)) position.z = ball.z;
+  const player=event.contact?.playerPoint;
   return {id,time,type,actor,side,position,bodyPart,ownGoal,
+    ...(player&&{playerPoint:{x:player.x,y:player.y}}),
+    ...(event.duel?.candidates && {challengers:event.duel.candidates.map(c=>c.key).filter(k=>k!==actor)}),
+    ...(type==='redCard' && event.foulId!=null && event.victimPosition && {foulId:event.foulId,victim:event.victim,
+      victimPosition:{x:event.victimPosition.x,y:event.victimPosition.y}}),
+    ...(type==='keeperCommitment' && {sign:event.direction}),
     restartType:event.restartType, goal:event.goal, cardKind:event.cardKind,
     sourceShotId:['goal','save','parry'].includes(type) ? event.sourceShotId ?? event.decisionId : undefined,
     direction:event.clock?.attackDirections?.[side]};
@@ -52,7 +58,7 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
   const boundary = eventWindow.findLast(e=>e.id<shot.id && (
     ['restart','kickoff','stoppage','out','goal'].includes(e.type) ||
     (e.side!==shot.side && ['receive','pass','tackle','interception','shot','save'].includes(e.type))));
-  const from = card ? anchor.time-5 : penalty ? shot.time-1.3 : Math.max(shot.time-16, boundary?.time ?? 0);
+  const from = card ? anchor.time-5 : penalty ? shot.time-2.5 : Math.max(shot.time-16, boundary?.time ?? 0);
   const unique = new Map(frameWindow.filter(f=>f.t>=from && f.t<=end.time+1).map(f=>[f.t,f]));
   const source = [...unique.values()].sort((a,b)=>a.t-b.t);
   if (source.length<2 || source[0].t>shot.time || source.at(-1).t<end.time) return null;
@@ -75,7 +81,10 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
         buildup.push({pass:{...kick,target:arrival.position,loft:frames.some(f=>f.t>kick.time && f.t<arrival.time && f.b[2]>1.2)},receive:arrival});
     }
   }
+  const commitment=penalty && eventWindow.findLast(e=>e.type==='keeperCommitment' && e.side!==shot.side &&
+    e.time<=shot.time && e.time>=shot.time-2 && [-1,0,1].includes(e.sign));
   return {version:1,kind:card?'red':penalty?'penalty':'goal',buildup,squad,frames,end,shot:{...shot,target:{x:direction===1?105:0,y:end.position.y}},head,
+    ...(commitment&&{keeperCommitment:{actor:commitment.actor,sign:commitment.sign}}),
     pass:pass && {...pass,target:shot.position,loft:Boolean(highPass)},
     receive:pass && reception?.id>pass.id && reception.actor===shot.actor ? reception : null};
 }

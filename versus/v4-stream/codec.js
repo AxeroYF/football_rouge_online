@@ -63,6 +63,12 @@ export function publicEvent(event,ownerSide=null){
   if((ownerSide===null||event.side!==ownerSide)&&['tacticalPlanChanged','pressCoordination','pressBeaten','overlapCoordination','coverReleased','transition','transitionEnd','playerEffectsChanged'].includes(event.type))return null;
   const keys=['id','time','tick','type','actor','side','position','score','clock','text','scoringSide','traitOpening','traitNarration','sponsorGoal','ownGoal','special','restartType','yellowCards'];
   const out=Object.fromEntries(keys.filter(key=>Object.hasOwn(event,key)).map(key=>[key,copy(event[key])]));
+  if(['pass','receive','shot','save','parry'].includes(event.type) && event.contact?.point){
+    const {point,playerPoint}=event.contact;
+    out.contact={point:{...projectPoint(point),...(Number.isFinite(point.z)&&{z:cm(point.z)})},playerPoint:projectPoint(playerPoint)};
+    if(event.duel?.candidates)out.duel={candidates:event.duel.candidates.map(({key})=>({key}))};
+    if(event.bodyPart)out.bodyPart=event.bodyPart;
+  }
   if(event.type==='shot'&&event.target)out.aimInside=Math.abs(event.target.y-34)<=3.66&&(event.target.z??0)<=2.44;
   if(['goal','save','parry'].includes(event.type)&&Number.isInteger(event.decisionId))out.sourceShotId=event.decisionId;
   if(event.type==='shot'&&event.shotContext){

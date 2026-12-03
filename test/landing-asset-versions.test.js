@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {posix} from 'node:path';
 import test from 'node:test';
 
 test('the landing page changes its asset URLs when its game script or styles change', async () => {
@@ -21,10 +22,14 @@ test('both paths from the game entry to the 3D replay scene use content-versione
     ['club-home.js', 'broadcast-key-plays.js'],
     ['app.js', 'broadcast-key-plays.js'],
     ['broadcast-key-plays.js', 'replay-3d/scene.js'],
+    ['app.js', 'v4-key-clip.js'],
+    ['v4-key-clip.js', 'replay-spatial.js'],
+    ['replay-3d/scene.js', 'replay-3d/motion.js'],
+    ['replay-3d/scene.js', 'replay-3d/contact-ik.js'],
   ]) {
     const importer = await readFile(new URL(parent, base), 'utf8');
     const dependency = await readFile(new URL(child, base), 'utf8');
     const hash = createHash('sha256').update(dependency.replaceAll('\r\n', '\n')).digest('hex').slice(0, 12);
-    assert.ok(importer.includes('./' + child + '?v=' + hash), 'Update ' + child + ' in ' + parent);
+    assert.ok(importer.includes('./' + posix.relative(posix.dirname(parent), child) + '?v=' + hash), 'Update ' + child + ' in ' + parent);
   }
 });

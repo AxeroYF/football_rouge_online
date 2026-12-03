@@ -306,7 +306,7 @@ export function createBroadcastKeyPlays({renderCard,loadClip,getFormat=()=>'3d',
       stage.classList.add('is-spatial');root.querySelector('[data-kp-action]').textContent='正在加载 3D';
       const controller=new AbortController();loader=controller;
       try{
-        const {createReplayScene}=await import('./replay-3d/scene.js?v=1d332b2d2d85');
+        const {createReplayScene}=await import('./replay-3d/scene.js?v=9f387d48d14e');
         if(active!==session)return;
         const scene=await createReplayScene(host,entry.clip.spatial,controller.signal,(angle,sequence)=>{
           stage.querySelector('.key-play-mobile-details summary').textContent=angle;
