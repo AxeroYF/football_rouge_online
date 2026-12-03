@@ -266,3 +266,100 @@ test('a first-time headed layoff survives spectator projection and only animates
   const tackle={type:'tackle',from:p,contactDistance:1.14};
   assert.equal(replayMotionEvent(publicEvent(tackle)).opponent,p);
 });
+
+// Receive from the flank, take a diagonal first touch, accelerate near a defender,
+// then release sideways. The same knots can be sought from either camera.
+function flankReplay(){
+  const finisher='0:pass',runner='0:finish';
+  const receipt={time:1,actor:runner,position:{x:78,y:32,z:0},type:'receive'};
+  const lead={time:.45,actor:finisher,position:{x:78,y:23},target:receipt.position,type:'pass'};
+  function travel(t){
+    const dt=t-1,acc=Math.max(0,Math.min(1,dt-.45));
+    return 1.6*dt+2.1*acc*acc+4.2*Math.max(0,dt-1.45);
+  }
+  function carrier(t){
+    if(t<1)return [78+1.6*(t-1),32,0,1.6,0];
+    const d=travel(t)/Math.sqrt(2),v=(1.6+4.2*Math.max(0,Math.min(1,t-1.45)))/Math.sqrt(2);
+    return [78+d,32+d,Math.PI/4,v,v];
+  }
+  const [x,y]=carrier(3.35),target={x:x+5,y:y-5,z:0};
+  const cross={actor:runner,time:3.35,position:{x,y,z:0},target,type:'pass'};
+  const finish={actor:finisher,time:4,position:target,target:{x:105,y:36},type:'shot'};
+  const result={time:4.8,type:'goal',actor:finisher,position:{x:105,y:36,z:.5}};
+  const source=Array.from({length:53},(_,i)=>{
+    const t=i/10,p=carrier(t),u=Math.min(1,Math.max(0,(t-.45)/.55)),out=Math.min(1,Math.max(0,(t-3.35)/.65));
+    const v=Math.min(1,Math.max(0,(t-4)/.8));
+    const b=t<1?[78,23+9*u,0]:t<3.35?[p[0]+.2,p[1]+.2,0]:
+      t<4?[x+5*out,y-5*out,0]:[target.x+(105-target.x)*v,target.y+(36-target.y)*v,.5*v];
+    const f=Math.min(1,Math.max(0,(t-.45)/3.55));
+    return {t,b,h:t>=1&&t<3.35?runner:null,p:[[78+(target.x-78)*f,23+(target.y-23)*f,0,2,2],
+      p,[p[0]-2.4,p[1]+.8,Math.PI/4,p[3],p[4]],[104,34,3,0,0]]};
+  });
+  return {kind:'goal',squad,frames:source,buildup:[{pass:lead,receive:receipt}],pass:cross,shot:finish,end:result,head:false,
+    control:[lead,receipt,cross,finish]};
+}
+
+test('a diagonal reception joins a close acceleration and mirrored running pass on one possession',()=>{
+  const q=flankReplay(),m=planReplayMotion(q),cues=m.byActor.get(q.pass.actor);
+  const find=name=>cues.find(e=>e.name===name);
+  const receipt=find('trap/walk/000_D045_IB090'),push=find('ballcontrol/walk/000_accel_close'),pass=find('pass/sprint/090');
+  assert.ok(receipt&&push&&pass);assert.ok(receipt.time+.2<push.time&&push.time+.2<pass.time);
+  assert.ok(pass.mirror);assert.equal(receipt.part,'shoe');assert.equal(pass.part,'shoe');
+  const ball=planReplayBall(q,m,.135);
+  for(const e of [q.pass,q.buildup[0].receive,q.pass]){
+    const p=ball(e.time);assert.equal(p.x,e.position.x);assert.equal(p.y,e.position.y);
+  }
+});
+
+test('a fast lateral finish requires space for the approach; a low diving catch requires a save',()=>{
+  const q=flankReplay(),key=q.shot.actor;
+  function motion(speed){
+    const run=q.frames.map(f=>({...f,p:f.p.map((p,i)=>i===0?[91,32+(f.t-4)*speed,Math.PI/2,0,speed]:p)}));
+    return planReplayMotion({...q,pass:null,buildup:[],control:[],frames:run,
+      shot:{...q.shot,position:{x:91,y:32,z:0}},end:{...q.end,position:{x:105,y:32,z:.4}}});
+  }
+  for(const [speed,expected] of [[0,'shot/walk/010_short'],[2,'shot/walk/090_2step'],[5,'shot/sprint/090_2step']]){
+    const e=motion(speed).byActor.get(key).find(e=>e.part==='shoe');
+    assert.equal(e.name,expected);if(speed)assert.equal(e.mirror,true);
+  }
+  for(const y of [32,36])for(const type of ['save','parry']){
+    const end={...q.end,type,actor:'1:keeper',position:{x:104,y,z:.25}};
+    const e=planReplayMotion({...q,kind:'penalty',buildup:[],pass:null,end}).byActor.get(end.actor).at(-1);
+    assert.equal(e.hold,type==='save');
+    assert.equal(e.name,type==='save'?'deflect/idle/090_ground_holdball_close':'deflect/idle/090_ground_deflect_far');
+    if(type==='save')assert.equal(e.mirror,y<34);
+  }
+});
+
+test('running and standing ground passes follow the signed outgoing lane',()=>{
+  const q=flankReplay();
+  for(const [speed,degrees,expected] of [[5,45,'pass/sprint/045'],[5,90,'pass/sprint/090'],[0,90,'pass/idle/090']]){
+    for(const sign of [-1,1]){
+      const angle=degrees*sign*Math.PI/180,pos={x:84,y:34};
+      const pass={...q.pass,position:pos,target:{x:84+8*Math.cos(angle),y:34+8*Math.sin(angle)}};
+      const source=q.frames.map(f=>({...f,p:f.p.map((p,i)=>i===1?[84+(f.t-pass.time)*speed,34,0,speed,0]:p)}));
+      const e=planReplayMotion({...q,buildup:[],frames:source,pass}).byActor.get(pass.actor).find(e=>e.time===pass.time);
+      assert.equal(e.name,expected);assert.equal(e.mirror,sign<0);assert.equal(e.facing,0);
+      assert.ok(kicks.has(e.name)&&animations.has(e.name));
+    }
+  }
+});
+
+test('braking clips follow the bend of an uninterrupted carry',()=>{
+  const q=flankReplay(),actor=q.pass.actor;
+  for(const bend of [0,.85,-.85]){
+    const sample=(key,t)=>{
+      const u=Math.max(0,Math.min(1,(t-1.65)/.52)),facing=bend*u,speed=5.8-3.9*u;
+      // Integrate the prescribed velocity to provide consistent approach and exit positions.
+      let x=0,y=0;
+      for(let i=0;i<50;i++){
+        const z=Math.max(0,Math.min(1,(t*(i+.5)/50-1.65)/.52));
+        x+=(5.8-3.9*z)*Math.cos(bend*z)*t/50;y+=(5.8-3.9*z)*Math.sin(bend*z)*t/50;
+      }
+      return key===actor?{x,y,facing,speed}:{x:-10,y:30,facing:0,speed:0};
+    };
+    const steps=planDribbling(q,sample).moves.filter(e=>e.name.startsWith('ballcontrol/sprint/'));
+    assert.equal(steps.length,1);assert.equal(steps[0].mirror,bend<0);
+    assert.equal(steps[0].name,bend?'ballcontrol/sprint/045_decel':'ballcontrol/sprint/000_decel');
+  }
+});

@@ -51,12 +51,25 @@ export function planDribbling(q,pose){
       span.samples.push({t,p,gap,marker,pressure,shield:side*pressure});
     }
     const samples=span.samples;
+    const changes=[];
+    const firstMove=moves.length;
     let lastMove=-Infinity;
     for(let i=2;i<samples.length-2;i++){
       const mid=samples[i],prior=samples[Math.max(0,i-5)],next=samples[Math.min(samples.length-1,i+5)];
       if(q.kind==='red'&&next.t>q.end.time-.65)continue;
       if(mid.t-lastMove<1.15||dist(prior.p,mid.p)<.38||dist(mid.p,next.p)<.42)continue;
       const entry=bearing(prior.p,mid.p),exit=bearing(mid.p,next.p),bend=angle(entry,exit);
+      // Leave room for the receipt and the release on either side of this carry.
+      const before=samples[i-2],after=samples[i+2];
+      if(mid.t-span.from>=.27&&span.to-mid.t>=.28){
+        let change;
+        if(before.p.speed>=3&&after.p.speed<before.p.speed*.65&&Math.abs(bend)<1.18)
+          change=Math.abs(bend)>.34?'ballcontrol/sprint/045_decel':'ballcontrol/sprint/000_decel';
+        else if(mid.marker&&mid.gap<4&&before.p.speed>=.6&&after.p.speed>before.p.speed+1.1&&Math.abs(bend)<.9)
+          change='ballcontrol/walk/000_accel_close';
+        if(change)changes.push({actor:span.actor,time:mid.t,name:change,mirror:bend<0,from:span.from,to:span.to,
+          strength:Math.abs(after.p.speed-before.p.speed)});
+      }
       const close=mid.gap<=2.5;
       let beaten=false;
       if(close&&mid.marker){
@@ -71,11 +84,15 @@ export function planDribbling(q,pose){
       let name;
       if(beaten)name=Math.abs(bend)>1.02?'ballcontrol/walk/090_strongfoot':'ballcontrol/walk/045_accel_2step';
       else if(Math.abs(bend)>2.35)name='ballcontrol/walk/180_decel';
-      else if(prior.p.speed<1.4&&next.p.speed>3.7&&!close)name='ballcontrol/idle/000_accel_far';
+      else if(prior.p.speed<1.4&&next.p.speed>3.7&&mid.gap>=4)name='ballcontrol/idle/000_accel_far';
       if(!name)continue;
       moves.push({actor:span.actor,time:mid.t,name,mirror:bend<0,defender:beaten?mid.marker:null,
         from:span.from,to:span.to});
       lastMove=mid.t;
+    }
+    // Preserve a recorded take-on or pivot; pick the clearest change within each stride.
+    for(const change of changes.sort((a,b)=>b.strength-a.strength)){
+      if(!moves.slice(firstMove).some(m=>Math.abs(m.time-change.time)<.65))moves.push(change);
     }
   }
   function at(actor,t){

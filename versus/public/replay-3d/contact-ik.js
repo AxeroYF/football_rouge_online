@@ -36,7 +36,9 @@ export const kicks=new Map([
   ['pass/idle/000',[1,.39]],['pass/walk/000_short',[1,.32]],
   ['highpass/walk/000',[1,.26]],['highpass/walk/000_long',[1,.60]],
   ['pass/walk/045',[0,.46]],['pass/walk/090_short',[1,.36]],
-  ['highpass/walk/090_long',[0,.33]],['shot/walk/180_turn',[0,.30]],['shot/idle/180_bicycle',[0,.52]]
+  ['highpass/walk/090_long',[0,.33]],['shot/walk/180_turn',[0,.30]],['shot/idle/180_bicycle',[0,.52]],
+  ['pass/idle/090',[0,.55]],['pass/sprint/045',[0,.46]],['pass/sprint/090',[0,.44]],
+  ['shot/walk/090_2step',[0,.36]],['shot/sprint/090_2step',[0,.32]]
 ]);
 // Bind each palm centre to its forearm once, then sample both animated palms on any seek.
 export function keeperPalms(model){

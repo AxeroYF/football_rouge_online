@@ -4,8 +4,8 @@ import {GLTFLoader} from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import {clone} from './vendor/examples/jsm/utils/SkeletonUtils.js';
 import {sculpt,kitTexture,doubleStride,isHalfStride} from './model.js';
 
-import {planReplayMotion,smooth,turn} from './motion.js?v=40ed6000c144';
-import {kicks,applyContact,calibrateContact,measureApproach,contactPhase,replayLegs,keeperPalms} from './contact-ik.js?v=ff5f3eda1cb5';
+import {planReplayMotion,smooth,turn} from './motion.js?v=e506f747a090';
+import {kicks,applyContact,calibrateContact,measureApproach,contactPhase,replayLegs,keeperPalms} from './contact-ik.js?v=4675bc4fb0a7';
 
 import {planReplayBall} from './ball-motion.js?v=91f8c4820cba';
 
