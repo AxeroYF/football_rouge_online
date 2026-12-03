@@ -125,6 +125,7 @@ test('loft, carry and stationary penalty seek to the same position and spin',()=
   assert.deepEqual(pk(0),pk(shot.time));
   const dribble={...q,pass:null,frames:frames.map(f=>({...f,h:'0:pass'}))};
   const run=planReplayMotion(dribble),carry=planReplayBall(dribble,run,.135);
+  assert.deepEqual(carry(-.3),carry(0));
   assert.notEqual(carry(.4).x-run.pose('0:pass',.4).x,carry(.7).x-run.pose('0:pass',.7).x);
 });
 

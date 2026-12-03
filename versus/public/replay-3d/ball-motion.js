@@ -43,9 +43,11 @@ export function planReplayBall(q,motion,radius){
     const a=knots[i],b=knots[i+1]??a;
     const span=motion.dribble.spans.find(s=>s.samples.length&&s.from<=a.t&&s.to>=b.t);
     if(span&&b.t>a.t){
-      a.carrier=span.actor;
       const begin=carry(span.actor,a.t),finish=carry(span.actor,b.t);
-      a.enter={x:a.x-begin.x,y:a.y-begin.y};a.leave={x:b.x-finish.x,y:b.y-finish.y};
+      if(begin&&finish){
+        a.carrier=span.actor;
+        a.enter={x:a.x-begin.x,y:a.y-begin.y};a.leave={x:b.x-finish.x,y:b.y-finish.y};
+      }
     }
     a.loft=lofts.some(([from,to])=>a.t>=from&&b.t<=to&&b.t>from);
     a.roll=(a.loft||Math.max(a.z,b.z)>.45?.22:1)/radius;
@@ -57,12 +59,14 @@ export function planReplayBall(q,motion,radius){
     if(q.kind==='red')t=Math.min(t,end.time);
     const dtGoal=goal?Math.max(0,t-end.time):0;
     if(dtGoal)t=end.time;
+    // Camera smoothing samples both sides of the visible time window.
+    t=clamp(t,knots[0].t,knots.at(-1).t);
     let i=knots.findIndex(k=>k.t>t);if(i<0)i=knots.length;
     const a=knots[Math.max(0,i-1)],b=knots[Math.min(knots.length-1,i)],dt=b.t-a.t;
     const u=clamp((t-a.t)/(dt||1),0,1);
     let x=mix(a.x,b.x,u),y=mix(a.y,b.y,u),z=mix(a.z,b.z,u);
-    if(a.carrier){
-      const p=carry(a.carrier,t);
+    const p=a.carrier&&carry(a.carrier,t);
+    if(p){
       // Settle the first touch, or wind up for release, inside the recorded knots.
       const enter=(1-u)**2,leave=u*u;
       x=p.x+a.enter.x*enter+a.leave.x*leave;

@@ -7,7 +7,7 @@ import {sculpt,kitTexture,doubleStride,isHalfStride} from './model.js';
 import {planReplayMotion,smooth,turn} from './motion.js?v=2c12bc6af1ff';
 import {kicks,applyContact,calibrateContact,measureApproach,contactPhase,replayLegs} from './contact-ik.js?v=4b405c11efcf';
 
-import {planReplayBall} from './ball-motion.js?v=0ddf1778aa9f';
+import {planReplayBall} from './ball-motion.js?v=47a1d96f54e5';
 
 const assetUrl=name=>new URL('./assets/'+name+'.glb',import.meta.url);
 async function load(name,signal){
