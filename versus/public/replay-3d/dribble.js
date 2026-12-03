@@ -51,8 +51,35 @@ export function planDribbling(q,pose){
       span.samples.push({t,p,gap,marker,pressure,shield:side*pressure});
     }
     const samples=span.samples;
+    if(!samples.length)continue;
     const changes=[];
     const firstMove=moves.length;
+    // An interpolated tangent can momentarily reach zero even on a continuing run.
+    // Confirm the stop on recorded velocities within this uninterrupted carry.
+    const index=q.squad.indexOf(player);
+    for(let i=1;i<q.frames.length;i++){
+      const f=q.frames[i];
+      if(f.t<span.from||f.t>span.to||f.h!==span.actor)continue;
+      const raw=f.p?.[index];
+      if(!raw)continue;
+      const speed=Math.hypot(raw[3],raw[4]);
+      if(speed>=.7)continue;
+      let prior=null;
+      for(let j=i-1;j>=0;j--){
+        const entry=q.frames[j],p=entry.p?.[index];
+        if(entry.t<span.from||f.t-entry.t>1.05||entry.h!==span.actor||!p)break;
+        const v=Math.hypot(p[3],p[4]);
+        if(v<.7||v>=3)break;
+        if(v>=1.2)prior={x:p[0],y:p[1],t:entry.t,speed:v,heading:Math.atan2(p[4],p[3])};
+      }
+      if(!prior)continue;
+      const stop={x:raw[0],y:raw[1]},travel=dist(prior,stop),dt=f.t-prior.t;
+      if(dt<=0||travel<=.25||travel>3.5*dt+.1||Math.abs(angle(prior.heading,bearing(prior,stop)))>.7)continue;
+      const time=(prior.t+f.t)/2;
+      if(time-span.from<.27||span.to-time<.28||q.kind==='red'&&time>q.end.time-.65)continue;
+      changes.push({actor:span.actor,time,name:'ballcontrol/walk/000_decel_decel',mirror:false,
+        from:span.from,to:span.to,strength:prior.speed-speed});
+    }
     let lastMove=-Infinity;
     for(let i=2;i<samples.length-2;i++){
       const mid=samples[i],prior=samples[Math.max(0,i-5)],next=samples[Math.min(samples.length-1,i+5)];

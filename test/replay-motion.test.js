@@ -412,3 +412,68 @@ test('walking backpasses retain the approach angle, signed kick and measured con
     assert.notEqual(loft.byActor.get(kick.actor).find(e=>e.time===kick.time).name,action.name);
   }
 });
+
+function pressingReplay(){
+  const shot={type:'shot',actor:'0:finish',side:0,time:2,position:{x:85,y:34,z:0},target:{x:105,y:34},challengers:['1:mark']};
+  const source=Array.from({length:31},(_,i)=>{
+    const t=i/10,u=t-2,runner=[84.8+u,34,0,1,0];
+    return {t,b:[runner[0]+.2,34,0],h:t<2?shot.actor:null,p:[
+      [74,30,0,0,0],runner,[83.9+3*u-u*u,34.35,0,3-2*u,0],[104,34,Math.PI,0,0]]};
+  });
+  return {kind:'goal',head:false,squad,frames:source,control:[],shot,end:{type:'goal',time:2.8,actor:shot.actor,position:{x:105,y:34,z:.7}}};
+}
+
+test('a low rear challenge needs both a named opponent and a reachable ball',()=>{
+  const q=pressingReplay(),name='interfere/walk/000_decel_side_behind';
+  const reaches=q=>planReplayMotion(q).byActor.get('1:mark').filter(e=>e.name===name);
+  assert.equal(reaches(q).length,1);assert.equal(reaches(q)[0].part,null);assert.ok(animations.has(name));
+  for(const shot of [{...q.shot,challengers:[]},{...q.shot,position:{x:87,y:34,z:0}},
+    {...q.shot,position:{x:85,y:34,z:1.4}}])assert.deepEqual(reaches({...q,shot}),[]);
+  const tackle={actor:'1:mark',type:'tackle',opponent:'0:finish',gap:.97,time:2,position:q.shot.position};
+  const later={...q,shot:{...q.shot,time:2.5,challengers:[]}};
+  assert.equal(reaches({...later,control:[tackle]})[0].part,'shoe');
+  for(const change of [{opponent:undefined},{opponent:'1:keeper'},{gap:1.8},{technique:'slide'}])
+    assert.deepEqual(reaches({...later,control:[{...tackle,...change}]}),[]);
+});
+
+test('small-angle shots use the recorded approach, signed swing and ordinary foot-shot context',()=>{
+  for(const speed of [.45,5])for(const sign of [-1,1]){
+    const q=pressingReplay(),a=sign*Math.PI/6;
+    q.frames=q.frames.map(f=>({...f,p:f.p.map((p,i)=>i===1?
+      [85+(f.t-2)*speed*Math.cos(a),34+(f.t-2)*speed*Math.sin(a),a,speed*Math.cos(a),speed*Math.sin(a)]:p)}));
+    const strike=q=>planReplayMotion(q).byActor.get(q.shot.actor).find(e=>e.time===q.shot.time);
+    const e=strike(q);assert.equal(e.name,speed<1?'shot/idle/020':'shot/sprint/030');
+    assert.equal(e.mirror,sign>0);assert.ok(kicks.has(e.name)&&animations.has(e.name));
+    assert.notEqual(strike({...q,kind:'penalty'}).name,e.name);
+    assert.equal(strike({...q,head:true}).part,'head');
+  }
+});
+
+test('the wide-inlet first touch and a walking medium cross-field pass retain their measured contacts',()=>{
+  const q=flankReplay(),pair=q.buildup[0],who=pair.receive.actor;
+  pair.pass={...pair.pass,position:{x:83,y:27,z:0}};
+  const plan=planReplayMotion(q),e=plan.byActor.get(who).find(e=>e.time===pair.receive.time);
+  assert.equal(e.name,'trap/walk/000_D045_IB135');assert.ok(animations.has(e.name));
+  assert.equal(planReplayBall(q,plan,.135)(e.time).x,pair.receive.position.x);
+  const target={x:78,y:54},release={...q.pass,position:{x:78,y:34},target,loft:false};
+  const frames=q.frames.map(f=>({...f,p:f.p.map((p,i)=>i===1?[78+(f.t-release.time)*2,34,0,2,0]:p)}));
+  function passAt(target,loft=false){
+    const take=planReplayMotion({...q,buildup:[],frames,pass:{...release,target,loft}});
+    return take.byActor.get(who).find(e=>e.time===release.time);
+  }
+  assert.equal(passAt(target).name,'pass/walk/090');assert.equal(passAt({x:78,y:14}).mirror,true);
+  assert.equal(passAt({x:78,y:44}).name,'pass/walk/090_short');assert.notEqual(passAt(target,true).name,'pass/walk/090');
+});
+
+test('a walking stop needs uninterrupted ownership and confirmation in two recorded poses',()=>{
+  const q=pressingReplay(),actor=q.shot.actor;
+  const source=[0,.5,1,1.5,2,2.5,3].map((t,i)=>{
+    const p=q.frames[5*i],x=[80,81,82,82.45,82.5,82.5,82.5][i],vx=[2,2,1.8,.4,.2,0,0][i];
+    return {...p,h:t<2.5?actor:null,p:p.p.map((v,j)=>j===1?[x,34,0,vx,0]:v)};
+  });
+  const stops=(frames,control=[])=>planReplayMotion({...q,frames,control,shot:{...q.shot,time:2.5}})
+    .dribble.moves.filter(m=>m.name==='ballcontrol/walk/000_decel_decel');
+  assert.equal(stops(source).length,1);
+  assert.equal(stops(source,[{type:'pass',actor,time:1.2},{type:'receive',actor,time:1.45}]).length,0);
+  assert.equal(stops(source.map(f=>({...f,p:f.p.map((p,j)=>j===1?[p[0],34,0,2,0]:p)}))).length,0);
+});

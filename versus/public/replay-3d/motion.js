@@ -1,4 +1,4 @@
-import {planDribbling} from './dribble.js?v=b1094f01f32c';
+import {planDribbling} from './dribble.js?v=b59b8a32ece9';
 // Sampled in match time, so a seek or a second camera pass produces the same pose.
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const mix=(a,b,u)=>a+(b-a)*u;
@@ -252,6 +252,8 @@ export function planReplayMotion(q){
         name=side>=Math.PI*.375?'pass/sprint/090':'pass/sprint/045';authoredSide=true;
       }else if(!pass.loft&&moving>=.8&&moving<4&&length>=3&&side>=110*Math.PI/180&&side<160*Math.PI/180){
         name='pass/walk/135';authoredSide=true;
+      }else if(!pass.loft&&moving>=.8&&moving<4&&length>16&&length<=32&&side>=Math.PI*.375&&side<110*Math.PI/180){
+        name='pass/walk/090';authoredSide=true;
       }else if(lateral&&!pass.loft&&(side<Math.PI*.375||length<=16)){
         name=side>=Math.PI*.375?'pass/walk/090_short':'pass/walk/045';authoredSide=true;
       }else if(lateral&&pass.loft&&length>=22&&side>=Math.PI*.375){
@@ -311,15 +313,16 @@ export function planReplayMotion(q){
       runsOn?'trap/walk/000_D000_IB000_short':'trap/idle/000_IB000';
     const exitTurn=into?turn(into.facing,out):0;
     const inlet=into?turn(incoming,into.facing):0;
-    const diagonal=runsOn&&!slows&&Math.abs(inlet)>=Math.PI/3&&Math.abs(inlet)<=2*Math.PI/3&&
-      Math.abs(exitTurn)>=Math.PI/9&&Math.abs(exitTurn)<=Math.PI*.36;
+    const diagonal=runsOn&&Math.abs(exitTurn)>=Math.PI/9&&Math.abs(exitTurn)<=Math.PI*.36;
+    const wideInlet=diagonal&&Math.abs(inlet)>=110*Math.PI/180&&Math.abs(inlet)<=160*Math.PI/180;
     if(z<=.55){
-      if(slows&&sideOn&&into.speed>=4)nameIn='trap/sprint/000_D000_IB090_decel';
+      if(wideInlet)nameIn='trap/walk/000_D045_IB135';
+      else if(slows&&sideOn&&into.speed>=4)nameIn='trap/sprint/000_D000_IB090_decel';
       else if(slows&&Math.abs(change)<.66)nameIn='trap/walk/000_D000_IB000_decel_decel';
-      else if(diagonal)nameIn='trap/walk/000_D045_IB090';
+      else if(diagonal&&!slows&&Math.abs(inlet)>=Math.PI/3&&Math.abs(inlet)<=2*Math.PI/3)nameIn='trap/walk/000_D045_IB090';
     }
     if(next&&next.time-receive.time<.15)return;
-    const angled=nameIn==='trap/walk/000_D045_IB090';
+    const angled=nameIn==='trap/walk/000_D045_IB090'||nameIn==='trap/walk/000_D045_IB135';
     touch(receive,nameIn,.48,target,z>1.1?'chest':z>.55?'knee':'shoe',pass.position,angled?into.facing:undefined);
     const reception=byActor.get(receive.actor)?.at(-1);
     if(reception?.time===receive.time){
@@ -329,6 +332,24 @@ export function planReplayMotion(q){
   }
   for(const pair of q.buildup??[])passPair(pair.pass,pair.receive);
   passPair(q.pass,q.receive);
+  function sideReach(e,defender,carrier){
+    const rival=q.squad.find(s=>s.key===defender),owner=q.squad.find(s=>s.key===carrier);
+    if(!owner||!rival||rival.role==='GK'||rival.side===owner.side)return false;
+    const now=recorded(defender,e.time),before=recorded(defender,e.time-.30);
+    const other=recorded(carrier,e.time),prior=recorded(carrier,e.time-.30);
+    if(!now||!before||!other||!prior||distance(now,e.position)>1.45)return false;
+    if([defender,carrier].some(key=>original.get(key).some(k=>k.t>e.time-.30&&k.t<=e.time&&(k.cut||!k.present))))return false;
+    const gap=distance(now,other);
+    if(gap>1.45||distance(before,prior)<gap+.08||before.speed<1.5||now.speed>before.speed-.25)return false;
+    if(Math.abs(turn(other.facing,bearing(other,now)))<65*Math.PI/180)return false;
+    const a=q.frames.findLast(f=>f.t<=e.time),b=q.frames.find(f=>f.t>=e.time);
+    if(!a||!b||b.t-a.t>1.05)return false;
+    const z=e.position.z??mix(a.b[2],b.b[2],(e.time-a.t)/(b.t-a.t||1));
+    if(!Number.isFinite(z)||z>.55)return false;
+    const action=cue(defender,e.time,'interfere/walk/000_decel_side_behind',.42,e.position,e.type==='tackle'?'shoe':null);
+    action.facing=now.facing;action.mirror=turn(now.facing,bearing(now,e.position))<0;
+    return true;
+  }
   for(const e of q.control??[]){
     if(e.type!=='tackle'||!e.position)continue;
     const p=recorded(e.actor,e.time-.18);
@@ -339,6 +360,7 @@ export function planReplayMotion(q){
     const extended=victim&&e.gap>1.05&&e.gap<1.46&&gap<3&&p.speed>4&&closing>3&&
       Math.abs(turn(victim.facing,bearing(victim,p)))<Math.PI*.6;
     if(e.technique==='slide'||extended)cue(e.actor,e.time,p.speed>=3.5?'sliding/sprint/000_ballside':'sliding/walk/000',.48,e.position);
+    else if(e.opponent&&Number.isFinite(e.gap)&&e.gap<=1.45)sideReach(e,e.actor,e.opponent);
   }
   if(red){
     const p=pose(shot.actor,shot.time);
@@ -376,6 +398,14 @@ export function planReplayMotion(q){
     let finish=q.head?(run?.speed>=3.5?'pass/sprint/nonbase/000_header_jump':'pass/idle/nonbase/000_header_jump_forwards'):
       penalty?'shot/walk/010_short_bit_longer':turns?'shot/walk/180_turn':
       sideShot?(run.speed>=4?'shot/sprint/090_2step':'shot/walk/090_2step'):run?.speed>5?'shot/sprint/010_close':'shot/walk/010_short';
+    const oblique=!penalty&&!q.head&&early&&run&&release&&(shot.position.z??0)<.55&&
+      error(run)>=Math.PI/12&&error(run)<=Math.PI/4&&Math.abs(turn(early.facing,run.facing))<=Math.PI/6&&
+      Math.abs(turn(run.facing,release.facing))<=35*Math.PI/180;
+    if(oblique){
+      const travel=distance(early,release);
+      if(run.speed<1&&travel<.45)finish='shot/idle/020';
+      else if(run.speed>=4&&travel>.6)finish='shot/sprint/030';
+    }
     const at=shot.playerPoint;
     const reachAhead=at&&run?.speed>0?((shot.position.x-at.x)*run.vx+(shot.position.y-at.y)*run.vy)/run.speed:0;
     const lowHeader=shot.position.z>1.15&&shot.position.z<=1.42&&run?.speed>=4&&reachAhead>.42;
@@ -383,10 +413,11 @@ export function planReplayMotion(q){
     const overhead=shot.bodyPart==='foot'&&shot.position.z>=1.55&&at&&distance(at,shot.position)<.85&&
       run&&run.speed<2&&release&&error(run)>2.55&&error(release)>2.55;
     if(!penalty&&!q.head&&(shot.technique==='bicycle'||overhead))finish='shot/idle/180_bicycle';
-    const facing=finish==='shot/idle/180_bicycle'?dir+Math.PI:turns?early.facing:sideShot?run.facing:undefined;
+    const angledShot=finish==='shot/idle/020'||finish==='shot/sprint/030';
+    const facing=finish==='shot/idle/180_bicycle'?dir+Math.PI:turns?early.facing:sideShot||angledShot?run.facing:undefined;
     const strike=touch(shot,finish,q.head?.50:penalty?.41:.34,end.position,q.head?'head':'shoe',null,facing);
     if(turns&&strike&&finish==='shot/walk/180_turn')strike.mirror=turn(early.facing,release.facing)<0;
-    if(sideShot&&strike&&finish.endsWith('/090_2step'))strike.mirror=turn(run.facing,dir)<0;
+    if(strike&&(angledShot||finish.endsWith('/090_2step')))strike.mirror=turn(run.facing,dir)<0;
     if(q.head)aerialContest(shot);
     const attackersSide=q.squad.find(s=>s.key===shot.actor)?.side;
     const opponents=q.squad.filter(s=>s.side!==attackersSide);
@@ -418,7 +449,8 @@ export function planReplayMotion(q){
       .filter(({p})=>p).sort((a,b)=>distance(a.p,shot.position)-distance(b.p,shot.position));
     const challenger=defenders.find(d=>shot.challengers?.includes(d.key))??defenders[0];
     if(!penalty&&!q.head&&challenger&&distance(challenger.p,shot.position)<2){
-      cue(challenger.key,shot.time+.04,'interfere/walk/000_stretch',.5,shot.position);
+      const reached=shot.challengers?.includes(challenger.key)&&sideReach(shot,challenger.key,shot.actor);
+      if(!reached)cue(challenger.key,shot.time+.04,'interfere/walk/000_stretch',.5,shot.position);
     }
   }
   if(['goal','shootoutGoal'].includes(end.type)){
