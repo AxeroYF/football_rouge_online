@@ -37,9 +37,19 @@ def provider_match(root, match, sources):
             held = (int(receipt["frame_end"]) - int(receipt["frame_start"])) / 10
             third = max(0, min(2, int((52.5 + float(receipt["x_start"]) * 105 / meta["pitch_length"]) // 35)))
             possessions.append([held, int(receipt["player_targeted_id"] == kick["player_id"]), third])
+    gains = {"passReception": [], "interception": [], "looseRecovery": []}
+    classes = {"pass_reception": "passReception", "pass_interception": "interception", "recovery": "looseRecovery"}
+    for e in events:
+        kind = classes.get(e["start_type"])
+        if (kind and e["end_type"] == "pass" and e["player_targeted_id"]
+            and e["is_player_possession_start_matched"] == "True" and e["is_player_possession_end_matched"] == "True"):
+            gains[kind].append((int(e["frame_end"]) - int(e["frame_start"])) / 10)
+    tags = {"targeted": sum(e["end_type"] == "pass" and bool(e["player_targeted_id"]) for e in events),
+            "clearances": sum(e["end_type"] == "clearance" for e in events)}
     time = meta["home_team_playing_time"]
     return {"id": match, "attempts": sum(e["end_type"] == "pass" for e in events),
-            "inPlayMinutes": time["minutes_tip"] + time["minutes_otip"], "flights": flights, "possessions": possessions}
+            "inPlayMinutes": time["minutes_tip"] + time["minutes_otip"], "flights": flights, "possessions": possessions,
+            "tags": tags, "gains": gains}
 
 
 def describe(rows):
@@ -54,6 +64,11 @@ def describe(rows):
         for i, zone in enumerate(["Own", "Middle", "Final"]):
             subset = [p for p in possessions if p[2] == i]
             result["medianHeld" + zone] = median(p[0] for p in subset) if subset else None
+        for k, n in r["tags"].items():
+            result[k + "PerInPlayMinute"] = n / r["inPlayMinutes"]
+        for kind, durations in r["gains"].items():
+            result[kind + "ToPassesPerInPlayMinute"] = len(durations) / r["inPlayMinutes"]
+            result[kind + "ToPassSeconds"] = median(durations) if durations else None
         by_fixture.append({"id": r["id"], **result})
     ranges = {}
     for k in result:

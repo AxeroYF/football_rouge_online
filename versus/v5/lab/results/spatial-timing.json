@@ -1,0 +1,47 @@
+{
+  "format": "yffm-v5-spatial-timing-1",
+  "node": "v22.17.1",
+  "arch": "x64",
+  "platform": "win32",
+  "sourceDigest": "842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b",
+  "patch35Replay": {
+    "distinctStates": 45,
+    "players": 22,
+    "cells": 294,
+    "warmup": 2000,
+    "observations": 24000,
+    "medianMs": 0.05730000000039581,
+    "p95Ms": 0.0726999999999407,
+    "p99Ms": 0.1391000000000986,
+    "maxMs": 3.3642999999999574,
+    "overBudget": 205,
+    "budgetMs": 0.15,
+    "p95WithinBudget": true,
+    "gc": {
+      "observable": true,
+      "events": 30,
+      "totalMs": 6.812999963760376,
+      "overlappingRefreshes": 30
+    }
+  },
+  "reserveSimulation": {
+    "distinctStates": 45,
+    "players": 22,
+    "cells": 294,
+    "warmup": 2000,
+    "observations": 24000,
+    "medianMs": 0.055200000000240834,
+    "p95Ms": 0.07220000000006621,
+    "p99Ms": 0.10359999999991487,
+    "maxMs": 1.6321000000002641,
+    "overBudget": 92,
+    "budgetMs": 0.15,
+    "p95WithinBudget": true,
+    "gc": {
+      "observable": true,
+      "events": 14,
+      "totalMs": 3.9690000414848328,
+      "overlappingRefreshes": 14
+    }
+  }
+}

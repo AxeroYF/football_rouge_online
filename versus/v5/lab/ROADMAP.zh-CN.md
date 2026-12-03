@@ -47,7 +47,7 @@ python versus/v5/lab/fit-threat.py --input outputs/v5/skillcorner-events --train
 本地名单友谊赛可用 `node versus/v5/lab/friendly-soak.js --engine=v5 --matches=240 --workers=4 --restore-every=4 --out=outputs/v5/friendlies-240.json` 批量验证。脚本遍历 16 家俱乐部的有序对阵，轮换天气与裁判。抽中的比赛在传球途中、中场休息或下半场死球恢复，并对照完整终场状态和逐条事件的 SHA-256。暴风雨导致的提前结束在报告中单列。
 
 
-## 本轮实现与验收
+## 原型一的实现与验收
 
 分支 `codex/engine-v5` 自 Patch 35 提交 `5145e7d` 分出。封存内核版本为 `5.0.0-prototype.1`，69 个依赖文件的摘要为 `842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b`。射门模型单独封存，修订号 501，模型标识为 `ee16b12da5214897d75b6d414a2faae22eb0364e356dd4c3da3237d8a67168f2`。执行 `npm run check:engine:v5-ready` 可检查两者的配对。使用新目录封包后，将同一 `--bundle=目录` 和 `--digest=内核摘要` 传入友谊赛、实验联赛和录制命令，可复用已验证版本。
 
@@ -82,6 +82,7 @@ node scripts/v5-kernel.mjs --pack=outputs/v5/reserve-next-01
 $digest = (Get-Content -Raw outputs/v5/reserve-next-01/manifest.json | ConvertFrom-Json).sourceDigest
 npm run league:engine:v5 -- --bundle=outputs/v5/reserve-next-01 --digest=$digest --out=outputs/v5/season-next-01
 npm run record:engine:v5 -- --bundle=outputs/v5/reserve-next-01 --digest=$digest --out=outputs/v5/replay-next-01
+npm run record:engine:v5 -- --verify=outputs/v5/replay-next-01 --bundle=outputs/v5/reserve-next-01
 npm run dev:v5 -- --archive=outputs/v5/replay-next-01
 ```
 
@@ -117,3 +118,10 @@ npm run dev:v5 -- --archive=outputs/v5/replay-next-01
 在 Node 22.17.1 / Windows 上，本轮从 Git 提交导出内核和报告器的依赖，再独立封包，两份清单和报告文件摘要相同。新内核可以先封存并收集训练数据；只有训练内核摘要相符的 xG 权重才会随包发布。友谊赛存档和实验积分榜通过临时目录原子发布，相同输入可安全重试。
 
 正式服后续更新 V4 时，V5 继续用自己的清单校验共享代码。合入影响共享依赖的修改后应重跑 Patch 35 对照、V5 契约和独立 xG 验证，再封存到新目录。旧回放与存档可按其原有引擎和报告摘要重开。
+
+
+原型一的 96 对全场交错计时在 i7-12700K、四个工作线程上运行，两个引擎各有 48 场先执行。Patch 35 的单场 P95 为 5.58 秒，V5 为 2.79 秒。24,000 次空间刷新中，V5 的 P95 为 0.072 毫秒，最大 1.632 毫秒；92 次超过 0.15 毫秒，14 次刷新与可观测 GC 重叠。路线图的逐次上限和零 GC 目标仍未达成。[同机交错计时](results/paired-timing-96.json) · [空间刷新](results/spatial-timing.json)
+
+对无压回传做过两组独立试验，每组与原型一比较 200 场比赛和 96 场节奏样本。较强调整将按有效接球次数加权的回传率从 33.75% 降至 30.14%，每活球分钟传球数则从 21.055 变为 21.063。因此保留试验补丁，储备内核继续沿用原权重。按夺回方式细分后，每活球分钟由拦截后传出的次数在跟踪样本为 1.04 次，在 V5 为 2.26 次；由抢断或二点球后传出的次数则为 0.97 和 2.97。供应商与引擎的夺回事件定义并不完全相同。[回传试验](results/return-outlet-trials.json) · [逐场节奏](results/pass-rhythm-96.json)
+
+全仓测试按文件统计。原型一最近一次为 208 个文件，187 个通过、19 个失败、2 个超时。干净的 Patch 35 为 198 个文件，178 个通过、18 个失败、2 个超时。额外的 `kickoff-traits` 失败在两个检出目录都可复现，各重复六次，Patch 35 失败四次，V5 分支失败两次；该套件的 167 个静态依赖内容相同。V4 核心专项 194/194 通过，V5 原型一专项 113/113 通过。[仓库回归对照](results/project-regression.json)

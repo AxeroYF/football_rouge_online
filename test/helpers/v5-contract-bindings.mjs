@@ -2,7 +2,7 @@
 // Shared mechanics keep their real module identities in both engines.
 const suites = new Set([
   'engine-v4-availability.test.js', 'engine-v4-effects.test.js', 'engine-v4-competition.test.js',
-  'engine-v4-periods.test.js', 'engine-v4-rules.test.js',
+  'engine-v4-periods.test.js', 'engine-v4-rules.test.js', 'engine-v4-opportunity.test.js',
 ]);
 const bindings = {
   '../versus/v4/engine.js': '../../versus/v5/core/engine.js',

@@ -1,0 +1,175 @@
+{
+  "format": "yffm-v5-return-outlet-experiment-1",
+  "baseDigest": "842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b",
+  "benchmarkMatchesPerArm": 200,
+  "rhythmMatchesPerArm": 96,
+  "benchmarkSeedPrefix": "engine-ab-1-",
+  "rhythmSeedPrefix": "reserve-pass-rhythm-",
+  "method": "Paired by fixture against sealed V5, 1200 fixture bootstrap draws per metric. Reported return share pools eligible possessions. Only reduce unpressured immediate ground return choices when another viable ground target exists; retain sole outlets, intended play chains and through balls.",
+  "status": "Both settings reduced returns but did not demonstrate lower overall passing frequency. Retain the verified reserve digest; stronger setting preserved as an unapplied experiment.",
+  "patch": "../experiments/return-outlets.patch",
+  "arms": {
+    "return-a": {
+      "maximumUtilityAdjustment": 1.2,
+      "sourceDigest": "b01e137ef7bd312790b039d6895e0923b83a4ffd89c1b1641af91f066cda5a46",
+      "patchSha256": "76d5ad39f6c741e7a374c3b829758c03618ad4aeb8ad5dea1d038445d9b5c56a",
+      "benchmark": {
+        "goals": {
+          "reference": 1.78,
+          "candidate": 2.01,
+          "difference": 0.22999999999999976,
+          "ci95": [
+            -0.04499999999999993,
+            0.49
+          ]
+        },
+        "shots": {
+          "reference": 16.375,
+          "candidate": 17.33,
+          "difference": 0.9549999999999983,
+          "ci95": [
+            0.08000000000000185,
+            1.8099999999999987
+          ]
+        },
+        "passes": {
+          "reference": 1408.265,
+          "candidate": 1409.63,
+          "difference": 1.365000000000009,
+          "ci95": [
+            -9.404999999999973,
+            12.365000000000009
+          ]
+        },
+        "commonXg": {
+          "reference": 1.6960919999999995,
+          "candidate": 1.8072744999999997,
+          "difference": 0.11118250000000018,
+          "ci95": [
+            -0.025181999999998483,
+            0.24530649999999898
+          ]
+        },
+        "completion": {
+          "reference": 0.7257192360812773,
+          "candidate": 0.7280279222207245,
+          "difference": 0.0023086861394472358,
+          "ci95": [
+            6.0843833127322e-7,
+            0.004462833496201357
+          ]
+        }
+      },
+      "rhythm": {
+        "returnShare": {
+          "reference": 0.33754098900014257,
+          "candidate": 0.31580792532620483,
+          "difference": -0.021733063673937736,
+          "ci95": [
+            -0.026520250042508298,
+            -0.0170055883546385
+          ]
+        },
+        "attemptsPerInPlayMinute": {
+          "reference": 21.055064134262622,
+          "candidate": 21.059744963081197,
+          "difference": 0.004680828818575122,
+          "ci95": [
+            -0.053145593824872606,
+            0.06722891540080411
+          ]
+        },
+        "holdSeconds": {
+          "reference": 1.6281009296031068,
+          "candidate": 1.6267364002103502,
+          "difference": -0.0013645293927566637,
+          "ci95": [
+            -0.009033157228855782,
+            0.006033900927500335
+          ]
+        }
+      }
+    },
+    "return-b": {
+      "maximumUtilityAdjustment": 2.4,
+      "sourceDigest": "9188344223d9eb40b77e7bfe9a55a43881c167f4aa387677c994ef9715c36ccc",
+      "patchSha256": "6ebc10809b06b3e4ede1feb056634f9c56bd51c02bdd0102a05e0c1b5c88f302",
+      "benchmark": {
+        "goals": {
+          "reference": 1.78,
+          "candidate": 1.98,
+          "difference": 0.19999999999999996,
+          "ci95": [
+            -0.07000000000000006,
+            0.46499999999999986
+          ]
+        },
+        "shots": {
+          "reference": 16.375,
+          "candidate": 16.415,
+          "difference": 0.03999999999999915,
+          "ci95": [
+            -0.9199999999999982,
+            0.9349999999999987
+          ]
+        },
+        "passes": {
+          "reference": 1408.265,
+          "candidate": 1416.655,
+          "difference": 8.389999999999873,
+          "ci95": [
+            -2.375,
+            20.330000000000155
+          ]
+        },
+        "commonXg": {
+          "reference": 1.6960919999999995,
+          "candidate": 1.694182,
+          "difference": -0.0019099999999994122,
+          "ci95": [
+            -0.15159850000000152,
+            0.14079349999999824
+          ]
+        },
+        "completion": {
+          "reference": 0.7257192360812773,
+          "candidate": 0.7283142331760379,
+          "difference": 0.0025949970947606316,
+          "ci95": [
+            0.00005485846500041802,
+            0.005011360806094878
+          ]
+        }
+      },
+      "rhythm": {
+        "returnShare": {
+          "reference": 0.33754098900014257,
+          "candidate": 0.30140019609355206,
+          "difference": -0.0361407929065905,
+          "ci95": [
+            -0.04085975772423528,
+            -0.03149685584443618
+          ]
+        },
+        "attemptsPerInPlayMinute": {
+          "reference": 21.055064134262622,
+          "candidate": 21.06305721284241,
+          "difference": 0.007993078579787039,
+          "ci95": [
+            -0.06148543547838514,
+            0.07600619982293466
+          ]
+        },
+        "holdSeconds": {
+          "reference": 1.6281009296031068,
+          "candidate": 1.6275494317363093,
+          "difference": -0.0005514978667975345,
+          "ci95": [
+            -0.00936137750633148,
+            0.008052343828846897
+          ]
+        }
+      }
+    }
+  }
+}

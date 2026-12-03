@@ -1,0 +1,72 @@
+{
+  "patch35": {
+    "files": 198,
+    "passed": 178,
+    "failed": 18,
+    "timedOut": 2,
+    "nonPassing": {
+      "a-player-balance.test.js": "fail",
+      "china-traits.test.js": "fail",
+      "club-finance.test.js": "fail",
+      "engine-v4-canonical-penalties.test.js": "fail",
+      "engine-v33.test.js": "fail",
+      "engine-v4-local-replay-retention.test.js": "fail",
+      "engine-v4-scheduled-crash.test.js": "fail",
+      "friendly-invitation-performance.test.js": "fail",
+      "engine-v4-cup-lifecycle.test.js": "timeout",
+      "head-coach.test.js": "fail",
+      "match-engine-v2.test.js": "fail",
+      "s-player-peak.test.js": "fail",
+      "s4-assets.test.js": "fail",
+      "season-simulation.test.js": "fail",
+      "team-snapshot-v2.test.js": "fail",
+      "v4-tactical-bonds.test.js": "fail",
+      "ydl-traits.test.js": "fail",
+      "versus.test.js": "fail",
+      "ydl-league-engine-v2.test.js": "fail",
+      "league.test.js": "timeout"
+    }
+  },
+  "v5Prototype1": {
+    "files": 208,
+    "passed": 187,
+    "failed": 19,
+    "timedOut": 2,
+    "nonPassing": {
+      "a-player-balance.test.js": "fail",
+      "china-traits.test.js": "fail",
+      "club-finance.test.js": "fail",
+      "engine-v4-canonical-penalties.test.js": "fail",
+      "engine-v33.test.js": "fail",
+      "engine-v4-local-replay-retention.test.js": "fail",
+      "engine-v4-scheduled-crash.test.js": "fail",
+      "engine-v4-cup-lifecycle.test.js": "timeout",
+      "friendly-invitation-performance.test.js": "fail",
+      "kickoff-traits.test.js": "fail",
+      "head-coach.test.js": "fail",
+      "match-engine-v2.test.js": "fail",
+      "s-player-peak.test.js": "fail",
+      "s4-assets.test.js": "fail",
+      "season-simulation.test.js": "fail",
+      "team-snapshot-v2.test.js": "fail",
+      "v4-tactical-bonds.test.js": "fail",
+      "ydl-traits.test.js": "fail",
+      "versus.test.js": "fail",
+      "ydl-league-engine-v2.test.js": "fail",
+      "league.test.js": "timeout"
+    }
+  },
+  "kickoffTraitsRecheck": {
+    "matchingDependencyFiles": 167,
+    "runner": "node scripts/run-tests.mjs kickoff-traits.test.js",
+    "roundsPerCheckout": 6,
+    "failures": {
+      "patch35": 4,
+      "reserve": 2
+    },
+    "isolatedSubtestPassed": {
+      "patch35": 8,
+      "reserve": 8
+    }
+  }
+}

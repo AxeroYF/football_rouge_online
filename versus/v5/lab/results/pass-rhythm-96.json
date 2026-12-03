@@ -66,6 +66,46 @@
         "median": 1.15,
         "minimum": 1.0,
         "maximum": 1.5
+      },
+      "targetedPerInPlayMinute": {
+        "median": 15.574866489277607,
+        "minimum": 14.341883542407789,
+        "maximum": 16.37754150345085
+      },
+      "clearancesPerInPlayMinute": {
+        "median": 0.3245268654268163,
+        "minimum": 0.1758312020460358,
+        "maximum": 0.5055233102415279
+      },
+      "passReceptionToPassesPerInPlayMinute": {
+        "median": 10.976342553194842,
+        "minimum": 8.993669504475005,
+        "maximum": 12.579923273657288
+      },
+      "passReceptionToPassSeconds": {
+        "median": 1.2,
+        "minimum": 1.1,
+        "maximum": 1.3
+      },
+      "interceptionToPassesPerInPlayMinute": {
+        "median": 1.0447582433467395,
+        "minimum": 0.719309462915601,
+        "maximum": 1.4736056705838463
+      },
+      "interceptionToPassSeconds": {
+        "median": 0.7,
+        "minimum": 0.0,
+        "maximum": 0.9
+      },
+      "looseRecoveryToPassesPerInPlayMinute": {
+        "median": 0.9726159699342287,
+        "minimum": 0.7692307692307692,
+        "maximum": 1.2673506336753169
+      },
+      "looseRecoveryToPassSeconds": {
+        "median": 1.3250000000000002,
+        "minimum": 1.05,
+        "maximum": 2.05
       }
     },
     "byFixture": [
@@ -82,7 +122,15 @@
         "returnToSenderShare": 0.17486338797814208,
         "medianHeldOwn": 1.2,
         "medianHeldMiddle": 1.3,
-        "medianHeldFinal": 1.4
+        "medianHeldFinal": 1.4,
+        "targetedPerInPlayMinute": 15.307242136064374,
+        "clearancesPerInPlayMinute": 0.3108997805413314,
+        "passReceptionToPassesPerInPlayMinute": 11.046086320409657,
+        "passReceptionToPassSeconds": 1.3,
+        "interceptionToPassesPerInPlayMinute": 1.1155815654718362,
+        "interceptionToPassSeconds": 0.7,
+        "looseRecoveryToPassesPerInPlayMinute": 0.8046817849305048,
+        "looseRecoveryToPassSeconds": 2.05
       },
       {
         "id": "1886347",
@@ -97,7 +145,15 @@
         "returnToSenderShare": 0.1678082191780822,
         "medianHeldOwn": 1.2,
         "medianHeldMiddle": 1.1,
-        "medianHeldFinal": 1.15
+        "medianHeldFinal": 1.15,
+        "targetedPerInPlayMinute": 15.975998499906245,
+        "clearancesPerInPlayMinute": 0.2625164072754547,
+        "passReceptionToPassesPerInPlayMinute": 11.644477779861242,
+        "passReceptionToPassSeconds": 1.2,
+        "interceptionToPassesPerInPlayMinute": 1.0125632852053255,
+        "interceptionToPassSeconds": 0.8,
+        "looseRecoveryToPassesPerInPlayMinute": 1.0500656291018189,
+        "looseRecoveryToPassSeconds": 1.3
       },
       {
         "id": "1899585",
@@ -112,7 +168,15 @@
         "returnToSenderShare": 0.18306636155606407,
         "medianHeldOwn": 1.1,
         "medianHeldMiddle": 1.2,
-        "medianHeldFinal": 1.0
+        "medianHeldFinal": 1.0,
+        "targetedPerInPlayMinute": 14.88634077650372,
+        "clearancesPerInPlayMinute": 0.4425668879501106,
+        "passReceptionToPassesPerInPlayMinute": 9.857171595252463,
+        "passReceptionToPassSeconds": 1.1,
+        "interceptionToPassesPerInPlayMinute": 1.1265338966002816,
+        "interceptionToPassSeconds": 0.9,
+        "looseRecoveryToPassesPerInPlayMinute": 1.2673506336753169,
+        "looseRecoveryToPassSeconds": 1.1
       },
       {
         "id": "1925299",
@@ -127,7 +191,15 @@
         "returnToSenderShare": 0.16074450084602368,
         "medianHeldOwn": 1.2,
         "medianHeldMiddle": 1.1,
-        "medianHeldFinal": 1.3
+        "medianHeldFinal": 1.3,
+        "targetedPerInPlayMinute": 15.19240379810095,
+        "clearancesPerInPlayMinute": 0.39980009995002497,
+        "passReceptionToPassesPerInPlayMinute": 10.844577711144428,
+        "passReceptionToPassSeconds": 1.2,
+        "interceptionToPassesPerInPlayMinute": 0.9328668998833917,
+        "interceptionToPassSeconds": 0.8500000000000001,
+        "looseRecoveryToPassesPerInPlayMinute": 0.966183574879227,
+        "looseRecoveryToPassSeconds": 1.45
       },
       {
         "id": "1927964",
@@ -142,7 +214,15 @@
         "returnToSenderShare": 0.18133333333333335,
         "medianHeldOwn": 1.2,
         "medianHeldMiddle": 1.2,
-        "medianHeldFinal": 1.4
+        "medianHeldFinal": 1.4,
+        "targetedPerInPlayMinute": 15.920716112531968,
+        "clearancesPerInPlayMinute": 0.1758312020460358,
+        "passReceptionToPassesPerInPlayMinute": 12.579923273657288,
+        "passReceptionToPassSeconds": 1.2,
+        "interceptionToPassesPerInPlayMinute": 0.719309462915601,
+        "interceptionToPassSeconds": 0.9,
+        "looseRecoveryToPassesPerInPlayMinute": 0.8951406649616368,
+        "looseRecoveryToPassSeconds": 1.25
       },
       {
         "id": "1953632",
@@ -157,7 +237,15 @@
         "returnToSenderShare": 0.1537190082644628,
         "medianHeldOwn": 1.2,
         "medianHeldMiddle": 1.2,
-        "medianHeldFinal": 1.1
+        "medianHeldFinal": 1.1,
+        "targetedPerInPlayMinute": 15.842490842490841,
+        "clearancesPerInPlayMinute": 0.21978021978021978,
+        "passReceptionToPassesPerInPlayMinute": 12.179487179487179,
+        "passReceptionToPassSeconds": 1.2,
+        "interceptionToPassesPerInPlayMinute": 0.8241758241758241,
+        "interceptionToPassSeconds": 0.0,
+        "looseRecoveryToPassesPerInPlayMinute": 0.7692307692307692,
+        "looseRecoveryToPassSeconds": 1.35
       },
       {
         "id": "1959846",
@@ -172,7 +260,15 @@
         "returnToSenderShare": 0.14910536779324055,
         "medianHeldOwn": 1.2,
         "medianHeldMiddle": 1.2,
-        "medianHeldFinal": 1.1
+        "medianHeldFinal": 1.1,
+        "targetedPerInPlayMinute": 15.958488349324456,
+        "clearancesPerInPlayMinute": 0.31329547679655373,
+        "passReceptionToPassesPerInPlayMinute": 10.906598785980027,
+        "passReceptionToPassSeconds": 1.2,
+        "interceptionToPassesPerInPlayMinute": 1.0769532014881535,
+        "interceptionToPassSeconds": 0.0,
+        "looseRecoveryToPassesPerInPlayMinute": 0.9790483649892304,
+        "looseRecoveryToPassSeconds": 1.05
       },
       {
         "id": "1986691",
@@ -187,7 +283,15 @@
         "returnToSenderShare": 0.1862348178137652,
         "medianHeldOwn": 1.0,
         "medianHeldMiddle": 1.1,
-        "medianHeldFinal": 1.15
+        "medianHeldFinal": 1.15,
+        "targetedPerInPlayMinute": 14.341883542407789,
+        "clearancesPerInPlayMinute": 0.5055233102415279,
+        "passReceptionToPassesPerInPlayMinute": 10.335143231604569,
+        "passReceptionToPassSeconds": 1.1,
+        "interceptionToPassesPerInPlayMinute": 0.9548773637895526,
+        "interceptionToPassSeconds": 0.7,
+        "looseRecoveryToPassesPerInPlayMinute": 0.9361542782250516,
+        "looseRecoveryToPassSeconds": 1.35
       },
       {
         "id": "1996435",
@@ -202,7 +306,15 @@
         "returnToSenderShare": 0.16225749559082892,
         "medianHeldOwn": 1.0,
         "medianHeldMiddle": 1.1,
-        "medianHeldFinal": 1.0
+        "medianHeldFinal": 1.0,
+        "targetedPerInPlayMinute": 16.37754150345085,
+        "clearancesPerInPlayMinute": 0.33575825405707893,
+        "passReceptionToPassesPerInPlayMinute": 11.732885655661258,
+        "passReceptionToPassSeconds": 1.1,
+        "interceptionToPassesPerInPlayMinute": 1.4736056705838463,
+        "interceptionToPassSeconds": 0.5,
+        "looseRecoveryToPassesPerInPlayMinute": 1.0072747621712368,
+        "looseRecoveryToPassSeconds": 1.2
       },
       {
         "id": "1996436",
@@ -217,7 +329,15 @@
         "returnToSenderShare": 0.1778975741239892,
         "medianHeldOwn": 1.25,
         "medianHeldMiddle": 1.2,
-        "medianHeldFinal": 1.5
+        "medianHeldFinal": 1.5,
+        "targetedPerInPlayMinute": 14.407334643091028,
+        "clearancesPerInPlayMinute": 0.4147566033617114,
+        "passReceptionToPassesPerInPlayMinute": 8.993669504475005,
+        "passReceptionToPassSeconds": 1.3,
+        "interceptionToPassesPerInPlayMinute": 1.1351233355162629,
+        "interceptionToPassSeconds": 0.7,
+        "looseRecoveryToPassesPerInPlayMinute": 1.2660991049989085,
+        "looseRecoveryToPassSeconds": 1.7
       }
     ]
   },
@@ -286,6 +406,56 @@
         "median": 1.91320300000001,
         "minimum": 1.171212000000196,
         "maximum": 2.357185999999956
+      },
+      "targetedPerInPlayMinute": {
+        "median": 16.258482147508055,
+        "minimum": 6.828676138822049,
+        "maximum": 19.65405261151861
+      },
+      "clearancesPerInPlayMinute": {
+        "median": 0.014267703432873214,
+        "minimum": 0.0,
+        "maximum": 0.13345648608898636
+      },
+      "restartsPerInPlayMinute": {
+        "median": 0.5087880481460216,
+        "minimum": 0.05607791246229341,
+        "maximum": 1.0181084834035468
+      },
+      "headedPerInPlayMinute": {
+        "median": 0.0,
+        "minimum": 0.0,
+        "maximum": 0.07414249227165909
+      },
+      "passReceptionToPassesPerInPlayMinute": {
+        "median": 10.481396379979715,
+        "minimum": 4.296099163064746,
+        "maximum": 16.95808948538256
+      },
+      "passReceptionToPassSeconds": {
+        "median": 2.9950765000000388,
+        "minimum": 2.2623909999999796,
+        "maximum": 3.157191499999726
+      },
+      "interceptionToPassesPerInPlayMinute": {
+        "median": 1.2943792135260082,
+        "minimum": 0.08972465993966947,
+        "maximum": 2.280774792141028
+      },
+      "interceptionToPassSeconds": {
+        "median": 1.0,
+        "minimum": 0.9861600000001545,
+        "maximum": 1.1882010000000491
+      },
+      "looseRecoveryToPassesPerInPlayMinute": {
+        "median": 3.3692954094366843,
+        "minimum": 1.4452926196730163,
+        "maximum": 4.396562909511215
+      },
+      "looseRecoveryToPassSeconds": {
+        "median": 1.1910435000000157,
+        "minimum": 1.0140120000005481,
+        "maximum": 3.1661999999996624
       }
     },
     "byFixture": [
@@ -302,7 +472,17 @@
         "returnToSenderShare": 0.24486571879936808,
         "medianHeldOwn": 3.2092025000000604,
         "medianHeldMiddle": 2.905153000000041,
-        "medianHeldFinal": 2.0472374999999374
+        "medianHeldFinal": 2.0472374999999374,
+        "targetedPerInPlayMinute": 16.154526763395193,
+        "clearancesPerInPlayMinute": 0.01472609549990446,
+        "restartsPerInPlayMinute": 0.7068525839954141,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 9.94011446243551,
+        "passReceptionToPassSeconds": 3.1061570000001666,
+        "interceptionToPassesPerInPlayMinute": 1.4137051679908281,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 4.064402357973631,
+        "looseRecoveryToPassSeconds": 1.1715154999999413
       },
       {
         "id": "reserve-pass-rhythm-1",
@@ -317,7 +497,17 @@
         "returnToSenderShare": 0.22357019064124783,
         "medianHeldOwn": 3.179012999999941,
         "medianHeldMiddle": 2.821243499999582,
-        "medianHeldFinal": 1.9925549999998111
+        "medianHeldFinal": 1.9925549999998111,
+        "targetedPerInPlayMinute": 15.793209167002694,
+        "clearancesPerInPlayMinute": 0.015904540953678444,
+        "restartsPerInPlayMinute": 0.8906542934059928,
+        "headedPerInPlayMinute": 0.015904540953678444,
+        "passReceptionToPassesPerInPlayMinute": 9.892624473187992,
+        "passReceptionToPassSeconds": 2.9476220000000524,
+        "interceptionToPassesPerInPlayMinute": 1.6222631772752012,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.292239977411438,
+        "looseRecoveryToPassSeconds": 1.1114709999999945
       },
       {
         "id": "reserve-pass-rhythm-2",
@@ -332,7 +522,17 @@
         "returnToSenderShare": 0.23044838373305526,
         "medianHeldOwn": 2.915809000000081,
         "medianHeldMiddle": 2.783331999999973,
-        "medianHeldFinal": 1.7569630000000416
+        "medianHeldFinal": 1.7569630000000416,
+        "targetedPerInPlayMinute": 17.326807063012232,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.30487050550754663,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 13.706469810110118,
+        "passReceptionToPassSeconds": 2.9119040000005043,
+        "interceptionToPassesPerInPlayMinute": 0.7494733260393855,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.553290483625703,
+        "looseRecoveryToPassSeconds": 2.8182660000002215
       },
       {
         "id": "reserve-pass-rhythm-3",
@@ -347,7 +547,17 @@
         "returnToSenderShare": 0.3030018761726079,
         "medianHeldOwn": 3.070378000000346,
         "medianHeldMiddle": 3.021175000000099,
-        "medianHeldFinal": 1.759497000000124
+        "medianHeldFinal": 1.759497000000124,
+        "targetedPerInPlayMinute": 16.24134454316156,
+        "clearancesPerInPlayMinute": 0.02315230868590386,
+        "restartsPerInPlayMinute": 0.1157615434295193,
+        "headedPerInPlayMinute": 0.01157615434295193,
+        "passReceptionToPassesPerInPlayMinute": 13.613557507311471,
+        "passReceptionToPassSeconds": 3.06995250000017,
+        "interceptionToPassesPerInPlayMinute": 0.35886078463150983,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.153164707789059,
+        "looseRecoveryToPassSeconds": 3.044758500000057
       },
       {
         "id": "reserve-pass-rhythm-4",
@@ -362,7 +572,17 @@
         "returnToSenderShare": 0.2098950524737631,
         "medianHeldOwn": 3.0707689999997,
         "medianHeldMiddle": 2.8524345000000153,
-        "medianHeldFinal": 1.4434450000001107
+        "medianHeldFinal": 1.4434450000001107,
+        "targetedPerInPlayMinute": 16.30660175745006,
+        "clearancesPerInPlayMinute": 0.014304036629342159,
+        "restartsPerInPlayMinute": 0.5721614651736864,
+        "headedPerInPlayMinute": 0.014304036629342159,
+        "passReceptionToPassesPerInPlayMinute": 10.313210409755696,
+        "passReceptionToPassSeconds": 2.9442630000000065,
+        "interceptionToPassesPerInPlayMinute": 1.544835955968953,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.804873743405014,
+        "looseRecoveryToPassSeconds": 1.1120130000003883
       },
       {
         "id": "reserve-pass-rhythm-5",
@@ -377,7 +597,17 @@
         "returnToSenderShare": 0.5495867768595041,
         "medianHeldOwn": 3.1364709999998013,
         "medianHeldMiddle": 2.3642429999999877,
-        "medianHeldFinal": 2.20096899999987
+        "medianHeldFinal": 2.20096899999987,
+        "targetedPerInPlayMinute": 15.939827141772454,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.273325173124703,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 12.597805706747677,
+        "passReceptionToPassSeconds": 3.1353359999998247,
+        "interceptionToPassesPerInPlayMinute": 0.6460413182947526,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.3978072005939857,
+        "looseRecoveryToPassSeconds": 3.1335800000000518
       },
       {
         "id": "reserve-pass-rhythm-6",
@@ -392,7 +622,17 @@
         "returnToSenderShare": 0.19392917369308602,
         "medianHeldOwn": 3.0129599999997936,
         "medianHeldMiddle": 2.5710750000000644,
-        "medianHeldFinal": 1.8998134999997092
+        "medianHeldFinal": 1.8998134999997092,
+        "targetedPerInPlayMinute": 16.866450203452832,
+        "clearancesPerInPlayMinute": 0.06189523010441406,
+        "restartsPerInPlayMinute": 0.7272689537268653,
+        "headedPerInPlayMinute": 0.03094761505220703,
+        "passReceptionToPassesPerInPlayMinute": 10.011553469388975,
+        "passReceptionToPassSeconds": 2.8935500000000047,
+        "interceptionToPassesPerInPlayMinute": 2.088964016023975,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.007716149260811,
+        "looseRecoveryToPassSeconds": 1.1212960000002568
       },
       {
         "id": "reserve-pass-rhythm-7",
@@ -407,7 +647,17 @@
         "returnToSenderShare": 0.5278372591006424,
         "medianHeldOwn": 3.137471999999434,
         "medianHeldMiddle": 2.7954685000000836,
-        "medianHeldFinal": 2.349261000000297
+        "medianHeldFinal": 2.349261000000297,
+        "targetedPerInPlayMinute": 15.772561302070438,
+        "clearancesPerInPlayMinute": 0.02519578482758856,
+        "restartsPerInPlayMinute": 0.35274098758623984,
+        "headedPerInPlayMinute": 0.01259789241379428,
+        "passReceptionToPassesPerInPlayMinute": 12.333336673104599,
+        "passReceptionToPassSeconds": 3.1366879999999355,
+        "interceptionToPassesPerInPlayMinute": 0.5795030510345368,
+        "interceptionToPassSeconds": 1.1474540000000033,
+        "looseRecoveryToPassesPerInPlayMinute": 2.5069805903450617,
+        "looseRecoveryToPassSeconds": 3.143361999999996
       },
       {
         "id": "reserve-pass-rhythm-8",
@@ -422,7 +672,17 @@
         "returnToSenderShare": 0.25629077353215285,
         "medianHeldOwn": 3.071593000000121,
         "medianHeldMiddle": 2.504529499999535,
-        "medianHeldFinal": 2.073395999999775
+        "medianHeldFinal": 2.073395999999775,
+        "targetedPerInPlayMinute": 16.183612472020084,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.1405234078612453,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 13.900107094274846,
+        "passReceptionToPassSeconds": 3.0706440000001294,
+        "interceptionToPassesPerInPlayMinute": 0.22249539578030503,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 1.8970660061268114,
+        "looseRecoveryToPassSeconds": 3.071532000000275
       },
       {
         "id": "reserve-pass-rhythm-9",
@@ -437,7 +697,17 @@
         "returnToSenderShare": 0.26275115919629055,
         "medianHeldOwn": 3.224866999999904,
         "medianHeldMiddle": 2.9468189999997776,
-        "medianHeldFinal": 2.154500999999982
+        "medianHeldFinal": 2.154500999999982,
+        "targetedPerInPlayMinute": 15.9493198401255,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.6010698975682705,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 9.756902058201227,
+        "passReceptionToPassSeconds": 3.125595999999973,
+        "interceptionToPassesPerInPlayMinute": 1.5655774076196811,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.9978137373145426,
+        "looseRecoveryToPassSeconds": 1.1004755000001865
       },
       {
         "id": "reserve-pass-rhythm-10",
@@ -452,7 +722,17 @@
         "returnToSenderShare": 0.21621621621621623,
         "medianHeldOwn": 3.1520440000003873,
         "medianHeldMiddle": 2.7571905000003483,
-        "medianHeldFinal": 1.7175595000001067
+        "medianHeldFinal": 1.7175595000001067,
+        "targetedPerInPlayMinute": 16.812038956057812,
+        "clearancesPerInPlayMinute": 0.04911014300698484,
+        "restartsPerInPlayMinute": 0.9985729078086918,
+        "headedPerInPlayMinute": 0.0327400953379899,
+        "passReceptionToPassesPerInPlayMinute": 10.051209268762898,
+        "passReceptionToPassSeconds": 2.885380999999782,
+        "interceptionToPassesPerInPlayMinute": 1.8170752912584391,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.9124413928897925,
+        "looseRecoveryToPassSeconds": 1.0358989999999721
       },
       {
         "id": "reserve-pass-rhythm-11",
@@ -467,7 +747,17 @@
         "returnToSenderShare": 0.24521422060164083,
         "medianHeldOwn": 2.9188444999999774,
         "medianHeldMiddle": 2.3604500000000144,
-        "medianHeldFinal": 1.5572200000000294
+        "medianHeldFinal": 1.5572200000000294,
+        "targetedPerInPlayMinute": 16.962949448584713,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.15367131904641204,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.799730111239068,
+        "passReceptionToPassSeconds": 2.918025499999885,
+        "interceptionToPassesPerInPlayMinute": 0.20095480182992345,
+        "interceptionToPassSeconds": 1.1882010000000491,
+        "looseRecoveryToPassesPerInPlayMinute": 1.7849514750775552,
+        "looseRecoveryToPassSeconds": 2.8756919999998445
       },
       {
         "id": "reserve-pass-rhythm-12",
@@ -482,7 +772,17 @@
         "returnToSenderShare": 0.2628398791540785,
         "medianHeldOwn": 3.1545500000001994,
         "medianHeldMiddle": 2.760636500000601,
-        "medianHeldFinal": 1.8012560000003077
+        "medianHeldFinal": 1.8012560000003077,
+        "targetedPerInPlayMinute": 15.341020519245992,
+        "clearancesPerInPlayMinute": 0.0283830166868566,
+        "restartsPerInPlayMinute": 0.5108943003634188,
+        "headedPerInPlayMinute": 0.0141915083434283,
+        "passReceptionToPassesPerInPlayMinute": 10.17531148223809,
+        "passReceptionToPassSeconds": 3.0657169999999496,
+        "interceptionToPassesPerInPlayMinute": 1.319810275938832,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.320812952362222,
+        "looseRecoveryToPassSeconds": 1.170828000000256
       },
       {
         "id": "reserve-pass-rhythm-13",
@@ -497,7 +797,17 @@
         "returnToSenderShare": 0.22296173044925124,
         "medianHeldOwn": 3.2591340000003015,
         "medianHeldMiddle": 2.939803,
-        "medianHeldFinal": 2.1203204999998206
+        "medianHeldFinal": 2.1203204999998206,
+        "targetedPerInPlayMinute": 16.456857719466853,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 1.013704421603348,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.358792058259212,
+        "passReceptionToPassSeconds": 3.112240500000098,
+        "interceptionToPassesPerInPlayMinute": 1.6472696851054405,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.4212524229112993,
+        "looseRecoveryToPassSeconds": 1.3257720000000575
       },
       {
         "id": "reserve-pass-rhythm-14",
@@ -512,7 +822,17 @@
         "returnToSenderShare": 0.16516516516516516,
         "medianHeldOwn": 2.960127000000284,
         "medianHeldMiddle": 2.571339999999509,
-        "medianHeldFinal": 1.8430224999998472
+        "medianHeldFinal": 1.8430224999998472,
+        "targetedPerInPlayMinute": 17.168351002651093,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.6386151324515544,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.693090589886493,
+        "passReceptionToPassSeconds": 2.8885780000000523,
+        "interceptionToPassesPerInPlayMinute": 1.6782211620238525,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.158424118289192,
+        "looseRecoveryToPassSeconds": 1.1861095000003843
       },
       {
         "id": "reserve-pass-rhythm-15",
@@ -527,7 +847,17 @@
         "returnToSenderShare": 0.25801282051282054,
         "medianHeldOwn": 2.263067000000092,
         "medianHeldMiddle": 2.339799000000199,
-        "medianHeldFinal": 1.5731529999999907
+        "medianHeldFinal": 1.5731529999999907,
+        "targetedPerInPlayMinute": 19.65405261151861,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.1805332450537533,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 16.95808948538256,
+        "passReceptionToPassSeconds": 2.2623909999999796,
+        "interceptionToPassesPerInPlayMinute": 0.20460434439425373,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.262683338007041,
+        "looseRecoveryToPassSeconds": 2.272721000000388
       },
       {
         "id": "reserve-pass-rhythm-16",
@@ -542,7 +872,17 @@
         "returnToSenderShare": 0.2616822429906542,
         "medianHeldOwn": 3.242560000000111,
         "medianHeldMiddle": 3.0230899999996836,
-        "medianHeldFinal": 2.357185999999956
+        "medianHeldFinal": 2.357185999999956,
+        "targetedPerInPlayMinute": 15.400221518434662,
+        "clearancesPerInPlayMinute": 0.02825728718978837,
+        "restartsPerInPlayMinute": 0.6216603181753442,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.017208308779978,
+        "passReceptionToPassSeconds": 3.1368839999999807,
+        "interceptionToPassesPerInPlayMinute": 1.4976362210587837,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.2495880268256627,
+        "looseRecoveryToPassSeconds": 1.1925870000000316
       },
       {
         "id": "reserve-pass-rhythm-17",
@@ -557,7 +897,17 @@
         "returnToSenderShare": 0.23383084577114427,
         "medianHeldOwn": 3.1754165000002104,
         "medianHeldMiddle": 2.875557999999728,
-        "medianHeldFinal": 1.6828250000001788
+        "medianHeldFinal": 1.6828250000001788,
+        "targetedPerInPlayMinute": 16.411120101876953,
+        "clearancesPerInPlayMinute": 0.05967680037046164,
+        "restartsPerInPlayMinute": 0.760879204723386,
+        "headedPerInPlayMinute": 0.044757600277846234,
+        "passReceptionToPassesPerInPlayMinute": 9.81683366094094,
+        "passReceptionToPassSeconds": 2.95953099999997,
+        "interceptionToPassesPerInPlayMinute": 1.82014241129908,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.953588024543084,
+        "looseRecoveryToPassSeconds": 1.0287949999999455
       },
       {
         "id": "reserve-pass-rhythm-18",
@@ -572,7 +922,17 @@
         "returnToSenderShare": 0.2716873212583413,
         "medianHeldOwn": 2.916690000000358,
         "medianHeldMiddle": 2.982254999999668,
-        "medianHeldFinal": 1.4622730000000956
+        "medianHeldFinal": 1.4622730000000956,
+        "targetedPerInPlayMinute": 16.720946908863933,
+        "clearancesPerInPlayMinute": 0.012003551262644605,
+        "restartsPerInPlayMinute": 0.18005326893966908,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.212204694971213,
+        "passReceptionToPassSeconds": 2.9151244999998482,
+        "interceptionToPassesPerInPlayMinute": 0.31209233282875976,
+        "interceptionToPassSeconds": 1.1712544999999466,
+        "looseRecoveryToPassesPerInPlayMinute": 2.004593060861649,
+        "looseRecoveryToPassSeconds": 2.877075999999761
       },
       {
         "id": "reserve-pass-rhythm-19",
@@ -587,7 +947,17 @@
         "returnToSenderShare": 0.26452905811623245,
         "medianHeldOwn": 3.070792999999867,
         "medianHeldMiddle": 2.7707119999995484,
-        "medianHeldFinal": 1.935316000000057
+        "medianHeldFinal": 1.935316000000057,
+        "targetedPerInPlayMinute": 16.17603342360798,
+        "clearancesPerInPlayMinute": 0.012107809448808368,
+        "restartsPerInPlayMinute": 0.21794057007855064,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 13.512315344870139,
+        "passReceptionToPassSeconds": 3.070051500000318,
+        "interceptionToPassesPerInPlayMinute": 0.4722045685035264,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 1.9251417023605306,
+        "looseRecoveryToPassSeconds": 3.0521949999999833
       },
       {
         "id": "reserve-pass-rhythm-20",
@@ -602,7 +972,17 @@
         "returnToSenderShare": 0.19092331768388107,
         "medianHeldOwn": 3.100071000000071,
         "medianHeldMiddle": 2.3831719999998313,
-        "medianHeldFinal": 2.0939744999996037
+        "medianHeldFinal": 2.0939744999996037,
+        "targetedPerInPlayMinute": 16.621977805325155,
+        "clearancesPerInPlayMinute": 0.014074494331350683,
+        "restartsPerInPlayMinute": 0.5066817959286246,
+        "headedPerInPlayMinute": 0.014074494331350683,
+        "passReceptionToPassesPerInPlayMinute": 9.936592997933582,
+        "passReceptionToPassSeconds": 2.8760715000003074,
+        "interceptionToPassesPerInPlayMinute": 1.9845037007204462,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.081603356091698,
+        "looseRecoveryToPassSeconds": 1.1780804999997656
       },
       {
         "id": "reserve-pass-rhythm-21",
@@ -617,7 +997,17 @@
         "returnToSenderShare": 0.5933062880324543,
         "medianHeldOwn": 3.135874999999942,
         "medianHeldMiddle": 2.541243500000064,
-        "medianHeldFinal": 1.9941154999999071
+        "medianHeldFinal": 1.9941154999999071,
+        "targetedPerInPlayMinute": 16.06191196563187,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.25886427573159576,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 12.647368900029393,
+        "passReceptionToPassSeconds": 3.1339545000000726,
+        "interceptionToPassesPerInPlayMinute": 0.5670360325549241,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.576315887043025,
+        "looseRecoveryToPassSeconds": 2.2000000000000455
       },
       {
         "id": "reserve-pass-rhythm-22",
@@ -632,7 +1022,17 @@
         "returnToSenderShare": 0.18466898954703834,
         "medianHeldOwn": 3.0170909999997093,
         "medianHeldMiddle": 2.4916430000002947,
-        "medianHeldFinal": 1.6548765000002277
+        "medianHeldFinal": 1.6548765000002277,
+        "targetedPerInPlayMinute": 6.828676138822049,
+        "clearancesPerInPlayMinute": 0.013259565318101066,
+        "restartsPerInPlayMinute": 0.37126782890682986,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 4.296099163064746,
+        "passReceptionToPassSeconds": 2.895669999999882,
+        "interceptionToPassesPerInPlayMinute": 0.6762378312231544,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 1.4452926196730163,
+        "looseRecoveryToPassSeconds": 1.0375370000001567
       },
       {
         "id": "reserve-pass-rhythm-23",
@@ -647,7 +1047,17 @@
         "returnToSenderShare": 0.5772277227722772,
         "medianHeldOwn": 3.13649700000002,
         "medianHeldMiddle": 2.833501499999972,
-        "medianHeldFinal": 2.2279379999999946
+        "medianHeldFinal": 2.2279379999999946,
+        "targetedPerInPlayMinute": 15.91542921903893,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.25709539507678275,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 12.891497667421534,
+        "passReceptionToPassSeconds": 3.135242999999946,
+        "interceptionToPassesPerInPlayMinute": 0.45297760084956956,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.289373279969446,
+        "looseRecoveryToPassSeconds": 3.128225999999813
       },
       {
         "id": "reserve-pass-rhythm-24",
@@ -662,7 +1072,17 @@
         "returnToSenderShare": 0.26210045662100456,
         "medianHeldOwn": 3.0704640000003565,
         "medianHeldMiddle": 2.3679864999999154,
-        "medianHeldFinal": 1.171212000000196
+        "medianHeldFinal": 1.171212000000196,
+        "targetedPerInPlayMinute": 16.2334402378981,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.09216999425350234,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.021360375814043,
+        "passReceptionToPassSeconds": 3.0700520000000324,
+        "interceptionToPassesPerInPlayMinute": 0.20738248707038026,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 1.9010061314784858,
+        "looseRecoveryToPassSeconds": 3.060145999999804
       },
       {
         "id": "reserve-pass-rhythm-25",
@@ -677,7 +1097,17 @@
         "returnToSenderShare": 0.23887973640856672,
         "medianHeldOwn": 3.204970000000003,
         "medianHeldMiddle": 2.9911039999999502,
-        "medianHeldFinal": 2.0072430000000168
+        "medianHeldFinal": 2.0072430000000168,
+        "targetedPerInPlayMinute": 16.034519374844074,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.9029146832436468,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.258978900992469,
+        "passReceptionToPassSeconds": 3.125839999999698,
+        "interceptionToPassesPerInPlayMinute": 1.3388045303267866,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.5182537657424855,
+        "looseRecoveryToPassSeconds": 1.0761204999998881
       },
       {
         "id": "reserve-pass-rhythm-26",
@@ -692,7 +1122,17 @@
         "returnToSenderShare": 0.18781725888324874,
         "medianHeldOwn": 3.1536109999999837,
         "medianHeldMiddle": 2.765679999999975,
-        "medianHeldFinal": 1.814735500000097
+        "medianHeldFinal": 1.814735500000097,
+        "targetedPerInPlayMinute": 16.777239529477427,
+        "clearancesPerInPlayMinute": 0.015293746152668574,
+        "restartsPerInPlayMinute": 0.8564497845494402,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 9.833878776165893,
+        "passReceptionToPassSeconds": 2.892029999999977,
+        "interceptionToPassesPerInPlayMinute": 2.049361984457589,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 4.037548984304504,
+        "looseRecoveryToPassSeconds": 1.102401999999529
       },
       {
         "id": "reserve-pass-rhythm-27",
@@ -707,7 +1147,17 @@
         "returnToSenderShare": 0.26095060577819196,
         "medianHeldOwn": 2.918613000000107,
         "medianHeldMiddle": 2.5707690000001833,
-        "medianHeldFinal": 2.244566999999961
+        "medianHeldFinal": 2.244566999999961,
+        "targetedPerInPlayMinute": 16.70769774898592,
+        "clearancesPerInPlayMinute": 0.04583730520983791,
+        "restartsPerInPlayMinute": 0.09167461041967583,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.106430678327618,
+        "passReceptionToPassSeconds": 2.917142999999669,
+        "interceptionToPassesPerInPlayMinute": 0.3781577679811628,
+        "interceptionToPassSeconds": 1.116843000000003,
+        "looseRecoveryToPassesPerInPlayMinute": 2.131434692257463,
+        "looseRecoveryToPassSeconds": 2.8657960000000458
       },
       {
         "id": "reserve-pass-rhythm-28",
@@ -722,7 +1172,17 @@
         "returnToSenderShare": 0.2492877492877493,
         "medianHeldOwn": 3.156930000000102,
         "medianHeldMiddle": 2.620526499999613,
-        "medianHeldFinal": 2.020849000000453
+        "medianHeldFinal": 2.020849000000453,
+        "targetedPerInPlayMinute": 15.910850667265668,
+        "clearancesPerInPlayMinute": 0.04136269670866292,
+        "restartsPerInPlayMinute": 0.4687772293648464,
+        "headedPerInPlayMinute": 0.013787565569554305,
+        "passReceptionToPassesPerInPlayMinute": 10.50612496400038,
+        "passReceptionToPassSeconds": 3.0455704999999966,
+        "interceptionToPassesPerInPlayMinute": 1.4063316880945391,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.4606789579581307,
+        "looseRecoveryToPassSeconds": 1.1755649999995512
       },
       {
         "id": "reserve-pass-rhythm-29",
@@ -737,7 +1197,17 @@
         "returnToSenderShare": 0.3070607553366174,
         "medianHeldOwn": 3.2336259999992762,
         "medianHeldMiddle": 2.876608000000033,
-        "medianHeldFinal": 2.1745190000001458
+        "medianHeldFinal": 2.1745190000001458,
+        "targetedPerInPlayMinute": 16.0477440837077,
+        "clearancesPerInPlayMinute": 0.015430523157411249,
+        "restartsPerInPlayMinute": 0.8795398199724412,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.076131621789546,
+        "passReceptionToPassSeconds": 3.144939999999906,
+        "interceptionToPassesPerInPlayMinute": 1.2498723757503112,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.7959086967231674,
+        "looseRecoveryToPassSeconds": 1.1656570000001238
       },
       {
         "id": "reserve-pass-rhythm-30",
@@ -752,7 +1222,17 @@
         "returnToSenderShare": 0.12315270935960591,
         "medianHeldOwn": 2.961935000000267,
         "medianHeldMiddle": 2.451468499999976,
-        "medianHeldFinal": 1.738734000000477
+        "medianHeldFinal": 1.738734000000477,
+        "targetedPerInPlayMinute": 16.954984862673356,
+        "clearancesPerInPlayMinute": 0.045455723492421864,
+        "restartsPerInPlayMinute": 0.6666839445555206,
+        "headedPerInPlayMinute": 0.015151907830807288,
+        "passReceptionToPassesPerInPlayMinute": 10.121474430979267,
+        "passReceptionToPassSeconds": 2.8170535000001564,
+        "interceptionToPassesPerInPlayMinute": 1.9091403866817183,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 4.1970784691336185,
+        "looseRecoveryToPassSeconds": 1.1414270000000215
       },
       {
         "id": "reserve-pass-rhythm-31",
@@ -767,7 +1247,17 @@
         "returnToSenderShare": 0.25524769101595296,
         "medianHeldOwn": 2.2676685000003545,
         "medianHeldMiddle": 2.3398809999998775,
-        "medianHeldFinal": 1.931587999999465
+        "medianHeldFinal": 1.931587999999465,
+        "targetedPerInPlayMinute": 19.570088831955253,
+        "clearancesPerInPlayMinute": 0.012072849371964992,
+        "restartsPerInPlayMinute": 0.19316558995143987,
+        "headedPerInPlayMinute": 0.012072849371964992,
+        "passReceptionToPassesPerInPlayMinute": 16.44322084461632,
+        "passReceptionToPassSeconds": 2.265074500000196,
+        "interceptionToPassesPerInPlayMinute": 0.43462257739073973,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.4628612718808585,
+        "looseRecoveryToPassSeconds": 2.2555014999999727
       },
       {
         "id": "reserve-pass-rhythm-32",
@@ -782,7 +1272,17 @@
         "returnToSenderShare": 0.284375,
         "medianHeldOwn": 3.202194999999847,
         "medianHeldMiddle": 2.906500000000051,
-        "medianHeldFinal": 2.1316789999997354
+        "medianHeldFinal": 2.1316789999997354,
+        "targetedPerInPlayMinute": 15.680152821451468,
+        "clearancesPerInPlayMinute": 0.01421591370938483,
+        "restartsPerInPlayMinute": 0.668147944341087,
+        "headedPerInPlayMinute": 0.01421591370938483,
+        "passReceptionToPassesPerInPlayMinute": 10.03643507882569,
+        "passReceptionToPassSeconds": 3.11563349999998,
+        "interceptionToPassesPerInPlayMinute": 1.3078640612634045,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.6392739096025166,
+        "looseRecoveryToPassSeconds": 1.2521675000000414
       },
       {
         "id": "reserve-pass-rhythm-33",
@@ -797,7 +1297,17 @@
         "returnToSenderShare": 0.22537562604340566,
         "medianHeldOwn": 3.161970500000052,
         "medianHeldMiddle": 2.745857000000001,
-        "medianHeldFinal": 1.5572699999993347
+        "medianHeldFinal": 1.5572699999993347,
+        "targetedPerInPlayMinute": 16.313615134220672,
+        "clearancesPerInPlayMinute": 0.014817089131898886,
+        "restartsPerInPlayMinute": 0.7556715457268431,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 9.675559203129973,
+        "passReceptionToPassSeconds": 2.914354999999887,
+        "interceptionToPassesPerInPlayMinute": 1.6595139827726753,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 4.178419135195486,
+        "looseRecoveryToPassSeconds": 1.1538679999998749
       },
       {
         "id": "reserve-pass-rhythm-34",
@@ -812,7 +1322,17 @@
         "returnToSenderShare": 0.23972602739726026,
         "medianHeldOwn": 2.918265999999903,
         "medianHeldMiddle": 2.822246000000632,
-        "medianHeldFinal": 1.5141190000003917
+        "medianHeldFinal": 1.5141190000003917,
+        "targetedPerInPlayMinute": 17.275736513372827,
+        "clearancesPerInPlayMinute": 0.012200378893624879,
+        "restartsPerInPlayMinute": 0.19520606229799806,
+        "headedPerInPlayMinute": 0.024400757787249757,
+        "passReceptionToPassesPerInPlayMinute": 14.091437622136734,
+        "passReceptionToPassSeconds": 2.9161239999998543,
+        "interceptionToPassesPerInPlayMinute": 0.5368166713194946,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.391274263150476,
+        "looseRecoveryToPassSeconds": 2.8298135
       },
       {
         "id": "reserve-pass-rhythm-35",
@@ -827,7 +1347,17 @@
         "returnToSenderShare": 0.26746323529411764,
         "medianHeldOwn": 3.0712439999999788,
         "medianHeldMiddle": 2.9998610000002373,
-        "medianHeldFinal": 1.286777999999913
+        "medianHeldFinal": 1.286777999999913,
+        "targetedPerInPlayMinute": 16.16113464663148,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.13992324369377906,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.073946261532612,
+        "passReceptionToPassSeconds": 3.070473000000675,
+        "interceptionToPassesPerInPlayMinute": 0.23320540615629845,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 1.7023994649409788,
+        "looseRecoveryToPassSeconds": 3.0674865000000864
       },
       {
         "id": "reserve-pass-rhythm-36",
@@ -842,7 +1372,17 @@
         "returnToSenderShare": 0.16822429906542055,
         "medianHeldOwn": 3.0936379999999986,
         "medianHeldMiddle": 2.7385560000001306,
-        "medianHeldFinal": 1.699568999999883
+        "medianHeldFinal": 1.699568999999883,
+        "targetedPerInPlayMinute": 16.849297916379967,
+        "clearancesPerInPlayMinute": 0.04410810972874337,
+        "restartsPerInPlayMinute": 0.6028108329594928,
+        "headedPerInPlayMinute": 0.04410810972874337,
+        "passReceptionToPassesPerInPlayMinute": 10.188973347339719,
+        "passReceptionToPassSeconds": 2.9291470000000572,
+        "interceptionToPassesPerInPlayMinute": 1.837837905364307,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.19027042423062,
+        "looseRecoveryToPassSeconds": 1.0617580000007365
       },
       {
         "id": "reserve-pass-rhythm-37",
@@ -857,7 +1397,17 @@
         "returnToSenderShare": 0.5644028103044496,
         "medianHeldOwn": 3.137136499999997,
         "medianHeldMiddle": 2.3150070000001506,
-        "medianHeldFinal": 2.2226650000002337
+        "medianHeldFinal": 2.2226650000002337,
+        "targetedPerInPlayMinute": 16.29434623041403,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.5278645837644783,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 12.39092654520828,
+        "passReceptionToPassSeconds": 3.133665999999721,
+        "interceptionToPassesPerInPlayMinute": 0.5556469302783983,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.7782346513919913,
+        "looseRecoveryToPassSeconds": 2.3154435000000717
       },
       {
         "id": "reserve-pass-rhythm-38",
@@ -872,7 +1422,17 @@
         "returnToSenderShare": 0.15600624024961,
         "medianHeldOwn": 3.127028999999766,
         "medianHeldMiddle": 2.6901114999998867,
-        "medianHeldFinal": 1.446280999999999
+        "medianHeldFinal": 1.446280999999999,
+        "targetedPerInPlayMinute": 16.35812172299647,
+        "clearancesPerInPlayMinute": 0.041273646063069304,
+        "restartsPerInPlayMinute": 0.4677679887147855,
+        "headedPerInPlayMinute": 0.041273646063069304,
+        "passReceptionToPassesPerInPlayMinute": 9.685548942800263,
+        "passReceptionToPassSeconds": 2.9189710000000275,
+        "interceptionToPassesPerInPlayMinute": 1.8573140728381188,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.319974954601254,
+        "looseRecoveryToPassSeconds": 1.140552000000099
       },
       {
         "id": "reserve-pass-rhythm-39",
@@ -887,7 +1447,17 @@
         "returnToSenderShare": 0.5934782608695652,
         "medianHeldOwn": 3.1367620000000898,
         "medianHeldMiddle": 2.9353219999998146,
-        "medianHeldFinal": 1.9744359999999688
+        "medianHeldFinal": 1.9744359999999688,
+        "targetedPerInPlayMinute": 15.979218587275858,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.39037178959142976,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 12.504909659912133,
+        "passReceptionToPassSeconds": 3.135685000000194,
+        "interceptionToPassesPerInPlayMinute": 0.4944709334824777,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.5764538113034363,
+        "looseRecoveryToPassSeconds": 3.0835905000000707
       },
       {
         "id": "reserve-pass-rhythm-40",
@@ -902,7 +1472,17 @@
         "returnToSenderShare": 0.22673031026252982,
         "medianHeldOwn": 3.0871250000000146,
         "medianHeldMiddle": 3.1181850000000395,
-        "medianHeldFinal": 1.5555710000001
+        "medianHeldFinal": 1.5555710000001,
+        "targetedPerInPlayMinute": 15.713392241544033,
+        "clearancesPerInPlayMinute": 0.012997015915255612,
+        "restartsPerInPlayMinute": 0.3379224137966459,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 11.658323275984284,
+        "passReceptionToPassSeconds": 3.0837189999997463,
+        "interceptionToPassesPerInPlayMinute": 0.6628478116780362,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.9893136605087904,
+        "looseRecoveryToPassSeconds": 2.377119499999935
       },
       {
         "id": "reserve-pass-rhythm-41",
@@ -917,7 +1497,17 @@
         "returnToSenderShare": 0.2581120943952802,
         "medianHeldOwn": 3.1823510000003807,
         "medianHeldMiddle": 2.7959380000002056,
-        "medianHeldFinal": 1.9606185000001801
+        "medianHeldFinal": 1.9606185000001801,
+        "targetedPerInPlayMinute": 16.162681844361845,
+        "clearancesPerInPlayMinute": 0.028887724476071214,
+        "restartsPerInPlayMinute": 0.664417662949638,
+        "headedPerInPlayMinute": 0.014443862238035607,
+        "passReceptionToPassesPerInPlayMinute": 10.529575571527959,
+        "passReceptionToPassSeconds": 3.10412899999983,
+        "interceptionToPassesPerInPlayMinute": 1.3866107748514183,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.5243023860806884,
+        "looseRecoveryToPassSeconds": 1.144006999999874
       },
       {
         "id": "reserve-pass-rhythm-42",
@@ -932,7 +1522,17 @@
         "returnToSenderShare": 0.20707070707070707,
         "medianHeldOwn": 3.240287999999964,
         "medianHeldMiddle": 2.702068500000223,
-        "medianHeldFinal": 1.6350069999998595
+        "medianHeldFinal": 1.6350069999998595,
+        "targetedPerInPlayMinute": 16.46261004734173,
+        "clearancesPerInPlayMinute": 0.03045811294605316,
+        "restartsPerInPlayMinute": 0.868056218962515,
+        "headedPerInPlayMinute": 0.01522905647302658,
+        "passReceptionToPassesPerInPlayMinute": 9.822741425102143,
+        "passReceptionToPassSeconds": 2.9190630000002784,
+        "interceptionToPassesPerInPlayMinute": 1.7056543249789768,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 4.020470908879017,
+        "looseRecoveryToPassSeconds": 1.0930635000001985
       },
       {
         "id": "reserve-pass-rhythm-43",
@@ -947,7 +1547,17 @@
         "returnToSenderShare": 0.2540160642570281,
         "medianHeldOwn": 2.918303000000151,
         "medianHeldMiddle": 2.855507000000216,
-        "medianHeldFinal": 1.818456999999853
+        "medianHeldFinal": 1.818456999999853,
+        "targetedPerInPlayMinute": 16.952413077412846,
+        "clearancesPerInPlayMinute": 0.012428455335346662,
+        "restartsPerInPlayMinute": 0.24856910670693322,
+        "headedPerInPlayMinute": 0.012428455335346662,
+        "passReceptionToPassesPerInPlayMinute": 13.932298430923607,
+        "passReceptionToPassSeconds": 2.9168789999999944,
+        "interceptionToPassesPerInPlayMinute": 0.47228130274317315,
+        "interceptionToPassSeconds": 1.1374150000001464,
+        "looseRecoveryToPassesPerInPlayMinute": 2.2868357817037857,
+        "looseRecoveryToPassSeconds": 2.8550794999998175
       },
       {
         "id": "reserve-pass-rhythm-44",
@@ -962,7 +1572,17 @@
         "returnToSenderShare": 0.24233576642335766,
         "medianHeldOwn": 3.137971499999992,
         "medianHeldMiddle": 2.679812000000311,
-        "medianHeldFinal": 1.7877980000002935
+        "medianHeldFinal": 1.7877980000002935,
+        "targetedPerInPlayMinute": 15.677408019738811,
+        "clearancesPerInPlayMinute": 0.04118408411490055,
+        "restartsPerInPlayMinute": 0.4392968972256059,
+        "headedPerInPlayMinute": 0.013728028038300184,
+        "passReceptionToPassesPerInPlayMinute": 10.309749056763438,
+        "passReceptionToPassSeconds": 3.064491999999973,
+        "interceptionToPassesPerInPlayMinute": 1.1806104112938158,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.72029559837935,
+        "looseRecoveryToPassSeconds": 1.4162209999999789
       },
       {
         "id": "reserve-pass-rhythm-45",
@@ -977,7 +1597,17 @@
         "returnToSenderShare": 0.2967213114754098,
         "medianHeldOwn": 3.2479589999999234,
         "medianHeldMiddle": 2.9399490000000696,
-        "medianHeldFinal": 2.162087999999997
+        "medianHeldFinal": 2.162087999999997,
+        "targetedPerInPlayMinute": 15.588307621718936,
+        "clearancesPerInPlayMinute": 0.030151465419185564,
+        "restartsPerInPlayMinute": 0.8894682298659742,
+        "headedPerInPlayMinute": 0.030151465419185564,
+        "passReceptionToPassesPerInPlayMinute": 9.980135053750422,
+        "passReceptionToPassSeconds": 3.157191499999726,
+        "interceptionToPassesPerInPlayMinute": 1.3417402111537575,
+        "interceptionToPassSeconds": 1.1696560000000318,
+        "looseRecoveryToPassesPerInPlayMinute": 3.3468126615295977,
+        "looseRecoveryToPassSeconds": 1.318247500000008
       },
       {
         "id": "reserve-pass-rhythm-46",
@@ -992,7 +1622,17 @@
         "returnToSenderShare": 0.13410596026490065,
         "medianHeldOwn": 2.9514030000000275,
         "medianHeldMiddle": 2.577043999999887,
-        "medianHeldFinal": 1.66962999999987
+        "medianHeldFinal": 1.66962999999987,
+        "targetedPerInPlayMinute": 17.418908413115368,
+        "clearancesPerInPlayMinute": 0.030426040896271385,
+        "restartsPerInPlayMinute": 0.6997989406142419,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.147084638906508,
+        "passReceptionToPassSeconds": 2.8433059999997568,
+        "interceptionToPassesPerInPlayMinute": 2.129822862738997,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 4.396562909511215,
+        "looseRecoveryToPassSeconds": 1.0140120000005481
       },
       {
         "id": "reserve-pass-rhythm-47",
@@ -1007,7 +1647,17 @@
         "returnToSenderShare": 0.2555853440571939,
         "medianHeldOwn": 2.2754909999998745,
         "medianHeldMiddle": 2.2830320000002757,
-        "medianHeldFinal": 1.8235570000000507
+        "medianHeldFinal": 1.8235570000000507,
+        "targetedPerInPlayMinute": 19.21972695913916,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.25091027361800466,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 15.481163882230888,
+        "passReceptionToPassSeconds": 2.2719724999997197,
+        "interceptionToPassesPerInPlayMinute": 0.752730820854014,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.7098309550744504,
+        "looseRecoveryToPassSeconds": 2.2339690000000587
       },
       {
         "id": "reserve-pass-rhythm-48",
@@ -1022,7 +1672,17 @@
         "returnToSenderShare": 0.3193033381712627,
         "medianHeldOwn": 3.1858370000001344,
         "medianHeldMiddle": 2.8278755000000046,
-        "medianHeldFinal": 1.7804479999999785
+        "medianHeldFinal": 1.7804479999999785,
+        "targetedPerInPlayMinute": 15.92648456124535,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.5883134138718599,
+        "headedPerInPlayMinute": 0.014007462235044283,
+        "passReceptionToPassesPerInPlayMinute": 10.5336116007533,
+        "passReceptionToPassSeconds": 3.109639999999956,
+        "interceptionToPassesPerInPlayMinute": 1.3447163745642512,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.403813323115761,
+        "looseRecoveryToPassSeconds": 1.1359449999999924
       },
       {
         "id": "reserve-pass-rhythm-49",
@@ -1037,7 +1697,17 @@
         "returnToSenderShare": 0.2188976377952756,
         "medianHeldOwn": 3.17057749999978,
         "medianHeldMiddle": 2.836283000000151,
-        "medianHeldFinal": 2.0777310000000853
+        "medianHeldFinal": 2.0777310000000853,
+        "targetedPerInPlayMinute": 16.388838463291027,
+        "clearancesPerInPlayMinute": 0.014516243103003566,
+        "restartsPerInPlayMinute": 0.6822634258411676,
+        "headedPerInPlayMinute": 0.014516243103003566,
+        "passReceptionToPassesPerInPlayMinute": 9.987175254866454,
+        "passReceptionToPassSeconds": 2.9195805000001656,
+        "interceptionToPassesPerInPlayMinute": 1.9161440895964708,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.74519072057492,
+        "looseRecoveryToPassSeconds": 1.0960539999998673
       },
       {
         "id": "reserve-pass-rhythm-50",
@@ -1052,7 +1722,17 @@
         "returnToSenderShare": 0.20765027322404372,
         "medianHeldOwn": 2.91752699999995,
         "medianHeldMiddle": 2.939507500000335,
-        "medianHeldFinal": 1.3796719999999993
+        "medianHeldFinal": 1.3796719999999993,
+        "targetedPerInPlayMinute": 16.688916431236553,
+        "clearancesPerInPlayMinute": 0.012808070937249848,
+        "restartsPerInPlayMinute": 0.2945856315567465,
+        "headedPerInPlayMinute": 0.012808070937249848,
+        "passReceptionToPassesPerInPlayMinute": 13.013000072245847,
+        "passReceptionToPassSeconds": 2.916679500000015,
+        "interceptionToPassesPerInPlayMinute": 0.6147874049879928,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.715311038696968,
+        "looseRecoveryToPassSeconds": 2.8197715000001153
       },
       {
         "id": "reserve-pass-rhythm-51",
@@ -1067,7 +1747,17 @@
         "returnToSenderShare": 0.3010648596321394,
         "medianHeldOwn": 3.069914000000608,
         "medianHeldMiddle": 2.9071264999998903,
-        "medianHeldFinal": 2.249360999999908
+        "medianHeldFinal": 2.249360999999908,
+        "targetedPerInPlayMinute": 16.11049964020954,
+        "clearancesPerInPlayMinute": 0.011995904423089752,
+        "restartsPerInPlayMinute": 0.16794266192325655,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 13.711318755591588,
+        "passReceptionToPassSeconds": 3.0693790000000263,
+        "interceptionToPassesPerInPlayMinute": 0.3478812282696028,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 1.8833569944250912,
+        "looseRecoveryToPassSeconds": 3.0673390000001746
       },
       {
         "id": "reserve-pass-rhythm-52",
@@ -1082,7 +1772,17 @@
         "returnToSenderShare": 0.1299342105263158,
         "medianHeldOwn": 3.1577399999996487,
         "medianHeldMiddle": 2.517934999999852,
-        "medianHeldFinal": 1.533469000000082
+        "medianHeldFinal": 1.533469000000082,
+        "targetedPerInPlayMinute": 16.96414727395624,
+        "clearancesPerInPlayMinute": 0.030456278768323592,
+        "restartsPerInPlayMinute": 0.670038132903119,
+        "headedPerInPlayMinute": 0.015228139384161796,
+        "passReceptionToPassesPerInPlayMinute": 10.324678502461698,
+        "passReceptionToPassSeconds": 2.8813085000000456,
+        "interceptionToPassesPerInPlayMinute": 1.9187455624043863,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.9288599611137434,
+        "looseRecoveryToPassSeconds": 1.0952480000000833
       },
       {
         "id": "reserve-pass-rhythm-53",
@@ -1097,7 +1797,17 @@
         "returnToSenderShare": 0.5921450151057401,
         "medianHeldOwn": 3.137123499999916,
         "medianHeldMiddle": 2.3501390000001265,
-        "medianHeldFinal": 2.0203819999996995
+        "medianHeldFinal": 2.0203819999996995,
+        "targetedPerInPlayMinute": 16.268861518354676,
+        "clearancesPerInPlayMinute": 0.05013516646642427,
+        "restartsPerInPlayMinute": 0.3133447904151517,
+        "headedPerInPlayMinute": 0.025067583233212135,
+        "passReceptionToPassesPerInPlayMinute": 12.985008114803886,
+        "passReceptionToPassSeconds": 3.134248499999842,
+        "interceptionToPassesPerInPlayMinute": 0.37601374849818203,
+        "interceptionToPassSeconds": 0.9960805000000619,
+        "looseRecoveryToPassesPerInPlayMinute": 2.569427281404244,
+        "looseRecoveryToPassSeconds": 3.085076000000072
       },
       {
         "id": "reserve-pass-rhythm-54",
@@ -1112,7 +1822,17 @@
         "returnToSenderShare": 0.19148936170212766,
         "medianHeldOwn": 3.1439849999999296,
         "medianHeldMiddle": 2.3394460000000663,
-        "medianHeldFinal": 1.6260279999996783
+        "medianHeldFinal": 1.6260279999996783,
+        "targetedPerInPlayMinute": 16.765175744828856,
+        "clearancesPerInPlayMinute": 0.029620451845987376,
+        "restartsPerInPlayMinute": 0.6516499406117223,
+        "headedPerInPlayMinute": 0.014810225922993688,
+        "passReceptionToPassesPerInPlayMinute": 9.967282046174752,
+        "passReceptionToPassSeconds": 2.8970090000000255,
+        "interceptionToPassesPerInPlayMinute": 2.280774792141028,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.8210382881323715,
+        "looseRecoveryToPassSeconds": 1.1184800000000905
       },
       {
         "id": "reserve-pass-rhythm-55",
@@ -1127,7 +1847,17 @@
         "returnToSenderShare": 0.5611729019211324,
         "medianHeldOwn": 3.1362194999999247,
         "medianHeldMiddle": 3.0832839999998214,
-        "medianHeldFinal": 1.6759899999997288
+        "medianHeldFinal": 1.6759899999997288,
+        "targetedPerInPlayMinute": 16.040404517704186,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.24396052498409407,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 12.649353220425278,
+        "passReceptionToPassSeconds": 3.135381999999481,
+        "interceptionToPassesPerInPlayMinute": 0.5855052599618258,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.512793407336169,
+        "looseRecoveryToPassSeconds": 3.108766999999716
       },
       {
         "id": "reserve-pass-rhythm-56",
@@ -1142,7 +1872,17 @@
         "returnToSenderShare": 0.28906955736224027,
         "medianHeldOwn": 3.071879000000081,
         "medianHeldMiddle": 2.3397805000000176,
-        "medianHeldFinal": 1.8825254999999288
+        "medianHeldFinal": 1.8825254999999288,
+        "targetedPerInPlayMinute": 16.219205619878966,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.10396926679409593,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.255341691546043,
+        "passReceptionToPassSeconds": 3.070643999999902,
+        "interceptionToPassesPerInPlayMinute": 0.12707354830389503,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 1.7212689724800327,
+        "looseRecoveryToPassSeconds": 3.076660000000004
       },
       {
         "id": "reserve-pass-rhythm-57",
@@ -1157,7 +1897,17 @@
         "returnToSenderShare": 0.29283489096573206,
         "medianHeldOwn": 3.1838290000000598,
         "medianHeldMiddle": 2.737485000000106,
-        "medianHeldFinal": 2.026256000000103
+        "medianHeldFinal": 2.026256000000103,
+        "targetedPerInPlayMinute": 15.996060145718399,
+        "clearancesPerInPlayMinute": 0.01423137023640427,
+        "restartsPerInPlayMinute": 0.6404116606381921,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 9.862339573828159,
+        "passReceptionToPassSeconds": 3.1181530000003477,
+        "interceptionToPassesPerInPlayMinute": 1.5654507260044697,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.89939544477477,
+        "looseRecoveryToPassSeconds": 1.3303479999999581
       },
       {
         "id": "reserve-pass-rhythm-58",
@@ -1172,7 +1922,17 @@
         "returnToSenderShare": 0.23817292006525284,
         "medianHeldOwn": 3.1009695000000193,
         "medianHeldMiddle": 2.726632499999994,
-        "medianHeldFinal": 1.9195969999999534
+        "medianHeldFinal": 1.9195969999999534,
+        "targetedPerInPlayMinute": 16.751292206736682,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.8071077154154948,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.203059798648708,
+        "passReceptionToPassSeconds": 2.8605990000001214,
+        "interceptionToPassesPerInPlayMinute": 1.751271457977017,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.974624787234795,
+        "looseRecoveryToPassSeconds": 1.014140999999995
       },
       {
         "id": "reserve-pass-rhythm-59",
@@ -1187,7 +1947,17 @@
         "returnToSenderShare": 0.2609942638623327,
         "medianHeldOwn": 2.9179690000000846,
         "medianHeldMiddle": 2.806416500000047,
-        "medianHeldFinal": 1.8419129999999768
+        "medianHeldFinal": 1.8419129999999768,
+        "targetedPerInPlayMinute": 17.0000435769779,
+        "clearancesPerInPlayMinute": 0.0239437233478562,
+        "restartsPerInPlayMinute": 0.1915497867828496,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.138768636909084,
+        "passReceptionToPassSeconds": 2.9162799999994604,
+        "interceptionToPassesPerInPlayMinute": 0.3711277118917711,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.286625579720267,
+        "looseRecoveryToPassSeconds": 2.863760999999954
       },
       {
         "id": "reserve-pass-rhythm-60",
@@ -1202,7 +1972,17 @@
         "returnToSenderShare": 0.20516962843295639,
         "medianHeldOwn": 3.1435364999997546,
         "medianHeldMiddle": 2.816780999999537,
-        "medianHeldFinal": 1.9567264999996041
+        "medianHeldFinal": 1.9567264999996041,
+        "targetedPerInPlayMinute": 15.508749448942085,
+        "clearancesPerInPlayMinute": 0.029289422944177686,
+        "restartsPerInPlayMinute": 0.6150778818277314,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.046272069852947,
+        "passReceptionToPassSeconds": 3.0306220000001076,
+        "interceptionToPassesPerInPlayMinute": 1.318024032487996,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.5000860418292334,
+        "looseRecoveryToPassSeconds": 1.1288270000000011
       },
       {
         "id": "reserve-pass-rhythm-61",
@@ -1217,7 +1997,17 @@
         "returnToSenderShare": 0.2957516339869281,
         "medianHeldOwn": 3.2152630000002773,
         "medianHeldMiddle": 2.668015500000024,
-        "medianHeldFinal": 1.9068090000000666
+        "medianHeldFinal": 1.9068090000000666,
+        "targetedPerInPlayMinute": 16.0829324487654,
+        "clearancesPerInPlayMinute": 0.031815890106360836,
+        "restartsPerInPlayMinute": 1.0181084834035468,
+        "headedPerInPlayMinute": 0.047723835159541254,
+        "passReceptionToPassesPerInPlayMinute": 10.562875515311797,
+        "passReceptionToPassSeconds": 3.150442000000112,
+        "interceptionToPassesPerInPlayMinute": 1.0181084834035468,
+        "interceptionToPassSeconds": 1.165963500000089,
+        "looseRecoveryToPassesPerInPlayMinute": 3.452024076540151,
+        "looseRecoveryToPassSeconds": 1.1782060000000456
       },
       {
         "id": "reserve-pass-rhythm-62",
@@ -1232,7 +2022,17 @@
         "returnToSenderShare": 0.11370716510903427,
         "medianHeldOwn": 2.9580049999999574,
         "medianHeldMiddle": 2.7646810000005644,
-        "medianHeldFinal": 1.5374190000001136
+        "medianHeldFinal": 1.5374190000001136,
+        "targetedPerInPlayMinute": 16.900293595827122,
+        "clearancesPerInPlayMinute": 0.01467039374637771,
+        "restartsPerInPlayMinute": 0.5868157498551084,
+        "headedPerInPlayMinute": 0.01467039374637771,
+        "passReceptionToPassesPerInPlayMinute": 10.254605228718018,
+        "passReceptionToPassSeconds": 2.8719850000002225,
+        "interceptionToPassesPerInPlayMinute": 1.8337992182972138,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.1517214302248915,
+        "looseRecoveryToPassSeconds": 1.157797999999275
       },
       {
         "id": "reserve-pass-rhythm-63",
@@ -1247,7 +2047,17 @@
         "returnToSenderShare": 0.27183673469387754,
         "medianHeldOwn": 2.2672880000000077,
         "medianHeldMiddle": 2.3399919999999996,
-        "medianHeldFinal": 2.2884720000001835
+        "medianHeldFinal": 2.2884720000001835,
+        "targetedPerInPlayMinute": 19.62171904197633,
+        "clearancesPerInPlayMinute": 0.02407572888586053,
+        "restartsPerInPlayMinute": 0.1685301022010237,
+        "headedPerInPlayMinute": 0.012037864442930264,
+        "passReceptionToPassesPerInPlayMinute": 16.732631575673068,
+        "passReceptionToPassSeconds": 2.2648149999999987,
+        "interceptionToPassesPerInPlayMinute": 0.3009466110732566,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.395535024143123,
+        "looseRecoveryToPassSeconds": 2.2538549999999304
       },
       {
         "id": "reserve-pass-rhythm-64",
@@ -1262,7 +2072,17 @@
         "returnToSenderShare": 0.24925816023738873,
         "medianHeldOwn": 3.1995540000000346,
         "medianHeldMiddle": 2.874808999999914,
-        "medianHeldFinal": 2.1315174999999726
+        "medianHeldFinal": 2.1315174999999726,
+        "targetedPerInPlayMinute": 15.815678990996263,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.5796322143297059,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.088360682738454,
+        "passReceptionToPassSeconds": 3.1128920000001017,
+        "interceptionToPassesPerInPlayMinute": 1.656092040942017,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.4501917519625356,
+        "looseRecoveryToPassSeconds": 1.182318999999552
       },
       {
         "id": "reserve-pass-rhythm-65",
@@ -1277,7 +2097,17 @@
         "returnToSenderShare": 0.25662251655629137,
         "medianHeldOwn": 3.230466499999693,
         "medianHeldMiddle": 2.8150885000000017,
-        "medianHeldFinal": 1.992533500000036
+        "medianHeldFinal": 1.992533500000036,
+        "targetedPerInPlayMinute": 16.587308182288425,
+        "clearancesPerInPlayMinute": 0.015217713928704978,
+        "restartsPerInPlayMinute": 0.8369742660787738,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.226303760089746,
+        "passReceptionToPassSeconds": 2.925761500000249,
+        "interceptionToPassesPerInPlayMinute": 1.6130776764427277,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.8652993378910643,
+        "looseRecoveryToPassSeconds": 1.1849850000003244
       },
       {
         "id": "reserve-pass-rhythm-66",
@@ -1292,7 +2122,17 @@
         "returnToSenderShare": 0.26875,
         "medianHeldOwn": 2.918360499999949,
         "medianHeldMiddle": 2.3485964999997577,
-        "medianHeldFinal": 1.3978034999997817
+        "medianHeldFinal": 1.3978034999997817,
+        "targetedPerInPlayMinute": 17.0064209246837,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.1037679920828158,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.804233537148388,
+        "passReceptionToPassSeconds": 2.9163039999999683,
+        "interceptionToPassesPerInPlayMinute": 0.2651848686560848,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 1.8332345267964125,
+        "looseRecoveryToPassSeconds": 2.8694889999999873
       },
       {
         "id": "reserve-pass-rhythm-67",
@@ -1307,7 +2147,17 @@
         "returnToSenderShare": 0.2780309936189608,
         "medianHeldOwn": 3.072225499999945,
         "medianHeldMiddle": 2.6688020000001416,
-        "medianHeldFinal": 1.2008459999999985
+        "medianHeldFinal": 1.2008459999999985,
+        "targetedPerInPlayMinute": 16.229809368311443,
+        "clearancesPerInPlayMinute": 0.011576183572262085,
+        "restartsPerInPlayMinute": 0.10418565215035877,
+        "headedPerInPlayMinute": 0.011576183572262085,
+        "passReceptionToPassesPerInPlayMinute": 14.065063040298435,
+        "passReceptionToPassSeconds": 3.070743999999877,
+        "interceptionToPassesPerInPlayMinute": 0.266252222162028,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 1.7943084537006233,
+        "looseRecoveryToPassSeconds": 3.072687999999971
       },
       {
         "id": "reserve-pass-rhythm-68",
@@ -1322,7 +2172,17 @@
         "returnToSenderShare": 0.19725557461406518,
         "medianHeldOwn": 3.1499889999998345,
         "medianHeldMiddle": 2.8359034999998585,
-        "medianHeldFinal": 2.0095110000002023
+        "medianHeldFinal": 2.0095110000002023,
+        "targetedPerInPlayMinute": 15.878277436161367,
+        "clearancesPerInPlayMinute": 0.029902594041735155,
+        "restartsPerInPlayMinute": 0.6130031778555707,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 9.583781390376117,
+        "passReceptionToPassSeconds": 2.9330330000002505,
+        "interceptionToPassesPerInPlayMinute": 1.5698861871910956,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.036850195634246,
+        "looseRecoveryToPassSeconds": 1.0518849999999702
       },
       {
         "id": "reserve-pass-rhythm-69",
@@ -1337,7 +2197,17 @@
         "returnToSenderShare": 0.5120925341745531,
         "medianHeldOwn": 3.1368765000001986,
         "medianHeldMiddle": 2.3273659999999836,
-        "medianHeldFinal": 2.1127160000000913
+        "medianHeldFinal": 2.1127160000000913,
+        "targetedPerInPlayMinute": 15.766187068377922,
+        "clearancesPerInPlayMinute": 0.01280762556326395,
+        "restartsPerInPlayMinute": 0.34580589020812663,
+        "headedPerInPlayMinute": 0.01280762556326395,
+        "passReceptionToPassesPerInPlayMinute": 12.641126430941519,
+        "passReceptionToPassSeconds": 3.1354989999999816,
+        "interceptionToPassesPerInPlayMinute": 0.3586135157713906,
+        "interceptionToPassSeconds": 1.022536500000001,
+        "looseRecoveryToPassesPerInPlayMinute": 2.4078336058936225,
+        "looseRecoveryToPassSeconds": 3.1248640000002297
       },
       {
         "id": "reserve-pass-rhythm-70",
@@ -1352,7 +2222,17 @@
         "returnToSenderShare": 0.1320754716981132,
         "medianHeldOwn": 3.1055119999998624,
         "medianHeldMiddle": 2.699281999999812,
-        "medianHeldFinal": 2.0100389999997788
+        "medianHeldFinal": 2.0100389999997788,
+        "targetedPerInPlayMinute": 16.45144227948383,
+        "clearancesPerInPlayMinute": 0.04082243741807402,
+        "restartsPerInPlayMinute": 0.4490468115988142,
+        "headedPerInPlayMinute": 0.027214958278716013,
+        "passReceptionToPassesPerInPlayMinute": 10.300861708494011,
+        "passReceptionToPassSeconds": 2.903631000000132,
+        "interceptionToPassesPerInPlayMinute": 1.700934892419751,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.946168950413822,
+        "looseRecoveryToPassSeconds": 1.066087500000151
       },
       {
         "id": "reserve-pass-rhythm-71",
@@ -1367,7 +2247,17 @@
         "returnToSenderShare": 0.5473684210526316,
         "medianHeldOwn": 3.136000499999682,
         "medianHeldMiddle": 3.0624070000003485,
-        "medianHeldFinal": 2.1587600000000293
+        "medianHeldFinal": 2.1587600000000293,
+        "targetedPerInPlayMinute": 15.873893848378948,
+        "clearancesPerInPlayMinute": 0.012678828952379352,
+        "restartsPerInPlayMinute": 0.3803648685713806,
+        "headedPerInPlayMinute": 0.012678828952379352,
+        "passReceptionToPassesPerInPlayMinute": 12.501325347046041,
+        "passReceptionToPassSeconds": 3.1349390000000312,
+        "interceptionToPassesPerInPlayMinute": 0.507153158095174,
+        "interceptionToPassSeconds": 1.06269599999996,
+        "looseRecoveryToPassesPerInPlayMinute": 2.4723716457139737,
+        "looseRecoveryToPassSeconds": 3.1661999999996624
       },
       {
         "id": "reserve-pass-rhythm-72",
@@ -1382,7 +2272,17 @@
         "returnToSenderShare": 0.2674743709226468,
         "medianHeldOwn": 3.070676000000276,
         "medianHeldMiddle": 2.363484000000085,
-        "medianHeldFinal": 1.5145419999998921
+        "medianHeldFinal": 1.5145419999998921,
+        "targetedPerInPlayMinute": 16.248102776661437,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.10497697414928422,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 13.775311830033852,
+        "passReceptionToPassSeconds": 3.0699970000000576,
+        "interceptionToPassesPerInPlayMinute": 0.2799385977314246,
+        "interceptionToPassSeconds": 1.151834000000008,
+        "looseRecoveryToPassesPerInPlayMinute": 2.0762112665080656,
+        "looseRecoveryToPassSeconds": 3.068897499999821
       },
       {
         "id": "reserve-pass-rhythm-73",
@@ -1397,7 +2297,17 @@
         "returnToSenderShare": 0.26151315789473684,
         "medianHeldOwn": 3.1867670000001453,
         "medianHeldMiddle": 3.035917999999583,
-        "medianHeldFinal": 2.143663999999859
+        "medianHeldFinal": 2.143663999999859,
+        "targetedPerInPlayMinute": 15.707701510898708,
+        "clearancesPerInPlayMinute": 0.06029827835277815,
+        "restartsPerInPlayMinute": 0.7838776185861159,
+        "headedPerInPlayMinute": 0.04522370876458361,
+        "passReceptionToPassesPerInPlayMinute": 9.888917649855616,
+        "passReceptionToPassSeconds": 3.1373029999999744,
+        "interceptionToPassesPerInPlayMinute": 1.6129789459368156,
+        "interceptionToPassSeconds": 1.043945000000349,
+        "looseRecoveryToPassesPerInPlayMinute": 3.391778157343771,
+        "looseRecoveryToPassSeconds": 1.148620999999821
       },
       {
         "id": "reserve-pass-rhythm-74",
@@ -1412,7 +2322,17 @@
         "returnToSenderShare": 0.224283305227656,
         "medianHeldOwn": 3.207857000000331,
         "medianHeldMiddle": 2.8260549999999967,
-        "medianHeldFinal": 1.6209354999999164
+        "medianHeldFinal": 1.6209354999999164,
+        "targetedPerInPlayMinute": 16.41502611174094,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.7550609987001352,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 9.740286883231745,
+        "passReceptionToPassSeconds": 2.9189019999994343,
+        "interceptionToPassesPerInPlayMinute": 1.6460329771662947,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.183037932798749,
+        "looseRecoveryToPassSeconds": 1.0775690000000395
       },
       {
         "id": "reserve-pass-rhythm-75",
@@ -1427,7 +2347,17 @@
         "returnToSenderShare": 0.24955277280858676,
         "medianHeldOwn": 2.9172375000000557,
         "medianHeldMiddle": 2.824094999999943,
-        "medianHeldFinal": 1.8530850000006467
+        "medianHeldFinal": 1.8530850000006467,
+        "targetedPerInPlayMinute": 17.044951504476707,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.10372181442886434,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.786120879136995,
+        "passReceptionToPassSeconds": 2.9151429999992615,
+        "interceptionToPassesPerInPlayMinute": 0.26506685909598665,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 1.8785173057672098,
+        "looseRecoveryToPassSeconds": 2.8660200000003897
       },
       {
         "id": "reserve-pass-rhythm-76",
@@ -1442,7 +2372,17 @@
         "returnToSenderShare": 0.28654970760233917,
         "medianHeldOwn": 3.1455299999997806,
         "medianHeldMiddle": 2.726147999999739,
-        "medianHeldFinal": 2.084851500000468
+        "medianHeldFinal": 2.084851500000468,
+        "targetedPerInPlayMinute": 15.591474449154063,
+        "clearancesPerInPlayMinute": 0.06892782691933715,
+        "restartsPerInPlayMinute": 0.46870922305149265,
+        "headedPerInPlayMinute": 0.04135669615160229,
+        "passReceptionToPassesPerInPlayMinute": 10.270246210981236,
+        "passReceptionToPassSeconds": 3.0765400000000227,
+        "interceptionToPassesPerInPlayMinute": 1.3509854076190082,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.4877480421184597,
+        "looseRecoveryToPassSeconds": 1.1894999999999998
       },
       {
         "id": "reserve-pass-rhythm-77",
@@ -1457,7 +2397,17 @@
         "returnToSenderShare": 0.20133111480865223,
         "medianHeldOwn": 3.2712890000002517,
         "medianHeldMiddle": 2.9397255000001152,
-        "medianHeldFinal": 2.111857999999941
+        "medianHeldFinal": 2.111857999999941,
+        "targetedPerInPlayMinute": 16.2396155622823,
+        "clearancesPerInPlayMinute": 0.0611661603099145,
+        "restartsPerInPlayMinute": 0.9327839447261961,
+        "headedPerInPlayMinute": 0.015291540077478625,
+        "passReceptionToPassesPerInPlayMinute": 9.985375670593543,
+        "passReceptionToPassSeconds": 3.144318999999996,
+        "interceptionToPassesPerInPlayMinute": 1.4832793875154267,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.8381765594471347,
+        "looseRecoveryToPassSeconds": 1.1348619999998846
       },
       {
         "id": "reserve-pass-rhythm-78",
@@ -1472,7 +2422,17 @@
         "returnToSenderShare": 0.13149847094801223,
         "medianHeldOwn": 2.9725159999999278,
         "medianHeldMiddle": 2.7255259999998316,
-        "medianHeldFinal": 1.7656560000000354
+        "medianHeldFinal": 1.7656560000000354,
+        "targetedPerInPlayMinute": 16.785860250303617,
+        "clearancesPerInPlayMinute": 0.13345648608898636,
+        "restartsPerInPlayMinute": 0.6376254335362681,
+        "headedPerInPlayMinute": 0.07414249227165909,
+        "passReceptionToPassesPerInPlayMinute": 10.468919908758263,
+        "passReceptionToPassSeconds": 2.871979000000465,
+        "interceptionToPassesPerInPlayMinute": 1.942533297517468,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.647810619765627,
+        "looseRecoveryToPassSeconds": 1.0724559999998746
       },
       {
         "id": "reserve-pass-rhythm-79",
@@ -1487,7 +2447,17 @@
         "returnToSenderShare": 0.2567693744164332,
         "medianHeldOwn": 2.2662730000000693,
         "medianHeldMiddle": 2.332336000000282,
-        "medianHeldFinal": 1.5574360000000524
+        "medianHeldFinal": 1.5574360000000524,
+        "targetedPerInPlayMinute": 19.187713967292268,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.3180987063543148,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 15.472321077073872,
+        "passReceptionToPassSeconds": 2.2676744999998846,
+        "interceptionToPassesPerInPlayMinute": 0.47078608540438593,
+        "interceptionToPassSeconds": 1.0994650000000092,
+        "looseRecoveryToPassesPerInPlayMinute": 2.901060201951351,
+        "looseRecoveryToPassSeconds": 2.244064499999695
       },
       {
         "id": "reserve-pass-rhythm-80",
@@ -1502,7 +2472,17 @@
         "returnToSenderShare": 0.2565982404692082,
         "medianHeldOwn": 3.1862269999996897,
         "medianHeldMiddle": 2.970929500000011,
-        "medianHeldFinal": 2.111043999999879
+        "medianHeldFinal": 2.111043999999879,
+        "targetedPerInPlayMinute": 15.458715920586666,
+        "clearancesPerInPlayMinute": 0.014104667810754258,
+        "restartsPerInPlayMinute": 0.550082044619416,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.493872851201168,
+        "passReceptionToPassSeconds": 3.1388319999997236,
+        "interceptionToPassesPerInPlayMinute": 1.255315435157129,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.103026918365937,
+        "looseRecoveryToPassSeconds": 1.1649605000001202
       },
       {
         "id": "reserve-pass-rhythm-81",
@@ -1517,7 +2497,17 @@
         "returnToSenderShare": 0.24921135646687698,
         "medianHeldOwn": 3.168604999999957,
         "medianHeldMiddle": 2.8005749999999523,
-        "medianHeldFinal": 2.0350389999998697
+        "medianHeldFinal": 2.0350389999998697,
+        "targetedPerInPlayMinute": 16.57087538065293,
+        "clearancesPerInPlayMinute": 0.014742771690972356,
+        "restartsPerInPlayMinute": 0.663424726093756,
+        "headedPerInPlayMinute": 0.014742771690972356,
+        "passReceptionToPassesPerInPlayMinute": 10.098798608316065,
+        "passReceptionToPassSeconds": 2.9359169999997903,
+        "interceptionToPassesPerInPlayMinute": 1.7838753746076552,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.9952911282535086,
+        "looseRecoveryToPassSeconds": 1.1233950000000732
       },
       {
         "id": "reserve-pass-rhythm-82",
@@ -1532,7 +2522,17 @@
         "returnToSenderShare": 0.2491638795986622,
         "medianHeldOwn": 2.917875499999809,
         "medianHeldMiddle": 2.832758499999869,
-        "medianHeldFinal": 1.9735559999999168
+        "medianHeldFinal": 1.9735559999999168,
+        "targetedPerInPlayMinute": 16.96917631108999,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.05607791246229341,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 15.174683112296599,
+        "passReceptionToPassSeconds": 2.916534999999982,
+        "interceptionToPassesPerInPlayMinute": 0.08972465993966947,
+        "interceptionToPassSeconds": 1.0789979999999986,
+        "looseRecoveryToPassesPerInPlayMinute": 1.6486906263914263,
+        "looseRecoveryToPassSeconds": 2.881411999999955
       },
       {
         "id": "reserve-pass-rhythm-83",
@@ -1547,7 +2547,17 @@
         "returnToSenderShare": 0.26132075471698113,
         "medianHeldOwn": 3.0702850000000126,
         "medianHeldMiddle": 3.0419110000000273,
-        "medianHeldFinal": 1.48614699999996
+        "medianHeldFinal": 1.48614699999996,
+        "targetedPerInPlayMinute": 16.203915342341823,
+        "clearancesPerInPlayMinute": 0.011574225244529874,
+        "restartsPerInPlayMinute": 0.12731647768982862,
+        "headedPerInPlayMinute": 0.011574225244529874,
+        "passReceptionToPassesPerInPlayMinute": 13.7154569147679,
+        "passReceptionToPassSeconds": 3.06989700000031,
+        "interceptionToPassesPerInPlayMinute": 0.4166721088030755,
+        "interceptionToPassSeconds": 1.0459264999999505,
+        "looseRecoveryToPassesPerInPlayMinute": 1.932895615836489,
+        "looseRecoveryToPassSeconds": 3.062654000000066
       },
       {
         "id": "reserve-pass-rhythm-84",
@@ -1562,7 +2572,17 @@
         "returnToSenderShare": 0.1501597444089457,
         "medianHeldOwn": 3.131201999999689,
         "medianHeldMiddle": 2.8213559999999234,
-        "medianHeldFinal": 1.8672790000000532
+        "medianHeldFinal": 1.8672790000000532,
+        "targetedPerInPlayMinute": 16.55852643101343,
+        "clearancesPerInPlayMinute": 0.028672773040715895,
+        "restartsPerInPlayMinute": 0.530446301253244,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 9.9207794720877,
+        "passReceptionToPassSeconds": 2.9119999999999777,
+        "interceptionToPassesPerInPlayMinute": 1.8637302476465332,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 4.200561250464879,
+        "looseRecoveryToPassSeconds": 1.1329279999999926
       },
       {
         "id": "reserve-pass-rhythm-85",
@@ -1577,7 +2597,17 @@
         "returnToSenderShare": 0.5340659340659341,
         "medianHeldOwn": 3.13553150000007,
         "medianHeldMiddle": 3.0964325000001054,
-        "medianHeldFinal": 2.2021899999998595
+        "medianHeldFinal": 2.2021899999998595,
+        "targetedPerInPlayMinute": 16.044301313924908,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.34435304886802265,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 12.218156326502433,
+        "passReceptionToPassSeconds": 3.1339925000000903,
+        "interceptionToPassesPerInPlayMinute": 0.6759522811113038,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.793085840818406,
+        "looseRecoveryToPassSeconds": 3.086428999999953
       },
       {
         "id": "reserve-pass-rhythm-86",
@@ -1592,7 +2622,17 @@
         "returnToSenderShare": 0.13858267716535433,
         "medianHeldOwn": 3.1249789999999393,
         "medianHeldMiddle": 2.65378199999941,
-        "medianHeldFinal": 1.698813500000142
+        "medianHeldFinal": 1.698813500000142,
+        "targetedPerInPlayMinute": 17.021409105752614,
+        "clearancesPerInPlayMinute": 0.058292496937508945,
+        "restartsPerInPlayMinute": 0.5974980936094667,
+        "headedPerInPlayMinute": 0.04371937270313171,
+        "passReceptionToPassesPerInPlayMinute": 10.259479461001575,
+        "passReceptionToPassSeconds": 2.854656499999919,
+        "interceptionToPassesPerInPlayMinute": 1.9236523989377954,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 4.153340406797512,
+        "looseRecoveryToPassSeconds": 1.119058999999993
       },
       {
         "id": "reserve-pass-rhythm-87",
@@ -1607,7 +2647,17 @@
         "returnToSenderShare": 0.5370762711864406,
         "medianHeldOwn": 3.137436000000207,
         "medianHeldMiddle": 2.436479500000207,
-        "medianHeldFinal": 2.1731040000004214
+        "medianHeldFinal": 2.1731040000004214,
+        "targetedPerInPlayMinute": 15.959232675493247,
+        "clearancesPerInPlayMinute": 0.03811918632681508,
+        "restartsPerInPlayMinute": 0.3684854678258791,
+        "headedPerInPlayMinute": 0.025412790884543388,
+        "passReceptionToPassesPerInPlayMinute": 12.52850590607989,
+        "passReceptionToPassSeconds": 3.1356975000001057,
+        "interceptionToPassesPerInPlayMinute": 0.5590813994599545,
+        "interceptionToPassSeconds": 1.1318999999997459,
+        "looseRecoveryToPassesPerInPlayMinute": 2.490453506685252,
+        "looseRecoveryToPassSeconds": 3.0916609999997036
       },
       {
         "id": "reserve-pass-rhythm-88",
@@ -1622,7 +2672,17 @@
         "returnToSenderShare": 0.2742230347349177,
         "medianHeldOwn": 3.0705724999997983,
         "medianHeldMiddle": 2.3395230000000993,
-        "medianHeldFinal": 2.044222999999988
+        "medianHeldFinal": 2.044222999999988,
+        "targetedPerInPlayMinute": 16.512812469038536,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.14063431485341552,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 14.180626747719396,
+        "passReceptionToPassSeconds": 3.0699780000002193,
+        "interceptionToPassesPerInPlayMinute": 0.375024839609108,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 1.7813679881432631,
+        "looseRecoveryToPassSeconds": 3.025630999999862
       },
       {
         "id": "reserve-pass-rhythm-89",
@@ -1637,7 +2697,17 @@
         "returnToSenderShare": 0.28618421052631576,
         "medianHeldOwn": 3.1797349999999938,
         "medianHeldMiddle": 2.873761000000002,
-        "medianHeldFinal": 2.1631369999995513
+        "medianHeldFinal": 2.1631369999995513,
+        "targetedPerInPlayMinute": 16.116072249963505,
+        "clearancesPerInPlayMinute": 0.030350418549837107,
+        "restartsPerInPlayMinute": 0.7739356730208462,
+        "headedPerInPlayMinute": 0.030350418549837107,
+        "passReceptionToPassesPerInPlayMinute": 10.137039795645594,
+        "passReceptionToPassSeconds": 3.1102545000003374,
+        "interceptionToPassesPerInPlayMinute": 1.5326961367667737,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.6116998074306155,
+        "looseRecoveryToPassSeconds": 1.1470480000001544
       },
       {
         "id": "reserve-pass-rhythm-90",
@@ -1652,7 +2722,17 @@
         "returnToSenderShare": 0.21072088724584104,
         "medianHeldOwn": 3.166856999999709,
         "medianHeldMiddle": 2.814352999999983,
-        "medianHeldFinal": 1.957495999999992
+        "medianHeldFinal": 1.957495999999992,
+        "targetedPerInPlayMinute": 15.8159881208484,
+        "clearancesPerInPlayMinute": 0.048714542466678855,
+        "restartsPerInPlayMinute": 1.0067672109780297,
+        "headedPerInPlayMinute": 0.03247636164445257,
+        "passReceptionToPassesPerInPlayMinute": 9.92152848238026,
+        "passReceptionToPassSeconds": 2.9168939999999566,
+        "interceptionToPassesPerInPlayMinute": 1.2990544657781027,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.5561616000675564,
+        "looseRecoveryToPassSeconds": 1.1170980000001691
       },
       {
         "id": "reserve-pass-rhythm-91",
@@ -1667,7 +2747,17 @@
         "returnToSenderShare": 0.270931326434619,
         "medianHeldOwn": 2.9185099999999693,
         "medianHeldMiddle": 2.900165999999899,
-        "medianHeldFinal": 1.5022864999999062
+        "medianHeldFinal": 1.5022864999999062,
+        "targetedPerInPlayMinute": 16.768306549096696,
+        "clearancesPerInPlayMinute": 0.0,
+        "restartsPerInPlayMinute": 0.1796604273117503,
+        "headedPerInPlayMinute": 0.011977361820783355,
+        "passReceptionToPassesPerInPlayMinute": 14.480630441327076,
+        "passReceptionToPassSeconds": 2.9170729999998457,
+        "interceptionToPassesPerInPlayMinute": 0.23954723641566708,
+        "interceptionToPassSeconds": 0.9861600000001545,
+        "looseRecoveryToPassesPerInPlayMinute": 1.8325363585798533,
+        "looseRecoveryToPassSeconds": 2.8780140000000074
       },
       {
         "id": "reserve-pass-rhythm-92",
@@ -1682,7 +2772,17 @@
         "returnToSenderShare": 0.29082426127527217,
         "medianHeldOwn": 3.1454570000000217,
         "medianHeldMiddle": 2.661506000000003,
-        "medianHeldFinal": 1.6285799999999995
+        "medianHeldFinal": 1.6285799999999995,
+        "targetedPerInPlayMinute": 15.619747975428513,
+        "clearancesPerInPlayMinute": 0.0429901320424638,
+        "restartsPerInPlayMinute": 0.5588717165520294,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 10.217321382092228,
+        "passReceptionToPassSeconds": 3.066936999999598,
+        "interceptionToPassesPerInPlayMinute": 1.2897039612739138,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.510860783467877,
+        "looseRecoveryToPassSeconds": 1.1469280000001163
       },
       {
         "id": "reserve-pass-rhythm-93",
@@ -1697,7 +2797,17 @@
         "returnToSenderShare": 0.2187028657616893,
         "medianHeldOwn": 3.2225539999999455,
         "medianHeldMiddle": 2.9398860000001257,
-        "medianHeldFinal": 2.1788719999997284
+        "medianHeldFinal": 2.1788719999997284,
+        "targetedPerInPlayMinute": 16.214756033849017,
+        "clearancesPerInPlayMinute": 0.014634256348239184,
+        "restartsPerInPlayMinute": 0.8926896372425902,
+        "headedPerInPlayMinute": 0.04390276904471755,
+        "passReceptionToPassesPerInPlayMinute": 10.40495626359806,
+        "passReceptionToPassSeconds": 3.150965000000042,
+        "interceptionToPassesPerInPlayMinute": 1.4926941475203968,
+        "interceptionToPassSeconds": 1.0334530000000086,
+        "looseRecoveryToPassesPerInPlayMinute": 3.3951474727914905,
+        "looseRecoveryToPassSeconds": 1.1813964999998348
       },
       {
         "id": "reserve-pass-rhythm-94",
@@ -1712,7 +2822,17 @@
         "returnToSenderShare": 0.14012738853503184,
         "medianHeldOwn": 2.952814999999873,
         "medianHeldMiddle": 2.6173479999997653,
-        "medianHeldFinal": 1.7670029999999315
+        "medianHeldFinal": 1.7670029999999315,
+        "targetedPerInPlayMinute": 17.196828833342998,
+        "clearancesPerInPlayMinute": 0.0589437149386221,
+        "restartsPerInPlayMinute": 0.6041730781208765,
+        "headedPerInPlayMinute": 0.04420778620396658,
+        "passReceptionToPassesPerInPlayMinute": 10.315150114258868,
+        "passReceptionToPassSeconds": 2.834430500000053,
+        "interceptionToPassesPerInPlayMinute": 2.10723780905574,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 4.1260600457035475,
+        "looseRecoveryToPassSeconds": 1.1289374999998927
       },
       {
         "id": "reserve-pass-rhythm-95",
@@ -1727,7 +2847,17 @@
         "returnToSenderShare": 0.2459847844463229,
         "medianHeldOwn": 2.2692379999998593,
         "medianHeldMiddle": 2.348782,
-        "medianHeldFinal": 2.01603800000003
+        "medianHeldFinal": 2.01603800000003,
+        "targetedPerInPlayMinute": 19.440005751290656,
+        "clearancesPerInPlayMinute": 0.012296018818020655,
+        "restartsPerInPlayMinute": 0.2459203763604131,
+        "headedPerInPlayMinute": 0.0,
+        "passReceptionToPassesPerInPlayMinute": 16.230744839787267,
+        "passReceptionToPassSeconds": 2.268735500000048,
+        "interceptionToPassesPerInPlayMinute": 0.430360658630723,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.4837958012401726,
+        "looseRecoveryToPassSeconds": 2.239705999999387
       }
     ]
   },
@@ -1796,6 +2926,56 @@
         "median": 1.3108200000002626,
         "minimum": 0.9735529999999244,
         "maximum": 1.7565164999999752
+      },
+      "targetedPerInPlayMinute": {
+        "median": 20.571686265473886,
+        "minimum": 19.39353995233319,
+        "maximum": 23.29003061461129
+      },
+      "clearancesPerInPlayMinute": {
+        "median": 0.2593944390509305,
+        "minimum": 0.08007941413571759,
+        "maximum": 0.9970301209337351
+      },
+      "restartsPerInPlayMinute": {
+        "median": 0.7659532052745346,
+        "minimum": 0.45897765913622274,
+        "maximum": 1.3395339693986554
+      },
+      "headedPerInPlayMinute": {
+        "median": 0.3017427374829732,
+        "minimum": 0.08645321040176075,
+        "maximum": 1.1060802904108624
+      },
+      "passReceptionToPassesPerInPlayMinute": {
+        "median": 14.77629337654906,
+        "minimum": 12.79781014229945,
+        "maximum": 15.67260606863812
+      },
+      "passReceptionToPassSeconds": {
+        "median": 1.2544600000001225,
+        "minimum": 0.9601790000001529,
+        "maximum": 1.374290499999688
+      },
+      "interceptionToPassesPerInPlayMinute": {
+        "median": 2.2611903701404996,
+        "minimum": 1.5054512795334,
+        "maximum": 3.124807482645783
+      },
+      "interceptionToPassSeconds": {
+        "median": 1.221987499999841,
+        "minimum": 0.9642819999999119,
+        "maximum": 1.3429469999998673
+      },
+      "looseRecoveryToPassesPerInPlayMinute": {
+        "median": 2.971341414690336,
+        "minimum": 2.3342366808475403,
+        "maximum": 4.116081886575884
+      },
+      "looseRecoveryToPassSeconds": {
+        "median": 0.9566319999998996,
+        "minimum": 0.9188814999999977,
+        "maximum": 1.1370824999999058
       }
     },
     "byFixture": [
@@ -1812,7 +2992,17 @@
         "returnToSenderShare": 0.36615384615384616,
         "medianHeldOwn": 1.0880734999998438,
         "medianHeldMiddle": 1.3199490000006335,
-        "medianHeldFinal": 1.6408314999999902
+        "medianHeldFinal": 1.6408314999999902,
+        "targetedPerInPlayMinute": 20.145705584494976,
+        "clearancesPerInPlayMinute": 0.2220320233412378,
+        "restartsPerInPlayMinute": 0.7401067444707927,
+        "headedPerInPlayMinute": 0.2220320233412378,
+        "passReceptionToPassesPerInPlayMinute": 14.772530619637022,
+        "passReceptionToPassSeconds": 1.2982945000000257,
+        "interceptionToPassesPerInPlayMinute": 1.6578391076145758,
+        "interceptionToPassSeconds": 1.264289499999876,
+        "looseRecoveryToPassesPerInPlayMinute": 2.9012184383255075,
+        "looseRecoveryToPassSeconds": 0.9469134999999369
       },
       {
         "id": "reserve-pass-rhythm-1",
@@ -1827,7 +3017,17 @@
         "returnToSenderShare": 0.3289940828402367,
         "medianHeldOwn": 0.9775680000002467,
         "medianHeldMiddle": 0.9792779999997929,
-        "medianHeldFinal": 1.3091780000004292
+        "medianHeldFinal": 1.3091780000004292,
+        "targetedPerInPlayMinute": 21.36636741767677,
+        "clearancesPerInPlayMinute": 0.2635789349906155,
+        "restartsPerInPlayMinute": 1.0378420565255486,
+        "headedPerInPlayMinute": 0.280052618427529,
+        "passReceptionToPassesPerInPlayMinute": 14.397999323862372,
+        "passReceptionToPassSeconds": 0.9922679999999673,
+        "interceptionToPassesPerInPlayMinute": 2.586368299595415,
+        "interceptionToPassSeconds": 1.2265250000000378,
+        "looseRecoveryToPassesPerInPlayMinute": 3.1794209033242997,
+        "looseRecoveryToPassSeconds": 0.9257119999999759
       },
       {
         "id": "reserve-pass-rhythm-2",
@@ -1842,7 +3042,17 @@
         "returnToSenderShare": 0.30112359550561796,
         "medianHeldOwn": 1.2409240000000636,
         "medianHeldMiddle": 1.1811899999997877,
-        "medianHeldFinal": 1.332416000000194
+        "medianHeldFinal": 1.332416000000194,
+        "targetedPerInPlayMinute": 20.939438922200864,
+        "clearancesPerInPlayMinute": 0.40297957955382857,
+        "restartsPerInPlayMinute": 0.8834552320987781,
+        "headedPerInPlayMinute": 0.4649764379467253,
+        "passReceptionToPassesPerInPlayMinute": 14.197280571973346,
+        "passReceptionToPassSeconds": 1.2317215000001625,
+        "interceptionToPassesPerInPlayMinute": 2.696863340091007,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.053345275850163,
+        "looseRecoveryToPassSeconds": 0.9483909999999014
       },
       {
         "id": "reserve-pass-rhythm-3",
@@ -1857,7 +3067,17 @@
         "returnToSenderShare": 0.33930704898446834,
         "medianHeldOwn": 1.2962944999999308,
         "medianHeldMiddle": 1.272609999999986,
-        "medianHeldFinal": 1.3929090000000883
+        "medianHeldFinal": 1.3929090000000883,
+        "targetedPerInPlayMinute": 20.23523968782731,
+        "clearancesPerInPlayMinute": 0.5280108590837517,
+        "restartsPerInPlayMinute": 0.9007244066722824,
+        "headedPerInPlayMinute": 0.5435405902332738,
+        "passReceptionToPassesPerInPlayMinute": 13.448747175486147,
+        "passReceptionToPassSeconds": 1.321612000000016,
+        "interceptionToPassesPerInPlayMinute": 2.5779353708206703,
+        "interceptionToPassSeconds": 1.2492994999996654,
+        "looseRecoveryToPassesPerInPlayMinute": 3.1835948856520324,
+        "looseRecoveryToPassSeconds": 0.9779940000000806
       },
       {
         "id": "reserve-pass-rhythm-4",
@@ -1872,7 +3092,17 @@
         "returnToSenderShare": 0.2934010152284264,
         "medianHeldOwn": 0.9949770000000626,
         "medianHeldMiddle": 0.9890745000000152,
-        "medianHeldFinal": 1.2193184999998152
+        "medianHeldFinal": 1.2193184999998152,
+        "targetedPerInPlayMinute": 21.455071800578153,
+        "clearancesPerInPlayMinute": 0.16366559625961144,
+        "restartsPerInPlayMinute": 0.7736919095908904,
+        "headedPerInPlayMinute": 0.1934229773977226,
+        "passReceptionToPassesPerInPlayMinute": 15.191143071005753,
+        "passReceptionToPassSeconds": 0.9995350000000371,
+        "interceptionToPassesPerInPlayMinute": 2.4698626344632273,
+        "interceptionToPassSeconds": 0.9953034999999772,
+        "looseRecoveryToPassesPerInPlayMinute": 2.8418298986896167,
+        "looseRecoveryToPassSeconds": 0.9514240000000029
       },
       {
         "id": "reserve-pass-rhythm-5",
@@ -1887,7 +3117,17 @@
         "returnToSenderShare": 0.4146341463414634,
         "medianHeldOwn": 1.3690290000001824,
         "medianHeldMiddle": 1.3437480000002324,
-        "medianHeldFinal": 1.5998990000000504
+        "medianHeldFinal": 1.5998990000000504,
+        "targetedPerInPlayMinute": 19.53270047056987,
+        "clearancesPerInPlayMinute": 0.47491271732365964,
+        "restartsPerInPlayMinute": 0.8119475489727084,
+        "headedPerInPlayMinute": 0.5515115426984434,
+        "passReceptionToPassesPerInPlayMinute": 13.665230446861433,
+        "passReceptionToPassSeconds": 1.374290499999688,
+        "interceptionToPassesPerInPlayMinute": 2.0375287549692493,
+        "interceptionToPassSeconds": 1.2962909999999965,
+        "looseRecoveryToPassesPerInPlayMinute": 2.9107553642417847,
+        "looseRecoveryToPassSeconds": 0.9789524999996502
       },
       {
         "id": "reserve-pass-rhythm-6",
@@ -1902,7 +3142,17 @@
         "returnToSenderShare": 0.32463768115942027,
         "medianHeldOwn": 0.9846025000002001,
         "medianHeldMiddle": 0.9771180000000186,
-        "medianHeldFinal": 0.9978590000000622
+        "medianHeldFinal": 0.9978590000000622,
+        "targetedPerInPlayMinute": 21.37950461877848,
+        "clearancesPerInPlayMinute": 0.11425252969287096,
+        "restartsPerInPlayMinute": 0.6997967443688347,
+        "headedPerInPlayMinute": 0.18566036075091533,
+        "passReceptionToPassesPerInPlayMinute": 15.067052353247359,
+        "passReceptionToPassSeconds": 0.9868320000000494,
+        "interceptionToPassesPerInPlayMinute": 2.099390233106504,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.3704496259396937,
+        "looseRecoveryToPassSeconds": 0.9495509999999285
       },
       {
         "id": "reserve-pass-rhythm-7",
@@ -1917,7 +3167,17 @@
         "returnToSenderShare": 0.3548387096774194,
         "medianHeldOwn": 1.4970279999997729,
         "medianHeldMiddle": 1.289871000000005,
-        "medianHeldFinal": 1.5523150000000214
+        "medianHeldFinal": 1.5523150000000214,
+        "targetedPerInPlayMinute": 19.905284635251125,
+        "clearancesPerInPlayMinute": 0.37785278350894314,
+        "restartsPerInPlayMinute": 0.8463902350600326,
+        "headedPerInPlayMinute": 0.43830922887037405,
+        "passReceptionToPassesPerInPlayMinute": 14.0863517692134,
+        "passReceptionToPassSeconds": 1.3252625000002354,
+        "interceptionToPassesPerInPlayMinute": 2.3729154804361627,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.478714259818667,
+        "looseRecoveryToPassSeconds": 0.9925989999999842
       },
       {
         "id": "reserve-pass-rhythm-8",
@@ -1932,7 +3192,17 @@
         "returnToSenderShare": 0.3307522123893805,
         "medianHeldOwn": 1.3775609999997869,
         "medianHeldMiddle": 1.2392440000003262,
-        "medianHeldFinal": 1.6346255000003111
+        "medianHeldFinal": 1.6346255000003111,
+        "targetedPerInPlayMinute": 20.372067612211136,
+        "clearancesPerInPlayMinute": 0.4015722198009776,
+        "restartsPerInPlayMinute": 0.8803698664867586,
+        "headedPerInPlayMinute": 0.432462390554899,
+        "passReceptionToPassesPerInPlayMinute": 14.363929400573431,
+        "passReceptionToPassSeconds": 1.3320254999998724,
+        "interceptionToPassesPerInPlayMinute": 2.1777570381514555,
+        "interceptionToPassSeconds": 1.221129000000019,
+        "looseRecoveryToPassesPerInPlayMinute": 2.9191211362455682,
+        "looseRecoveryToPassSeconds": 0.9784510000000068
       },
       {
         "id": "reserve-pass-rhythm-9",
@@ -1947,7 +3217,17 @@
         "returnToSenderShare": 0.33893280632411066,
         "medianHeldOwn": 1.2980514999999286,
         "medianHeldMiddle": 1.202502500000037,
-        "medianHeldFinal": 1.2655710000001363
+        "medianHeldFinal": 1.2655710000001363,
+        "targetedPerInPlayMinute": 20.24150872717479,
+        "clearancesPerInPlayMinute": 0.14710398784284004,
+        "restartsPerInPlayMinute": 0.7355199392142001,
+        "headedPerInPlayMinute": 0.19123518419569205,
+        "passReceptionToPassesPerInPlayMinute": 15.195841944165375,
+        "passReceptionToPassSeconds": 1.2521500000002561,
+        "interceptionToPassesPerInPlayMinute": 1.6622750626240923,
+        "interceptionToPassSeconds": 1.3032149999999092,
+        "looseRecoveryToPassesPerInPlayMinute": 2.6037405848182686,
+        "looseRecoveryToPassSeconds": 0.9736989999998968
       },
       {
         "id": "reserve-pass-rhythm-10",
@@ -1962,7 +3242,17 @@
         "returnToSenderShare": 0.31149301825993553,
         "medianHeldOwn": 0.9925539999999842,
         "medianHeldMiddle": 0.9750950000000103,
-        "medianHeldFinal": 1.2955615000000762
+        "medianHeldFinal": 1.2955615000000762,
+        "targetedPerInPlayMinute": 21.757864046959277,
+        "clearancesPerInPlayMinute": 0.25117303373113165,
+        "restartsPerInPlayMinute": 0.9575971910999393,
+        "headedPerInPlayMinute": 0.28256966294752306,
+        "passReceptionToPassesPerInPlayMinute": 15.180270226125268,
+        "passReceptionToPassSeconds": 0.9946419999999989,
+        "interceptionToPassesPerInPlayMinute": 2.2605573035801845,
+        "interceptionToPassSeconds": 0.978426499999614,
+        "looseRecoveryToPassesPerInPlayMinute": 3.1867578654637323,
+        "looseRecoveryToPassSeconds": 0.9493280000001505
       },
       {
         "id": "reserve-pass-rhythm-11",
@@ -1977,7 +3267,17 @@
         "returnToSenderShare": 0.32426550598476606,
         "medianHeldOwn": 1.2069960000000037,
         "medianHeldMiddle": 0.9957300000000942,
-        "medianHeldFinal": 1.2383225000000238
+        "medianHeldFinal": 1.2383225000000238,
+        "targetedPerInPlayMinute": 21.015939614133746,
+        "clearancesPerInPlayMinute": 0.24156252430038788,
+        "restartsPerInPlayMinute": 0.8454688350513575,
+        "headedPerInPlayMinute": 0.3170508131442591,
+        "passReceptionToPassesPerInPlayMinute": 14.554142089098368,
+        "passReceptionToPassSeconds": 1.203244499999613,
+        "interceptionToPassesPerInPlayMinute": 2.249551007547362,
+        "interceptionToPassSeconds": 1.2649149999997462,
+        "looseRecoveryToPassesPerInPlayMinute": 3.230898762517688,
+        "looseRecoveryToPassSeconds": 0.938573000000062
       },
       {
         "id": "reserve-pass-rhythm-12",
@@ -1992,7 +3292,17 @@
         "returnToSenderShare": 0.2928637627432808,
         "medianHeldOwn": 1.2868204999995214,
         "medianHeldMiddle": 0.9992199999998093,
-        "medianHeldFinal": 1.263926999999967
+        "medianHeldFinal": 1.263926999999967,
+        "targetedPerInPlayMinute": 20.78816736228944,
+        "clearancesPerInPlayMinute": 0.15587582889242252,
+        "restartsPerInPlayMinute": 0.6518443753683123,
+        "headedPerInPlayMinute": 0.19838741859035594,
+        "passReceptionToPassesPerInPlayMinute": 15.67260606863812,
+        "passReceptionToPassSeconds": 1.231588000000329,
+        "interceptionToPassesPerInPlayMinute": 1.6862930580180255,
+        "interceptionToPassSeconds": 1.0923999999999978,
+        "looseRecoveryToPassesPerInPlayMinute": 2.678230150969805,
+        "looseRecoveryToPassSeconds": 0.9616660000001502
       },
       {
         "id": "reserve-pass-rhythm-13",
@@ -2007,7 +3317,17 @@
         "returnToSenderShare": 0.39285714285714285,
         "medianHeldOwn": 1.342357500000162,
         "medianHeldMiddle": 1.2385479999998097,
-        "medianHeldFinal": 1.634624000000258
+        "medianHeldFinal": 1.634624000000258,
+        "targetedPerInPlayMinute": 20.402957654815538,
+        "clearancesPerInPlayMinute": 0.08645321040176075,
+        "restartsPerInPlayMinute": 0.6772168148137926,
+        "headedPerInPlayMinute": 0.08645321040176075,
+        "passReceptionToPassesPerInPlayMinute": 15.302218241111655,
+        "passReceptionToPassSeconds": 1.3197430000001873,
+        "interceptionToPassesPerInPlayMinute": 2.0172415760410844,
+        "interceptionToPassSeconds": 0.9966119999996863,
+        "looseRecoveryToPassesPerInPlayMinute": 2.3342366808475403,
+        "looseRecoveryToPassSeconds": 0.9766875000000255
       },
       {
         "id": "reserve-pass-rhythm-14",
@@ -2022,7 +3342,17 @@
         "returnToSenderShare": 0.3240152477763659,
         "medianHeldOwn": 0.9560670000000755,
         "medianHeldMiddle": 0.9520414999999502,
-        "medianHeldFinal": 0.9789830000000848
+        "medianHeldFinal": 0.9789830000000848,
+        "targetedPerInPlayMinute": 22.909915520259265,
+        "clearancesPerInPlayMinute": 0.2863739440032408,
+        "restartsPerInPlayMinute": 1.306581119514786,
+        "headedPerInPlayMinute": 0.34006905850384844,
+        "passReceptionToPassesPerInPlayMinute": 14.658766258665889,
+        "passReceptionToPassSeconds": 0.9617060000000492,
+        "interceptionToPassesPerInPlayMinute": 2.8100443255318,
+        "interceptionToPassSeconds": 0.9760330000000295,
+        "looseRecoveryToPassesPerInPlayMinute": 3.937641730044561,
+        "looseRecoveryToPassSeconds": 0.9188814999999977
       },
       {
         "id": "reserve-pass-rhythm-15",
@@ -2037,7 +3367,17 @@
         "returnToSenderShare": 0.32469135802469135,
         "medianHeldOwn": 1.669006999999965,
         "medianHeldMiddle": 1.3416075000000092,
-        "medianHeldFinal": 1.2831609999998363
+        "medianHeldFinal": 1.2831609999998363,
+        "targetedPerInPlayMinute": 20.11638310685754,
+        "clearancesPerInPlayMinute": 0.874625352472067,
+        "restartsPerInPlayMinute": 0.8439367436133979,
+        "headedPerInPlayMinute": 1.028068396765412,
+        "passReceptionToPassesPerInPlayMinute": 12.950592938358325,
+        "passReceptionToPassSeconds": 1.3426810000000842,
+        "interceptionToPassesPerInPlayMinute": 2.9767950592908945,
+        "interceptionToPassSeconds": 1.3429469999998673,
+        "looseRecoveryToPassesPerInPlayMinute": 3.114893799154905,
+        "looseRecoveryToPassSeconds": 0.9683869999998933
       },
       {
         "id": "reserve-pass-rhythm-16",
@@ -2052,7 +3392,17 @@
         "returnToSenderShare": 0.3629032258064516,
         "medianHeldOwn": 1.298515999999836,
         "medianHeldMiddle": 0.9917189999996481,
-        "medianHeldFinal": 1.0097720000001118
+        "medianHeldFinal": 1.0097720000001118,
+        "targetedPerInPlayMinute": 20.269177045162706,
+        "clearancesPerInPlayMinute": 0.1652786860613712,
+        "restartsPerInPlayMinute": 0.7813174250173911,
+        "headedPerInPlayMinute": 0.19532935625434777,
+        "passReceptionToPassesPerInPlayMinute": 15.085436436874245,
+        "passReceptionToPassSeconds": 1.2234684999999672,
+        "interceptionToPassesPerInPlayMinute": 1.652786860613712,
+        "interceptionToPassSeconds": 1.2066299999999046,
+        "looseRecoveryToPassesPerInPlayMinute": 2.7195856524643807,
+        "looseRecoveryToPassSeconds": 0.9913230000001931
       },
       {
         "id": "reserve-pass-rhythm-17",
@@ -2067,7 +3417,17 @@
         "returnToSenderShare": 0.3269689737470167,
         "medianHeldOwn": 0.9847950000000765,
         "medianHeldMiddle": 0.9786024999997949,
-        "medianHeldFinal": 1.3597705000001383
+        "medianHeldFinal": 1.3597705000001383,
+        "targetedPerInPlayMinute": 22.1030815929424,
+        "clearancesPerInPlayMinute": 0.1038515971477325,
+        "restartsPerInPlayMinute": 1.2116019667235458,
+        "headedPerInPlayMinute": 0.13846879619697666,
+        "passReceptionToPassesPerInPlayMinute": 15.110407384995078,
+        "passReceptionToPassSeconds": 0.9966520000000401,
+        "interceptionToPassesPerInPlayMinute": 2.302043736774737,
+        "interceptionToPassSeconds": 1.2032920000001468,
+        "looseRecoveryToPassesPerInPlayMinute": 3.357868307776684,
+        "looseRecoveryToPassSeconds": 0.9383370000001889
       },
       {
         "id": "reserve-pass-rhythm-18",
@@ -2082,7 +3442,17 @@
         "returnToSenderShare": 0.3476005188067445,
         "medianHeldOwn": 0.9698209999996834,
         "medianHeldMiddle": 0.9997279999997772,
-        "medianHeldFinal": 1.2687499999997272
+        "medianHeldFinal": 1.2687499999997272,
+        "targetedPerInPlayMinute": 21.138900385664833,
+        "clearancesPerInPlayMinute": 0.39917463782454116,
+        "restartsPerInPlayMinute": 1.214879332509473,
+        "headedPerInPlayMinute": 0.48595173300378924,
+        "passReceptionToPassesPerInPlayMinute": 13.988467742894791,
+        "passReceptionToPassSeconds": 1.0781885000000102,
+        "interceptionToPassesPerInPlayMinute": 2.620668274413292,
+        "interceptionToPassSeconds": 1.340849999999989,
+        "looseRecoveryToPassesPerInPlayMinute": 3.071909169345382,
+        "looseRecoveryToPassSeconds": 0.9389110000001892
       },
       {
         "id": "reserve-pass-rhythm-19",
@@ -2097,7 +3467,17 @@
         "returnToSenderShare": 0.3229571984435798,
         "medianHeldOwn": 1.345348999999942,
         "medianHeldMiddle": 1.2845340000001215,
-        "medianHeldFinal": 1.3852984999999762
+        "medianHeldFinal": 1.3852984999999762,
+        "targetedPerInPlayMinute": 20.0928837913572,
+        "clearancesPerInPlayMinute": 0.33029398013189915,
+        "restartsPerInPlayMinute": 0.5367277177143361,
+        "headedPerInPlayMinute": 0.385342976820549,
+        "passReceptionToPassesPerInPlayMinute": 14.5191728766314,
+        "passReceptionToPassSeconds": 1.327258999999998,
+        "interceptionToPassesPerInPlayMinute": 2.0643373758243695,
+        "interceptionToPassSeconds": 1.2804120000001404,
+        "looseRecoveryToPassesPerInPlayMinute": 2.724925336088168,
+        "looseRecoveryToPassSeconds": 0.962677499999927
       },
       {
         "id": "reserve-pass-rhythm-20",
@@ -2112,7 +3492,17 @@
         "returnToSenderShare": 0.3378238341968912,
         "medianHeldOwn": 0.9869375000000105,
         "medianHeldMiddle": 0.9757904999997891,
-        "medianHeldFinal": 1.228237000000263
+        "medianHeldFinal": 1.228237000000263,
+        "targetedPerInPlayMinute": 21.796539669611956,
+        "clearancesPerInPlayMinute": 0.2943384887865154,
+        "restartsPerInPlayMinute": 0.8365409681300965,
+        "headedPerInPlayMinute": 0.3253214876061486,
+        "passReceptionToPassesPerInPlayMinute": 15.305601416898801,
+        "passReceptionToPassSeconds": 0.9882469999995465,
+        "interceptionToPassesPerInPlayMinute": 2.37019940970194,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.1602658796025866,
+        "looseRecoveryToPassSeconds": 0.9602939999999194
       },
       {
         "id": "reserve-pass-rhythm-21",
@@ -2127,7 +3517,17 @@
         "returnToSenderShare": 0.37648456057007124,
         "medianHeldOwn": 1.282245999999759,
         "medianHeldMiddle": 1.3032029999999395,
-        "medianHeldFinal": 1.5839579999997113
+        "medianHeldFinal": 1.5839579999997113,
+        "targetedPerInPlayMinute": 20.009838165320215,
+        "clearancesPerInPlayMinute": 0.536662326272956,
+        "restartsPerInPlayMinute": 0.8279933033925606,
+        "headedPerInPlayMinute": 0.5519955355950404,
+        "passReceptionToPassesPerInPlayMinute": 13.585223459366828,
+        "passReceptionToPassSeconds": 1.3291434999998728,
+        "interceptionToPassesPerInPlayMinute": 2.453313491533513,
+        "interceptionToPassSeconds": 1.228787999999554,
+        "looseRecoveryToPassesPerInPlayMinute": 3.020642236450638,
+        "looseRecoveryToPassSeconds": 0.9529509999999846
       },
       {
         "id": "reserve-pass-rhythm-22",
@@ -2142,7 +3542,17 @@
         "returnToSenderShare": 0.2972972972972973,
         "medianHeldOwn": 0.9924565000001166,
         "medianHeldMiddle": 0.9685029999999131,
-        "medianHeldFinal": 1.2934130000001005
+        "medianHeldFinal": 1.2934130000001005,
+        "targetedPerInPlayMinute": 21.790179548806368,
+        "clearancesPerInPlayMinute": 0.12687149664516081,
+        "restartsPerInPlayMinute": 0.8881004765161256,
+        "headedPerInPlayMinute": 0.158589370806451,
+        "passReceptionToPassesPerInPlayMinute": 14.669516799596718,
+        "passReceptionToPassSeconds": 0.9919920000002094,
+        "interceptionToPassesPerInPlayMinute": 2.553288869983861,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.5524019060645022,
+        "looseRecoveryToPassSeconds": 0.9311579999998685
       },
       {
         "id": "reserve-pass-rhythm-23",
@@ -2157,7 +3567,17 @@
         "returnToSenderShare": 0.3857442348008386,
         "medianHeldOwn": 1.3642504999997982,
         "medianHeldMiddle": 1.345108999999752,
-        "medianHeldFinal": 1.6525170000002163
+        "medianHeldFinal": 1.6525170000002163,
+        "targetedPerInPlayMinute": 19.663551766250524,
+        "clearancesPerInPlayMinute": 0.4228720809946349,
+        "restartsPerInPlayMinute": 0.6061166494256434,
+        "headedPerInPlayMinute": 0.5215422332267163,
+        "passReceptionToPassesPerInPlayMinute": 13.91249146472349,
+        "passReceptionToPassSeconds": 1.3652170000000297,
+        "interceptionToPassesPerInPlayMinute": 2.269413501337874,
+        "interceptionToPassSeconds": 1.2789420000000291,
+        "looseRecoveryToPassesPerInPlayMinute": 2.7345727904319723,
+        "looseRecoveryToPassSeconds": 0.9916954999999632
       },
       {
         "id": "reserve-pass-rhythm-24",
@@ -2172,7 +3592,17 @@
         "returnToSenderShare": 0.36987607244995235,
         "medianHeldOwn": 1.3716279999998733,
         "medianHeldMiddle": 1.2753619999999728,
-        "medianHeldFinal": 1.343016000000091
+        "medianHeldFinal": 1.343016000000091,
+        "targetedPerInPlayMinute": 19.97902751534146,
+        "clearancesPerInPlayMinute": 0.3104848870627389,
+        "restartsPerInPlayMinute": 0.45897765913622274,
+        "headedPerInPlayMinute": 0.3509829158100527,
+        "passReceptionToPassesPerInPlayMinute": 14.48479494862256,
+        "passReceptionToPassSeconds": 1.316103000000112,
+        "interceptionToPassesPerInPlayMinute": 2.1328961806918585,
+        "interceptionToPassSeconds": 1.288703000000055,
+        "looseRecoveryToPassesPerInPlayMinute": 2.8078633264804216,
+        "looseRecoveryToPassSeconds": 0.9518330000000006
       },
       {
         "id": "reserve-pass-rhythm-25",
@@ -2187,7 +3617,17 @@
         "returnToSenderShare": 0.3471971066907776,
         "medianHeldOwn": 1.2643639999999436,
         "medianHeldMiddle": 1.231671000000233,
-        "medianHeldFinal": 1.3210065000001237
+        "medianHeldFinal": 1.3210065000001237,
+        "targetedPerInPlayMinute": 20.58086217648511,
+        "clearancesPerInPlayMinute": 0.1510270072990902,
+        "restartsPerInPlayMinute": 0.5903783012600798,
+        "headedPerInPlayMinute": 0.19221619110793298,
+        "passReceptionToPassesPerInPlayMinute": 15.596970935615133,
+        "passReceptionToPassSeconds": 1.2705564999999979,
+        "interceptionToPassesPerInPlayMinute": 1.7711349037802395,
+        "interceptionToPassSeconds": 1.2755479999996169,
+        "looseRecoveryToPassesPerInPlayMinute": 2.5537293961482526,
+        "looseRecoveryToPassSeconds": 0.9757845000001737
       },
       {
         "id": "reserve-pass-rhythm-26",
@@ -2202,7 +3642,17 @@
         "returnToSenderShare": 0.3183246073298429,
         "medianHeldOwn": 0.9944600000001174,
         "medianHeldMiddle": 0.9976864999999862,
-        "medianHeldFinal": 1.2805859999998574
+        "medianHeldFinal": 1.2805859999998574,
+        "targetedPerInPlayMinute": 21.361728212365968,
+        "clearancesPerInPlayMinute": 0.2005071962171535,
+        "restartsPerInPlayMinute": 0.8637233067815843,
+        "headedPerInPlayMinute": 0.15423630478242578,
+        "passReceptionToPassesPerInPlayMinute": 15.14600512963421,
+        "passReceptionToPassSeconds": 1.2017119999995884,
+        "interceptionToPassesPerInPlayMinute": 2.1438846364757183,
+        "interceptionToPassSeconds": 1.2555459999994127,
+        "looseRecoveryToPassesPerInPlayMinute": 3.1464206175614855,
+        "looseRecoveryToPassSeconds": 0.9547785000004296
       },
       {
         "id": "reserve-pass-rhythm-27",
@@ -2217,7 +3667,17 @@
         "returnToSenderShare": 0.3329583802024747,
         "medianHeldOwn": 1.2328244999998788,
         "medianHeldMiddle": 0.9775460000000749,
-        "medianHeldFinal": 1.3748420000001715
+        "medianHeldFinal": 1.3748420000001715,
+        "targetedPerInPlayMinute": 20.756435800420494,
+        "clearancesPerInPlayMinute": 0.25643852369705555,
+        "restartsPerInPlayMinute": 0.844738666296183,
+        "headedPerInPlayMinute": 0.3167769998610686,
+        "passReceptionToPassesPerInPlayMinute": 13.847680279640999,
+        "passReceptionToPassSeconds": 1.0291145000001052,
+        "interceptionToPassesPerInPlayMinute": 2.428623665601526,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.3186161890207186,
+        "looseRecoveryToPassSeconds": 0.9509649999999681
       },
       {
         "id": "reserve-pass-rhythm-28",
@@ -2232,7 +3692,17 @@
         "returnToSenderShare": 0.335243553008596,
         "medianHeldOwn": 1.2829020000001492,
         "medianHeldMiddle": 0.9964489999999842,
-        "medianHeldFinal": 1.279700000000048
+        "medianHeldFinal": 1.279700000000048,
+        "targetedPerInPlayMinute": 20.633230970298833,
+        "clearancesPerInPlayMinute": 0.18435189183084869,
+        "restartsPerInPlayMinute": 0.65232207878608,
+        "headedPerInPlayMinute": 0.2410755508557252,
+        "passReceptionToPassesPerInPlayMinute": 15.173578789154469,
+        "passReceptionToPassSeconds": 1.240155500000128,
+        "interceptionToPassesPerInPlayMinute": 1.9002425773333633,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 2.836182951243826,
+        "looseRecoveryToPassSeconds": 0.944199999999995
       },
       {
         "id": "reserve-pass-rhythm-29",
@@ -2247,7 +3717,17 @@
         "returnToSenderShare": 0.37188434695912265,
         "medianHeldOwn": 1.3349349999999305,
         "medianHeldMiddle": 1.2393250000004628,
-        "medianHeldFinal": 1.6437970000000295
+        "medianHeldFinal": 1.6437970000000295,
+        "targetedPerInPlayMinute": 20.092556310086017,
+        "clearancesPerInPlayMinute": 0.2311149539621684,
+        "restartsPerInPlayMinute": 0.6789001772638698,
+        "headedPerInPlayMinute": 0.2311149539621684,
+        "passReceptionToPassesPerInPlayMinute": 14.791357053578778,
+        "passReceptionToPassSeconds": 1.2937474999998813,
+        "interceptionToPassesPerInPlayMinute": 1.9355877394331604,
+        "interceptionToPassSeconds": 1.2339334999996936,
+        "looseRecoveryToPassesPerInPlayMinute": 2.6578219705649366,
+        "looseRecoveryToPassSeconds": 0.9778000000001157
       },
       {
         "id": "reserve-pass-rhythm-30",
@@ -2262,7 +3742,17 @@
         "returnToSenderShare": 0.2828810020876827,
         "medianHeldOwn": 0.9738780000000133,
         "medianHeldMiddle": 0.9600474999999733,
-        "medianHeldFinal": 0.989189000000124
+        "medianHeldFinal": 0.989189000000124,
+        "targetedPerInPlayMinute": 23.042840991260178,
+        "clearancesPerInPlayMinute": 0.12056424325054377,
+        "restartsPerInPlayMinute": 0.8288791723474884,
+        "headedPerInPlayMinute": 0.18084636487581565,
+        "passReceptionToPassesPerInPlayMinute": 15.055459875911653,
+        "passReceptionToPassSeconds": 0.975449000000026,
+        "interceptionToPassesPerInPlayMinute": 2.9688944900446406,
+        "interceptionToPassSeconds": 0.9875400000000241,
+        "looseRecoveryToPassesPerInPlayMinute": 4.053972679299534,
+        "looseRecoveryToPassSeconds": 0.947877999999946
       },
       {
         "id": "reserve-pass-rhythm-31",
@@ -2277,7 +3767,17 @@
         "returnToSenderShare": 0.3082191780821918,
         "medianHeldOwn": 1.3451350000000275,
         "medianHeldMiddle": 1.211904500000287,
-        "medianHeldFinal": 1.6861615000000256
+        "medianHeldFinal": 1.6861615000000256,
+        "targetedPerInPlayMinute": 20.61990434160104,
+        "clearancesPerInPlayMinute": 0.9555929600741974,
+        "restartsPerInPlayMinute": 0.761488140059126,
+        "headedPerInPlayMinute": 1.0451798000811534,
+        "passReceptionToPassesPerInPlayMinute": 13.527612841050358,
+        "passReceptionToPassSeconds": 1.3192029999999022,
+        "interceptionToPassesPerInPlayMinute": 3.1056771202411415,
+        "interceptionToPassSeconds": 1.2514835000001767,
+        "looseRecoveryToPassesPerInPlayMinute": 3.1056771202411415,
+        "looseRecoveryToPassSeconds": 0.9534760000003644
       },
       {
         "id": "reserve-pass-rhythm-32",
@@ -2292,7 +3792,17 @@
         "returnToSenderShare": 0.3723887375113533,
         "medianHeldOwn": 1.293199000000186,
         "medianHeldMiddle": 1.2493039999999382,
-        "medianHeldFinal": 1.3569230000000516
+        "medianHeldFinal": 1.3569230000000516,
+        "targetedPerInPlayMinute": 20.347046333148068,
+        "clearancesPerInPlayMinute": 0.10801351736243167,
+        "restartsPerInPlayMinute": 0.5130642074715505,
+        "headedPerInPlayMinute": 0.10801351736243167,
+        "passReceptionToPassesPerInPlayMinute": 15.17589918942165,
+        "passReceptionToPassSeconds": 1.2813579999997273,
+        "interceptionToPassesPerInPlayMinute": 1.8767348641722503,
+        "interceptionToPassSeconds": 1.2463320000001659,
+        "looseRecoveryToPassesPerInPlayMinute": 2.7138396237310958,
+        "looseRecoveryToPassSeconds": 0.9685319999998683
       },
       {
         "id": "reserve-pass-rhythm-33",
@@ -2307,7 +3817,17 @@
         "returnToSenderShare": 0.33099297893681046,
         "medianHeldOwn": 0.9946120000004157,
         "medianHeldMiddle": 0.9892559999998412,
-        "medianHeldFinal": 1.2307839999998578
+        "medianHeldFinal": 1.2307839999998578,
+        "targetedPerInPlayMinute": 21.747964024594683,
+        "clearancesPerInPlayMinute": 0.17717282301095466,
+        "restartsPerInPlayMinute": 0.7529844977965573,
+        "headedPerInPlayMinute": 0.20670162684611376,
+        "passReceptionToPassesPerInPlayMinute": 15.207333975106941,
+        "passReceptionToPassSeconds": 0.9960064999999076,
+        "interceptionToPassesPerInPlayMinute": 2.4656551202357857,
+        "interceptionToPassSeconds": 0.9927499999994325,
+        "looseRecoveryToPassesPerInPlayMinute": 3.1743464122796046,
+        "looseRecoveryToPassSeconds": 0.9435140000000501
       },
       {
         "id": "reserve-pass-rhythm-34",
@@ -2322,7 +3842,17 @@
         "returnToSenderShare": 0.3065610859728507,
         "medianHeldOwn": 1.221725000000049,
         "medianHeldMiddle": 0.9973599999998441,
-        "medianHeldFinal": 1.3018450000000144
+        "medianHeldFinal": 1.3018450000000144,
+        "targetedPerInPlayMinute": 21.16486936465792,
+        "clearancesPerInPlayMinute": 0.3724023935130426,
+        "restartsPerInPlayMinute": 0.8068718526115923,
+        "headedPerInPlayMinute": 0.3879191599094194,
+        "passReceptionToPassesPerInPlayMinute": 14.166807719891997,
+        "passReceptionToPassSeconds": 1.2177140000001145,
+        "interceptionToPassesPerInPlayMinute": 2.777501184951443,
+        "interceptionToPassSeconds": 1.0315860000000612,
+        "looseRecoveryToPassesPerInPlayMinute": 3.2740377096354996,
+        "looseRecoveryToPassSeconds": 0.9935719999998582
       },
       {
         "id": "reserve-pass-rhythm-35",
@@ -2337,7 +3867,17 @@
         "returnToSenderShare": 0.34714003944773175,
         "medianHeldOwn": 1.3691570000000866,
         "medianHeldMiddle": 1.2632899999999978,
-        "medianHeldFinal": 1.5004179999999678
+        "medianHeldFinal": 1.5004179999999678,
+        "targetedPerInPlayMinute": 20.719196104524624,
+        "clearancesPerInPlayMinute": 0.16867730885637414,
+        "restartsPerInPlayMinute": 0.632539908211403,
+        "headedPerInPlayMinute": 0.19679019366576983,
+        "passReceptionToPassesPerInPlayMinute": 14.731151640123342,
+        "passReceptionToPassSeconds": 1.308797000000368,
+        "interceptionToPassesPerInPlayMinute": 2.614498287273799,
+        "interceptionToPassSeconds": 1.2839739999999438,
+        "looseRecoveryToPassesPerInPlayMinute": 2.6707240568925905,
+        "looseRecoveryToPassSeconds": 0.9601904999999533
       },
       {
         "id": "reserve-pass-rhythm-36",
@@ -2352,7 +3892,17 @@
         "returnToSenderShare": 0.32322175732217573,
         "medianHeldOwn": 0.975482999999258,
         "medianHeldMiddle": 0.9658890000000611,
-        "medianHeldFinal": 1.2582590000000096
+        "medianHeldFinal": 1.2582590000000096,
+        "targetedPerInPlayMinute": 21.902419826352485,
+        "clearancesPerInPlayMinute": 0.15263010331952953,
+        "restartsPerInPlayMinute": 0.8699915889213183,
+        "headedPerInPlayMinute": 0.2594711756432002,
+        "passReceptionToPassesPerInPlayMinute": 15.09511721830147,
+        "passReceptionToPassSeconds": 0.9839459999993778,
+        "interceptionToPassesPerInPlayMinute": 2.518396704772237,
+        "interceptionToPassSeconds": 1.2287579999999707,
+        "looseRecoveryToPassesPerInPlayMinute": 3.159443138714261,
+        "looseRecoveryToPassSeconds": 0.940708000000086
       },
       {
         "id": "reserve-pass-rhythm-37",
@@ -2367,7 +3917,17 @@
         "returnToSenderShare": 0.3505687693898656,
         "medianHeldOwn": 1.334200499999838,
         "medianHeldMiddle": 1.2763880000002246,
-        "medianHeldFinal": 1.3215514999999414
+        "medianHeldFinal": 1.3215514999999414,
+        "targetedPerInPlayMinute": 20.04512793484604,
+        "clearancesPerInPlayMinute": 0.3392687379663646,
+        "restartsPerInPlayMinute": 0.6361288836869337,
+        "headedPerInPlayMinute": 0.42408592245795573,
+        "passReceptionToPassesPerInPlayMinute": 14.206878402341518,
+        "passReceptionToPassSeconds": 1.3160079999997834,
+        "interceptionToPassesPerInPlayMinute": 2.3183363761034914,
+        "interceptionToPassSeconds": 1.2854254999997465,
+        "looseRecoveryToPassesPerInPlayMinute": 2.756558495976712,
+        "looseRecoveryToPassSeconds": 0.9489729999995689
       },
       {
         "id": "reserve-pass-rhythm-38",
@@ -2382,7 +3942,17 @@
         "returnToSenderShare": 0.29158316633266534,
         "medianHeldOwn": 0.9660910000001195,
         "medianHeldMiddle": 0.9825399999999718,
-        "medianHeldFinal": 0.976989999999887
+        "medianHeldFinal": 0.976989999999887,
+        "targetedPerInPlayMinute": 21.81189784201725,
+        "clearancesPerInPlayMinute": 0.24936265185897327,
+        "restartsPerInPlayMinute": 0.7187511730052759,
+        "headedPerInPlayMinute": 0.337372999573905,
+        "passReceptionToPassesPerInPlayMinute": 15.049769459253328,
+        "passReceptionToPassSeconds": 0.9771699999996599,
+        "interceptionToPassesPerInPlayMinute": 2.4789581273039105,
+        "interceptionToPassSeconds": 0.9966790000000856,
+        "looseRecoveryToPassesPerInPlayMinute": 3.388398387024872,
+        "looseRecoveryToPassSeconds": 0.9408579999999347
       },
       {
         "id": "reserve-pass-rhythm-39",
@@ -2397,7 +3967,17 @@
         "returnToSenderShare": 0.3713620488940629,
         "medianHeldOwn": 1.6434260000002183,
         "medianHeldMiddle": 1.3014815000003637,
-        "medianHeldFinal": 1.391917000000035
+        "medianHeldFinal": 1.391917000000035,
+        "targetedPerInPlayMinute": 19.680669837429797,
+        "clearancesPerInPlayMinute": 0.44623880006682104,
+        "restartsPerInPlayMinute": 0.846314965643971,
+        "headedPerInPlayMinute": 0.5385640690461634,
+        "passReceptionToPassesPerInPlayMinute": 13.72568998826222,
+        "passReceptionToPassSeconds": 1.3353805000001273,
+        "interceptionToPassesPerInPlayMinute": 1.9388306485661881,
+        "interceptionToPassSeconds": 0.9909824999999728,
+        "looseRecoveryToPassesPerInPlayMinute": 3.0313463314884053,
+        "looseRecoveryToPassSeconds": 0.9501499999996668
       },
       {
         "id": "reserve-pass-rhythm-40",
@@ -2412,7 +3992,17 @@
         "returnToSenderShare": 0.3458646616541353,
         "medianHeldOwn": 1.2569439999996064,
         "medianHeldMiddle": 1.3205300000000193,
-        "medianHeldFinal": 1.685450000000401
+        "medianHeldFinal": 1.685450000000401,
+        "targetedPerInPlayMinute": 19.794786589553965,
+        "clearancesPerInPlayMinute": 0.5588424148611075,
+        "restartsPerInPlayMinute": 0.7206125875840597,
+        "headedPerInPlayMinute": 0.6323743115533585,
+        "passReceptionToPassesPerInPlayMinute": 14.14753692358909,
+        "passReceptionToPassSeconds": 1.3344754999998258,
+        "interceptionToPassesPerInPlayMinute": 1.8971229346600755,
+        "interceptionToPassSeconds": 1.2724920000000566,
+        "looseRecoveryToPassesPerInPlayMinute": 2.838331212320888,
+        "looseRecoveryToPassSeconds": 0.9703719999997702
       },
       {
         "id": "reserve-pass-rhythm-41",
@@ -2427,7 +4017,17 @@
         "returnToSenderShare": 0.3583934088568486,
         "medianHeldOwn": 1.2872360000001208,
         "medianHeldMiddle": 1.212266999999997,
-        "medianHeldFinal": 1.6968909999995958
+        "medianHeldFinal": 1.6968909999995958,
+        "targetedPerInPlayMinute": 20.24096040767162,
+        "clearancesPerInPlayMinute": 0.25227003440646445,
+        "restartsPerInPlayMinute": 0.7568101032193933,
+        "headedPerInPlayMinute": 0.3116276895609267,
+        "passReceptionToPassesPerInPlayMinute": 14.780056133461095,
+        "passReceptionToPassSeconds": 1.2681010000000583,
+        "interceptionToPassesPerInPlayMinute": 2.0329996890403312,
+        "interceptionToPassSeconds": 1.2118259999999736,
+        "looseRecoveryToPassesPerInPlayMinute": 2.582057999219107,
+        "looseRecoveryToPassSeconds": 0.9780539999997018
       },
       {
         "id": "reserve-pass-rhythm-42",
@@ -2442,7 +4042,17 @@
         "returnToSenderShare": 0.31890179514255546,
         "medianHeldOwn": 0.9960300000000188,
         "medianHeldMiddle": 0.9803289999999834,
-        "medianHeldFinal": 1.146130500000254
+        "medianHeldFinal": 1.146130500000254,
+        "targetedPerInPlayMinute": 21.658236514349092,
+        "clearancesPerInPlayMinute": 0.2703524668920136,
+        "restartsPerInPlayMinute": 0.8110574006760408,
+        "headedPerInPlayMinute": 0.3003916298800151,
+        "passReceptionToPassesPerInPlayMinute": 14.704170282626741,
+        "passReceptionToPassSeconds": 0.9899720000003072,
+        "interceptionToPassesPerInPlayMinute": 2.3580742945581186,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.57466039557218,
+        "looseRecoveryToPassSeconds": 0.9417234999999664
       },
       {
         "id": "reserve-pass-rhythm-43",
@@ -2457,7 +4067,17 @@
         "returnToSenderShare": 0.2976939203354298,
         "medianHeldOwn": 1.243242999999893,
         "medianHeldMiddle": 1.2067999999999302,
-        "medianHeldFinal": 1.2958380000000034
+        "medianHeldFinal": 1.2958380000000034,
+        "targetedPerInPlayMinute": 20.86840255073478,
+        "clearancesPerInPlayMinute": 0.34382038586454144,
+        "restartsPerInPlayMinute": 0.7474356214446554,
+        "headedPerInPlayMinute": 0.418563948009007,
+        "passReceptionToPassesPerInPlayMinute": 14.829122729461963,
+        "passReceptionToPassSeconds": 1.236791000000153,
+        "interceptionToPassesPerInPlayMinute": 1.9881787530427832,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.1242808976386596,
+        "looseRecoveryToPassSeconds": 0.9732829999993555
       },
       {
         "id": "reserve-pass-rhythm-44",
@@ -2472,7 +4092,17 @@
         "returnToSenderShare": 0.35246727089627394,
         "medianHeldOwn": 1.2887114999999767,
         "medianHeldMiddle": 0.9959759999999278,
-        "medianHeldFinal": 1.3067984999997861
+        "medianHeldFinal": 1.3067984999997861,
+        "targetedPerInPlayMinute": 20.95635614526023,
+        "clearancesPerInPlayMinute": 0.15044046048284446,
+        "restartsPerInPlayMinute": 0.8274225326556445,
+        "headedPerInPlayMinute": 0.18052855257941333,
+        "passReceptionToPassesPerInPlayMinute": 15.284750785056996,
+        "passReceptionToPassSeconds": 1.2247504999996863,
+        "interceptionToPassesPerInPlayMinute": 1.8805057560355556,
+        "interceptionToPassSeconds": 0.9914300000000367,
+        "looseRecoveryToPassesPerInPlayMinute": 2.873412795222329,
+        "looseRecoveryToPassSeconds": 0.9561899999999923
       },
       {
         "id": "reserve-pass-rhythm-45",
@@ -2487,7 +4117,17 @@
         "returnToSenderShare": 0.4194560669456067,
         "medianHeldOwn": 1.364028500000586,
         "medianHeldMiddle": 1.2521730000001554,
-        "medianHeldFinal": 1.6241829999999169
+        "medianHeldFinal": 1.6241829999999169,
+        "targetedPerInPlayMinute": 19.70124070529032,
+        "clearancesPerInPlayMinute": 0.19213513065924542,
+        "restartsPerInPlayMinute": 0.7833201480723082,
+        "headedPerInPlayMinute": 0.2512536324005517,
+        "passReceptionToPassesPerInPlayMinute": 14.454473675749387,
+        "passReceptionToPassSeconds": 1.3245895000001209,
+        "interceptionToPassesPerInPlayMinute": 1.9065716811571276,
+        "interceptionToPassSeconds": 1.2828849999996237,
+        "looseRecoveryToPassesPerInPlayMinute": 2.453417822264211,
+        "looseRecoveryToPassSeconds": 0.9607685000001425
       },
       {
         "id": "reserve-pass-rhythm-46",
@@ -2502,7 +4142,17 @@
         "returnToSenderShare": 0.30598669623059865,
         "medianHeldOwn": 0.9544200000000842,
         "medianHeldMiddle": 0.9806349999998929,
-        "medianHeldFinal": 0.9735529999999244
+        "medianHeldFinal": 0.9735529999999244,
+        "targetedPerInPlayMinute": 22.691425075559625,
+        "clearancesPerInPlayMinute": 0.1265909348706255,
+        "restartsPerInPlayMinute": 0.9494320115296914,
+        "headedPerInPlayMinute": 0.253181869741251,
+        "passReceptionToPassesPerInPlayMinute": 14.85861098043967,
+        "passReceptionToPassSeconds": 0.9745300000004136,
+        "interceptionToPassesPerInPlayMinute": 2.8957676351655586,
+        "interceptionToPassSeconds": 0.9642819999999119,
+        "looseRecoveryToPassesPerInPlayMinute": 3.7344325786834527,
+        "looseRecoveryToPassSeconds": 0.9404995000002714
       },
       {
         "id": "reserve-pass-rhythm-47",
@@ -2517,7 +4167,17 @@
         "returnToSenderShare": 0.3097686375321337,
         "medianHeldOwn": 1.3507850000002577,
         "medianHeldMiddle": 1.2490490000000136,
-        "medianHeldFinal": 1.3822629999999663
+        "medianHeldFinal": 1.3822629999999663,
+        "targetedPerInPlayMinute": 20.08810497460436,
+        "clearancesPerInPlayMinute": 0.8913897611551855,
+        "restartsPerInPlayMinute": 1.034648829912269,
+        "headedPerInPlayMinute": 1.0028134812995837,
+        "passReceptionToPassesPerInPlayMinute": 12.79781014229945,
+        "passReceptionToPassSeconds": 1.2997740000000988,
+        "interceptionToPassesPerInPlayMinute": 2.8492637008353254,
+        "interceptionToPassSeconds": 1.2771829999999795,
+        "looseRecoveryToPassesPerInPlayMinute": 3.215370209881205,
+        "looseRecoveryToPassSeconds": 0.9840075000002457
       },
       {
         "id": "reserve-pass-rhythm-48",
@@ -2532,7 +4192,17 @@
         "returnToSenderShare": 0.35583941605839414,
         "medianHeldOwn": 1.2667180000000826,
         "medianHeldMiddle": 1.2073589999999967,
-        "medianHeldFinal": 1.0066869999996015
+        "medianHeldFinal": 1.0066869999996015,
+        "targetedPerInPlayMinute": 20.56251035446266,
+        "clearancesPerInPlayMinute": 0.17785271763673624,
+        "restartsPerInPlayMinute": 0.5882820660292045,
+        "headedPerInPlayMinute": 0.1915336959164852,
+        "passReceptionToPassesPerInPlayMinute": 15.40478154299731,
+        "passReceptionToPassSeconds": 1.2371229999998832,
+        "interceptionToPassesPerInPlayMinute": 1.8195701112066094,
+        "interceptionToPassSeconds": 1.2301819999993313,
+        "looseRecoveryToPassesPerInPlayMinute": 2.667790764551044,
+        "looseRecoveryToPassSeconds": 0.9579720000001544
       },
       {
         "id": "reserve-pass-rhythm-49",
@@ -2547,7 +4217,17 @@
         "returnToSenderShare": 0.3286991062562066,
         "medianHeldOwn": 0.9828270000002703,
         "medianHeldMiddle": 0.980353500000092,
-        "medianHeldFinal": 1.3313850000004095
+        "medianHeldFinal": 1.3313850000004095,
+        "targetedPerInPlayMinute": 21.62258956931854,
+        "clearancesPerInPlayMinute": 0.20467630423966163,
+        "restartsPerInPlayMinute": 0.7309868008559344,
+        "headedPerInPlayMinute": 0.21929604025678032,
+        "passReceptionToPassesPerInPlayMinute": 15.116807041700724,
+        "passReceptionToPassSeconds": 0.9921719999997549,
+        "interceptionToPassesPerInPlayMinute": 2.4707353868930584,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.23096165978323,
+        "looseRecoveryToPassSeconds": 0.9609309999996185
       },
       {
         "id": "reserve-pass-rhythm-50",
@@ -2562,7 +4242,17 @@
         "returnToSenderShare": 0.329153605015674,
         "medianHeldOwn": 1.2997809999997116,
         "medianHeldMiddle": 0.9874664999997549,
-        "medianHeldFinal": 1.247400000000198
+        "medianHeldFinal": 1.247400000000198,
+        "targetedPerInPlayMinute": 20.796054621750248,
+        "clearancesPerInPlayMinute": 0.2806285779923684,
+        "restartsPerInPlayMinute": 0.7532661830321468,
+        "headedPerInPlayMinute": 0.3397082786223407,
+        "passReceptionToPassesPerInPlayMinute": 14.56314620528817,
+        "passReceptionToPassSeconds": 1.1702379999996992,
+        "interceptionToPassesPerInPlayMinute": 2.377957950356385,
+        "interceptionToPassSeconds": 1.2049839999999676,
+        "looseRecoveryToPassesPerInPlayMinute": 2.983524881813601,
+        "looseRecoveryToPassSeconds": 0.949553499999638
       },
       {
         "id": "reserve-pass-rhythm-51",
@@ -2577,7 +4267,17 @@
         "returnToSenderShare": 0.32594021215043395,
         "medianHeldOwn": 1.261870000000016,
         "medianHeldMiddle": 1.2696829999999864,
-        "medianHeldFinal": 1.2876814999999624
+        "medianHeldFinal": 1.2876814999999624,
+        "targetedPerInPlayMinute": 20.25037254193683,
+        "clearancesPerInPlayMinute": 0.4562708193676953,
+        "restartsPerInPlayMinute": 0.4696905493490981,
+        "headedPerInPlayMinute": 0.5367891992561121,
+        "passReceptionToPassesPerInPlayMinute": 14.238333510268374,
+        "passReceptionToPassSeconds": 1.2796270000008008,
+        "interceptionToPassesPerInPlayMinute": 2.509489506522324,
+        "interceptionToPassSeconds": 1.2112660000000233,
+        "looseRecoveryToPassesPerInPlayMinute": 2.912081405964408,
+        "looseRecoveryToPassSeconds": 0.9617159999999103
       },
       {
         "id": "reserve-pass-rhythm-52",
@@ -2592,7 +4292,17 @@
         "returnToSenderShare": 0.29557713052858686,
         "medianHeldOwn": 0.9827245000001312,
         "medianHeldMiddle": 0.9693090000000666,
-        "medianHeldFinal": 1.2592515000000049
+        "medianHeldFinal": 1.2592515000000049,
+        "targetedPerInPlayMinute": 22.16866431117457,
+        "clearancesPerInPlayMinute": 0.21128492378685443,
+        "restartsPerInPlayMinute": 0.9589085002634162,
+        "headedPerInPlayMinute": 0.19503223734171177,
+        "passReceptionToPassesPerInPlayMinute": 15.521315555111228,
+        "passReceptionToPassSeconds": 0.9868359999999257,
+        "interceptionToPassesPerInPlayMinute": 2.259123415874828,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.364306094144528,
+        "looseRecoveryToPassSeconds": 0.9500229999998737
       },
       {
         "id": "reserve-pass-rhythm-53",
@@ -2607,7 +4317,17 @@
         "returnToSenderShare": 0.42857142857142855,
         "medianHeldOwn": 1.3394060000000536,
         "medianHeldMiddle": 1.3722070000003441,
-        "medianHeldFinal": 1.3918830000002345
+        "medianHeldFinal": 1.3918830000002345,
+        "targetedPerInPlayMinute": 19.394246285287647,
+        "clearancesPerInPlayMinute": 0.407381017245352,
+        "restartsPerInPlayMinute": 0.7856633904017502,
+        "headedPerInPlayMinute": 0.5383249156456437,
+        "passReceptionToPassesPerInPlayMinute": 13.60361611158586,
+        "passReceptionToPassSeconds": 1.3691179999996166,
+        "interceptionToPassesPerInPlayMinute": 2.31334220507182,
+        "interceptionToPassSeconds": 0.9979549999998198,
+        "looseRecoveryToPassesPerInPlayMinute": 2.4588354255165887,
+        "looseRecoveryToPassSeconds": 0.9726780000000019
       },
       {
         "id": "reserve-pass-rhythm-54",
@@ -2622,7 +4342,17 @@
         "returnToSenderShare": 0.27450980392156865,
         "medianHeldOwn": 0.971201999999721,
         "medianHeldMiddle": 0.984001500000204,
-        "medianHeldFinal": 1.0046080000001893
+        "medianHeldFinal": 1.0046080000001893,
+        "targetedPerInPlayMinute": 21.907964232296,
+        "clearancesPerInPlayMinute": 0.19444938667718342,
+        "restartsPerInPlayMinute": 0.9884510489423491,
+        "headedPerInPlayMinute": 0.25926584890291127,
+        "passReceptionToPassesPerInPlayMinute": 15.361501547497491,
+        "passReceptionToPassSeconds": 0.985032000000075,
+        "interceptionToPassesPerInPlayMinute": 2.430617333464793,
+        "interceptionToPassSeconds": 1.2065935000001389,
+        "looseRecoveryToPassesPerInPlayMinute": 2.9815572623834794,
+        "looseRecoveryToPassSeconds": 0.9510040000000686
       },
       {
         "id": "reserve-pass-rhythm-55",
@@ -2637,7 +4367,17 @@
         "returnToSenderShare": 0.3782894736842105,
         "medianHeldOwn": 1.380802000000017,
         "medianHeldMiddle": 1.2241250000000719,
-        "medianHeldFinal": 1.373469500000283
+        "medianHeldFinal": 1.373469500000283,
+        "targetedPerInPlayMinute": 19.589741534769026,
+        "clearancesPerInPlayMinute": 0.46216285203792984,
+        "restartsPerInPlayMinute": 0.7603324339978845,
+        "headedPerInPlayMinute": 0.5068882893319231,
+        "passReceptionToPassesPerInPlayMinute": 13.999061873019874,
+        "passReceptionToPassSeconds": 1.3031090000001768,
+        "interceptionToPassesPerInPlayMinute": 1.9381022827397056,
+        "interceptionToPassSeconds": 1.2395799999999326,
+        "looseRecoveryToPassesPerInPlayMinute": 2.8177025495215724,
+        "looseRecoveryToPassSeconds": 0.9462030000004233
       },
       {
         "id": "reserve-pass-rhythm-56",
@@ -2652,7 +4392,17 @@
         "returnToSenderShare": 0.32027424094025464,
         "medianHeldOwn": 1.3524999999999636,
         "medianHeldMiddle": 1.2333589999998367,
-        "medianHeldFinal": 1.3442919999999958
+        "medianHeldFinal": 1.3442919999999958,
+        "targetedPerInPlayMinute": 19.889970998202422,
+        "clearancesPerInPlayMinute": 0.49178499720830166,
+        "restartsPerInPlayMinute": 0.560088469042788,
+        "headedPerInPlayMinute": 0.5054456915751989,
+        "passReceptionToPassesPerInPlayMinute": 14.45301464017731,
+        "passReceptionToPassSeconds": 1.296701000000212,
+        "interceptionToPassesPerInPlayMinute": 1.885175822631823,
+        "interceptionToPassSeconds": 1.2883505000001492,
+        "looseRecoveryToPassesPerInPlayMinute": 2.7731209564801453,
+        "looseRecoveryToPassSeconds": 0.9488209999999526
       },
       {
         "id": "reserve-pass-rhythm-57",
@@ -2667,7 +4417,17 @@
         "returnToSenderShare": 0.3520309477756286,
         "medianHeldOwn": 1.2692870000000767,
         "medianHeldMiddle": 1.2620415000000094,
-        "medianHeldFinal": 1.283277000000453
+        "medianHeldFinal": 1.283277000000453,
+        "targetedPerInPlayMinute": 19.979914936367223,
+        "clearancesPerInPlayMinute": 0.1710121107249691,
+        "restartsPerInPlayMinute": 0.6270444059915534,
+        "headedPerInPlayMinute": 0.18526311995204986,
+        "passReceptionToPassesPerInPlayMinute": 15.063316753024361,
+        "passReceptionToPassSeconds": 1.2672410000000127,
+        "interceptionToPassesPerInPlayMinute": 1.5818620242059642,
+        "interceptionToPassSeconds": 1.1835809999997764,
+        "looseRecoveryToPassesPerInPlayMinute": 2.63643670700994,
+        "looseRecoveryToPassSeconds": 0.9323459999999955
       },
       {
         "id": "reserve-pass-rhythm-58",
@@ -2682,7 +4442,17 @@
         "returnToSenderShare": 0.3202020202020202,
         "medianHeldOwn": 0.99395050000021,
         "medianHeldMiddle": 0.9732999999999983,
-        "medianHeldFinal": 0.9828310000000329
+        "medianHeldFinal": 0.9828310000000329,
+        "targetedPerInPlayMinute": 21.657581783910086,
+        "clearancesPerInPlayMinute": 0.2787900094134767,
+        "restartsPerInPlayMinute": 0.7043116027287832,
+        "headedPerInPlayMinute": 0.3228094845840257,
+        "passReceptionToPassesPerInPlayMinute": 15.025314191547377,
+        "passReceptionToPassSeconds": 0.986766500000158,
+        "interceptionToPassesPerInPlayMinute": 2.274339550478363,
+        "interceptionToPassSeconds": 0.9775500000005195,
+        "looseRecoveryToPassesPerInPlayMinute": 3.5068848552537335,
+        "looseRecoveryToPassSeconds": 0.9569189999999708
       },
       {
         "id": "reserve-pass-rhythm-59",
@@ -2697,7 +4467,17 @@
         "returnToSenderShare": 0.32364096080910243,
         "medianHeldOwn": 1.2205770000000484,
         "medianHeldMiddle": 1.054215000000113,
-        "medianHeldFinal": 1.3855670000002647
+        "medianHeldFinal": 1.3855670000002647,
+        "targetedPerInPlayMinute": 20.61024656982678,
+        "clearancesPerInPlayMinute": 0.5047407323222884,
+        "restartsPerInPlayMinute": 1.1104296111090346,
+        "headedPerInPlayMinute": 0.5383901144771077,
+        "passReceptionToPassesPerInPlayMinute": 13.779421992398476,
+        "passReceptionToPassSeconds": 1.2567699999999888,
+        "interceptionToPassesPerInPlayMinute": 2.607827116998491,
+        "interceptionToPassSeconds": 0.9993150000000242,
+        "looseRecoveryToPassesPerInPlayMinute": 2.9779703207015022,
+        "looseRecoveryToPassSeconds": 0.9635659999994459
       },
       {
         "id": "reserve-pass-rhythm-60",
@@ -2712,7 +4492,17 @@
         "returnToSenderShare": 0.3224932249322493,
         "medianHeldOwn": 1.2857170000001474,
         "medianHeldMiddle": 1.2610509999997817,
-        "medianHeldFinal": 1.245394000000033
+        "medianHeldFinal": 1.245394000000033,
+        "targetedPerInPlayMinute": 20.26721749391401,
+        "clearancesPerInPlayMinute": 0.18928688786844308,
+        "restartsPerInPlayMinute": 0.48673771166171076,
+        "headedPerInPlayMinute": 0.20280737985904615,
+        "passReceptionToPassesPerInPlayMinute": 15.210553489428461,
+        "passReceptionToPassSeconds": 1.276303999999982,
+        "interceptionToPassesPerInPlayMinute": 1.7171024828065906,
+        "interceptionToPassSeconds": 1.2139479999996183,
+        "looseRecoveryToPassesPerInPlayMinute": 2.7446598740924246,
+        "looseRecoveryToPassSeconds": 0.9640789999999981
       },
       {
         "id": "reserve-pass-rhythm-61",
@@ -2727,7 +4517,17 @@
         "returnToSenderShare": 0.3942687747035573,
         "medianHeldOwn": 1.346708000000035,
         "medianHeldMiddle": 1.2279240000002574,
-        "medianHeldFinal": 1.3267960000002859
+        "medianHeldFinal": 1.3267960000002859,
+        "targetedPerInPlayMinute": 19.83225072082546,
+        "clearancesPerInPlayMinute": 0.21448000058571154,
+        "restartsPerInPlayMinute": 0.700634668579991,
+        "headedPerInPlayMinute": 0.27167466740856794,
+        "passReceptionToPassesPerInPlayMinute": 14.784821373708382,
+        "passReceptionToPassSeconds": 1.3041540000000396,
+        "interceptionToPassesPerInPlayMinute": 1.7873333382142629,
+        "interceptionToPassSeconds": 1.2983240000003207,
+        "looseRecoveryToPassesPerInPlayMinute": 2.4736693400885397,
+        "looseRecoveryToPassSeconds": 0.9700600000005579
       },
       {
         "id": "reserve-pass-rhythm-62",
@@ -2742,7 +4542,17 @@
         "returnToSenderShare": 0.2721311475409836,
         "medianHeldOwn": 0.9795030000000224,
         "medianHeldMiddle": 0.9633819999999105,
-        "medianHeldFinal": 0.9745829999992566
+        "medianHeldFinal": 0.9745829999992566,
+        "targetedPerInPlayMinute": 22.982791856950946,
+        "clearancesPerInPlayMinute": 0.08007941413571759,
+        "restartsPerInPlayMinute": 0.9929847352828981,
+        "headedPerInPlayMinute": 0.16015882827143518,
+        "passReceptionToPassesPerInPlayMinute": 15.135009271650624,
+        "passReceptionToPassSeconds": 0.9715980000000854,
+        "interceptionToPassesPerInPlayMinute": 2.546525369515819,
+        "interceptionToPassSeconds": 0.9956070000007458,
+        "looseRecoveryToPassesPerInPlayMinute": 4.116081886575884,
+        "looseRecoveryToPassSeconds": 0.9399310000000014
       },
       {
         "id": "reserve-pass-rhythm-63",
@@ -2757,7 +4567,17 @@
         "returnToSenderShare": 0.3299874529485571,
         "medianHeldOwn": 1.6404449999996586,
         "medianHeldMiddle": 1.2417814999998882,
-        "medianHeldFinal": 1.6391789999997854
+        "medianHeldFinal": 1.6391789999997854,
+        "targetedPerInPlayMinute": 20.130669310311024,
+        "clearancesPerInPlayMinute": 0.8165326085305564,
+        "restartsPerInPlayMinute": 0.8793428091867531,
+        "headedPerInPlayMinute": 0.9264504596789006,
+        "passReceptionToPassesPerInPlayMinute": 13.048819186324854,
+        "passReceptionToPassSeconds": 1.3387849999999162,
+        "interceptionToPassesPerInPlayMinute": 3.124807482645783,
+        "interceptionToPassSeconds": 1.2563359999999193,
+        "looseRecoveryToPassesPerInPlayMinute": 2.889269230185046,
+        "looseRecoveryToPassSeconds": 0.9660074999999324
       },
       {
         "id": "reserve-pass-rhythm-64",
@@ -2772,7 +4592,17 @@
         "returnToSenderShare": 0.3449612403100775,
         "medianHeldOwn": 1.305673000000752,
         "medianHeldMiddle": 1.2594435000000885,
-        "medianHeldFinal": 1.6358040000000074
+        "medianHeldFinal": 1.6358040000000074,
+        "targetedPerInPlayMinute": 19.852259396463808,
+        "clearancesPerInPlayMinute": 0.15476601939128412,
+        "restartsPerInPlayMinute": 0.604994439438656,
+        "headedPerInPlayMinute": 0.19697493377072522,
+        "passReceptionToPassesPerInPlayMinute": 14.787189670930873,
+        "passReceptionToPassSeconds": 1.3041289999998753,
+        "interceptionToPassesPerInPlayMinute": 1.5054512795334,
+        "interceptionToPassSeconds": 1.2713320000002568,
+        "looseRecoveryToPassesPerInPlayMinute": 2.856136539675516,
+        "looseRecoveryToPassSeconds": 0.9610649999995076
       },
       {
         "id": "reserve-pass-rhythm-65",
@@ -2787,7 +4617,17 @@
         "returnToSenderShare": 0.31329113924050633,
         "medianHeldOwn": 0.9791150000000926,
         "medianHeldMiddle": 0.9876389999994899,
-        "medianHeldFinal": 0.9947959999999512
+        "medianHeldFinal": 0.9947959999999512,
+        "targetedPerInPlayMinute": 21.813396847660997,
+        "clearancesPerInPlayMinute": 0.2706771871607569,
+        "restartsPerInPlayMinute": 0.9234868738425823,
+        "headedPerInPlayMinute": 0.2706771871607569,
+        "passReceptionToPassesPerInPlayMinute": 15.66743248036381,
+        "passReceptionToPassSeconds": 0.9886504999999488,
+        "interceptionToPassesPerInPlayMinute": 2.2609506221663223,
+        "interceptionToPassSeconds": 1.104016500000398,
+        "looseRecoveryToPassesPerInPlayMinute": 2.834149371447925,
+        "looseRecoveryToPassSeconds": 0.9377929999998287
       },
       {
         "id": "reserve-pass-rhythm-66",
@@ -2802,7 +4642,17 @@
         "returnToSenderShare": 0.3195402298850575,
         "medianHeldOwn": 1.2201345000002561,
         "medianHeldMiddle": 1.2024289999999382,
-        "medianHeldFinal": 1.658320000000458
+        "medianHeldFinal": 1.658320000000458,
+        "targetedPerInPlayMinute": 20.857441725963888,
+        "clearancesPerInPlayMinute": 0.18904025733502014,
+        "restartsPerInPlayMinute": 0.913694577119264,
+        "headedPerInPlayMinute": 0.22054696689085684,
+        "passReceptionToPassesPerInPlayMinute": 14.351306202683613,
+        "passReceptionToPassSeconds": 1.2506800000001022,
+        "interceptionToPassesPerInPlayMinute": 2.2527297332423233,
+        "interceptionToPassSeconds": 1.2545109999991837,
+        "looseRecoveryToPassesPerInPlayMinute": 3.2136843746953425,
+        "looseRecoveryToPassSeconds": 0.9422675000000709
       },
       {
         "id": "reserve-pass-rhythm-67",
@@ -2817,7 +4667,17 @@
         "returnToSenderShare": 0.34994462901439644,
         "medianHeldOwn": 1.3805365000002894,
         "medianHeldMiddle": 1.2579200000000128,
-        "medianHeldFinal": 1.7565164999999752
+        "medianHeldFinal": 1.7565164999999752,
+        "targetedPerInPlayMinute": 20.024854003066903,
+        "clearancesPerInPlayMinute": 0.3955165018893975,
+        "restartsPerInPlayMinute": 0.7177892071326103,
+        "headedPerInPlayMinute": 0.4834090578648192,
+        "passReceptionToPassesPerInPlayMinute": 13.828428806799675,
+        "passReceptionToPassSeconds": 1.3370340000001306,
+        "interceptionToPassesPerInPlayMinute": 2.387747770665622,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.915103106518152,
+        "looseRecoveryToPassSeconds": 0.9884210000000166
       },
       {
         "id": "reserve-pass-rhythm-68",
@@ -2832,7 +4692,17 @@
         "returnToSenderShare": 0.3363544813695871,
         "medianHeldOwn": 1.03793950000005,
         "medianHeldMiddle": 0.9712965000003351,
-        "medianHeldFinal": 1.2814499999999498
+        "medianHeldFinal": 1.2814499999999498,
+        "targetedPerInPlayMinute": 21.83103495620817,
+        "clearancesPerInPlayMinute": 0.18205171610458515,
+        "restartsPerInPlayMinute": 0.7737197934444869,
+        "headedPerInPlayMinute": 0.1668807397625364,
+        "passReceptionToPassesPerInPlayMinute": 15.489566845231787,
+        "passReceptionToPassSeconds": 0.991556999999375,
+        "interceptionToPassesPerInPlayMinute": 2.3818432857016556,
+        "interceptionToPassSeconds": 0.9820279999999997,
+        "looseRecoveryToPassesPerInPlayMinute": 3.0948791737779477,
+        "looseRecoveryToPassSeconds": 0.9387680000000955
       },
       {
         "id": "reserve-pass-rhythm-69",
@@ -2847,7 +4717,17 @@
         "returnToSenderShare": 0.36677814938684505,
         "medianHeldOwn": 1.3626940000001468,
         "medianHeldMiddle": 1.3381074999997509,
-        "medianHeldFinal": 1.3145319999999998
+        "medianHeldFinal": 1.3145319999999998,
+        "targetedPerInPlayMinute": 19.809378745535522,
+        "clearancesPerInPlayMinute": 0.5563609699411307,
+        "restartsPerInPlayMinute": 0.7613360641299683,
+        "headedPerInPlayMinute": 0.5710020480974762,
+        "passReceptionToPassesPerInPlayMinute": 13.645484841714048,
+        "passReceptionToPassSeconds": 1.3490790000000317,
+        "interceptionToPassesPerInPlayMinute": 2.5182654428914337,
+        "interceptionToPassSeconds": 1.2578445000001466,
+        "looseRecoveryToPassesPerInPlayMinute": 2.796445927861999,
+        "looseRecoveryToPassSeconds": 0.9863759999998365
       },
       {
         "id": "reserve-pass-rhythm-70",
@@ -2862,7 +4742,17 @@
         "returnToSenderShare": 0.32502596053997923,
         "medianHeldOwn": 0.997483999999929,
         "medianHeldMiddle": 0.9718549999997776,
-        "medianHeldFinal": 1.3205070000000205
+        "medianHeldFinal": 1.3205070000000205,
+        "targetedPerInPlayMinute": 21.65999940276365,
+        "clearancesPerInPlayMinute": 0.183042248474059,
+        "restartsPerInPlayMinute": 0.8389436388394371,
+        "headedPerInPlayMinute": 0.22880281059257376,
+        "passReceptionToPassesPerInPlayMinute": 15.146746061228383,
+        "passReceptionToPassSeconds": 0.9926579999998921,
+        "interceptionToPassesPerInPlayMinute": 2.379549230162767,
+        "interceptionToPassSeconds": 1.1271560000000704,
+        "looseRecoveryToPassesPerInPlayMinute": 3.203239348296033,
+        "looseRecoveryToPassSeconds": 0.956772500000227
       },
       {
         "id": "reserve-pass-rhythm-71",
@@ -2877,7 +4767,17 @@
         "returnToSenderShare": 0.37387836490528414,
         "medianHeldOwn": 1.3571364999997968,
         "medianHeldMiddle": 1.3539130000000057,
-        "medianHeldFinal": 1.6427929999999833
+        "medianHeldFinal": 1.6427929999999833,
+        "targetedPerInPlayMinute": 19.648388004382884,
+        "clearancesPerInPlayMinute": 0.4087736755419462,
+        "restartsPerInPlayMinute": 0.5177799890197986,
+        "headedPerInPlayMinute": 0.4769026214656039,
+        "passReceptionToPassesPerInPlayMinute": 14.034562860273487,
+        "passReceptionToPassSeconds": 1.3598775000004935,
+        "interceptionToPassesPerInPlayMinute": 2.3027583722196305,
+        "interceptionToPassSeconds": 1.304938,
+        "looseRecoveryToPassesPerInPlayMinute": 2.6842804693921134,
+        "looseRecoveryToPassSeconds": 0.9665290000002642
       },
       {
         "id": "reserve-pass-rhythm-72",
@@ -2892,7 +4792,17 @@
         "returnToSenderShare": 0.3329596412556054,
         "medianHeldOwn": 1.3394809999999637,
         "medianHeldMiddle": 1.2372519999998985,
-        "medianHeldFinal": 1.312462000000096
+        "medianHeldFinal": 1.312462000000096,
+        "targetedPerInPlayMinute": 20.3817117795964,
+        "clearancesPerInPlayMinute": 0.30230485855763595,
+        "restartsPerInPlayMinute": 0.9705577037903048,
+        "headedPerInPlayMinute": 0.3500372046456837,
+        "passReceptionToPassesPerInPlayMinute": 14.637919467001318,
+        "passReceptionToPassSeconds": 1.291198499999993,
+        "interceptionToPassesPerInPlayMinute": 2.084312445844753,
+        "interceptionToPassSeconds": 1.2858050000004368,
+        "looseRecoveryToPassesPerInPlayMinute": 2.513903560637183,
+        "looseRecoveryToPassSeconds": 0.9567219999998997
       },
       {
         "id": "reserve-pass-rhythm-73",
@@ -2907,7 +4817,17 @@
         "returnToSenderShare": 0.3667315175097276,
         "medianHeldOwn": 1.2664395000001605,
         "medianHeldMiddle": 1.2433464999996033,
-        "medianHeldFinal": 1.046529499999906
+        "medianHeldFinal": 1.046529499999906,
+        "targetedPerInPlayMinute": 20.322612772774388,
+        "clearancesPerInPlayMinute": 0.1973069201240232,
+        "restartsPerInPlayMinute": 0.5919207603720696,
+        "headedPerInPlayMinute": 0.2114002715614534,
+        "passReceptionToPassesPerInPlayMinute": 14.938952523676042,
+        "passReceptionToPassSeconds": 1.257506999999805,
+        "interceptionToPassesPerInPlayMinute": 1.8744157411782203,
+        "interceptionToPassSeconds": 1.2564189999999371,
+        "looseRecoveryToPassesPerInPlayMinute": 2.8750436932357664,
+        "looseRecoveryToPassSeconds": 0.9787085000002662
       },
       {
         "id": "reserve-pass-rhythm-74",
@@ -2922,7 +4842,17 @@
         "returnToSenderShare": 0.3100936524453694,
         "medianHeldOwn": 1.2173070000003463,
         "medianHeldMiddle": 0.9740009999995891,
-        "medianHeldFinal": 1.246148500000345
+        "medianHeldFinal": 1.246148500000345,
+        "targetedPerInPlayMinute": 21.302637277354197,
+        "clearancesPerInPlayMinute": 0.26185454353942256,
+        "restartsPerInPlayMinute": 0.8471764643922494,
+        "headedPerInPlayMinute": 0.3234673773134043,
+        "passReceptionToPassesPerInPlayMinute": 15.218369942173497,
+        "passReceptionToPassSeconds": 0.9944704999998066,
+        "interceptionToPassesPerInPlayMinute": 2.079433139871885,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.0036256464816113,
+        "looseRecoveryToPassSeconds": 0.9617709999999988
       },
       {
         "id": "reserve-pass-rhythm-75",
@@ -2937,7 +4867,17 @@
         "returnToSenderShare": 0.3191256830601093,
         "medianHeldOwn": 1.3137965000000804,
         "medianHeldMiddle": 0.994262500000028,
-        "medianHeldFinal": 1.2075999999999567
+        "medianHeldFinal": 1.2075999999999567,
+        "targetedPerInPlayMinute": 21.054837791669314,
+        "clearancesPerInPlayMinute": 0.4629077812352828,
+        "restartsPerInPlayMinute": 0.7615579626774007,
+        "headedPerInPlayMinute": 0.5375703265958123,
+        "passReceptionToPassesPerInPlayMinute": 14.185883618500602,
+        "passReceptionToPassSeconds": 1.217596499999786,
+        "interceptionToPassesPerInPlayMinute": 2.6729191239069556,
+        "interceptionToPassSeconds": 0.9904679999999644,
+        "looseRecoveryToPassesPerInPlayMinute": 3.285151995863297,
+        "looseRecoveryToPassSeconds": 0.9425870000000032
       },
       {
         "id": "reserve-pass-rhythm-76",
@@ -2952,7 +4892,17 @@
         "returnToSenderShare": 0.3227969348659004,
         "medianHeldOwn": 1.2780675000003896,
         "medianHeldMiddle": 1.1891294999995807,
-        "medianHeldFinal": 1.040265500000146
+        "medianHeldFinal": 1.040265500000146,
+        "targetedPerInPlayMinute": 20.343649103597752,
+        "clearancesPerInPlayMinute": 0.2569724097296558,
+        "restartsPerInPlayMinute": 0.6709835142941013,
+        "headedPerInPlayMinute": 0.3140773896695793,
+        "passReceptionToPassesPerInPlayMinute": 15.304134623899502,
+        "passReceptionToPassSeconds": 1.2317044999996085,
+        "interceptionToPassesPerInPlayMinute": 1.5703869483478965,
+        "interceptionToPassSeconds": 1.2925605000002065,
+        "looseRecoveryToPassesPerInPlayMinute": 2.698210302161386,
+        "looseRecoveryToPassSeconds": 0.9710359999999127
       },
       {
         "id": "reserve-pass-rhythm-77",
@@ -2967,7 +4917,17 @@
         "returnToSenderShare": 0.4075875486381323,
         "medianHeldOwn": 1.293533000000025,
         "medianHeldMiddle": 1.3030320000001439,
-        "medianHeldFinal": 1.3505594999999175
+        "medianHeldFinal": 1.3505594999999175,
+        "targetedPerInPlayMinute": 20.0517821914962,
+        "clearancesPerInPlayMinute": 0.1289964544127704,
+        "restartsPerInPlayMinute": 0.6736481508222455,
+        "headedPerInPlayMinute": 0.15766233317116385,
+        "passReceptionToPassesPerInPlayMinute": 14.977921651260566,
+        "passReceptionToPassSeconds": 1.3078389999998308,
+        "interceptionToPassesPerInPlayMinute": 1.9349468161915564,
+        "interceptionToPassSeconds": 1.2640980000001036,
+        "looseRecoveryToPassesPerInPlayMinute": 2.393600876325851,
+        "looseRecoveryToPassSeconds": 0.9627259999997477
       },
       {
         "id": "reserve-pass-rhythm-78",
@@ -2982,7 +4942,17 @@
         "returnToSenderShare": 0.27413587604290823,
         "medianHeldOwn": 0.9784429999999702,
         "medianHeldMiddle": 0.9458134999999857,
-        "medianHeldFinal": 0.9882039999999961
+        "medianHeldFinal": 0.9882039999999961,
+        "targetedPerInPlayMinute": 23.29003061461129,
+        "clearancesPerInPlayMinute": 0.12502317047720785,
+        "restartsPerInPlayMinute": 1.3395339693986554,
+        "headedPerInPlayMinute": 0.17860452925315407,
+        "passReceptionToPassesPerInPlayMinute": 15.574314950875033,
+        "passReceptionToPassSeconds": 0.9601790000001529,
+        "interceptionToPassesPerInPlayMinute": 2.5361843153947876,
+        "interceptionToPassSeconds": 1.0,
+        "looseRecoveryToPassesPerInPlayMinute": 3.697113755540289,
+        "looseRecoveryToPassSeconds": 0.9438129999998637
       },
       {
         "id": "reserve-pass-rhythm-79",
@@ -2997,7 +4967,17 @@
         "returnToSenderShare": 0.30337078651685395,
         "medianHeldOwn": 1.3671339999998509,
         "medianHeldMiddle": 1.269872999999734,
-        "medianHeldFinal": 1.3896644999999808
+        "medianHeldFinal": 1.3896644999999808,
+        "targetedPerInPlayMinute": 19.738080675360038,
+        "clearancesPerInPlayMinute": 0.9970301209337351,
+        "restartsPerInPlayMinute": 0.8724013558170183,
+        "headedPerInPlayMinute": 1.1060802904108624,
+        "passReceptionToPassesPerInPlayMinute": 12.821184211382251,
+        "passReceptionToPassSeconds": 1.3201289999997243,
+        "interceptionToPassesPerInPlayMinute": 2.9131973846032575,
+        "interceptionToPassSeconds": 1.2945569999992586,
+        "looseRecoveryToPassesPerInPlayMinute": 2.9599331715220263,
+        "looseRecoveryToPassSeconds": 0.9892739999998525
       },
       {
         "id": "reserve-pass-rhythm-80",
@@ -3012,7 +4992,17 @@
         "returnToSenderShare": 0.36457357075913777,
         "medianHeldOwn": 1.2785325000000398,
         "medianHeldMiddle": 1.2148004999999102,
-        "medianHeldFinal": 1.3664810000000216
+        "medianHeldFinal": 1.3664810000000216,
+        "targetedPerInPlayMinute": 20.230314168334548,
+        "clearancesPerInPlayMinute": 0.2102943260741637,
+        "restartsPerInPlayMinute": 0.5607848695311032,
+        "headedPerInPlayMinute": 0.266372813027274,
+        "passReceptionToPassesPerInPlayMinute": 15.267368072984285,
+        "passReceptionToPassSeconds": 1.278124000000048,
+        "interceptionToPassesPerInPlayMinute": 1.6543153651167544,
+        "interceptionToPassSeconds": 1.3047015000000215,
+        "looseRecoveryToPassesPerInPlayMinute": 2.635688886796185,
+        "looseRecoveryToPassSeconds": 0.955471000000216
       },
       {
         "id": "reserve-pass-rhythm-81",
@@ -3027,7 +5017,17 @@
         "returnToSenderShare": 0.3145833333333333,
         "medianHeldOwn": 0.993905000000268,
         "medianHeldMiddle": 0.9806980000000749,
-        "medianHeldFinal": 1.2440779999997176
+        "medianHeldFinal": 1.2440779999997176,
+        "targetedPerInPlayMinute": 21.49837250061381,
+        "clearancesPerInPlayMinute": 0.16988656430082752,
+        "restartsPerInPlayMinute": 0.8648770546223946,
+        "headedPerInPlayMinute": 0.2316634967738557,
+        "passReceptionToPassesPerInPlayMinute": 15.289790787074477,
+        "passReceptionToPassSeconds": 0.9976269999997385,
+        "interceptionToPassesPerInPlayMinute": 2.1158599372012157,
+        "interceptionToPassSeconds": 0.9977250000001732,
+        "looseRecoveryToPassesPerInPlayMinute": 3.0734023905331522,
+        "looseRecoveryToPassSeconds": 0.963216999999986
       },
       {
         "id": "reserve-pass-rhythm-82",
@@ -3042,7 +5042,17 @@
         "returnToSenderShare": 0.3086680761099366,
         "medianHeldOwn": 1.2738729999999805,
         "medianHeldMiddle": 0.9933974999999009,
-        "medianHeldFinal": 1.267750999999862
+        "medianHeldFinal": 1.267750999999862,
+        "targetedPerInPlayMinute": 21.071112758804215,
+        "clearancesPerInPlayMinute": 0.45329944172306086,
+        "restartsPerInPlayMinute": 0.7311281318113885,
+        "headedPerInPlayMinute": 0.4971671296317442,
+        "passReceptionToPassesPerInPlayMinute": 14.373979071411897,
+        "passReceptionToPassSeconds": 1.2220980000001873,
+        "interceptionToPassesPerInPlayMinute": 2.5589484613398596,
+        "interceptionToPassSeconds": 1.2445320000000066,
+        "looseRecoveryToPassesPerInPlayMinute": 3.290076593151248,
+        "looseRecoveryToPassSeconds": 0.9421709999996892
       },
       {
         "id": "reserve-pass-rhythm-83",
@@ -3057,7 +5067,17 @@
         "returnToSenderShare": 0.35064935064935066,
         "medianHeldOwn": 1.3248999999996158,
         "medianHeldMiddle": 1.25618100000014,
-        "medianHeldFinal": 1.318703999999343
+        "medianHeldFinal": 1.318703999999343,
+        "targetedPerInPlayMinute": 20.171956653582914,
+        "clearancesPerInPlayMinute": 0.2412192125988988,
+        "restartsPerInPlayMinute": 0.76888624015899,
+        "headedPerInPlayMinute": 0.30152401574862353,
+        "passReceptionToPassesPerInPlayMinute": 14.36761935042191,
+        "passReceptionToPassSeconds": 1.3048020000001088,
+        "interceptionToPassesPerInPlayMinute": 2.2614301181146765,
+        "interceptionToPassSeconds": 1.2818069999999295,
+        "looseRecoveryToPassesPerInPlayMinute": 2.608182736225593,
+        "looseRecoveryToPassSeconds": 0.9244259999999827
       },
       {
         "id": "reserve-pass-rhythm-84",
@@ -3072,7 +5092,17 @@
         "returnToSenderShare": 0.32723358449946177,
         "medianHeldOwn": 0.9937370000000101,
         "medianHeldMiddle": 0.9694070000000465,
-        "medianHeldFinal": 1.2293625000002066
+        "medianHeldFinal": 1.2293625000002066,
+        "targetedPerInPlayMinute": 21.88798633412527,
+        "clearancesPerInPlayMinute": 0.15667849917054597,
+        "restartsPerInPlayMinute": 0.9087352951891666,
+        "headedPerInPlayMinute": 0.15667849917054597,
+        "passReceptionToPassesPerInPlayMinute": 14.994132370621248,
+        "passReceptionToPassSeconds": 0.9834319999999934,
+        "interceptionToPassesPerInPlayMinute": 2.2561703880558617,
+        "interceptionToPassSeconds": 0.9914374999998472,
+        "looseRecoveryToPassesPerInPlayMinute": 3.6662768805907757,
+        "looseRecoveryToPassSeconds": 0.9445495000001074
       },
       {
         "id": "reserve-pass-rhythm-85",
@@ -3087,7 +5117,17 @@
         "returnToSenderShare": 0.3973305954825462,
         "medianHeldOwn": 1.3750410000000102,
         "medianHeldMiddle": 1.3472419999998237,
-        "medianHeldFinal": 1.7507949999999255
+        "medianHeldFinal": 1.7507949999999255,
+        "targetedPerInPlayMinute": 19.39353995233319,
+        "clearancesPerInPlayMinute": 0.4303505644397486,
+        "restartsPerInPlayMinute": 0.5414087746177483,
+        "headedPerInPlayMinute": 0.4303505644397486,
+        "passReceptionToPassesPerInPlayMinute": 13.965569929883456,
+        "passReceptionToPassSeconds": 1.3706064999998944,
+        "interceptionToPassesPerInPlayMinute": 1.9712832306594936,
+        "interceptionToPassSeconds": 1.3040295000000128,
+        "looseRecoveryToPassesPerInPlayMinute": 2.887513464627991,
+        "looseRecoveryToPassSeconds": 0.9372564999998758
       },
       {
         "id": "reserve-pass-rhythm-86",
@@ -3102,7 +5142,17 @@
         "returnToSenderShare": 0.33696837513631406,
         "medianHeldOwn": 0.9874190000000453,
         "medianHeldMiddle": 0.9778830000004746,
-        "medianHeldFinal": 0.9864269999998214
+        "medianHeldFinal": 0.9864269999998214,
+        "targetedPerInPlayMinute": 21.58315093612119,
+        "clearancesPerInPlayMinute": 0.26549462077717817,
+        "restartsPerInPlayMinute": 0.8589531848673411,
+        "headedPerInPlayMinute": 0.23425995950927486,
+        "passReceptionToPassesPerInPlayMinute": 14.80522944098617,
+        "passReceptionToPassSeconds": 0.9865605000002233,
+        "interceptionToPassesPerInPlayMinute": 2.3894515869946034,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 3.4514300701033163,
+        "looseRecoveryToPassSeconds": 0.9412339999998949
       },
       {
         "id": "reserve-pass-rhythm-87",
@@ -3117,7 +5167,17 @@
         "returnToSenderShare": 0.36673773987206826,
         "medianHeldOwn": 1.3263805000001412,
         "medianHeldMiddle": 1.318795499999851,
-        "medianHeldFinal": 1.3565929999995205
+        "medianHeldFinal": 1.3565929999995205,
+        "targetedPerInPlayMinute": 19.443289007028188,
+        "clearancesPerInPlayMinute": 0.494920083815263,
+        "restartsPerInPlayMinute": 0.6928881173413681,
+        "headedPerInPlayMinute": 0.5232012314618494,
+        "passReceptionToPassesPerInPlayMinute": 13.589091444184792,
+        "passReceptionToPassSeconds": 1.3353759999999966,
+        "interceptionToPassesPerInPlayMinute": 2.23421066408033,
+        "interceptionToPassSeconds": 1.2831455000001455,
+        "looseRecoveryToPassesPerInPlayMinute": 2.8281147646586455,
+        "looseRecoveryToPassSeconds": 0.9634589999998298
       },
       {
         "id": "reserve-pass-rhythm-88",
@@ -3132,7 +5192,17 @@
         "returnToSenderShare": 0.3419740777666999,
         "medianHeldOwn": 1.3430859999998574,
         "medianHeldMiddle": 1.2807425000003931,
-        "medianHeldFinal": 1.329682000000048
+        "medianHeldFinal": 1.329682000000048,
+        "targetedPerInPlayMinute": 19.77955801094039,
+        "clearancesPerInPlayMinute": 0.2701736895815007,
+        "restartsPerInPlayMinute": 0.6398850542719753,
+        "headedPerInPlayMinute": 0.31283269319963236,
+        "passReceptionToPassesPerInPlayMinute": 14.546720233782905,
+        "passReceptionToPassSeconds": 1.3110560000000078,
+        "interceptionToPassesPerInPlayMinute": 1.8769961591977942,
+        "interceptionToPassSeconds": 1.2656745000000456,
+        "looseRecoveryToPassesPerInPlayMinute": 2.6164188885787434,
+        "looseRecoveryToPassSeconds": 1.1370824999999058
       },
       {
         "id": "reserve-pass-rhythm-89",
@@ -3147,7 +5217,17 @@
         "returnToSenderShare": 0.3593314763231198,
         "medianHeldOwn": 1.2676779999998438,
         "medianHeldMiddle": 1.286136500000083,
-        "medianHeldFinal": 1.268931000000066
+        "medianHeldFinal": 1.268931000000066,
+        "targetedPerInPlayMinute": 20.29358868162216,
+        "clearancesPerInPlayMinute": 0.20079408326143297,
+        "restartsPerInPlayMinute": 0.5220646164797258,
+        "headedPerInPlayMinute": 0.21418035547886186,
+        "passReceptionToPassesPerInPlayMinute": 14.872148433563469,
+        "passReceptionToPassSeconds": 1.2762309999998251,
+        "interceptionToPassesPerInPlayMinute": 1.8205330215703257,
+        "interceptionToPassSeconds": 1.2715479999997115,
+        "looseRecoveryToPassesPerInPlayMinute": 2.985138704486637,
+        "looseRecoveryToPassSeconds": 0.9421090000005279
       },
       {
         "id": "reserve-pass-rhythm-90",
@@ -3162,7 +5242,17 @@
         "returnToSenderShare": 0.3205882352941177,
         "medianHeldOwn": 1.1728870000000597,
         "medianHeldMiddle": 0.9882559999999785,
-        "medianHeldFinal": 1.2592519999999965
+        "medianHeldFinal": 1.2592519999999965,
+        "targetedPerInPlayMinute": 21.683391154489605,
+        "clearancesPerInPlayMinute": 0.13221579972249758,
+        "restartsPerInPlayMinute": 0.7345322206805421,
+        "headedPerInPlayMinute": 0.19097837737694096,
+        "passReceptionToPassesPerInPlayMinute": 15.454557923118607,
+        "passReceptionToPassSeconds": 1.0806059999999889,
+        "interceptionToPassesPerInPlayMinute": 2.174215373214405,
+        "interceptionToPassSeconds": 0.9960634999999911,
+        "looseRecoveryToPassesPerInPlayMinute": 3.202560482167164,
+        "looseRecoveryToPassSeconds": 0.9564419999999245
       },
       {
         "id": "reserve-pass-rhythm-91",
@@ -3177,7 +5267,17 @@
         "returnToSenderShare": 0.3125,
         "medianHeldOwn": 1.2370060000002923,
         "medianHeldMiddle": 0.9916259999999966,
-        "medianHeldFinal": 1.3699310000001788
+        "medianHeldFinal": 1.3699310000001788,
+        "targetedPerInPlayMinute": 21.155108253560236,
+        "clearancesPerInPlayMinute": 0.3889906751008247,
+        "restartsPerInPlayMinute": 0.7630201703900793,
+        "headedPerInPlayMinute": 0.43387421453553526,
+        "passReceptionToPassesPerInPlayMinute": 14.691878574961919,
+        "passReceptionToPassSeconds": 1.207600500000126,
+        "interceptionToPassesPerInPlayMinute": 2.4985170285322202,
+        "interceptionToPassSeconds": 1.2266030000000683,
+        "looseRecoveryToPassesPerInPlayMinute": 3.0371195017487467,
+        "looseRecoveryToPassSeconds": 0.9450550000001385
       },
       {
         "id": "reserve-pass-rhythm-92",
@@ -3192,7 +5292,17 @@
         "returnToSenderShare": 0.344,
         "medianHeldOwn": 1.3013730000000123,
         "medianHeldMiddle": 1.191143000000011,
-        "medianHeldFinal": 1.370523999999989
+        "medianHeldFinal": 1.370523999999989,
+        "targetedPerInPlayMinute": 20.361756627209473,
+        "clearancesPerInPlayMinute": 0.2646293280070545,
+        "restartsPerInPlayMinute": 0.7350814666862626,
+        "headedPerInPlayMinute": 0.2646293280070545,
+        "passReceptionToPassesPerInPlayMinute": 15.083871696402108,
+        "passReceptionToPassSeconds": 1.262943499999892,
+        "interceptionToPassesPerInPlayMinute": 1.7053890027121292,
+        "interceptionToPassSeconds": 1.2695434999999407,
+        "looseRecoveryToPassesPerInPlayMinute": 2.793309573407798,
+        "looseRecoveryToPassSeconds": 0.9798674999999548
       },
       {
         "id": "reserve-pass-rhythm-93",
@@ -3207,7 +5317,17 @@
         "returnToSenderShare": 0.39448669201520914,
         "medianHeldOwn": 1.32645599999978,
         "medianHeldMiddle": 1.2819764999997005,
-        "medianHeldFinal": 1.2410909999998694
+        "medianHeldFinal": 1.2410909999998694,
+        "targetedPerInPlayMinute": 20.094162558825484,
+        "clearancesPerInPlayMinute": 0.27451041747029353,
+        "restartsPerInPlayMinute": 0.5352953140670724,
+        "headedPerInPlayMinute": 0.30196145921732287,
+        "passReceptionToPassesPerInPlayMinute": 14.754934939028278,
+        "passReceptionToPassSeconds": 1.292367000000013,
+        "interceptionToPassesPerInPlayMinute": 1.7705921926833932,
+        "interceptionToPassSeconds": 1,
+        "looseRecoveryToPassesPerInPlayMinute": 2.96471250867917,
+        "looseRecoveryToPassSeconds": 0.9751140000002465
       },
       {
         "id": "reserve-pass-rhythm-94",
@@ -3222,7 +5342,17 @@
         "returnToSenderShare": 0.288268156424581,
         "medianHeldOwn": 0.9567230000002382,
         "medianHeldMiddle": 0.9707190000000026,
-        "medianHeldFinal": 0.9803260000007867
+        "medianHeldFinal": 0.9803260000007867,
+        "targetedPerInPlayMinute": 22.761669219108597,
+        "clearancesPerInPlayMinute": 0.2618164683722053,
+        "restartsPerInPlayMinute": 0.9818117563957698,
+        "headedPerInPlayMinute": 0.31090705619199377,
+        "passReceptionToPassesPerInPlayMinute": 15.168991636314644,
+        "passReceptionToPassSeconds": 0.9711969999998473,
+        "interceptionToPassesPerInPlayMinute": 2.978162327733835,
+        "interceptionToPassSeconds": 1.222845999999663,
+        "looseRecoveryToPassesPerInPlayMinute": 3.485431735204983,
+        "looseRecoveryToPassSeconds": 0.9565419999998994
       },
       {
         "id": "reserve-pass-rhythm-95",
@@ -3237,7 +5367,17 @@
         "returnToSenderShare": 0.3067484662576687,
         "medianHeldOwn": 1.345632999999907,
         "medianHeldMiddle": 1.236878000000047,
-        "medianHeldFinal": 1.6838390000000203
+        "medianHeldFinal": 1.6838390000000203,
+        "targetedPerInPlayMinute": 19.77220179137938,
+        "clearancesPerInPlayMinute": 0.7604692996684378,
+        "restartsPerInPlayMinute": 0.806097457648544,
+        "headedPerInPlayMinute": 0.7756786856618065,
+        "passReceptionToPassesPerInPlayMinute": 12.836721778403229,
+        "passReceptionToPassSeconds": 1.3253669999999147,
+        "interceptionToPassesPerInPlayMinute": 2.9658302687069074,
+        "interceptionToPassSeconds": 1.2924950000005992,
+        "looseRecoveryToPassesPerInPlayMinute": 2.981039654700276,
+        "looseRecoveryToPassSeconds": 0.9735134999996262
       }
     ]
   }

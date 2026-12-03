@@ -11,7 +11,8 @@ import {pairedEstimate} from './compare.js';
 import {openFriendlyKernel,sampleLeague} from './friendly.js';
 
 // Swap complete team inputs independently of the surrounding match settings
-// (rules, incident rates, traits and substitutions). Each engine receives the
+// (rules, incident rates and substitutions). Traits require the source roster
+// and stay with that roster. Each engine receives the
 // exact same input in each cell, including the seed and home/away assignment.
 const groups=['demoWithDemoRules','demoWithLeagueRules','clubWithDemoRules','clubWithLeagueRules'];
 const metrics=['shots','goals','passes','inPlayMinutes'];
@@ -24,7 +25,7 @@ if(!isMainThread) {
     const demo=fixture(i,5400,seedPrefix),seed=demo.seed;
     const club=compileRealMatch(snapshot,{...fixtures[i%fixtures.length],fixtureId:'reserve-cross-'+i,seed,duration:5400,competition:'league'}).input;
     const arms={};
-    const inputs=[demo,{...club,teams:demo.teams},{...demo,teams:club.teams},club];
+    const inputs=[demo,{...club,playerEffects:false,teams:demo.teams},{...demo,playerEffects:club.playerEffects,teams:club.teams},club];
     for(const [k,input] of inputs.entries()) {
       const inputHash=createHash('sha256').update(JSON.stringify(input)).digest('hex');
       arms[groups[k]]=kernels.map(kernel=>{
@@ -59,7 +60,7 @@ if(!isMainThread) {
   const settingsEffect=pairedLines((r,k)=>[groups[2],groups[3]].map(g=>r.arms[g][1][k]-r.arms[g][0][k]));
   const out={format:'yffm-v5-input-crossover-1',fixtures:count,matches:count*8,seedPrefix,sourceFingerprint:rows[0].sourceFingerprint,
     engines:rows[0].arms[groups[0]].map(a=>a.sourceDigest),
-    design:'Each cell compares V5 to Patch 35 on identical inputs. Team input includes players, tactics, roles and bench. Match settings include competitions, substitutions, traits and incidents. Intervals are unadjusted paired fixture bootstrap estimates.',
+    design:'Each cell compares V5 to Patch 35 on identical inputs. Team input includes players, tactics, roles, bench and roster-bound trait effects. Match settings include competition, substitution policy and incidents. Intervals are unadjusted paired fixture bootstrap estimates.',
     cells,changeInEngineDifference:{swapTeamInputsUnderDemoSettings:rosterEffect,enableLeagueSettingsWithClubTeams:settingsEffect},
     rowsDigest:createHash('sha256').update(JSON.stringify(rows)).digest('hex')};
   await mkdir(path.dirname(values.out),{recursive:true});

@@ -99,12 +99,20 @@ export async function recordReserveFixture(kernel,input,directory,{steps=100}={}
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href) {
-  const {values}=parseArgs({options:Object.fromEntries(['out','bundle','digest','seed','duration','fixture','steps'].map(k=>[k,{type:'string'}]))});
-  if(!values.out) throw new Error('请指定新的回放目录 --out');
-  const kernel=await openFriendlyKernel('v5',{bundle:values.bundle,digest:values.digest});
-  const {snapshot,fixtures}=await sampleLeague(),index=Number(values.fixture??0);
-  if(!Number.isSafeInteger(index) || index<0 || index>=fixtures.length) throw new Error('首轮对阵序号无效');
-  const {input}=compileRealMatch(snapshot,{...fixtures[index],fixtureId:'reserve-replay-'+index,
-    seed:values.seed??'reserve-broadcast-1',duration:Number(values.duration??5400),competition:'friendly'});
-  console.log(JSON.stringify(await recordReserveFixture(kernel,input,values.out,{steps:Number(values.steps??100)}),null,2));
+  const {values}=parseArgs({options:Object.fromEntries(['out','verify','bundle','digest','seed','duration','fixture','steps'].map(k=>[k,{type:'string'}]))});
+  if(values.verify) {
+    if(['out','seed','duration','fixture','steps'].some(k=>values[k]!==undefined))throw new Error('复核既有录像时只需指定录像和封存引擎包');
+    const {manifest}=await openArchive(values.verify);
+    const kernel=await openFriendlyKernel('v5',{bundle:values.bundle,digest:values.digest??manifest.sourceDigest});
+    if(kernel.sourceDigest!==manifest.sourceDigest || !kernel.reportModel)throw new Error('录像需要原始内核和射门报告模型');
+    console.log(JSON.stringify(await verifyReserveReplay(values.verify,kernel.reportModel),null,2));
+  } else {
+    if(!values.out) throw new Error('请指定新的回放目录 --out');
+    const kernel=await openFriendlyKernel('v5',{bundle:values.bundle,digest:values.digest});
+    const {snapshot,fixtures}=await sampleLeague(),index=Number(values.fixture??0);
+    if(!Number.isSafeInteger(index) || index<0 || index>=fixtures.length) throw new Error('首轮对阵序号无效');
+    const {input}=compileRealMatch(snapshot,{...fixtures[index],fixtureId:'reserve-replay-'+index,
+      seed:values.seed??'reserve-broadcast-1',duration:Number(values.duration??5400),competition:'friendly'});
+    console.log(JSON.stringify(await recordReserveFixture(kernel,input,values.out,{steps:Number(values.steps??100)}),null,2));
+  }
 }

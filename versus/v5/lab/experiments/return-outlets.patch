@@ -1,0 +1,29 @@
+--- a/versus/v5/ai/utility-scorer.js
++++ b/versus/v5/ai/utility-scorer.js
+@@ -206,7 +206,25 @@
+       matchup, spatial:{...spatial,crossDeparturePressure:cross?departure:0}, leadSeconds:point.lead, intent:cross ? 'cross' : 'targetBall', onside:true,
+       reason:cross ? '地面传球受阻时比较传中落点、接应空间和头球能力' : '比较越过压迫线的高球与地面出球'});
+   }
+-  if (!restartType) rankGroundOutlets(candidates);
++  if (!restartType) {
++    rankGroundOutlets(candidates);
++    const prior=state.lastReception;
++    if(prior?.to===carrier.key && prior.restart===state.restartSerial && state.time-prior.at<=4.5 &&
++       pressure>2 && play?.nextPass?.[1]!==prior.from) {
++      // A free outlet can turn and use a third player. Keep wall passes,
++      // contested outlets and the only reachable return as valid choices.
++      const spread=clamp((pressure-2)/4,0,1);
++      const alternative=candidates.some(c=>c.type==='pass' && c.to && c.to!==prior.from &&
++        c.trajectory!=='loft' && c.margin>=.1 && c.utility>=carry-.25);
++      if(alternative) for(const c of candidates) {
++        if(c.type!=='pass' || c.to!==prior.from || c.trajectory==='loft' || c.intent==='throughBall') continue;
++        const retreat=(carrier.x-c.target.x)*attackDirection;
++        const adjustment=2.4*spread*clamp((retreat+5)/12,0,1);
++        c.utility-=adjustment;
++        c.spatial.returnOutletAdjustment=-adjustment;
++      }
++    }
++  }
+   if (carrier.role==='GK' && !candidates.some(c=>c.type==='pass')) {
+     // All intended receivers are screened or offside. Punt into an open
+     // channel; the normal flight and second-ball rules determine possession.
