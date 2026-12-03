@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import {startV5Lab} from './serve-v5-lab.mjs';
+
+const require = createRequire(process.env.PLAYWRIGHT_PACKAGE_PATH || import.meta.url);
+const {chromium} = require('playwright');
+const output = path.resolve('outputs/v5/lab');
+await mkdir(output,{recursive:true});
+const lab = await startV5Lab({port:0});
+let browser;
+try {
+  browser = await chromium.launch({headless:true,...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {})});
+  const page = await browser.newPage({viewport:{width:1360,height:900},deviceScaleFactor:1});
+  const errors = [];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
+  await page.goto(lab.url);
+  const ready = () => page.waitForSelector('body[data-ready="true"]');
+  await ready();
+  assert.match(await page.locator('#status').innerText(),/V5 开发版/);
+  await page.locator('#play').click();
+  await page.waitForFunction(()=>Number(document.querySelector('#time').value)>.5);
+  await page.locator('#play').click();
+  const time = await page.locator('#time').inputValue();
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator('#time').inputValue(),time);
+  const pixels = () => page.locator('#pitch').evaluate(canvas=>canvas.toDataURL());
+  const control = await pixels();
+  await page.locator('#layer').selectOption('openness');
+  assert.notEqual(await pixels(),control);
+  await page.locator('#side').selectOption('1');
+  await page.locator('#time').fill('41');
+  await page.locator('#layer').selectOption('threat');
+  await page.screenshot({path:path.join(output,'v5-desktop.png'),fullPage:true});
+  await page.locator('[name=engine]').selectOption('v4');
+  await page.locator('[name=scenario]').selectOption('weakSide');
+  await page.locator('button[type=submit]').click();
+  await ready();
+  assert.match(await page.locator('#status').innerText(),/V4 Patch 35/);
+  await page.locator('#layer').selectOption('control');
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:path.join(output,'patch35-mobile.png'),fullPage:true});
+  assert.deepEqual(errors,[]);
+  console.log('V5/V4 replay, worker, transport, heatmaps, mobile layout OK');
+} finally {
+  await browser?.close();
+  await lab.stop();
+}

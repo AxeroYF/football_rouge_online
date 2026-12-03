@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>V5 空间实验室 · YFFM1</title>
+  <link rel="stylesheet" href="/versus/v5/lab/style.css">
+</head>
+<body>
+  <header><span class="brand">YFFM1</span><span class="brand-divider"></span><h1>空间实验室</h1></header>
+  <main>
+    <form id="config">
+      <label>比赛引擎<select name="engine"><option value="v5">V5 开发版</option><option value="v4">V4 Patch 35</option></select></label>
+      <label>场景<select name="scenario"></select></label>
+      <label>主队战术<select name="home"></select></label><label>客队战术<select name="away"></select></label>
+      <label>种子<input name="seed" value="pitch-lab-1" maxlength="120" required></label>
+      <button class="primary" type="submit">生成比赛</button>
+    </form>
+    <div class="workspace">
+      <section class="match" aria-label="比赛回放">
+        <div class="scorebar"><span class="team home">主队</span><strong id="score">0 – 0</strong><span class="team away">客队</span><output id="clock">00:00</output></div>
+        <canvas id="pitch" width="1050" height="680" aria-label="球场、球员和所选空间热图"></canvas>
+        <div class="transport"><button id="play" type="button" disabled>播放</button><input id="time" type="range" min="0" max="180" value="0" step=".05" aria-label="回放进度" disabled><select id="speed" aria-label="播放速度"><option>1×</option><option selected>2×</option><option>4×</option><option>8×</option></select></div>
+      </section>
+      <aside>
+        <h2>空间感知</h2>
+        <label>观察球队<select id="side"><option value="0">主队</option><option value="1">客队</option></select></label>
+        <label>图层<select id="layer"><option value="control">区域控场</option><option value="threat">区域威胁</option><option value="openness">地面传球通道</option><option value="none">球员与球路</option></select></label>
+        <div class="legend"><span id="low">对手先到</span><i></i><span id="high">本方先到</span></div>
+        <h2>战术阶段</h2><p id="phase">等待比赛</p>
+        <h2>局部配合</h2><p id="plays">等待比赛</p>
+        <h2>最近一次决策</h2><p id="decision">等待比赛</p>
+      </aside>
+    </div>
+    <p role="status" id="status">准备回放…</p>
+  </main>
+  <script type="module" src="/versus/v5/lab/app.js"></script>
+</body>
+</html>

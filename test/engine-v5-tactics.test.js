@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createMatch, advanceMatch, awardRestart, exportCheckpoint, restoreCheckpoint} from '../versus/v5/core/engine.js';
+import {demoInput} from '../versus/v4/fixtures.js';
+import {phaseFor, changePossession} from '../versus/v5/ai/phase-machine.js';
+import {createBrain, planTeamMovement} from '../versus/v5/ai/planner.js';
+import {steerPlayers} from '../versus/v5/ai/steering.js';
+import {localPoint, worldPoint, playerByKey} from '../versus/v4/world.js';
+import {actionCandidates} from '../versus/v5/ai/utility-scorer.js';
+import {createScenario} from '../versus/v5/lab/scenarios.js';
+
+function setup(home='balanced',away='balanced',period=1) {
+  const match=createMatch(demoInput({duration:100,home,away}),{recording:false});
+  const state=match.state;
+  state.clock.period=period;
+  state.brain=createBrain();
+  state.restart=null;state.rules.restartTouch=null;state.transition=null;
+  for(const p of state.players){
+    Object.assign(p,worldPoint(p.anchor,p.side,state),{vx:0,vy:0,control:null,task:null});
+  }
+  const put=(key,x,y)=>Object.assign(playerByKey(state,key),worldPoint({x,y},0,state));
+  const held=key=>{
+    const p=playerByKey(state,key);
+    state.ball={mode:'held',holder:p.key,x:p.x,y:p.y,vx:0,vy:0,z:0,flight:null};
+    state.lastOwner=p.side;p.nextDecision=state.time+1;
+    return p;
+  };
+  return {match,state,put,held};
+}
+
+test('all seven team phases use attacking direction, a transition window and hysteresis',()=>{
+  for(const period of [1,2]){
+    const {state,put,held}=setup('balanced','press',period);
+    const pos=x=>{put('0:p7',x,34);held('0:p7');};
+    pos(25);assert.equal(phaseFor(state,0,0,null),'BUILD_UP');
+    pos(36);assert.equal(phaseFor(state,0,0,'BUILD_UP'),'BUILD_UP');
+    pos(40);assert.equal(phaseFor(state,0,0,'BUILD_UP'),'PROGRESSION');
+    pos(80);assert.equal(phaseFor(state,0,0,'PROGRESSION'),'FINAL_THIRD');
+    pos(68);assert.equal(phaseFor(state,0,0,'FINAL_THIRD'),'FINAL_THIRD');
+    assert.equal(phaseFor(state,1,0,null),'MID_LOW_BLOCK');
+    pos(30);assert.equal(phaseFor(state,1,0,null),'HIGH_PRESS');
+    changePossession(state,1,0,'interception');
+    assert.equal(phaseFor(state,1,1,null),'ATTACK_TRANSITION');
+    assert.equal(phaseFor(state,0,1,null),'DEFENSE_TRANSITION');
+    state.time=6;assert.notEqual(phaseFor(state,1,1,null),'ATTACK_TRANSITION');
+  }
+});
+
+function playScene(kind) {
+  const scene=setup(kind==='overlap'?'left':'balanced',kind==='pressTrap'?'press':'balanced');
+  const {state,put,held}=scene;
+  if (kind==='overlap'||kind==='weakSide'||kind==='shiftHandoff') {
+    put('0:p9',72,9);put('0:p2',55,13);put('0:p7',63,19);put('1:p5',75,12);held('0:p9');
+  } else if(kind==='pressTrap') {
+    put('0:p2',38,8);put('1:p9',44,12);put('1:p8',47,17);held('0:p2');
+  } else {
+    put('0:p7',54,32);put('0:p10',70,33);put('0:p8',66,44);
+    for(const p of state.players.filter(p=>p.side===1&&p.role!=='GK'))put(p.key,83,58);
+    if(kind==='pinAndPop')put('1:p4',71.5,35);
+    held('0:p7');
+  }
+  planTeamMovement(state);
+  return scene;
+}
+
+for (const kind of ['overlap','pinAndPop','thirdMan','weakSide','shiftHandoff','pressTrap']) {
+  test(kind+' uses distinct active players, influences a real target and releases on stoppage',()=>{
+    const {state,match}=playScene(kind);
+    const play=state.brain.plays.find(p=>p.kind===kind);
+    assert.ok(play,kind);
+    const keys=Object.values(play.actors);
+    assert.equal(new Set(keys).size,keys.length);
+    assert.ok(keys.every(k=>playerByKey(state,k).active));
+    assert.ok(keys.some(k=>playerByKey(state,k).task.playId===play.id));
+    const first=play.id;
+    advanceMatch(match,1);
+    assert.ok(state.brain.plays.some(p=>p.id===first));
+    awardRestart(match,'throwIn',0,{x:60,y:0},'测试界外球');
+    assert.equal(state.brain.plays.length,0);
+    assert.ok(match.events.some(e=>e.type==='playEnd'&&e.playId===first&&e.reason==='stoppage'));
+  });
+}
+
+test('a third-man relay advances on an actual pivot reception; cooldown prevents immediate relocking',()=>{
+  const {state,held}=playScene('thirdMan');
+  const play=state.brain.plays.find(p=>p.kind==='thirdMan');
+  assert.deepEqual(play.nextPass,[play.actors.carrier,play.actors.pivot]);
+  held(play.actors.pivot);state.tick++;state.time=.2;planTeamMovement(state);
+  assert.equal(play.stage,2);
+  assert.deepEqual(play.nextPass,[play.actors.pivot,play.actors.runner]);
+  held(play.actors.runner);state.tick++;state.time=.4;planTeamMovement(state);
+  assert.ok(!state.brain.plays.some(p=>p.id===play.id));
+  assert.ok(Object.values(play.actors).every(k=>state.brain.cooldown[k]>state.tick));
+});
+
+test('planning ticks refresh on release, receipt, restart and third crossings without drawing RNG',()=>{
+  const {state,held,put}=setup();held('0:p7');
+  const rng=structuredClone(state.random);
+  assert.ok(planTeamMovement(state));
+  state.tick=1;state.time=.2;
+  assert.equal(planTeamMovement(state),null);
+  held('0:p8');assert.ok(planTeamMovement(state));
+  put('0:p8',81,33);held('0:p8');assert.ok(planTeamMovement(state));
+  state.restartSerial++;assert.ok(planTeamMovement(state));
+  state.ball={...state.ball,mode:'flight',holder:null,flight:{side:0,decisionId:45,kind:'pass',from:'0:p8',to:'0:p10',endsAt:1,target:{x:83,y:33}}};
+  assert.ok(planTeamMovement(state));assert.deepEqual(state.random,rng);
+});
+
+test('steering cannot instantaneously turn a sprint around or move a substitute',()=>{
+  const {state,held}=setup();held('0:p7');planTeamMovement(state);
+  const p=playerByKey(state,'0:p9');p.x=75;p.y=15;p.vx=6;p.vy=0;p.facing=0;
+  p.task={type:'run',target:{x:55,y:15}};
+  const inactive=playerByKey(state,'0:p7');inactive.active=false;const old=[inactive.x,inactive.y];
+  const oldFitness=p.fitness;steerPlayers(state);
+  assert.ok(p.vx>0 && p.vx<6);
+  assert.ok(Math.abs(p.facing)<1);
+  assert.ok(p.fitness<oldFitness);
+  assert.deepEqual([inactive.x,inactive.y],old);
+});
+
+test('shot geometry, covered outlets and third-man runs survive independent checkpoint restoration',()=>{
+  const free=createScenario('shootingLane',{duration:30});
+  const blocked=createScenario('blockedFinish',{duration:30});
+  const choices=m=>actionCandidates(m.state,playerByKey(m.state,m.state.ball.holder));
+  assert.equal(choices(free)[0].type,'shot');
+  assert.notEqual(choices(blocked)[0].type,'shot');
+  const {match,state}=playScene('thirdMan');
+  const cloned=restoreCheckpoint(exportCheckpoint(match));
+  advanceMatch(match,90);advanceMatch(cloned,90);assert.deepEqual(match,cloned);
+  for(const p of state.players){const at=localPoint(p,p.side,state);assert.ok(at.x>=0 && at.x<=105);}
+});

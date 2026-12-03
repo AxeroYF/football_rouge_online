@@ -1,0 +1,6 @@
+{
+  "balanced": {"advance": 1.0, "spacing": 1.0, "risk": 1.0, "press": 1.0, "run": 1.0},
+  "left": {"advance": 0.92, "spacing": 1.12, "risk": 0.93, "press": 1.0, "run": 1.07},
+  "press": {"advance": 1.06, "spacing": 0.90, "risk": 1.06, "press": 1.15, "run": 1.03},
+  "counter": {"advance": 1.23, "spacing": 1.04, "risk": 1.14, "press": 0.76, "run": 1.18}
+}

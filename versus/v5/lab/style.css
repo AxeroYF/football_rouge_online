@@ -1,0 +1,39 @@
+:root {color-scheme:dark;font:15px/1.5 "Barlow","Microsoft YaHei UI",system-ui,sans-serif;background:#111917;color:#edf3ed}
+* {box-sizing:border-box}
+body {margin:0}
+header,main {max-width:1440px;margin:auto;padding:0 4vw}
+header {display:flex;align-items:center;gap:18px;height:72px;border-bottom:1px solid #34403b}
+.brand {font:800 25px/1 system-ui;letter-spacing:-.065em;color:#e0efaa}
+.brand-divider {height:22px;border-left:1px solid #53665b}
+h1,h2 {margin:0;font-weight:650}
+h1 {font-size:19px;letter-spacing:.05em}
+h2 {font-size:15px;margin:20px 0 7px}
+aside h2:first-child {margin-top:0}
+main {padding-top:22px;padding-bottom:32px}
+form {display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
+label {display:grid;gap:4px;color:#b5c2b9;font-size:12px}
+select,input,button {font:inherit;color:#edf3ed;background:#22302a;border:1px solid #45554a;border-radius:5px;padding:7px 10px;min-height:36px}
+select,button,input[type=range] {cursor:pointer}
+input:focus-visible,select:focus-visible,button:focus-visible {outline:2px solid #ecf8b6;outline-offset:2px}
+form select,input[name=seed] {min-width:110px;font-size:14px}
+input[name=seed] {width:145px}
+button.primary {color:#16200c;background:#d8ed97;border-color:#d8ed97;font-weight:700}
+.workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,25%);gap:18px}
+.match {border:1px solid #405247;background:#17251e;border-radius:10px;overflow:hidden;align-self:start}
+.scorebar {display:flex;align-items:center;gap:15px;padding:12px 18px}
+.team {font-size:14px;font-weight:600}
+.team::before {content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.home::before {background:#86d7ff}.away::before {background:#ffb08a}
+#score,#clock {font:600 18px/1.3 "IBM Plex Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+#clock {margin-left:auto;color:#d8ed97;font-size:15px}
+canvas {display:block;width:100%;height:auto;background:#214735}
+.transport {display:flex;align-items:center;gap:12px;padding:10px 14px}
+.transport input {flex:1;min-width:0;padding:0;accent-color:#d8ed97}
+aside {padding:16px 18px;background:#1b2822;border:1px solid #344a3d;border-radius:10px}
+aside label {margin-bottom:10px}
+aside p {margin:2px 0;color:#d5e0d8;overflow-wrap:anywhere}
+.legend {display:flex;align-items:center;gap:8px;font-size:11px;color:#b8c9bf}
+.legend i {height:5px;flex:1;background:linear-gradient(90deg,#cc7752,#757e69,#67aac3);border-radius:2px}
+.legend[hidden] {display:none}
+#status {color:#a7b8ac;font-size:12px}
+@media(max-width:780px){header{height:55px}.workspace{grid-template-columns:1fr}form{gap:8px}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}aside h2,aside p,.legend{grid-column:1/-1}aside h2{margin:9px 0 2px}.scorebar{padding:8px 12px}}
