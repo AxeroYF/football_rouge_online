@@ -15,6 +15,10 @@ export function hold(state,p) {
 }
 export function takeControl(match,p,time,cause) {
   const s=match.state,previous=s.transition;
+  const flight=s.ball.flight;
+  if (cause==='receive' && flight?.kind==='pass' && flight.side===p.side) {
+    s.lastReception={from:flight.from,to:p.key,decisionId:flight.decisionId,at:round(time),restart:s.restartSerial};
+  } else s.lastReception=null;
   s.rules.offside=null;
   const transition=changePossession(s,p.side,time,cause);
   if(transition) {

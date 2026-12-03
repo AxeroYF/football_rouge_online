@@ -1,5 +1,6 @@
 import {clamp, distance, localPoint} from '../../../v4/world.js';
 import {dutyFor} from '../../../v4/execution.js';
+import {counterPressActive,pressingTrigger} from '../phase-machine.js';
 
 export const PLAY_LABELS = Object.freeze({
   overlap:'边路套插', pinAndPop:'中锋回撤与斜插', thirdMan:'第三人前插', weakSide:'弱侧出口与三角接应',
@@ -56,7 +57,7 @@ export function defendingPattern(ctx) {
   const {state, own, carrier, side, ball, phase} = ctx;
   if (!carrier || carrier.side === side) return null;
   const wide = Math.abs(ball.y - 34) > 13;
-  if (phase === 'HIGH_PRESS' || phase === 'DEFENSE_TRANSITION' && state.transition?.lossMode === 'counterPress') {
+  if ((phase === 'HIGH_PRESS' || counterPressActive(state,side)) && pressingTrigger(state,side,ctx.weights.tactics,ball)) {
     const backPass = state.lastPass?.to === carrier.key && state.lastPass.backward && state.time - state.lastPass.at < 4;
     if (!wide && !backPass) return null;
     const lead = nearest(own, carrier, p => p.role !== 'GK' && p.role !== 'CB');
@@ -91,7 +92,8 @@ export function playAssignment(play, p, ctx) {
   } else if (['pinAndPop','thirdMan'].includes(kind) && p.key === actors.runner) {
     type = 'run'; x = Math.max(ball.x + 13, at.x + 3); y = 34 - flank * 9;
   } else if (kind === 'pressTrap' && p.key === actors.lead) {
-    type = 'press'; x = ball.x; y = ball.y;
+    const screen=ctx.weights.tactics.pressAssignment==='screen';
+    type = screen?'screen':'press'; x = ball.x-(screen?3:0); y = ball.y;
   } else if (kind === 'pressTrap' && p.key === actors.screen) {
     type = 'screen'; x = ball.x + 3; y = ball.y - flank * 4;
   } else if (kind === 'pressTrap' && p.key === actors.cover) {

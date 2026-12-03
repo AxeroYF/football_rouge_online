@@ -13,3 +13,22 @@
 ## 基准口径
 
 在仓库根目录运行 `node versus/v5/lab/benchmark.js --engine=v4 --matches=500 --workers=5 --out=versus/v5/lab/results/patch35-500.json`。射门诊断、射正、xG 和传球成功率分别沿用 V4 的诊断和报告器。三区占比以带球、传射、接球、拦截、抢断、二点球和扑救事件为样本，按该事件所属球队当时的攻向分区。终场体能统计仍在场的非门将球员。模拟耗时排除赛后指标归并，含比赛初始化。
+
+## 本地开发入口
+
+- `npm run dev:v5` 打开回放服务，默认地址为 `http://127.0.0.1:4315`。可选 V4 或 V5、同一种子和同一局部场景，逐次检查持球队员的选择、备选和球场空间值。
+- `npm run test:engine:v5` 运行空间场、战术、两代存档、回放与统计契约测试。V5 在原测试输入上复用 Patch 35 的规则、比赛阶段、加时与点球、被动换人和球员效果用例。
+- `npm run check:engine:v5-lock` 核对 V5 内核的完整依赖图。修改内核后用 `node scripts/v5-kernel.mjs --write` 更新本分支的清单。可用 `node scripts/v5-kernel.mjs --pack=outputs/v5/kernel-example` 将当前版本封存到新目录。
+- `npm run friendly:engine:v5 -- --seed=demo --out=outputs/v5/friendly-demo` 以项目自带球员库、全新内存联赛和固定种子跑完一场本地友谊赛。指定 `--steps=500` 可保存中途存档，用 `node versus/v5/lab/friendly.js --resume=outputs/v5/friendly-demo/checkpoint.json --out=outputs/v5/friendly-finish` 恢复。存档校验引擎格式、源码 SHA-256 和锁定阵容摘要。
+- `npm run benchmark:engine:v5 -- --matches=500 --workers=5 --out=outputs/v5/v5-500.json` 生成可复算的逐场数据。`node versus/v5/lab/compare.js --reference=versus/v5/lab/results/patch35-500.json --candidate=outputs/v5/v5-500.json --out=outputs/v5/comparison` 生成 JSON 与 Markdown。比较要求场数、固定种子、对阵和统计口径相同。
+
+## 追踪数据与阶段阵型
+
+空间跨度使用 SkillCorner 公开数据固定版本 `4340d274572876239c154c90bc507a9b3250a656`。在引擎坐标系 105 × 68 米内，每两秒测量十名外场球员的横向与纵向跨度。样本包含供应商对转播镜头外球员的估算。先按比赛和阶段取中位数，再对三场训练比赛取中位数，两场留出比赛只用于验证。高位防守阶段采用供应商的 high block 标签近似。权重按阶段加载，球员职责、战术板和具体球路继续影响目标位置。[SkillCorner 数据说明](https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656)
+
+```powershell
+python versus/v5/lab/fetch-skillcorner.py --out outputs/v5/skillcorner --matches 1874553 1886347 1899585 1925299 1996435 --tracking
+python versus/v5/lab/calibrate-shape.py --input outputs/v5/skillcorner --train 1874553 1886347 1899585 --holdout 1925299 1996435 --out outputs/v5/shape-fit.json --weights outputs/v5/phase-shape.json
+```
+
+五场逐场观测数、被排除的样本、传球起点分布、无球启动时间和留出误差见 `results/skillcorner-shape.json`。原始数据和许可证随下载保存在本地实验目录。

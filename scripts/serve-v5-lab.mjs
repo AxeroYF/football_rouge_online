@@ -9,7 +9,7 @@ const prefix = 'versus/v5/lab/';
 const types = {'.html':'text/html', '.css':'text/css', '.js':'text/javascript', '.json':'application/json'};
 
 export async function startV5Lab({port=4315}={}) {
-  const entries = ['index.html','style.css','app.js','simulation-worker.js'].map(name=>prefix+name);
+  const entries = ['index.html','style.css','app.js','simulation-worker.js'].map(name=>path.join(root,prefix,name));
   const assets = new Map(Object.keys(dependencyHashes(entries,root)).map(file=>['/'+file,path.join(root,file)]));
   assets.set('/',path.join(root,prefix,'index.html'));
   const server = http.createServer(async (req,res) => {

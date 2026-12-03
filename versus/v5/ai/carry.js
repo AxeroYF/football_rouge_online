@@ -8,6 +8,7 @@ export function carryPath(state, carrier, defenders, field) {
   const center = 34-at.y;
   const inside = center >= 0 ? 1 : -1;
   const step = at.x > 90 ? 4 : 7.5;
+  const overlap=state.brain.plays.find(p=>p.kind==='overlap' && p.actors.carrier===carrier.key);
   let best = null;
   for (const dy of [clamp(center*.15,-2.5,2.5),inside*4.8,-inside*4.8]) {
     const point = {x:clamp(at.x+step,1,102), y:clamp(at.y+dy,2,66)};
@@ -25,8 +26,10 @@ export function carryPath(state, carrier, defenders, field) {
     }
     const cell=cellAt(target.x,target.y);
     const progress = dx*dir;
+    const lateralGain=Math.abs(center)-Math.abs(point.y-34);
+    const separation=overlap ? (overlap.inside?-1:1)*lateralGain*.16 : 0;
     const value = Math.min(laneSpace,8)*.26 + field.threat[side][cell]*1.5 + progress*.06
-      - Math.abs(dy)*.045 + (Math.abs(center)-Math.abs(point.y-34))*.045;
+      - Math.abs(dy)*.045 + lateralGain*.045 + separation;
     if (!best || value > best.value) best={target, laneSpace, value};
   }
   return best;

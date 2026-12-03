@@ -1,0 +1,22 @@
+{
+  "modelRevision": 501,
+  "featureNames": [
+    "intercept",
+    "patch35LogOdds",
+    "header",
+    "directFreeKick",
+    "quickFinish",
+    "distanceBeyond18"
+  ],
+  "weights": [
+    -0.417796015,
+    0.640821429,
+    -0.996599578,
+    0.08842808,
+    0.58518764,
+    0.041993135
+  ],
+  "penalty": 0.823376623,
+  "penaltyPriorAttempts": 20,
+  "simulationDigest": "28a20ce703011c0ee0d87c000ac254eaf65895ae6b45a40edb0845ec03b72d94"
+}

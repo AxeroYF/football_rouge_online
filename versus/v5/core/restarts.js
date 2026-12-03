@@ -1,6 +1,5 @@
 import {round, worldPoint, coordinates, playerByKey} from '../../v4/world.js';
 import {restartTiming} from '../../v4/period-clock.js';
-import {dutyFor} from '../../v4/execution.js';
 import {shotOpportunity} from '../../v4/opportunity.js';
 import {effectiveTactics} from '../../v4/tactical-plan.js';
 import {actionCandidates} from '../ai/utility-scorer.js';
@@ -29,7 +28,7 @@ export function beginRestart(match) {
   s.rules.restartTouch={type:r.type,kicker:carrier.key,side:r.side};
   emit(match,'restart',carrier,{text:`${s.input.teams[carrier.side].name}执行${RESTART_NAMES[r.type]}`,reason:r.reason,restartType:r.type,spot:r.spot,lostSeconds:r.lossAccrued??0});
   if(r.type==='penalty')s.pendingPenalty={side:r.side,kicker:carrier.key,kicked:true};
-  const candidates=actionCandidates(s,carrier,{goalKick:r.type==='goalKick',allowTargetBall:r.type==='goalKick'&&dutyFor(s,carrier)==='ballPlayingGoalkeeper'});
+  const candidates=actionCandidates(s,carrier,{restartType:r.type,allowTargetBall:r.type==='goalKick'});
   const shot=r.type==='penalty'||r.type==='directFreeKick'&&candidates[0].type==='shot';
   const opportunity=shot?shotOpportunity(s,carrier):null;
   let choice=shot?{type:'shot',utility:opportunity.utility,target:opportunity.target,opportunity:opportunity.evidence,reason:`${RESTART_NAMES[r.type]}直接射门：${opportunity.reason}`}:

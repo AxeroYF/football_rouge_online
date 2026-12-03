@@ -85,10 +85,14 @@ test('a third-man relay advances on an actual pivot reception; cooldown prevents
   const {state,held}=playScene('thirdMan');
   const play=state.brain.plays.find(p=>p.kind==='thirdMan');
   assert.deepEqual(play.nextPass,[play.actors.carrier,play.actors.pivot]);
-  held(play.actors.pivot);state.tick++;state.time=.2;planTeamMovement(state);
+  held(play.actors.pivot);state.tick++;state.time=.2;
+  state.lastReception={from:play.actors.carrier,to:play.actors.pivot,decisionId:7,at:.2,restart:state.restartSerial};
+  planTeamMovement(state);
   assert.equal(play.stage,2);
   assert.deepEqual(play.nextPass,[play.actors.pivot,play.actors.runner]);
-  held(play.actors.runner);state.tick++;state.time=.4;planTeamMovement(state);
+  held(play.actors.runner);state.tick++;state.time=.4;
+  state.lastReception={from:play.actors.pivot,to:play.actors.runner,decisionId:10,at:.4,restart:state.restartSerial};
+  planTeamMovement(state);
   assert.ok(!state.brain.plays.some(p=>p.id===play.id));
   assert.ok(Object.values(play.actors).every(k=>state.brain.cooldown[k]>state.tick));
 });

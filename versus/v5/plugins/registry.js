@@ -5,6 +5,7 @@ import {planChinaTraits, runKungfu} from '../../v4/china-traits.js';
 import {planMatchIncidents, runMatchIncidents} from '../../v4/match-incidents.js';
 import {resolveMatchAttributes} from '../../v4/player-effects.js';
 import {refreshEffectsWithBroadcast, refreshMatchPlayerEffects, announceTrailingCaptain} from './traits-bridge.js';
+import {contactInjuries} from './availability.js';
 import {commentary} from './commentary.js';
 import {PLAY_LABELS} from '../ai/plays/patterns.js';
 
@@ -63,4 +64,4 @@ const playLifecycle = {
   },
 };
 
-export const matchPlugins = createEventBus([incidents,traits,commentary,playLifecycle]);
+export const matchPlugins = createEventBus([incidents,traits,contactInjuries,commentary,playLifecycle]);

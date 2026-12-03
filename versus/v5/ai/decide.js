@@ -1,6 +1,6 @@
 import {round, playerByKey, random} from '../../v4/world.js';
 import {readyToDecide, noteCarry} from './tempo.js';
-import {decisionTrace} from '../../v4/opportunity.js';
+import {decisionTrace} from './decision-trace.js';
 import {actionCandidates} from './utility-scorer.js';
 import {emit} from '../core/events.js';
 import {release} from '../core/kicking.js';

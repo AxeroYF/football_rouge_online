@@ -20,6 +20,10 @@ try {
   const ready = () => page.waitForSelector('body[data-ready="true"]');
   await ready();
   assert.match(await page.locator('#status').innerText(),/V5 开发版/);
+  await page.locator('#next').click();
+  assert.ok((await page.locator('#candidates li').count())>=1);
+  assert.match(await page.locator('#cell').innerText(),/本方控场/);
+  if (await page.locator('#previous').isEnabled()) await page.locator('#previous').click();
   await page.locator('#play').click();
   await page.waitForFunction(()=>Number(document.querySelector('#time').value)>.5);
   await page.locator('#play').click();

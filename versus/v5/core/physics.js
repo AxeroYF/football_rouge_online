@@ -146,6 +146,13 @@ export function ballStep(match,oldPlayers) {
         const hand=sweptAerialContact(interp(ballFrom,end,lo),interp(ballFrom,end,hi),interp(from,to,lo),interp(from,to,hi),radius,airborne,window*(hi-lo),aerialReach(p,true));
         if(hand!==null&&(local===null||lo+(hi-lo)*hand<=local)){local=lo+(hi-lo)*hand;contactRadius=radius;}
       }
+      if(local!==null && f?.kind==='pass' && f.side!==p.side && !f.restartType && !f.special &&
+         s.time+validFrom+local*window-f.startedAt < .10) {
+        // For the first step the kicker's planted body shields the ball from
+        // an opponent behind the kick. A foot crossing in front still counts.
+        const dx=from.x-ballFrom.x,dy=from.y-ballFrom.y;
+        if (dx*b.vx+dy*b.vy < 0 && dx*(b.vx-p.vx)+dy*(b.vy-p.vy)<0) local=null;
+      }
       if(local!==null)contacts.push({alpha:skip+(1-skip)*local,p,radius:contactRadius});
     }
     contacts.sort((a,b)=>a.alpha-b.alpha||a.p.key.localeCompare(b.p.key));

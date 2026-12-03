@@ -1,11 +1,12 @@
-import {classifyFoulContact, contactInjuryRisk} from '../../v4/injury.js';
+import {dispatch} from './event-bus.js';
+import {classifyFoulContact} from '../../v4/injury.js';
 import {chinaTraitLine} from '../../v4/china-trait-commentary.js';
-import {clamp, round, clockSnapshot, random} from '../../v4/world.js';
+import {round, clockSnapshot, random} from '../../v4/world.js';
 import {snapshot} from './world.js';
 import {activePlayers} from '../../v4/rules.js';
 import {emit} from './events.js';
 import {awardRestart} from './restarts.js';
-import {resolvePassiveExit, injurePlayer} from '../plugins/availability.js';
+import {resolvePassiveExit} from '../plugins/availability.js';
 
 export function dismiss(match,player,reason,time=match.state.time,bookingLine='',discipline={}){
   const s=match.state;player.active=false;player.status='sentOff';player.vx=0;player.vy=0;s.stats[player.side].redCards++;
@@ -51,13 +52,7 @@ export function penalizeFoul(match,defender,carrier,profile,sanction,time=match.
   }
   const type=profile.penalty?'penalty':'directFreeKick';
   awardRestart(match,type,carrier.side,carrier,profile.penalty?'防守方在本方禁区内接触犯规':'接触犯规，原地直接任意球',time,defender.active===false?'red':sanction.card);
-  const baseInjuryChance=contactInjuryRisk(contactLevel,profile.speed??0,carrier.fitness,profile.roughPlay );
-  const injuryMultiplier=Number(carrier.injuryRateMultiplier ?? 1);
-  const injuryChance=clamp(baseInjuryChance*injuryMultiplier,0,contactLevel?1:.055);
-  if(contactLevel)foulEvent.contactInjuryChance=carrier.injuryImmune?0:injuryChance;
-  const injuryRoll=carrier.injuryImmune ? 1 : random(s,'availability');
-  if(!carrier.injuryImmune&&injuryRoll<injuryChance)injurePlayer(match,carrier,{time,impactSpeed:profile.speed,contactLevel,foulId:foulEvent.id});
-  else if(!carrier.injuryImmune&&injuryMultiplier<1&&injuryRoll<baseInjuryChance)emit(match,'traitActivated',carrier,{time,text:`${carrier.name}凭借高耐受伤属性硬扛对抗，免于本次伤退`,reason:'耐受伤属性减免伤病'});
+  dispatch('foulContact',match,{carrier,profile,contactLevel,time,foulEvent});
   checkMinimumPlayers(match,time);
   if(match.recording){const frame=snapshot(s);frame.time=round(time);frame.clock=clockSnapshot(s,time);match.frames.push(frame);}
 }

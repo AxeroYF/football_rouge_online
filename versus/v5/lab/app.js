@@ -3,7 +3,7 @@ import {PRESETS} from '../../v4/fixtures.js';
 import {sampleReplay} from '../../v4/replay.js';
 import {formatMatchClock} from '../../v4/period-clock.js';
 import {createAwareness, refreshAwareness} from '../spatial/awareness.js';
-import {COLUMNS, ROWS, CELL_WIDTH, CELL_HEIGHT} from '../spatial/grid.js';
+import {COLUMNS, ROWS, CELL_WIDTH, CELL_HEIGHT,cellAt} from '../spatial/grid.js';
 import {PLAY_LABELS} from '../ai/plays/patterns.js';
 import {explainEvent} from './explanation.js';
 
@@ -21,6 +21,7 @@ config.elements.home.value='left';
 config.elements.away.value='press';
 let frames=[], events=[], pace={}, worker=null, playing=false, previousTime=0, cursor=0;
 let lastFieldFrame=null, lastDecisionId=null, renderedLayer=null;
+let decisions=[[],[]], selectedIndex=-1;
 const pitchColor = '#214936', homeColor = '#88d9fb', awayColor = '#ffaf89';
 
 function baseFrame(time) {
@@ -73,6 +74,26 @@ function paint(frame,side,layer) {
   circle(frame.ball.x,frame.ball.y,.58,'#f6f6ee');ctx.strokeStyle='#16221c';ctx.lineWidth=.17;circle(frame.ball.x,frame.ball.y,.58);
 }
 
+function displayCandidates(decision,frame) {
+  const nodes=(decision?.decision.candidates??[]).map((c,i)=>{
+    const li=document.createElement('li'), receiver=frame.players.find(p=>p.key===c.to);
+    const action=c.type==='shot'?'射门':c.type==='carry'?'带球':receiver?'传给 '+receiver.number+' 号':'传球';
+    const evidence=[];
+    if (Number.isFinite(c.arrivalMargin)) evidence.push('到球优势 '+c.arrivalMargin.toFixed(2)+' 秒');
+    if (Number.isFinite(c.spatial?.control)) evidence.push('接球点控场 '+Math.round(c.spatial.control*100)+'%');
+    li.textContent=(i===0?'已选 · ':'备选 · ')+action+' · '+c.utility.toFixed(2)+(evidence.length?' · '+evidence.join('，'):'');
+    return li;
+  });
+  $('candidates').replaceChildren(...nodes);
+}
+
+function jumpDecision(delta) {
+  const list=decisions[Number($('side').value)],target=list[selectedIndex+delta];
+  if (!target) return;
+  const visible=frames.find(f=>f.time>=target.time && f.eventCursor>=target.id);
+  if (visible) {setPlaying(false);cursor=visible.time;render();}
+}
+
 function render() {
   if(!frames.length)return;
   const side=Number($('side').value), layer=$('layer').value;
@@ -89,10 +110,18 @@ function render() {
   $('phase').textContent=frame.tacticalPhase ? phaseNames[frame.tacticalPhase[side]] : 'Patch 35 回放';
   const plays=frame.activePlays?.filter(p=>p.side===side) ?? [];
   $('plays').textContent=plays.map(p=>PLAY_LABELS[p.kind]+' · 第 '+p.stage+' 步').join('、') || '当前无剧本';
-  const decision=events.findLast(e=>e.decision && e.side===side && e.id<=frame.eventCursor && e.time<=cursor);
+  const list=decisions[side];
+  selectedIndex=list.findLastIndex(e=>e.id<=frame.eventCursor && e.time<=cursor);
+  const decision=list[selectedIndex];
+  $('previous').disabled=selectedIndex<=0;
+  $('next').disabled=selectedIndex+1>=list.length;
+  const cell=cellAt(base.ball.x,base.ball.y);
+  $('cell').textContent=layer==='none'?'':'球所在网格 · '+(layer==='control'?'本方控场 '+Math.round((side===0?field.control[cell]:1-field.control[cell])*100)+'%':
+    (layer==='threat'?'区域威胁 ':'通道畅通度 ')+field[layer][side][cell].toFixed(2));
   if(decision?.id!==lastDecisionId){
     const chain=decision && explainEvent(events,decision.id,cursor);
     $('decision').textContent=chain?.decision?.comparison ?? '等待本方持球决策';
+    displayCandidates(decision,frame);
     lastDecisionId=decision?.id;
   }
   if(renderedLayer!==layer){
@@ -120,7 +149,7 @@ function generate(event) {
   worker?.terminate();
   const current=new Worker(new URL('./simulation-worker.js',import.meta.url),{type:'module'});
   worker=current;
-  $('play').disabled=true;$('time').disabled=true;
+  $('play').disabled=true;$('time').disabled=true;$('previous').disabled=true;$('next').disabled=true;
   $('status').textContent='正在模拟比赛…';document.body.dataset.ready='false';
   const {engine,scenario,home,away,seed}=Object.fromEntries(new FormData(config));
   const failed=message=>{if(worker===current){$('status').textContent=message;current.terminate();worker=null;}};
@@ -129,6 +158,7 @@ function generate(event) {
     if(current!==worker)return;
     if(data.error){failed('模拟失败 · '+data.error);return;}
     ({frames,events,pace}=data);
+    decisions=[0,1].map(side=>events.filter(e=>e.side===side&&e.decision));
     cursor=0;lastDecisionId=null;lastFieldFrame=null;
     $('time').max=frames.at(-1).time;$('play').disabled=false;$('time').disabled=false;
     $('status').textContent=(engine==='v5'?'V5 开发版':'V4 Patch 35')+' · '+SCENARIOS[scenario].name+' · 种子 '+seed;
@@ -142,4 +172,6 @@ $('play').onclick=()=>{if(cursor>=frames.at(-1).time)cursor=0;setPlaying(!playin
 $('time').oninput=()=>{setPlaying(false);cursor=Number($('time').value);render();};
 $('side').onchange=()=>{lastDecisionId=null;render();};
 $('layer').onchange=render;
+$('previous').onclick=()=>jumpDecision(-1);
+$('next').onclick=()=>jumpDecision(1);
 generate();

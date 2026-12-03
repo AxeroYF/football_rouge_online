@@ -26,9 +26,12 @@
         <label>观察球队<select id="side"><option value="0">主队</option><option value="1">客队</option></select></label>
         <label>图层<select id="layer"><option value="control">区域控场</option><option value="threat">区域威胁</option><option value="openness">地面传球通道</option><option value="none">球员与球路</option></select></label>
         <div class="legend"><span id="low">对手先到</span><i></i><span id="high">本方先到</span></div>
+        <output id="cell" aria-label="球所在网格的空间值"></output>
         <h2>战术阶段</h2><p id="phase">等待比赛</p>
         <h2>局部配合</h2><p id="plays">等待比赛</p>
         <h2>最近一次决策</h2><p id="decision">等待比赛</p>
+        <ol id="candidates" aria-label="决策候选"></ol>
+        <div class="decision-nav"><button id="previous" type="button" disabled>上一次</button><button id="next" type="button" disabled>下一次</button></div>
       </aside>
     </div>
     <p role="status" id="status">准备回放…</p>

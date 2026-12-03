@@ -35,5 +35,12 @@ aside p {margin:2px 0;color:#d5e0d8;overflow-wrap:anywhere}
 .legend {display:flex;align-items:center;gap:8px;font-size:11px;color:#b8c9bf}
 .legend i {height:5px;flex:1;background:linear-gradient(90deg,#cc7752,#757e69,#67aac3);border-radius:2px}
 .legend[hidden] {display:none}
+#cell {display:block;margin-top:5px;font-size:12px;color:#c4d3c1}
+#candidates {padding:0;list-style:none;margin:8px 0;color:#b6c8bb;font-size:12px}
+#candidates li {padding:3px 0}
+#candidates li:first-child {color:#e0edaf}
+.decision-nav {display:flex;gap:7px}
+.decision-nav button {font-size:12px;min-height:30px}
+@media(max-width:780px){#cell,#candidates,.decision-nav{grid-column:1/-1}}
 #status {color:#a7b8ac;font-size:12px}
 @media(max-width:780px){header{height:55px}.workspace{grid-template-columns:1fr}form{gap:8px}aside{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}aside h2,aside p,.legend{grid-column:1/-1}aside h2{margin:9px 0 2px}.scorebar{padding:8px 12px}}

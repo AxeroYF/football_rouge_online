@@ -1,5 +1,7 @@
 import {clamp, distance, localPoint, worldPoint} from '../../v4/world.js';
-import {offsideSnapshot} from '../../v4/rules.js';
+import {offsideSnapshot, inPenaltyArea} from '../../v4/rules.js';
+import {aerialReach} from '../../v4/aerial.js';
+import {usesLongBallPlan} from '../../v4/tactical-plan.js';
 import {shotOpportunity} from '../../v4/opportunity.js';
 import {dutyFor, passIntentBonus, shotIntentBonus} from '../../v4/execution.js';
 import {keeperPassSkill, groundPassSpeed, distributionStyle} from '../../v4/goalkeeper.js';
@@ -35,20 +37,43 @@ function groundLane(defenders, carrier, target, travel) {
   let earliest = 2, blocked = false;
   for (const p of defenders) {
     const projection = ((p.x - carrier.x) * dx + (p.y - carrier.y) * dy) / Math.max(squared,.01);
+    if (projection<0 && (p.vx-carrier.vx)*dx+(p.vy-carrier.vy)*dy<Math.sqrt(squared)*3) continue;
     const fraction = clamp(projection, 0, 1);
     const t = fraction * travel;
     const reaction = Math.min(.22, t);
     const x = p.x + p.vx * reaction, y = p.y + p.vy * reaction;
     const gap = Math.hypot(carrier.x + fraction * dx - x, carrier.y + fraction * dy - y);
-    if (projection >= 0 && projection < 1 && t < .36 && gap < .95) blocked = true;
+    const footReach=.86+.37*clamp((p.attributes.positioning+p.attributes.tackling-90)/110,0,1);
+    if (projection >= 0 && projection < 1 && t < .36 && gap < footReach) blocked = true;
     const speed = (3.4 + p.attributes.pace * .043) * (.65 + .35 * p.fitness / 100);
-    const reach = Math.max(0, gap - .72) / speed;
-    earliest = Math.min(earliest, (gap < .72 ? 0 : reaction + reach) - t);
+    const reach = Math.max(0, gap - footReach) / speed;
+    earliest = Math.min(earliest, (gap < footReach ? 0 : reaction + reach) - t);
   }
   return {margin:earliest, blocked};
 }
 
-export function actionCandidates(state, carrier, {field=readPitch(state), allowTargetBall=true, goalKick=false} = {}) {
+function aerialMatchup(state, defenders, receiver, target, travel) {
+  let rival = null, cost = 0;
+  for (const p of defenders) {
+    const lead = Math.min(.65,travel);
+    const gap = Math.hypot(target.x-p.x-p.vx*lead,target.y-p.y-p.vy*lead);
+    const radius = 2.5+travel*(3.4+p.attributes.pace*.043)*.55;
+    const pressure = clamp(1-gap/radius,0,1);
+    if (!pressure) continue;
+    const keeper = p.role==='GK' && inPenaltyArea(target,p.side,state);
+    const reachGap = aerialReach(receiver)-aerialReach(p,keeper);
+    const headingGap = receiver.attributes.heading-(keeper?p.attributes.goalkeeping:p.attributes.heading);
+    const edge = clamp(reachGap*2.6+headingGap*.025,-1.5,1.5);
+    const challenge = pressure*(1.65-edge);
+    if (challenge > cost) {
+      cost = challenge;
+      rival = {rival:p.key,pressure,reachGap,headingGap,band:edge>.25?'favorable':edge<-.25?'unfavorable':'even'};
+    }
+  }
+  return {...(rival ?? {rival:null,band:'free'}),cost};
+}
+
+export function actionCandidates(state, carrier, {field=readPitch(state), allowTargetBall=true, restartType=null} = {}) {
   const side = carrier.side, weights = weightsFor(state, side), tactics = weights.tactics;
   const teammates = state.players.filter(p => p.active && p.side === side && p !== carrier);
   const defenders = state.players.filter(p => p.active && p.side !== side);
@@ -62,10 +87,12 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
   const path = carryPath(state,carrier,defenders,field);
   const carry = 1.35 + .23 * Math.min(pressure, 10) + .20 * Math.min(8,path.laneSpace) - .4 * Math.max(0, stalled - 2)
     - clamp((origin.x - 91) / 10, 0, 1) + (carrier.attributes.dribbling - 75) * .012;
-  const candidates = [{type:'carry', target:path.target, utility:carrier.role === 'GK' ? -5 : carry, reason:'比较前方与斜向带球通道、贴防距离和连续带球时间'}];
-  const offside = goalKick ? [] : offsideSnapshot(state, carrier).candidates;
+  const candidates = [{type:'carry', target:path.target, utility:carrier.role === 'GK' ? -5 : carry,
+    spatial:{pressureMetres:pressure,runningLaneMetres:path.laneSpace},reason:'比较前方与斜向带球通道、贴防距离和连续带球时间'}];
+  const offside = ['goalKick','corner','throwIn'].includes(restartType) ? [] : offsideSnapshot(state, carrier).candidates;
   const duty = dutyFor(state, carrier);
   const play = state.brain.plays.find(p => p.side === side && p.attack);
+  const direct = usesLongBallPlan(state,side) || distributionStyle(state,side,tactics) === 'direct';
   for (const receiver of teammates) {
     const range = distance(carrier, receiver);
     if (range < 1.5 || range > 76 || offside.includes(receiver.key)) continue;
@@ -74,6 +101,7 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
     const local = localPoint(target, side, state), dx = local.x - origin.x;
     const cell = cellAt(target.x, target.y), control = side === 0 ? field.control[cell] : 1 - field.control[cell];
     const open = field.openness[side][cell], receiverSpace = closestDistance(defenders, target);
+    const spatial={control,openness:open,threat:field.threat[side][cell],receiverSpaceMetres:receiverSpace};
     const advance = clamp(dx / 21, -1, 1.5);
     const gain = field.threat[side][cell] - currentValue;
     const switchSide = Math.abs(local.y - origin.y) > 25 && pressure < 6;
@@ -96,25 +124,33 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
       const projectedY = local.y - (local.y - origin.y) * local.x / dx;
       utility -= 2.6 * clamp((6 - Math.abs(projectedY - 34)) / 4, 0, 1);
     }
-    if (!blocked && (range <= 48 || switchSide && range <= 57)) {
+    const visibleRange=(switchSide?57:48)+(carrier.attributes.vision-75)*.12;
+    if (!blocked && range <= visibleRange) {
       const safety = clamp(margin,-1.6,1.5) * (margin < 0 ? 2.6 / weights.risk : 1.55);
-      candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety, tacticalBias, margin, leadSeconds:point.lead,
+      candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety, spatial, tacticalBias, margin, leadSeconds:point.lead,
         intent, onside:true, reason:'比较接球点控场、传球阴影、推进收益和接应职责'});
     }
     const cross = origin.x > 61 && Math.abs(origin.y - 34) > 12 && local.x > 77 && Math.abs(local.y - 34) < 15;
     const playingKeeper = carrier.role === 'GK' && duty === 'ballPlayingGoalkeeper';
-    const direct = distributionStyle(state, side, tactics) === 'direct';
     const targetBall = allowTargetBall && origin.x < 67 && range > 24 && (direct || tactics.buildUpOutlet === 'target' || carrier.role === 'GK' && pressure < 5)
       && (receiver.role === 'ST' || dutyFor(state, receiver) === 'targetForward');
     if (!cross && !targetBall) continue;
-    const headingEdge = ((receiver.attributes.heading ?? 75) - 75) * .014;
+    const matchup = aerialMatchup(state,defenders,receiver,target,Math.max(1.3,travel));
     const crossingBias = tactics.crossing === 'increase' ? .6 : tactics.crossing === 'reduce' ? -.8 : 0;
-    const loftUtility = utility + (1 - open) * 1.3 - .8 + headingEdge
+    const loftUtility = utility + (1 - open) * 1.3 - .8 - matchup.cost
       + (cross ? crossingBias : .28 * weights.advance) + (playingKeeper && direct ? 1.3 : 0)
-      - clamp((4 - receiverSpace) / 4, 0, 1) * .65;
+      + (carrier.role === 'GK' && pressure < 3 ? .9 : 0);
     candidates.push({type:'pass', to:receiver.key, target, utility:loftUtility, trajectory:'loft',
-      leadSeconds:point.lead, intent:cross ? 'cross' : 'targetBall', onside:true,
+      matchup, spatial, leadSeconds:point.lead, intent:cross ? 'cross' : 'targetBall', onside:true,
       reason:cross ? '地面传球受阻时比较传中落点、接应空间和头球能力' : '比较越过压迫线的高球与地面出球'});
+  }
+  if (carrier.role==='GK' && !candidates.some(c=>c.type==='pass')) {
+    // All intended receivers are screened or offside. Punt into an open
+    // channel; the normal flight and second-ball rules determine possession.
+    const channelY=origin.y<34?12:56;
+    const target=worldPoint({x:clamp(origin.x+42,8,99),y:channelY},side,state);
+    candidates.push({type:'pass',to:null,target,trajectory:'loft',intent:'clearance',utility:0,
+      reason:'地面出球受阻，门将把球踢向边路纵深，队友争取第二落点'});
   }
   if (goalRange < 34 && origin.x > 71) {
     const shot = shotOpportunity(state, carrier), tacticalBias = shotIntentBonus(tactics, goalRange, duty);

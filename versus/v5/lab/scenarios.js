@@ -1,5 +1,5 @@
-import {createMatch, awardRestart, injurePlayer, penalizeFoul} from '../core/engine.js';
-import {createBrain, planTeamMovement} from '../ai/planner.js';
+import {createMatch, awardRestart, injurePlayer, penalizeFoul, refreshTeamDecisions} from '../core/engine.js';
+import {createBrain} from '../ai/planner.js';
 import {changePossession} from '../ai/phase-machine.js';
 import {offsideSnapshot} from '../../v4/rules.js';
 import {demoInput} from '../../v4/fixtures.js';
@@ -95,7 +95,7 @@ export function createScenario(id='match',options={}) {
   }
   if(id==='injuryExit'){awardRestart(match,'directFreeKick',0,{x:60,y:34},'接触后伤退');injurePlayer(match,playerByKey(s,'0:p7'));}
   if(id==='keeperDismissal')penalizeFoul(match,playerByKey(s,'0:p1'),playerByKey(s,'1:p10'),{penalty:true,dogso:true,speed:0,behind:false},{card:'red',severity:'excessive'});
-  if(s.phase==='playing')planTeamMovement(s);
+  if(s.phase==='playing')refreshTeamDecisions(match);
   match.frames=match.recording?[snapshot(s)]:[];
   return match;
 }

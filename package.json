@@ -59,6 +59,8 @@
     "dev:v5": "node scripts/serve-v5-lab.mjs",
     "test:engine:v5": "node --test test/engine-v5*.test.js",
     "benchmark:engine:v5": "node versus/v5/lab/benchmark.js --engine=v5",
+    "check:engine:v5-lock": "node scripts/v5-kernel.mjs --check",
+    "friendly:engine:v5": "node versus/v5/lab/friendly.js --engine=v5",
     "test:engine:v4": "node --test test/engine-v4.test.js test/engine-v4-coordination.test.js test/engine-v4-rules.test.js test/engine-v4-periods.test.js test/engine-v4-opportunity.test.js test/engine-v4-tactics.test.js test/engine-v4-aerial.test.js test/engine-v4-availability.test.js test/engine-v4-competition.test.js test/engine-v4-execution.test.js test/engine-v4-effects.test.js",
     "test:engine:v4-stream": "node --test test/engine-v4-stream.test.js test/engine-v4-archive.test.js test/engine-v4-playback.test.js test/engine-v4-stream-http.test.js test/engine-v4-atomic-file.test.js",
     "dev:v4-stream": "node scripts/serve-v4-stream-lab.mjs",

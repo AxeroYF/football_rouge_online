@@ -3,10 +3,11 @@ import {roleTask} from '../../v4/execution.js';
 import {weightsFor} from '../tactics/compiler.js';
 import {cellAt} from '../spatial/grid.js';
 import {readPitch} from '../spatial/awareness.js';
-import {phaseFor, possessionSide} from './phase-machine.js';
+import {counterPressActive, phaseFor, possessionSide, pressingTrigger} from './phase-machine.js';
 import {updatePlay} from './play-director.js';
 import {playAssignment} from './plays/patterns.js';
 import {keeperTask} from './goalkeeper.js';
+import phaseGeometry from '../tactics/weights/phase-shape.json' with {type:'json'};
 
 const offsets = [[0,0],[-4,0],[4,0],[0,-5],[0,5],[-4,-4],[-4,4],[4,-4],[4,4]];
 const layer = {CB:0, LB:2, RB:2, DM:7, CM:13, LW:17, RW:17, ST:23};
@@ -45,8 +46,9 @@ function context(state, side, owner, teams, field) {
   const interceptor = nearestFieldPlayer(own, target);
   const outlets = carrier?.side === side ? own.filter(p => p!==carrier && ['DM','CM','LB','RB'].includes(p.role))
     .sort((a,b) => distance(a,carrier)-distance(b,carrier)).slice(0,2) : [];
+  const phase = state.brain.phases[side];
   return {state, side, owner, own, opponents, ball, carrier, ballSide, field,
-    weights:weightsFor(state, side), phase:state.brain.phases[side], direction:heading,
+    weights:weightsFor(state, side), phase, geometry:phaseGeometry.metresAt105x68[phase], direction:heading,
     onside:Math.max(52.5, ball.x, depths[1] ?? 105), interceptor, outlets,
     challenger:nearestFieldPlayer(own, state.ball)};
 }
@@ -81,8 +83,12 @@ function bestSupport(ctx, p, anchor) {
 function attackShape(ctx, p) {
   const {ball, weights, phase} = ctx;
   const transition = phase === 'ATTACK_TRANSITION' ? 5 * weights.run : 0;
-  let x = p.anchor.x + (ball.x - 52.5)*.62 + transition + (weights.tactics.mentality-.5)*9;
-  let y = 34 + (p.anchor.y-34)*weights.width + (ball.y-34)*.13;
+  // Apply the phase span to formation slots. Keep the selected shape and
+  // tactical width visible when several teams share the same phase target.
+  const lengthScale = .18 + .82*ctx.geometry.length/52;
+  const widthScale = ctx.geometry.width/50 * (.73+.33*weights.width);
+  let x = 49 + (p.anchor.x-49)*lengthScale + (ball.x-52.5)*.77 + transition + (weights.tactics.mentality-.5)*9;
+  let y = 34 + (p.anchor.y-34)*widthScale + (ball.y-34)*.13;
   const holds = p.role === 'CB' || p.role === 'DM' && weights.tactics.restDefense === 'conservative';
   if (holds) x = Math.min(x, Math.max(6, ball.x-12));
   const outletIndex = ctx.outlets.indexOf(p);
@@ -100,18 +106,27 @@ function attackShape(ctx, p) {
 
 function defendShape(ctx, p) {
   const {ball, weights, state, side} = ctx;
-  const depth = clamp(ball.x*.65 - 6 + weights.depth*13, 3.5, 55);
-  const x = depth + layer[p.role] * (1.17-.42*weights.compactness);
-  const y = 34 + (p.anchor.y-34) * (.82-.2*weights.compactness) + (ball.y-34) * .32;
+  const tactics=weights.tactics;
+  const strategy=tactics.lineStrategy==='drop'?-3:tactics.lineStrategy==='offside'&&ball.x>23?3:0;
+  const depth = clamp(ball.x*.65 - 6 + weights.depth*13 + strategy, 3.5, 55);
+  const lineSpan = ctx.geometry.length * (1.12-.21*weights.compactness);
+  const x = depth + layer[p.role]/23 * lineSpan;
+  const width=tactics.defensiveWidth==='protectCenter'?.88:tactics.defensiveWidth==='forceWide'?1.1:1;
+  const y = 34 + (p.anchor.y-34) * ctx.geometry.width/50 * (1.12-.2*weights.compactness)*width + (ball.y-34) * .32;
   if (backLine.has(p.role) && ball.x < 49) {
-    let mark = null, best = 16;
+    let mark = null, best = tactics.marking==='man'?21:tactics.marking==='zonal'?9:16;
     for (const q of ctx.opponents) {
       if (q.role === 'GK' || q === ctx.carrier) continue;
       const rival = localPoint(q, side, state);
-      const cost = Math.abs(rival.y-y)*.8 + Math.abs(rival.x-x)*.45;
+      const priority=tactics.defensiveFocus==='striker'&&q.role==='ST'||tactics.defensiveFocus==='creator'&&['CM','DM'].includes(q.role)||
+        tactics.defensiveFocus==='wide'&&['LW','RW'].includes(q.role);
+      const cost = Math.abs(rival.y-y)*.8 + Math.abs(rival.x-x)*.45 - (priority?3.5:0);
       if (cost < best && rival.x < ball.x + 8) {mark=rival; best=cost;}
     }
-    if (mark) return task('mark', clamp(mark.x-1.5, 2, x+4), y*.25+mark.y*.75, '跟住本侧接应者并保留球门侧距离');
+    if (mark) {
+      const lineFloor=tactics.lineStrategy==='offside'&&ball.x>23?Math.max(2,depth-2):2;
+      return task('mark',clamp(mark.x-1.5,lineFloor,x+4),y*.25+mark.y*.75,'跟住本侧接应者并保留球门侧距离');
+    }
   }
   return roleTask(state, p, task('recover', x, y, '随本队防线同步横移，回到本方防守层次'), ball, false);
 }
@@ -151,13 +166,15 @@ function ballTask(ctx, p) {
   }
   if (challenger === p && carrier && side !== owner) {
     const d = distance(p, carrier);
-    const radius = phase === 'HIGH_PRESS' ? 24 : phase === 'DEFENSE_TRANSITION' && state.transition?.lossMode === 'counterPress' ? 20 : 13;
+    const counterPress=counterPressActive(state,side),tactics=ctx.weights.tactics;
+    const triggered=pressingTrigger(state,side,tactics,ball);
+    const radius = phase === 'HIGH_PRESS' ? 24 : counterPress ? 20 : 13;
     if (d < radius) {
       const cover = ctx.own.some(q => q !== p && q.role !== 'GK' && distance(q,p) < 13 &&
         (q.x-p.x)*ctx.direction < 1);
-      const high = phase === 'HIGH_PRESS' || phase === 'DEFENSE_TRANSITION' && state.transition?.lossMode === 'counterPress';
+      const high = phase === 'HIGH_PRESS' || counterPress;
       const exposed = !carrier.control && (carrier.nextDecision-state.time > .35 || carrier.fitness < 35);
-      const challenge = p.nextTackle <= state.time && (cover && (high || exposed) || ball.x < 15 && Math.abs(ball.y-34) < 12);
+      const challenge = p.nextTackle <= state.time && (triggered && tactics.pressAssignment!=='screen' && cover && (high || exposed) || ball.x < 15 && Math.abs(ball.y-34) < 12);
       if (challenge) return task('press',ball.x,ball.y,'具备身后保护或对手已进入门前，迎向持球人',[carrier.key]);
       const standOff = high ? 1.75 : 2.6 + (1-ctx.weights.press)*1.2;
       return task('screen',ball.x-standOff,ball.y+(34-ball.y)*.065,'留出转身距离，挡住通向球门的线路',[carrier.key]);

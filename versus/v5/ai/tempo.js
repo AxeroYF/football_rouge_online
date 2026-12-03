@@ -20,9 +20,11 @@ export function controlPlan(state, p, time) {
     const facing=Math.cos(p.facing-Math.atan2(goal.y-p.y,goal.x-p.x));
     duration=Math.min(duration,clamp(.86-(p.attributes.firstTouch-75)*.01,.52,1.1)+.45*(1-facing));
   }
-  const target = worldPoint({x:clamp(direction.x + .9, 1, 104), y:direction.y}, p.side, state);
+  const speed=Math.hypot(p.vx,p.vy);
+  const forwardTouch = .85+clamp((nearest-3)*.35,0,Math.min(2.55,speed*.55));
+  const target = worldPoint({x:clamp(direction.x + forwardTouch, 1, 104), y:direction.y}, p.side, state);
   if (marker && nearest < 6 && nearest > .01 && !finishing) {
-    const shield = 1.6 * (1-nearest/6);
+    const shield = 2.5 * (1-nearest/6);
     target.x = clamp(target.x + (p.x-marker.x)/nearest*shield,.4,104.6);
     target.y = clamp(target.y + (p.y-marker.y)/nearest*shield,.4,67.6);
   }
@@ -32,8 +34,13 @@ export function controlPlan(state, p, time) {
 
 export function readyToDecide(state,p) {
   if (state.time >= p.nextDecision) return true;
-  if (!p.control || p.control.keeperHands || state.time < p.control.at + .8) return false;
-  return state.players.some(q => q.active && q.side !== p.side && distance(q,p) < 2);
+  if (!p.control || p.control.keeperHands || state.time < p.control.at + clamp(.74-(p.attributes.firstTouch-75)*.012,.45,.95)) return false;
+  return state.players.some(q => {
+    if (!q.active || q.side===p.side) return false;
+    const x=q.x-p.x, y=q.y-p.y, gap=Math.hypot(x,y);
+    const closing = -(x*(q.vx-p.vx)+y*(q.vy-p.vy))/Math.max(gap,.01);
+    return gap < 2.4 || closing > .5 && gap < 2.4 + Math.min(2,closing*.5);
+  });
 }
 
 export function updateProgress(state) {

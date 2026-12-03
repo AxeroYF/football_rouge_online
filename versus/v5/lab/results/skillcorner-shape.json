@@ -1,0 +1,337 @@
+{
+  "provider": "SkillCorner",
+  "revision": "4340d274572876239c154c90bc507a9b3250a656",
+  "train": [
+    1874553,
+    1886347,
+    1899585
+  ],
+  "holdout": [
+    1925299,
+    1996435
+  ],
+  "sample": "Every two seconds of mapped in-play phases with ten outfield players. Includes provider-extrapolated locations. High block is a proxy for high press.",
+  "estimate": "Within-match phase medians, then median across training matches. Holdout errors compare match medians.",
+  "holdoutMedianAbsoluteErrorMetres": {
+    "ATTACK_TRANSITION": {
+      "length": 0.527,
+      "width": 0.81
+    },
+    "BUILD_UP": {
+      "length": 0.685,
+      "width": 3.607
+    },
+    "DEFENSE_TRANSITION": {
+      "length": 2.615,
+      "width": 1.95
+    },
+    "FINAL_THIRD": {
+      "length": 0.282,
+      "width": 0.727
+    },
+    "HIGH_PRESS": {
+      "length": 1.01,
+      "width": 2.645
+    },
+    "MID_LOW_BLOCK": {
+      "length": 1.42,
+      "width": 1.66
+    },
+    "PROGRESSION": {
+      "length": 1.023,
+      "width": 1.238
+    }
+  },
+  "fitted": {
+    "ATTACK_TRANSITION": {
+      "length": 36.053,
+      "width": 35.57
+    },
+    "BUILD_UP": {
+      "length": 39.249,
+      "width": 54.955
+    },
+    "DEFENSE_TRANSITION": {
+      "length": 37.012,
+      "width": 35.77
+    },
+    "FINAL_THIRD": {
+      "length": 33.12,
+      "width": 42.91
+    },
+    "HIGH_PRESS": {
+      "length": 35.427,
+      "width": 38.39
+    },
+    "MID_LOW_BLOCK": {
+      "length": 25.664,
+      "width": 35.15
+    },
+    "PROGRESSION": {
+      "length": 33.257,
+      "width": 52.375
+    }
+  },
+  "matches": {
+    "1874553": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 35.535,
+          "width": 35.57,
+          "teamFrames": 64
+        },
+        "BUILD_UP": {
+          "length": 38.8,
+          "width": 56.37,
+          "teamFrames": 215
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 34.065,
+          "width": 36.2,
+          "teamFrames": 64
+        },
+        "FINAL_THIRD": {
+          "length": 32.435,
+          "width": 45.02,
+          "teamFrames": 406
+        },
+        "HIGH_PRESS": {
+          "length": 35.72,
+          "width": 38.39,
+          "teamFrames": 216
+        },
+        "MID_LOW_BLOCK": {
+          "length": 24.72,
+          "width": 35.74,
+          "teamFrames": 1066
+        },
+        "PROGRESSION": {
+          "length": 32.555,
+          "width": 53.945,
+          "teamFrames": 658
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 418,
+        "defensive_third": 237,
+        "attacking_third": 182
+      },
+      "offBallRunCount": 535,
+      "runStartVsPossessionSecondsMedian": -0.1,
+      "trackedPlayerPoints": 26890,
+      "observedPlayerPoints": 18943,
+      "excluded": {
+        "unmapped_team_frames": 530,
+        "outside_pitch_team_frames": 3
+      }
+    },
+    "1886347": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 36.376,
+          "width": 38.09,
+          "teamFrames": 33
+        },
+        "BUILD_UP": {
+          "length": 39.249,
+          "width": 54.955,
+          "teamFrames": 274
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 37.012,
+          "width": 35.77,
+          "teamFrames": 33
+        },
+        "FINAL_THIRD": {
+          "length": 33.12,
+          "width": 41.62,
+          "teamFrames": 336
+        },
+        "HIGH_PRESS": {
+          "length": 35.427,
+          "width": 36.57,
+          "teamFrames": 275
+        },
+        "MID_LOW_BLOCK": {
+          "length": 25.664,
+          "width": 34.17,
+          "teamFrames": 995
+        },
+        "PROGRESSION": {
+          "length": 33.302,
+          "width": 52.375,
+          "teamFrames": 654
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 406,
+        "defensive_third": 278,
+        "attacking_third": 168
+      },
+      "offBallRunCount": 595,
+      "runStartVsPossessionSecondsMedian": -0.5,
+      "trackedPlayerPoints": 26000,
+      "observedPlayerPoints": 18303,
+      "excluded": {
+        "unmapped_team_frames": 546,
+        "outside_pitch_team_frames": 6
+      }
+    },
+    "1899585": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 36.053,
+          "width": 35.08,
+          "teamFrames": 73
+        },
+        "BUILD_UP": {
+          "length": 40.243,
+          "width": 52.99,
+          "teamFrames": 215
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 37.184,
+          "width": 32.36,
+          "teamFrames": 75
+        },
+        "FINAL_THIRD": {
+          "length": 34.216,
+          "width": 42.91,
+          "teamFrames": 367
+        },
+        "HIGH_PRESS": {
+          "length": 35.266,
+          "width": 39.36,
+          "teamFrames": 219
+        },
+        "MID_LOW_BLOCK": {
+          "length": 28.148,
+          "width": 35.15,
+          "teamFrames": 887
+        },
+        "PROGRESSION": {
+          "length": 33.257,
+          "width": 49.135,
+          "teamFrames": 514
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 321,
+        "defensive_third": 212,
+        "attacking_third": 208
+      },
+      "offBallRunCount": 467,
+      "runStartVsPossessionSecondsMedian": -0.3,
+      "trackedPlayerPoints": 23500,
+      "observedPlayerPoints": 15736,
+      "excluded": {
+        "unmapped_team_frames": 536,
+        "outside_pitch_team_frames": 12
+      }
+    },
+    "1925299": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 36.78,
+          "width": 34.29,
+          "teamFrames": 61
+        },
+        "BUILD_UP": {
+          "length": 39.57,
+          "width": 49.82,
+          "teamFrames": 273
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 34.17,
+          "width": 33.23,
+          "teamFrames": 61
+        },
+        "FINAL_THIRD": {
+          "length": 32.835,
+          "width": 41.855,
+          "teamFrames": 494
+        },
+        "HIGH_PRESS": {
+          "length": 33.79,
+          "width": 35.25,
+          "teamFrames": 271
+        },
+        "MID_LOW_BLOCK": {
+          "length": 25.39,
+          "width": 32.85,
+          "teamFrames": 1153
+        },
+        "PROGRESSION": {
+          "length": 34.955,
+          "width": 50.475,
+          "teamFrames": 648
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 443,
+        "defensive_third": 258,
+        "attacking_third": 211
+      },
+      "offBallRunCount": 498,
+      "runStartVsPossessionSecondsMedian": -0.5,
+      "trackedPlayerPoints": 29610,
+      "observedPlayerPoints": 19591,
+      "excluded": {
+        "unmapped_team_frames": 538,
+        "outside_pitch_team_frames": 13
+      }
+    },
+    "1996435": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 36.38,
+          "width": 35.23,
+          "teamFrames": 57
+        },
+        "BUILD_UP": {
+          "length": 38.2,
+          "width": 52.875,
+          "teamFrames": 338
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 39.4,
+          "width": 34.41,
+          "teamFrames": 57
+        },
+        "FINAL_THIRD": {
+          "length": 33.4,
+          "width": 42.51,
+          "teamFrames": 402
+        },
+        "HIGH_PRESS": {
+          "length": 35.81,
+          "width": 36.24,
+          "teamFrames": 339
+        },
+        "MID_LOW_BLOCK": {
+          "length": 28.23,
+          "width": 34.13,
+          "teamFrames": 955
+        },
+        "PROGRESSION": {
+          "length": 32.91,
+          "width": 51.8,
+          "teamFrames": 547
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 386,
+        "defensive_third": 275,
+        "attacking_third": 217
+      },
+      "offBallRunCount": 515,
+      "runStartVsPossessionSecondsMedian": -0.4,
+      "trackedPlayerPoints": 26950,
+      "observedPlayerPoints": 21026,
+      "excluded": {
+        "unmapped_team_frames": 458,
+        "outside_pitch_team_frames": 7
+      }
+    }
+  }
+}

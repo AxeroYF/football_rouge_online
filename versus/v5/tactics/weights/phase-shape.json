@@ -1,0 +1,33 @@
+{
+  "format": "yffm-v5-phase-shape-1",
+  "metresAt105x68": {
+    "ATTACK_TRANSITION": {
+      "length": 36.053,
+      "width": 35.57
+    },
+    "BUILD_UP": {
+      "length": 39.249,
+      "width": 54.955
+    },
+    "DEFENSE_TRANSITION": {
+      "length": 37.012,
+      "width": 35.77
+    },
+    "FINAL_THIRD": {
+      "length": 33.12,
+      "width": 42.91
+    },
+    "HIGH_PRESS": {
+      "length": 35.427,
+      "width": 38.39
+    },
+    "MID_LOW_BLOCK": {
+      "length": 25.664,
+      "width": 35.15
+    },
+    "PROGRESSION": {
+      "length": 33.257,
+      "width": 52.375
+    }
+  }
+}

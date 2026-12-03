@@ -10,6 +10,21 @@ export function possessionSide(state) {
   return playerByKey(state, state.ball.holder)?.side ?? state.ball.flight?.side ?? state.lastOwner;
 }
 
+export function counterPressActive(state,side) {
+  const t=state.transition;
+  return t?.from===side && t.lossMode==='counterPress' && state.time<t.at+(t.counterPressSeconds??3);
+}
+
+export function pressingTrigger(state,side,tactics,ball=localPoint(state.ball,side,state)) {
+  if (tactics.pressTrigger==='ownHalf') return ball.x<52.5;
+  if (tactics.pressTrigger==='wide') return ball.y<15 || ball.y>53;
+  if (tactics.pressTrigger==='backPass') {
+    const pass=state.lastPass;
+    return pass?.side===1-side && pass.backward && state.time-pass.at<4;
+  }
+  return true;
+}
+
 export function changePossession(state, side, time, cause) {
   if (side === state.lastOwner) return null;
   const from = state.lastOwner;
@@ -40,6 +55,6 @@ export function phaseFor(state, side, owner, previous) {
     return 'PROGRESSION';
   }
   const tactics = effectiveTactics(state, side);
-  if (tactics.press >= .65 && x > (previous === 'HIGH_PRESS' ? 46 : 51)) return 'HIGH_PRESS';
+  if (tactics.press >= .65 && x > (previous === 'HIGH_PRESS' ? 46 : 51) && pressingTrigger(state,side,tactics)) return 'HIGH_PRESS';
   return 'MID_LOW_BLOCK';
 }

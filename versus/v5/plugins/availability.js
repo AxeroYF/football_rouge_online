@@ -1,5 +1,5 @@
-import {rollInjuryRounds, medicalInjuryDelta, finalInjuryRounds} from '../../v4/injury.js';
-import {round, playerByKey, random} from '../../v4/world.js';
+import {contactInjuryRisk, rollInjuryRounds, medicalInjuryDelta, finalInjuryRounds} from '../../v4/injury.js';
+import {clamp, round, playerByKey, random} from '../../v4/world.js';
 import {applyPassiveExit} from '../../v4/availability.js';
 import {activePlayers} from '../../v4/rules.js';
 import {emit} from '../core/events.js';
@@ -49,3 +49,16 @@ export function checkInjuryAbandonment(match,time=match.state.time){
   const s=match.state;
   if([0,1].some(side=>activePlayers(s).filter(p=>p.side===side).length<7)){s.phase='finished';s.abandoned=true;emit(match,'abandoned',null,{time,text:'人数不足，比赛终止',reason:'伤退后不足7人，不自动写入正式赛果'});}
 }
+
+export const contactInjuries = {
+  id:'contact-injuries',
+  hooks:{foulContact(match,{carrier,profile,contactLevel,time,foulEvent}) {
+    const baseInjuryChance=contactInjuryRisk(contactLevel,profile.speed??0,carrier.fitness,profile.roughPlay);
+    const injuryMultiplier=Number(carrier.injuryRateMultiplier ?? 1);
+    const injuryChance=clamp(baseInjuryChance*injuryMultiplier,0,contactLevel?1:.055);
+    if(contactLevel)foulEvent.contactInjuryChance=carrier.injuryImmune?0:injuryChance;
+    const injuryRoll=carrier.injuryImmune ? 1 : random(match.state,'availability');
+    if(!carrier.injuryImmune&&injuryRoll<injuryChance)injurePlayer(match,carrier,{time,impactSpeed:profile.speed,contactLevel,foulId:foulEvent.id});
+    else if(!carrier.injuryImmune&&injuryMultiplier<1&&injuryRoll<baseInjuryChance)emit(match,'traitActivated',carrier,{time,text:`${carrier.name}凭借高耐受伤属性硬扛对抗，免于本次伤退`,reason:'耐受伤属性减免伤病'});
+  }},
+};

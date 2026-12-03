@@ -3,7 +3,7 @@ import {clamp, distance, round, worldPoint, coordinates, playerByKey, random} fr
 import {launchVertical} from '../../v4/aerial.js';
 import {captainModifiers} from '../../v4/captaincy.js';
 import {positionExecution, dutyFor} from '../../v4/execution.js';
-import {decisionTrace} from '../../v4/opportunity.js';
+import {decisionTrace} from '../ai/decision-trace.js';
 import {keeperPassSkill, groundPassSpeed} from '../../v4/goalkeeper.js';
 import {keeperContactRadius} from '../../v4/ball-control.js';
 import {activePlayers, offsideSnapshot, inPenaltyArea} from '../../v4/rules.js';
@@ -48,7 +48,7 @@ export function release(match,carrier,choice,candidates,restartType=null) {
   const kickError=error*(1+rushed)*(1-.38*cleanFinish)*accuracyFactor*(openPlayShot?1.20+.35*rushed:1);
   const deviation=(random(s,'execution')*2-1)*kickError;
   if(choice.type==='shot'){const aimed=coordinates(s).localPoint(target,carrier.side);target=worldPoint({x:105,y:aimed.y+(random(s,'execution')*2-1)*.6+deviation},carrier.side);}
-  else {const dx=target.x-carrier.x,dy=target.y-carrier.y,d=Math.hypot(dx,dy);target={x:clamp(target.x-dy/d*deviation,.2,104.8),y:clamp(target.y+dx/d*deviation,.2,67.8)};}
+  else {const dx=target.x-carrier.x,dy=target.y-carrier.y,d=Math.max(.01,Math.hypot(dx,dy));target={x:clamp(target.x-dy/d*deviation,.2,104.8),y:clamp(target.y+dx/d*deviation,.2,67.8)};}
   // The trait steers this one kick into the keeper's reach. Flight, contact,
   // possession, replay and save attribution still use the normal shot path.
   if(guaranteedKeeper)target={x:goal.x,y:guaranteedKeeper.y};
@@ -91,7 +91,7 @@ export function release(match,carrier,choice,candidates,restartType=null) {
   s.rules.offside=offsideSnapshot(s,carrier,s.time,restartType);
   s.stats[carrier.side][choice.type==='shot'?'shots':'passes']++;
   if(choice.intent==='cross')s.stats[carrier.side].crosses++;
-  emit(match,s.shootout?.active?'shootoutShot':choice.type,carrier,{to:choice.to??null,target:{...target},text:special==='backpass'?carrier.name+'回传失误，球直奔自家球门！':choice.type==='shot'?`${carrier.name}起脚射门`:`${carrier.name}传给${playerByKey(s,choice.to)?.name}`,
+  emit(match,s.shootout?.active?'shootoutShot':choice.type,carrier,{to:choice.to??null,target:{...target},text:special==='backpass'?carrier.name+'回传失误，球直奔自家球门！':choice.type==='shot'?`${carrier.name}起脚射门`:choice.to?`${carrier.name}传给${playerByKey(s,choice.to)?.name}`:`${carrier.name}大脚解围`,
     reason:choice.reason,task:carrier.task?.type,actorRole:carrier.role,intent:choice.intent??null,trajectory:choice.trajectory??'ground',opportunity:choice.opportunity??null,decision:decisionTrace(choice,candidates),
     ...(choice.type==='shot'?{shotContext:shotContext(s,carrier,carrier,s.time)}:{}),restartType,offside:structuredClone(s.rules.offside),execution:{skill,leadershipEffect,attributeContext:{passing:attributes.passing,...(carrier.role==='GK'&&choice.type==='pass'?{shortPassing:attributes.shortPassing??attributes.passing,longPassing:attributes.longPassing??attributes.passing,goalkeeperKicking:attributes.goalkeeperKicking??attributes.passing}:{}),crossing:attributes.crossing,finishing:attributes.finishing,longShots:attributes.longShots,setPieces:attributes.setPieces,composure:attributes.composure},fitness:round(carrier.fitness),fatigueError:round(fatigueError),pressureDistance:round(pressure),deviation:round(deviation),errorRange:round(kickError),distance:round(d)}});
 }

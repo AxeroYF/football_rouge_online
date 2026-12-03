@@ -1,5 +1,6 @@
 import {STEP, clamp, direction} from '../../v4/world.js';
 import {weightsFor} from '../tactics/compiler.js';
+import {counterPressActive} from './phase-machine.js';
 
 const buffers = new WeakMap();
 const watchesBall = new Set(['keeper','mark','screen','receive','pressCover']);
@@ -67,7 +68,10 @@ export function steerPlayers(state) {
     p.x = x; p.y = y; p.facing = next[i * 3 + 2];
     const pressing = ['press','counterPress'].includes(p.task.type);
     const load = clamp((effort[p.side] - .5) / .4, 0, 1);
-    const cost = (pressing ? .0025 : .0014) + load * (pressing ? .014 : pressSupport.has(p.task.type) ? .006 : 0);
+    const chasing = state.brain.phases[p.side] === 'HIGH_PRESS' ||
+      counterPressActive(state,p.side);
+    const pressCost = pressing ? .008 : chasing && pressSupport.has(p.task.type) ? .0025 : 0;
+    const cost = (pressing ? .0025 : .0014) + load * pressCost;
     const drain = distance * cost * (1.25 - p.attributes.stamina / 200) * (state.input.environment?.fatigue ?? 1)
       * (state.input.teams[p.side].headCoach?.staminaDrainMultiplier ?? 1);
     p.fitness = p.fixedFitness ?? Math.max(0, p.fitness - drain);

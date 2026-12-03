@@ -1,7 +1,7 @@
 import {dispatch} from './event-bus.js';
 import {matchPlugins} from '../plugins/registry.js';
 import {VERSION, assertWorld} from './world.js';
-import {STEP, clamp, distance, round, worldPoint, seedState, random} from '../../v4/world.js';
+import {STEP, clamp, distance, round, worldPoint, seedState} from '../../v4/world.js';
 import {createClock, advanceClock, announceAllowance, periodDue} from '../../v4/period-clock.js';
 import {updateProgress} from '../ai/tempo.js';
 import {compileInput} from '../../v4/fixtures.js';
@@ -24,7 +24,7 @@ export {penalizeFoul} from './discipline.js';
 export {injurePlayer} from '../plugins/availability.js';
 export {refreshMatchPlayerEffects} from '../plugins/traits-bridge.js';
 
-function think(match) {
+export function refreshTeamDecisions(match) {
   return planTeamMovement(match.state, (type, play, reason) => {
     emit(match,type,null,{side:play.side,playId:play.id,playKind:play.kind,stage:play.stage,
       actors:{...play.actors},reason,text:PLAY_LABELS[play.kind]});
@@ -59,7 +59,7 @@ export function createMatch(input,{recording=true,frameInterval=input.format==='
   emit(match,'kickoff',carrier,{text:`开球：${locked.teams[0].name}开始组织`,reason:'双方按赛前锁定的阵容与战术，采用同一套空间规则'});
   state.restart={type:'kickoff',side:0,spot:{x:52.5,y:34},reason:'比赛开始，双方遵守中圈开球站位',until:0};
   beginRestart(match);
-  think(match);
+  refreshTeamDecisions(match);
   record(match);assertWorld(state);return match;
 }
 
@@ -81,11 +81,11 @@ export function advanceMatch(match,steps=1) {
     if(s.phase==='playing') {
       updateProgress(s);
       if(s.transition&&s.time>=s.transition.until){emit(match,'transitionEnd',null,{text:'攻守转换窗口结束',reason:'按当前球权进入常规组织或防守',transitionId:s.transition.id});s.transition=null;}
-      const field = think(match);
+      const field = refreshTeamDecisions(match);
       if (field) {
         const held = s.ball.holder;
         decide(match, field);
-        if (s.ball.holder !== held) think(match);
+        if (s.ball.holder !== held) refreshTeamDecisions(match);
       }
       const old=s.players.map(p=>({key:p.key,x:p.x,y:p.y}));
       steerPlayers(s);
