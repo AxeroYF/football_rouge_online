@@ -62,7 +62,14 @@ test('local round scheduler is default-off, resumes a partial enqueue, waits for
   const queue=await openLocalDispatcher(queueDirectory,{settlement:scheduler.settlement,candidate});
   assert.ok((await queue.read()).jobs.every(job=>job.status==='produced'&&job.attempts===1));
   // Host rollback does not reinterpret tasks already pinned in this round.
-  await queue.setPolicy({mode:'off'},{expectedRevision:1});time+=120000;
+  await queue.setPolicy({mode:'off'},{expectedRevision:1});
+  // Added time and stoppages vary by fixture. Move the test clock to the
+  // public end of the last produced replay in the round.
+  const endTimes=await Promise.all(round.tasks.map(async task=>{
+    const manifest=path.join(queueDirectory,'jobs',task.fixture.id,'archive','manifest.json');
+    return JSON.parse(await fs.readFile(manifest,'utf8')).segments.at(-1).through;
+  }));
+  time=round.startedAt+Math.ceil(Math.max(...endTimes)*1000/round.releaseRate);
   service=createService(serviceOptions);scheduler=await open(true);await scheduler.recover();
   const finished=await scheduler.advance(request);assert.equal(finished.complete,true);assert.equal(finished.computed,0);assert.equal(finished.settled,round.tasks.length);
   assert.equal(service.state.matches.length,round.tasks.length);assert.equal(service.state.season.currentRound,1);
@@ -91,7 +98,15 @@ for(const storage of ['json','shards'])test(`scheduled ${storage}: real fixture 
   }
   await assert.rejects(bridge.settleJob(jobs[0],round.tasks[0].context),/公开发布时间/);
   assert.equal(service.state.matches.length,beforeMatchCount);assert.equal(service.state.v4LocalSettlements,undefined);
-  time+=120000;
+  // Stoppage time can differ across fixtures. Advance the test clock to the actual publication boundary.
+  const deadlines=[];
+  for(const [i,task] of round.tasks.entries()){
+    await assert.rejects(bridge.settleJob(jobs[i],task.context),err=>{
+      assert.equal(err.code,'V4_PUBLICATION_PENDING');assert.ok(err.releaseAt>time);
+      deadlines.push(err.releaseAt);return true;
+    });
+  }
+  time=Math.max(...deadlines);
   for(const [i,task] of round.tasks.entries()){
     const receipt=await bridge.settleJob(jobs[i],task.context);
     assert.equal(service.state.rounds[0].fixtures[i].matchId,receipt.matchId);

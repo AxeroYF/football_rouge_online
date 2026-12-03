@@ -504,3 +504,131 @@ test('new coordination and ball contests remain deterministic when recording is 
   assert.deepEqual(a.state,b.state);assert.deepEqual(a.events,b.events);
   assert.ok(a.events.some(e=>e.type==='miscontrol'));assert.ok(a.events.some(e=>e.type==='transition'));
 });
+
+for(const [seed,defendingSide,deliveryTime] of [[5,1,1288],[7,0,224.4]]){
+  test('the inside marker retains goal-side cover on the wide entry in seed '+seed,()=>{
+    const input=demoInput({seed:'idsse-defense-'+seed,home:'left',away:'balanced',duration:1500});
+    for(const team of input.teams)team.instructions={crossing:'increase'};
+    const match=createMatch(input,{recording:false});
+    // Reproduce the observed entry before enabling the new marking policy.
+    match.state.legacyCrossCover=true;
+    match.state.legacyCrossApproach=true;
+    advanceMatch(match,Math.round((deliveryTime-7)*5));
+    delete match.state.legacyCrossCover;
+    delete match.state.legacyCrossApproach;
+    advanceMatch(match,35);
+    const s=match.state,marker=playerByKey(s,defendingSide+':p3'),runner=playerByKey(s,(1-defendingSide)+':p10');
+    const {localPoint}=coordinates(s);
+    assert.equal(marker.task.targetPlayer,runner.key);
+    assert.ok(localPoint(marker,defendingSide).x<=localPoint(runner,defendingSide).x);
+    assert.ok(distance(marker,runner)<4);
+  });
+}
+for(const period of [1,2])test('keeper reads a playable cross and retains the near post on a goal-bound delivery, period '+period,()=>{
+  const s=createMatch(demoInput({home:'balanced',away:'balanced'})).state;
+  s.clock.period=period;
+  const {worldPoint,localPoint,direction}=coordinates(s),dir=direction(0);
+  const at=(x,y)=>worldPoint({x,y},0);
+  for(const p of s.players)Object.assign(p,at(45,55),{vx:0,vy:0});
+  Object.assign(playerByKey(s,'0:p1'),at(2.5,30));
+  Object.assign(playerByKey(s,'1:p10'),at(9,32));
+  const start=at(10,22);
+  setHolder(s,'1:p9',start.x,start.y);
+  function keeperTarget(){
+    const groups=planCoordination(s);
+    return localPoint(planTasks(s,groups).get('0:p1').target,0);
+  }
+  function compare(){
+    s.legacyCrossApproach=true;
+    const before=keeperTarget();
+    delete s.legacyCrossApproach;
+    return {before,after:keeperTarget()};
+  }
+  const held=compare();
+  // The near-post shooting ray at the keeper's depth passes within reach.
+  const nearRay=y=>30.34+(22-30.34)*y/10;
+  assert.ok(Math.abs(held.after.y-nearRay(held.after.x))<=Math.abs(held.before.y-nearRay(held.before.x))+.01);
+  const target=at(8,42);
+  s.ball={...start,mode:'flight',holder:null,airborne:true,z:1.8,vz:3,vx:-2*dir,vy:20*dir,
+    flight:{kind:'pass',intent:'cross',trajectory:'loft',side:1,from:'1:p9',to:'1:p10',
+      start,target,receivePoint:target,startedAt:s.time,endsAt:s.time+1}};
+  const cross=compare();
+  assert.ok(cross.after.y>cross.before.y+.5);
+  // Both trajectories pass a reachable attacker. Only this one continues into the near post.
+  s.ball.vx=-20*dir;s.ball.vy=18*dir;
+  Object.assign(playerByKey(s,'1:p10'),at(6,25.6));
+  const near=compare();
+  assert.deepEqual(near.after,near.before);
+});
+test('a closing defender reduces the crossing option only when he occupies the departure lane',()=>{
+  const s=createMatch(demoInput({home:'left'})).state;
+  for(const p of s.players)Object.assign(p,{x:50,y:57,vx:0,vy:0});
+  setHolder(s,'0:p9',91,12);
+  const winger=playerByKey(s,'0:p9'),striker=playerByKey(s,'0:p10'),back=playerByKey(s,'1:p2');
+  Object.assign(striker,{x:91,y:34});
+  const option=()=>actionCandidates(s,winger).find(c=>c.intent==='cross'&&c.to===striker.key);
+  function changeAt(x,y){
+    Object.assign(back,{x,y});s.legacyCrossApproach=true;
+    const before=option();delete s.legacyCrossApproach;
+    return option().utility-before.utility;
+  }
+  assert.ok(changeAt(91,14)<-.5);
+  assert.equal(changeAt(93,12),0);
+});
+
+test('a goal-side centre-back brakes against a checking runner while keeping recovery pace when beaten',()=>{
+  const run=(gap,legacy)=>{
+    const s=createMatch(demoInput()).state;
+    for(const p of s.players)Object.assign(p,{x:50,y:55,vx:0,vy:0});
+    const cb=playerByKey(s,'0:p3'),runner=playerByKey(s,'1:p10');
+    Object.assign(cb,{x:12,y:33,vx:-3});
+    Object.assign(runner,{x:12+gap,y:35,vx:-1});
+    const tasks=planTasks(s);
+    tasks.set(cb.key,{type:'mark',target:{x:7,y:33},targetPlayer:runner.key,guardInsideRun:true});
+    s.legacyCrossApproach=legacy;
+    movePlayers(s,tasks);
+    return playerByKey(s,cb.key).vx;
+  };
+  assert.ok(run(3,false)>run(3,true));
+  assert.equal(run(-6,false),run(-6,true));
+});
+
+test('an acute-angle carrier leaves the keeper within playing reach of either near-post shot',()=>{
+  const s=createMatch(demoInput()).state;
+  const g=playerByKey(s,'0:p1');
+  for(const p of s.players)Object.assign(p,{x:40,y:34,vx:0,vy:0});
+  for(const y of [8,60]){
+    setHolder(s,'1:p9',5,y);
+    const post=y<34?30.34:37.66;
+    const target=planTasks(s).get(g.key).target;
+    const miss=Math.abs(5*(target.y-post)-(y-post)*target.x)/Math.hypot(5,y-post);
+    assert.ok(target.x>0&&target.x<2);
+    assert.ok(miss<1.2);
+    assert.ok(Math.sign(target.y-34)===Math.sign(y-34));
+  }
+});
+test('a point-blank near-post shot has finite lift after hitting the frame',()=>{
+  const m=createMatch(demoInput({seed:'near-frame-87',duration:20})),s=m.state;
+  for(const p of s.players)Object.assign(p,{x:74,y:53,vx:0,vy:0,nextDecision:100,nextTouch:10});
+  setHolder(s,'0:p10',104.65,37.75);
+  Object.assign(playerByKey(s,'0:p10'),{nextDecision:0,nextTouch:0,facing:0});
+  s.phase='playing';s.restart=null;s.rules.restartTouch=null;
+  advanceMatch(m);
+  const frame=m.events.find(e=>e.type==='woodwork');
+  assert.ok(frame);
+  assert.ok(Math.abs(frame.rebound.vz)<31);
+  advanceMatch(m,50);assertWorld(s);
+});
+test('the keeper holds the near post while a teammate at the byline is still under pressure',()=>{
+  const s=createMatch(demoInput()).state;
+  for(const p of s.players)Object.assign(p,{x:45,y:34,vx:0,vy:0});
+  setHolder(s,'0:p2',4,52);
+  const rival=playerByKey(s,'1:p9');
+  Object.assign(rival,{x:5,y:53});
+  const covered=planTasks(s).get('0:p1').target;
+  Object.assign(rival,{x:20,y:53});
+  const outlet=planTasks(s).get('0:p1').target;
+  assert.ok(covered.x<1.5);
+  assert.ok(covered.y>=37&&covered.y<39);
+  assert.ok(outlet.x>covered.x+2);
+});

@@ -324,6 +324,16 @@ test('calibrated xG uses pre-shot pressure identically in public streams and rep
   assert.equal(estimateShotXg({...smothered,restartType:'penalty'}),.76);
   const metrics=createMatchMetrics();metrics.consume([smothered]);
   assert.equal(createMatchMetrics(metrics.checkpoint()).view().metricDefinitions.model,'v4-playtest-xg-2');
+  const current={...attempt,bodyPart:'head',execution:{skill:96},shotContext:{...attempt.shotContext,modelRevision:32}};
+  const visible=publicEvent(publicEvent(current));
+  assert.equal(visible.execution,undefined);
+  const freeKick={...current,bodyPart:'foot',restartType:'directFreeKick'};
+  assert.equal(estimateShotXg(publicEvent(publicEvent(freeKick))),estimateShotXg(freeKick));
+  assert.ok(estimateShotXg(freeKick)>estimateShotXg({...freeKick,restartType:null}));
+  assert.equal(estimateShotXg(visible),estimateShotXg(current));
+  assert.ok(estimateShotXg(current)>estimateShotXg({...current,execution:{skill:70}}));
+  const live=createMatchMetrics();live.consume([visible]);
+  assert.equal(createMatchMetrics(live.checkpoint()).view().metricDefinitions.model,'v4-playtest-xg-3');
   const legacy=createMatchMetrics();legacy.consume([event(3,3,'shot')]);
   assert.equal(legacy.view().metricDefinitions.model,'v4-geometric-xg-1');
 });

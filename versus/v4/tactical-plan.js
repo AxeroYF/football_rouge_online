@@ -54,6 +54,11 @@ export function usesLongBallPlan(state,side){
   const plan=state.input.teams[side].sourcePlans?.[tacticalMode(state,side)];
   return (plan?.possessionStyle??plan?.style)==='longBall'||(!plan?.tacticalModelVersion&&plan?.inPossession==='longBall');
 }
+// Scale the extra cost of a committed press continuously above a medium block.
+export function highPressEffort(state,tactics){
+  return state.legacyPressCosts ? 0 : Math.min(1,Math.max(0,(tactics.press-.5)/.4));
+}
+
 export function effectiveTactics(state,side){
   const team=state.input.teams[side],mode=tacticalMode(state,side);
   if (team.lateCoachPlans && state.score[side] <= state.score[1-side] &&

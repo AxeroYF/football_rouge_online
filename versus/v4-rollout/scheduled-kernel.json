@@ -1,6 +1,6 @@
 {
   "format": "yffm-v4-engine-bundle-1",
-  "engineVersion": "4.0.0-prototype.30",
+  "engineVersion": "4.0.0-prototype.35",
   "entry": "versus/v4/engine.js",
   "files": {
     "versus/public/bond-rules.js": "1e210861dcbc6c34fbe8093b26b96042d41cb71db80d31c352138f2296635a0c",
@@ -15,8 +15,8 @@
     "versus/v4/china-trait-commentary.js": "96072b1b25d167e91a6eb57e64d10a9a0a75167d7cc51f2704dacc57f35ca76e",
     "versus/v4/china-traits.js": "bd80426b0f13bf534713abc4f2a3f92a8000942fda85746b7747c4814e664855",
     "versus/v4/competition.js": "0e685283bf1d8e29f2bc46478ec51c4408176079076d902ad7eee90121ae093c",
-    "versus/v4/coordination.js": "c1f0baab663c5066ae4409ad2e1ab218f0bc85997e5e7edba3c97594b3ee38f0",
-    "versus/v4/engine.js": "60714053acc07c0f31f0ce36129c6c8bd77819ef747a62551ff53ddf748ad452",
+    "versus/v4/coordination.js": "0a75db838f3c1e5c03533e4b4faac7699ff56c01059e32b151cae6c9cf512a90",
+    "versus/v4/engine.js": "e09c113511a117bf85c4ff197a3d0c9f6f0ed516791854762cf5c6848ad647f3",
     "versus/v4/execution.js": "2f73f1f6465ec65d309d6e2853cf2ef7ec58f6bdcbcc04908c9bdd612b6e280e",
     "versus/v4/fixtures.js": "94f77918c2ea171d55489a4dc0931b59506efaec5f8bfb01bb68e5d7807f019c",
     "versus/v4/goalkeeper.js": "bcfeb595948f23e38d1e7e5174558972a40261445d49568122de420a9b50aa61",
@@ -29,10 +29,10 @@
     "versus/v4/referees.js": "808e464c8839272ecf7370a7f7ada0f238e2dea4d3779087feeac7121bfc921f",
     "versus/v4/rules.js": "82d67c5853accda8537e54999f7e88cd8c8a626ff5b91dbc5cb7394de04b4b39",
     "versus/v4/special-goal-rules.js": "db3ee812fe311479740d73381cd68180d19ee296870f44953e57a667cd3f2cbe",
-    "versus/v4/tactical-plan.js": "3bba0fe1f87f2fb7b0394e1bce10d6c879f1e8ca35205ed7734ab48e03613afe",
-    "versus/v4/tasks.js": "34f69c16a8afebda52398cd92ff1e26f6349997206f92b24b91759fe6f78d2a7",
-    "versus/v4/tempo.js": "b0e9081933629a73d980d0b4e3ae5ddaddceb555d8191b197beb1d20fa10a049",
-    "versus/v4/world.js": "c7e0a303171bd48e5cd87f62ea16c71854efede5646464c634d99d1ebeabd078"
+    "versus/v4/tactical-plan.js": "4d00a7e6d2cbef9824bc4c784567af05f06af7b71a0cf88b820539fcbf4ff1da",
+    "versus/v4/tasks.js": "99f7f33fe794363c4fa4a2d59b68c35df5c508259f189fc171990a39699f572e",
+    "versus/v4/tempo.js": "156109e7219a7043218a317e033affbbfeebc8207b1b3f713bb577bba9a37199",
+    "versus/v4/world.js": "e60aca138a7bd372c1575b2366034dcc8f0b2c3a708fa77c7e43ef6e9166525e"
   },
-  "sourceDigest": "e2f94aa59a3bd31109ab388db15d3b9b41743b4497ac48543a6862ab28773df5"
+  "sourceDigest": "1902217c41b12548becf2db031e11d47afb19de0493726cd016d5145cd014b77"
 }

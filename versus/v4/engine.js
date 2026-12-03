@@ -161,7 +161,8 @@ function shotContext(state,shooter,point,time){
   const reachable=opponents.filter(p=>p.nextTouch<=time);
   const keeperInReach=Boolean(keeper&&keeper.nextTouch<=time&&inPenaltyArea(keeper,keeper.side,state)&&
     distance(keeper,point)<=keeperContactRadius(keeper));
-  return {keeperInReach, defenderInReach:reachable.some(p=>p!==keeper&&distance(p,point)<=.72)};
+  return {keeperInReach, defenderInReach:reachable.some(p=>p!==keeper&&distance(p,point)<=.72),
+    ...(!state.legacyOpenPlay?{modelRevision:32}: {})};
 }
 function release(match,carrier,choice,candidates,restartType=null) {
   const {worldPoint}=coordinates(match.state);
@@ -186,7 +187,10 @@ function release(match,carrier,choice,candidates,restartType=null) {
     clamp((4-pressure)/4,0,1)*.40+clamp((32-shotWindow.angleDegrees)/28,0,1)*.48:0;
   const cleanFinish=!restartType&&!s.legacyReceivingLanes?(shotWindow?.factors?.quickFinish??0):0;
   const accuracyFactor=choice.type==="shot" && carrier.warmupKing ? .60 : 1;
-  const kickError=error*(1+rushed)*(1-.38*cleanFinish)*accuracyFactor;
+  const openPlayShot=choice.type==='shot'&&!restartType&&!s.legacyOpenPlay;
+  // A settled finish keeps its normal accuracy. Turning under pressure or
+  // shooting across a closed angle adds more dispersion than an open look.
+  const kickError=error*(1+rushed)*(1-.38*cleanFinish)*accuracyFactor*(openPlayShot?1.20+.35*rushed:1);
   const deviation=(random(s,'execution')*2-1)*kickError;
   if(choice.type==='shot'){const aimed=coordinates(s).localPoint(target,carrier.side);target=worldPoint({x:105,y:aimed.y+(random(s,'execution')*2-1)*.6+deviation},carrier.side);}
   else {const dx=target.x-carrier.x,dy=target.y-carrier.y,d=Math.hypot(dx,dy);target={x:clamp(target.x-dy/d*deviation,.2,104.8),y:clamp(target.y+dx/d*deviation,.2,67.8)};}
@@ -205,18 +209,21 @@ function release(match,carrier,choice,candidates,restartType=null) {
   }
   const d=distance(carrier,target),toKeeper=!s.legacyBackpassAndFouls&&!special&&choice.trajectory!=='loft'&&playerByKey(s,choice.to)?.role==='GK';
   const speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:groundPassSpeed(skill,d,toKeeper);
-  const travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):d/speed;
+  let travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):d/speed;
   const loft=choice.trajectory==='loft'&&!special;
   const openShot=!s.legacyShotSelection&&choice.type==='shot'&&!restartType&&!special&&shotWindow;
   if(openShot){
     const liftError=(.82+(100-skill)*.019+d*.034)*(1+rushed);
     target.z=Math.max(0,1.05+(random(s,'execution')*2-1)*liftError*accuracyFactor);
+    // In a point-blank shot the lift can exceed the horizontal distance.
+    // Allow flight time for that lift so a post rebound cannot inherit an unbounded vertical speed.
+    if(!s.legacyCrossApproach)travel=Math.max(travel,target.z/speed);
   }
   const vertical=loft?launchVertical(0,1.8,travel):openShot?launchVertical(0,target.z,travel):null;
   const landing=loft?2*vertical.vz/9.81:travel;
   const landingTarget=loft?{x:carrier.x+(target.x-carrier.x)*landing/travel,y:carrier.y+(target.y-carrier.y)*landing/travel}:target;
   const flight={kind:choice.type,side:carrier.side,from:carrier.key,to:choice.to??null,
-    ...(!s.legacyShotSelection&&choice.intent==='targetBall'?{intent:choice.intent}:{}),
+    ...(!s.legacyShotSelection&&(choice.intent==='targetBall'||!s.legacyCrossApproach&&choice.intent==='cross')?{intent:choice.intent}:{}),
     start:{x:carrier.x,y:carrier.y},target:landingTarget,receivePoint:target,startedAt:s.time,endsAt:s.time+landing,trajectory:choice.trajectory??'ground',restartType,decisionId:s.nextEventId,...(special?{special}:{}),...(guaranteedKeeper?{guaranteedKeeper:guaranteedKeeper.key}:{})};
   if(choice.type==='pass'&&carrier.role==='GK'&&dutyFor(s,carrier)==='ballPlayingGoalkeeper'){
     s.lastKeeperRelease??=[null,null];
@@ -287,19 +294,22 @@ function headBall(match,player,actual,point,time,flight,contact,duel,world){
   }
   const skill=player.attributes.heading,roll=random(s,'execution');
   const contested=clamp((3-headerPressure)/3,0,1);
-  const error=(100-skill)/100*(4+(105-local.x)*.16)+(shot&&!s.legacyShotSelection?.85+contested*1.25:0);
+  const balancedHeader=shot&&!s.legacyOpenPlay;
+  const error=balancedHeader
+    ? 2.70+contested*2.25+clamp((110-skill)/50,.10,1.4)*(1.4+(105-local.x)*.12)
+    : (100-skill)/100*(4+(105-local.x)*.16)+(shot&&!s.legacyShotSelection?.85+contested*1.25:0);
   const headerAim=shot&&!s.legacyShotSelection?shotOpportunity(world,actual):null;
   const aimY=headerAim?localPoint(headerAim.target,player.side).y:34;
   const target=receiver?{x:clamp(receiver.x+receiver.vx*.3,.3,104.7),y:clamp(receiver.y+receiver.vy*.3+(roll*2-1)*error*.45,.3,67.7)}:worldPoint(shot?{x:105,y:aimY+(roll*2-1)*error}:{x:clamp(local.x+30,5,103),y:clamp(local.y+(local.y<34?-1:1)*10,1,67)},player.side);
   const distanceTo=Math.hypot(target.x-point.x,target.y-point.y),travel=Math.max(.2,distanceTo/(shot?18+skill*.04:receiver?11:16));
   const liftRoll=shot?random(s,'execution')*2-1:0;
-  const height=shot?clamp(1+liftRoll*(100-skill)*.025+(s.legacyShotSelection?0:liftRoll*(.6+contested*.85)),0,4):0;
+  const height=balancedHeader?clamp(1+liftRoll*(1.2+clamp((110-skill)*.025,.1,1.4)+contested),0,4):shot?clamp(1+liftRoll*(100-skill)*.025+(s.legacyShotSelection?0:liftRoll*(.6+contested*.85)),0,4):0;
   const source=flight?.decisionId??s.ball.decisionId??null;
   if(flight?.kind==='pass'){if(flight.side===player.side)s.stats[player.side].completed++;else s.stats[player.side].interceptions++;}
   s.stats[player.side].headers++;s.stats[player.side][shot?'shots':'passes']++;
   const event=emit(match,shot?'shot':'pass',player,{time,text:`${player.name}${shot?'头球攻门':receiver?'头球摆渡':'头球解围'}`,bodyPart:'head',actorRole:player.role,
     reason:shot?'实际进入高球触球范围后，用头球把来球送向球门':receiver?'攻门角度或距离欠佳，将球顶向能接应的队友':'实际争到高球后向前场边侧解围，下一次触球仍须争夺',
-    target:{...target,z:height},decisionId:source,from:flight?.from??null,...(receiver?{to:receiver.key}:{}),contact,duel,intent:shot?'headerShot':receiver?'knockdown':'clearance',
+    ...(balancedHeader?{position:{x:point.x,y:point.y}}:{}),target:{...target,z:height},decisionId:source,from:flight?.from??null,...(receiver?{to:receiver.key}:{}),contact,duel,intent:shot?'headerShot':receiver?'knockdown':'clearance',
     ...(shot&&!s.legacyKeeperHandling?{shotContext:shotContext(world,actual,point,time)}:{}),
     ...(headerAim?{opportunity:headerAim.evidence}:{}),aerial:{height:point.z,reach:aerialReach(player),heading:skill,jumping:player.attributes.jumping,roll},execution:{skill,distance:distanceTo,deviation:(roll*2-1)*error}});
   s.ball={mode:'flight',holder:null,x:point.x,y:point.y,...launchVertical(point.z,height,travel),vx:(target.x-point.x)/travel,vy:(target.y-point.y)/travel,
@@ -379,8 +389,14 @@ function ballStep(match,oldPlayers) {
       }
       const contactBall=skip===0&&!s.legacyShotSelection?b:{...b,...verticalAt(b,duration*skip)};
       const window=duration*(1-skip);
-      let local=sweptAerialContact(ballFrom,end,from,to,.72,contactBall,window,aerialReach(p));
+      // A goal-side outfielder can stretch a leg into a passing lane or a shot.
       let contactRadius=.72;
+      if(!s.legacyOpenPlay&&f&&f.side!==p.side&&p.role!=='GK'&&!f.restartType&&!f.special&&
+        (p.x-start.x)*coordinates(s).direction(p.side)<=0) {
+        const reading=clamp((p.attributes.positioning+p.attributes.tackling-90)/110,0,1);
+        contactRadius+=.14+.37*reading;
+      }
+      let local=sweptAerialContact(ballFrom,end,from,to,contactRadius,contactBall,window,aerialReach(p));
       if(handInterval){
         const [lo,hi]=handInterval;
         const interp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});

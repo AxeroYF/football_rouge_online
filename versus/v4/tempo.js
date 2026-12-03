@@ -1,13 +1,36 @@
 import {clamp,distance,round,coordinates} from './world.js';
 import {dutyFor} from './execution.js';
-import {activePlayers} from './rules.js';
-import {effectiveTactics} from './tactical-plan.js';
+import {activePlayers,offsideSnapshot} from './rules.js';
+import {effectiveTactics,tacticalMode} from './tactical-plan.js';
+import {hasWideMidfield,openShortPass} from './coordination.js';
+
+function canReleaseUnderPressure(state,player,opponents){
+  if(opponents.filter(q=>distance(player,q)<14).length<2)return true;
+  const offside=offsideSnapshot(state,player).candidates;
+  return activePlayers(state).some(q=>{
+    if(q.side!==player.side||q===player||q.role==='GK'||offside.includes(q.key))return false;
+    const d=distance(player,q);
+    if(d<4||d>21||opponents.some(p=>distance(p,q)<3.5))return false;
+    const facing=Math.cos(player.facing-Math.atan2(q.y-player.y,q.x-player.x));
+    return facing>.2&&openShortPass(player,q,opponents);
+  });
+}
 
 export function controlPlan(state,player,time){
-  const nearest=Math.min(...activePlayers(state).filter(p=>p.side!==player.side).map(p=>distance(p,player)));
+  const opponents=activePlayers(state).filter(p=>p.side!==player.side);
+  const nearest=Math.min(...opponents.map(p=>distance(p,player)));
   const tactics=effectiveTactics(state,player.side);
   let duration=(nearest<3?1.0:2.0+(1-tactics.directness)*1.8)*(tactics.clockManagement==='quick'?.8:tactics.clockManagement==='slow'?1.25:1)*(1+(.5-tactics.tempo)*.8);
   const {worldPoint,localPoint}=coordinates(state),local=localPoint(player,player.side);
+  // A supporting receiver can prepare a short release before the marker arrives.
+  // Keep the normal hold time for keepers, deliberate time-wasting and open space.
+  if(!state.legacyMidfieldSupport&&player.role!=='GK'&&tactics.clockManagement!=='slow'&&
+     local.x>25&&nearest<10&&(tactics.chanceCreation==='patient'||
+     hasWideMidfield(state.input.teams[player.side],tacticalMode(state,player.side)))&&
+     canReleaseUnderPressure(state,player,opponents)){
+    const touch=clamp(1.55-(player.attributes.firstTouch-65)*.012,.85,1.8);
+    duration=Math.min(duration,touch+clamp((nearest-3)/7,0,1)*.65);
+  }
   if(dutyFor(state,player)==='advancedForward'&&local.x>=84&&Math.abs(local.y-34)<14){
     // After a successful touch, reassess before the shooting lane closes.
     // A striker receiving with their back to goal still needs time to turn.

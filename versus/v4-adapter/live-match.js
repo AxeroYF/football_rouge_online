@@ -170,6 +170,21 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
   }
   if(state.legacyBackpassAndFouls||state.version==='4.0.0-prototype.29'){
     state.legacyStationaryCarry=true;
+  }
+  if(state.legacyStationaryCarry||state.version==='4.0.0-prototype.30'){
+    state.legacyPressCosts=true;
+  }
+  if(state.legacyPressCosts||state.version==='4.0.0-prototype.31'){
+    state.legacyOpenPlay=true;
+  }
+  if(state.legacyOpenPlay||state.version==='4.0.0-prototype.32'){
+    state.legacyMidfieldSupport=true;
+  }
+  if(state.legacyMidfieldSupport||state.version==='4.0.0-prototype.33'){
+    state.legacyCrossCover=true;
+  }
+  if(state.legacyCrossCover||state.version==='4.0.0-prototype.34'){
+    state.legacyCrossApproach=true;
     match.engineVersion=reportVersion;
     state.version=VERSION;
   }

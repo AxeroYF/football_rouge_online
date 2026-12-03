@@ -1,3 +1,5 @@
+import {estimateShotXg} from '../v4-stream/shot-xg.js';
+export {estimateShotXg};
 import {replayClipDetails} from '../public/goal-event.js';
 // Presentation-only statistics. No random draws or changes to simulation.
 // Uses public event fields so live archives and settled reports share one model.
@@ -11,39 +13,23 @@ const calibratedDefinitions={
   model:'v4-playtest-xg-2',
   xg:'按 V4 测试赛季校准的射门前估值，结合距离、角度、门将覆盖及贴身封堵；点球为 0.76。',
 };
+const balanceDefinitions={...calibratedDefinitions,model:'v4-playtest-xg-3',
+  xg:'按 .32 逐射门样本校准，结合球场位置、防守覆盖、终结能力和射门类型；点球为 0.76。'};
 const fresh=()=>({possession:0,xg:0,shots:0,shotsOnTarget:0,passes:0,completed:0,saves:0,
   corners:0,fouls:0,yellowCards:0,redCards:0,tackles:0,interceptions:0,blocks:0,clearances:0,substitutions:0});
 const controls=new Set(['kickoff','restart','carry','receive','tackle','interception','secondBall','save','pass','shot']);
 const stops=new Set(['goal','stoppage','halfTime','fulltime','abandoned','matchEnd','shootoutStart','loose','miscontrol','parry','keeperSpill','block','deflection','offside']);
 const visible=new Set(['spiritPossession','shot','goal','save','parry','yellowCard','redCard','injury','substitution','offside','weather','lightning','weatherInjury','matchInjury','keeperSpill','blackWhistle','brawl','abandoned']);
-export function estimateShotXg(event){
-  if(event.restartType==='penalty')return .76;
-  const p=event.position;
-  if(!p||![p.x,p.y].every(Number.isFinite))return null;
-  const direction=event.clock?.attackDirections?.[event.side]??(event.side===0?1:-1);
-  const depth=Math.max(.1,direction===1?105-p.x:p.x),width=p.y-34;
-  const distance=Math.hypot(depth,width);
-  const angle=Math.abs(Math.atan2(7.32*depth,depth*depth+(width-3.66)*(width+3.66)));
-  const header=event.bodyPart==='head'||event.text?.includes('头球');
-  if(event.shotContext){
-    const context=event.shotContext;
-    const coverage=context.coverage??event.opportunity?.keeperCoverage??.5;
-    const blockers=context.blockers??event.opportunity?.blockers?.length??0;
-    const pressure=context.pressure??event.opportunity?.pressureDistance??event.execution?.pressureDistance??3;
-    // Regularized logistic fit on 2026-11-23 non-penalty shots. Inputs are known before contact.
-    const logOdds=-.36898 - .50296*Math.min(distance,40)/10 + .20157*Math.min(angle,1.4)
-      - 3.53446*coverage + .07622*Math.min(pressure,5)/5
-      - 2.16086*Number(context.keeperInReach) - 1.73772*Number(context.defenderInReach)
-      - .58075*Number(Boolean(header)) - .44447*Math.min(blockers,3);
-    return Math.round(10000/(1+Math.exp(-logOdds)))/10000;
-  }
-  return Math.round(Math.max(.005,Math.min(.95,1/(1+Math.exp(1.2+.075*distance-1.6*angle))*(header?.65:1)))*10000)/10000;
-}
 export function createMatchMetrics(saved,engineVersion){
   const state=saved?structuredClone(saved):{version:1,cursor:0,time:0,side:null,shootout:false,stats:[fresh(),fresh()],events:[],pending:[null,null]};
-  if(['4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28','4.0.0-prototype.29','4.0.0-prototype.30'].includes(engineVersion))state.trackShotFlight=true;
-  if(['4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12','4.0.0-prototype.13','4.0.0-prototype.14','4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28','4.0.0-prototype.29','4.0.0-prototype.30'].includes(engineVersion))state.calibratedXg=true;
-  const definitions=()=>state.calibratedXg?calibratedDefinitions:METRIC_DEFINITIONS;
+  if(['4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28','4.0.0-prototype.29','4.0.0-prototype.30','4.0.0-prototype.31'].includes(engineVersion))state.trackShotFlight=true;
+  if(['4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12','4.0.0-prototype.13','4.0.0-prototype.14','4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28','4.0.0-prototype.29','4.0.0-prototype.30','4.0.0-prototype.31'].includes(engineVersion))state.calibratedXg=true;
+  if(['4.0.0-prototype.32','4.0.0-prototype.33','4.0.0-prototype.34','4.0.0-prototype.35'].includes(engineVersion)){
+    state.balanceXg=true;
+    state.calibratedXg=true;
+    state.trackShotFlight=true;
+  }
+  const definitions=()=>state.balanceXg?balanceDefinitions:state.calibratedXg?calibratedDefinitions:METRIC_DEFINITIONS;
   function advance(time){
     if(Number.isFinite(time)&&time>=state.time){
       if(state.side!==null&&!state.shootout)state.stats[state.side].possession+=time-state.time;
@@ -81,6 +67,7 @@ export function createMatchMetrics(saved,engineVersion){
       }
       if(e.type==='shot'&&s){
         if(e.shotContext)state.calibratedXg=true;
+        if(e.shotContext?.modelRevision===32)state.balanceXg=true;
         row.xg=estimateShotXg(e);row.attackingTeamIndex=side;
         if(row.xg!==null)s.xg+=row.xg;
         state.pending[side]={id:row.id,time:e.time,onTarget:false,...(state.trackShotFlight?{sourceId:e.id,aimInside:e.aimInside??(e.target&&Math.abs(e.target.y-34)<=3.66&&(e.target.z??0)<=2.44)}:{})};

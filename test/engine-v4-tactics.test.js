@@ -4,7 +4,7 @@ import {demoInput} from '../versus/v4/fixtures.js';
 import {createMatch,advanceMatch,exportCheckpoint,restoreCheckpoint} from '../versus/v4/engine.js';
 import {effectiveTactics,tacticalMode} from '../versus/v4/tactical-plan.js';
 import {planCoordination} from '../versus/v4/coordination.js';
-import {planTasks,actionCandidates} from '../versus/v4/tasks.js';
+import {planTasks,actionCandidates,movePlayers} from '../versus/v4/tasks.js';
 import {playerByKey,coordinates} from '../versus/v4/world.js';
 import {sampleReplay,eventsAt} from '../versus/v4/replay.js';
 import {updateProgress,progressUrgency,controlPlan} from '../versus/v4/tempo.js';
@@ -28,6 +28,44 @@ test('valid formations without a defensive midfielder can kick off',()=>{
   assert.ok(createMatch(config).events.some(e=>e.type==='kickoff'));
 });
 function held(s,key,x=65,y=34){const p=playerByKey(s,key);Object.assign(p,{x,y,vx:0,vy:0,nextDecision:100});s.ball={mode:'held',holder:key,x,y,z:0,vx:0,vy:0,flight:null};s.lastOwner=p.side;s.rules={offside:null,restartTouch:null};return p;}
+
+test('a pressed supporting receiver can release earlier while preserving a first touch',()=>{
+  function settle({patient=false,wide=false,x=58,gap=6,slow=false,keeper=false,legacy=false}){
+    const config=input();
+    config.teams[0].instructions={chanceCreation:patient?'patient':'balanced',clockManagement:slow?'slow':'normal'};
+    if(wide)for(const p of config.teams[0].players){
+      if(p.role==='LW'||p.role==='RW'){p.sourceRole=p.role==='LW'?'LM':'RM';p.role='CM';}
+    }
+    const s=createMatch(config).state,receiver=held(s,keeper?'0:p1':'0:p7',x,34);
+    for(const p of s.players.filter(p=>p.side===1))Object.assign(p,{x:99,y:9});
+    Object.assign(playerByKey(s,'1:p7'),{x:x+gap,y:34});
+    s.legacyMidfieldSupport=legacy;
+    return controlPlan(s,receiver,0).duration;
+  }
+  for(const plan of [{patient:true},{wide:true}]){
+    assert.ok(settle(plan)>=.85);
+    assert.ok(settle(plan)<settle({...plan,legacy:true}));
+    for(const condition of [{slow:true},{gap:15},{keeper:true},{x:20}]){
+      assert.equal(settle({...plan,...condition}),settle({...plan,...condition,legacy:true}));
+    }
+  }
+  assert.equal(settle({}),settle({legacy:true}));
+});
+
+test('a receiver surrounded by two opponents prepares a quick pass only to a visible free outlet',()=>{
+  const config=input();config.teams[0].instructions={chanceCreation:'patient'};
+  const s=createMatch(config).state,receiver=held(s,'0:p7',58,34);
+  receiver.facing=0;
+  for(const p of s.players.filter(p=>p!==receiver))Object.assign(p,p.side===0?{x:10,y:8}:{x:96,y:9});
+  Object.assign(playerByKey(s,'1:p6'),{x:54,y:34});
+  Object.assign(playerByKey(s,'1:p7'),{x:60,y:27});
+  s.legacyMidfieldSupport=true;const normal=controlPlan(s,receiver,0).duration;
+  s.legacyMidfieldSupport=false;assert.equal(controlPlan(s,receiver,0).duration,normal);
+  Object.assign(playerByKey(s,'0:p8'),{x:69,y:41});
+  assert.ok(controlPlan(s,receiver,0).duration<normal);
+  Object.assign(playerByKey(s,'1:p7'),{x:63.5,y:37.5});
+  assert.equal(controlPlan(s,receiver,0).duration,normal);
+});
 
 test('right overlap keeps its own flank covered until physical recovery',()=>{
   const a=input();a.teams[0].instructions={route:'right',overlap:true};const s=createMatch(a).state;held(s,'0:p11',65,56);
@@ -113,7 +151,8 @@ test('a beaten presser must recover on the goal side before rejoining the press'
   s.coordination[1]={press:{presser:p.key,until:10},recoverers:[]};
   const groups=planCoordination(s);assert.ok(groups[1].recoverers.includes(p.key));assert.notEqual(groups[1].press?.presser,p.key);
   assert.equal(planTasks(s,groups).get(p.key).type,'recover');
-  s.coordination=groups;p.x=70;assert.ok(!planCoordination(s)[1].recoverers.includes(p.key));
+  s.coordination=groups;p.x=70;assert.ok(planCoordination(s)[1].recoverers.includes(p.key));
+  p.x=75;assert.ok(!planCoordination(s)[1].recoverers.includes(p.key));
 });
 
 test('a crowded flank can reveal a real weak-side pass and a central cutback option',()=>{
@@ -125,4 +164,104 @@ test('a crowded flank can reveal a real weak-side pass and a central cutback opt
   // A safe ground cutback is evaluated when the local passing line is actually open.
   Object.assign(playerByKey(s,'1:p2'),{x:65,y:5});Object.assign(playerByKey(s,'1:p3'),{x:63,y:6});Object.assign(playerByKey(s,'1:p4'),{x:61,y:7});
   assert.ok(actionCandidates(s,carrier).some(c=>c.to==='0:p10'&&c.intent==='cutback'));
+});
+
+
+test('extra press load follows distance and the active press group',()=>{
+  function remaining(press,taskType,member=true,legacy=false){
+    const config=input();config.teams[0].instructions={press};
+    const state=createMatch(config).state,runner=playerByKey(state,'0:p7');
+    state.legacyPressCosts=legacy;state.coordination[0]={press:{screen:member?runner.key:null}};
+    const tasks=planTasks(state,planCoordination(state));
+    tasks.set(runner.key,{type:taskType,target:{x:runner.x+12,y:runner.y},partners:[]});
+    movePlayers(state,tasks);
+    return playerByKey(state,runner.key).fitness;
+  }
+  assert.ok(remaining(.82,'press')<remaining(.5,'press'));
+  assert.ok(remaining(.82,'screen')<remaining(.5,'screen'));
+  assert.equal(remaining(.82,'screen',false),remaining(.5,'screen',false));
+  assert.equal(remaining(.82,'support'),remaining(.5,'support'));
+  assert.equal(remaining(.82,'press',true,true),remaining(.5,'press'));
+});
+
+test('high press cover squeezes ball-side and must physically recover when bypassed',()=>{
+  function positions(press){
+    const config=input();config.teams[1].instructions={press};
+    const state=createMatch(config).state;held(state,'0:p7',43,55);
+    const groups=planCoordination(state),cover=playerByKey(state,'1:p6');
+    groups[1].press={presser:'1:p8',screen:'1:p9',cover:cover.key,lane:{x:46,y:49}};
+    const task=planTasks(state,groups).get(cover.key);
+    assert.equal(task.type,'pressCover');
+    const target=coordinates(state).localPoint(task.target,1);
+    state.coordination=groups;
+    Object.assign(playerByKey(state,'1:p8'),{x:42,y:53});
+    Object.assign(cover,{x:41,y:50});
+    held(state,'0:p7',58,50);
+    const broken=planCoordination(state);
+    return {target,recovering:broken[1].recoverers.includes(cover.key),presser:broken[1].press?.presser};
+  }
+  const high=positions(.82),mid=positions(.5);
+  assert.ok(high.target.x>mid.target.x+4);
+  assert.ok(Math.abs(high.target.y-34)>Math.abs(mid.target.y-34)+3);
+  assert.equal(high.recovering,true);assert.notEqual(high.presser,'1:p6');
+  assert.equal(mid.recovering,false);
+});
+
+test('preparing a high counterpress trades rest-defence depth for ball-side cover',()=>{
+  function target(press,lineHeight,restDefense,legacy=false){
+    const team=input();
+    team.teams[0].instructions={press,lineHeight,restDefense,lossReaction:'counterPress'};
+    const state=createMatch(team).state;
+    state.legacyPressCosts=legacy;
+    held(state,'0:p10',76,16);
+    const groups=planCoordination(state);
+    const tasks=planTasks(state,groups);
+    const back=groups[0].restDefense.find(key=>playerByKey(state,key).role==='CB'&&tasks.get(key).type==='hold');
+    return coordinates(state).localPoint(tasks.get(back).target,0);
+  }
+  const high=target(.82,.72,'balanced'),old=target(.82,.72,'balanced',true);
+  assert.ok(high.x>old.x+6);
+  assert.ok(Math.abs(high.y-16)<Math.abs(old.y-16));
+  for(const settings of [[.5,.72,'balanced'],[.82,.45,'balanced'],[.82,.72,'conservative']]){
+    assert.deepEqual(target(...settings),target(...settings,true));
+  }
+});
+
+test('a counter outlet can find an open channel at onside depth against a committed high press',()=>{
+  const config=input();config.teams[1].instructions={press:.85};
+  const state=createMatch(config).state;
+  held(state,'0:p7',53,30);
+  for(const p of state.players.filter(p=>p.side===1))p.x=p.role==='GK'?102:62;
+  state.transition={id:1,to:0,from:1,at:0,until:5,lossMode:'counterPress'};
+  const group=planCoordination(state);
+  group[0].support=[];
+  const key='0:p10';
+  state.legacyPressCosts=true;
+  const original=planTasks(state,group).get(key);
+  for(const p of state.players.filter(p=>p.side===1))p.y=original.target.y-2;
+  const old=planTasks(state,group).get(key);
+  state.legacyPressCosts=false;
+  const current=planTasks(state,group).get(key);
+  assert.equal(current.type,'outlet');
+  assert.equal(current.target.x,old.target.x);
+  assert.ok(current.target.x<62);
+  assert.ok(current.target.y>=old.target.y+6);
+});
+
+test('a lone striker keeps a far wide-midfield outlet without using both short support slots',()=>{
+  const config=input();
+  for(const p of config.teams[0].players){
+    if(!['LW','RW'].includes(p.role))continue;
+    p.sourceRole=p.role==='LW'?'LM':'RM';
+    p.role='CM';
+  }
+  const state=createMatch(config).state;
+  for(const [y,role] of [[18,'RM'],[50,'LM']]){
+    held(state,'0:p7',52,y);
+    const group=planCoordination(state)[0];
+    assert.equal(playerByKey(state,group.wideOutlet)?.sourceRole,role);
+    assert.ok(!group.support.includes(group.wideOutlet));
+  }
+  state.legacyOpenPlay=true;
+  assert.equal(planCoordination(state)[0].wideOutlet,undefined);
 });

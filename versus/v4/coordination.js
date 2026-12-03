@@ -1,12 +1,25 @@
 import {distance,coordinates,playerByKey,clamp,round} from './world.js';
 import {activePlayers,offsideSnapshot} from './rules.js';
-import {effectiveTactics,usesLongBallPlan} from './tactical-plan.js';
+import {effectiveTactics,highPressEffort,usesLongBallPlan,tacticalMode} from './tactical-plan.js';
 import {sweeperIntervention} from './goalkeeper.js';
 import {dutyFor} from './execution.js';
 
 export const activeTransition = state => state.transition && state.time < state.transition.until ? state.transition : null;
 export const possessionSide = state => playerByKey(state,state.ball.holder)?.side ?? state.ball.flight?.side ?? state.lastOwner;
 const ranked = (players,point) => [...players].sort((a,b)=>distance(a,point)-distance(b,point)||a.key.localeCompare(b.key));
+const wideMidfieldModes=new WeakMap();
+export function hasWideMidfield(team,mode){
+  if(!wideMidfieldModes.has(team)){
+    const eligible=new Set();
+    for(const phase of ['normal','leading','trailing']){
+      const roles=team.players.map(p=>p.sourceRolePlans?.[phase]??p.sourceRole??p.role);
+      if(roles.includes('LM')&&roles.includes('RM')&&!roles.includes('LW')&&!roles.includes('RW')&&roles.filter(r=>r==='ST').length===1)
+        eligible.add(phase);
+    }
+    wideMidfieldModes.set(team,eligible);
+  }
+  return wideMidfieldModes.get(team).has(mode);
+}
 const retain = (old,candidates,point,until,now) => {
   const best=ranked(candidates,point)[0],previous=candidates.find(p=>p.key===old);
   return previous&&until>now&&distance(previous,point)<distance(best??previous,point)+7?previous:best;
@@ -19,7 +32,7 @@ export function supportPosition(ball,index,keeper){
   return {x:clamp(ball.x+(index===0?-8:8),12,92),y:clamp(ball.y+(ball.y<34?1:-1)*(index===0?10:8),7,61)};
 }
 
-function openShortPass(holder,receiver,opponents){
+export function openShortPass(holder,receiver,opponents){
   const dx=receiver.x-holder.x,dy=receiver.y-holder.y,length=dx*dx+dy*dy;
   if(length<9)return false;
   return !opponents.some(p=>{
@@ -71,7 +84,14 @@ export function planCoordination(state) {
     const roleRank=p=>p.role==='CB'?0:dutyFor(state,p)==='anchor'?.5:p.role==='DM'?1:['LB','RB'].includes(p.role)?2:3;
     // The midfielder covering a fullback is already committed to the flank.
     const restDefense=outfield.filter(p=>!excluded.has(p.key)&&!reservedSupport.has(p.key)).sort((a,b)=>roleRank(a)-roleRank(b)||a.anchor.x-b.anchor.x||a.key.localeCompare(b.key)).slice(0,restCount).map(p=>p.key);
-    const supportPool=midfield.filter(p=>!reservedSupport.has(p.key)&&!restDefense.includes(p.key));
+    // Keep one outlet on the far side rather than sending both wide midfielders
+    // short to a ball carrier who already has central support.
+    let wideOutlet=null;
+    if(!state.legacyOpenPlay&&attacking&&ball.x>27&&hasWideMidfield(state.input.teams[side],tacticalMode(state,side))){
+      const wide=ball.y<34?'RM':'LM';
+      wideOutlet=midfield.find(p=>p.sourceRole===wide&&!reservedSupport.has(p.key)&&!restDefense.includes(p.key))?.key??null;
+    }
+    const supportPool=midfield.filter(p=>p.key!==wideOutlet&&!reservedSupport.has(p.key)&&!restDefense.includes(p.key));
     if(supportPool.length<2)supportPool.push(...outfield.filter(p=>['LW','RW'].includes(p.role)&&!excluded.has(p.key)&&!reservedSupport.has(p.key)&&!restDefense.includes(p.key)));
     const support1=retain(old.support?.[0],supportPool,state.ball,old.supportUntil,state.time);
     const support2=retain(old.support?.[1],supportPool.filter(p=>p.key!==support1?.key),state.ball,old.supportUntil,state.time);
@@ -122,9 +142,25 @@ export function planCoordination(state) {
         goalThreat=state.legacyReceivingLanes||immediate||usesLongBallPlan(state,holder.side)||!protectedLane();
       }
     }
-    const trigger=!attacking&&state.ball.mode!=='loose'&&(goalThreat||!regroup&&((instructionTrigger&&ball.x<40+tactics.press*58)||counterPress));
+    // A forward press needs a nearby first defender and a second covering the outlet.
+    const reach=state.legacyOpenPlay?tactics.press:Math.min(tactics.press,.60)+.30*Math.max(0,tactics.press-.60);
+    const supported=state.legacyOpenPlay||ball.x<68||outfield.filter(p=>distance(p,state.ball)<15).length>=2;
+    const trigger=!attacking&&state.ball.mode!=='loose'&&(goalThreat||!regroup&&((instructionTrigger&&supported&&ball.x<40+reach*58)||counterPress));
     const beaten=old.press?.presser&&holder?.side!==side&&holder&&localPoint(playerByKey(state,old.press.presser),side).x>ball.x+3?old.press.presser:null;
-    let recoverers=[...new Set([...(old.recoverers??[]),beaten].filter(Boolean))].filter(key=>{const p=own.find(p=>p.key===key);return !attacking&&p&&localPoint(p,side).x>ball.x+1;});
+    const effort=highPressEffort(state,tactics);
+    const recovering=new Set(old.recoverers??[]);
+    if(beaten){
+      recovering.add(beaten);
+      // Helpers caught ahead of the ball cannot immediately form a second press.
+      if(effort>0)for(const key of [old.press.screen,old.press.cover]){
+        const helper=own.find(p=>p.key===key);
+        if(helper&&localPoint(helper,side).x>ball.x+1)recovering.add(key);
+      }
+    }
+    let recoverers=[...recovering].filter(key=>{
+      const p=own.find(p=>p.key===key);
+      return !attacking&&p&&localPoint(p,side).x>ball.x+1-(state.legacyOpenPlay?4:9)*effort;
+    });
     const reserved=new Set(overlap?[overlap.cover,overlap.runner]:[]);
     // A cross keeps its delivery side even while the ball traverses the middle.
     const flight=state.ball.flight;
@@ -334,7 +370,7 @@ export function planCoordination(state) {
       const previous=free.find(p=>p.key===old.keeperDefense?.cover),best=ranked(free,intervention.coverTarget)[0];
       intervention.cover=previous&&distance(previous,intervention.coverTarget)<=distance(best,intervention.coverTarget)+2?previous.key:best?.key??null;
     }
-    return {side,owner,support,supportUntil,...(supportHandoffs.length?{supportHandoffs}:{}),overlap,press,restDefense,recoverers,...(intervention?{keeperDefense:intervention}:{}),...(farPost?{farPost}:{}),...(centralMarks.length?{centralMarks}:{}),transition:lost?(counterPress?'counterPress':'regroup'):won?(tactics.counterAttack<.4?'retain':'counterAttack'):null,
+    return {side,owner,support,supportUntil,...(wideOutlet?{wideOutlet}:{}),...(supportHandoffs.length?{supportHandoffs}:{}),overlap,press,restDefense,recoverers,...(intervention?{keeperDefense:intervention}:{}),...(farPost?{farPost}:{}),...(centralMarks.length?{centralMarks}:{}),transition:lost?(counterPress?'counterPress':'regroup'):won?(tactics.counterAttack<.4?'retain':'counterAttack'):null,
       secondBall:state.ball.mode==='loose'&&!intervention?{primary:chasers[0]?.key,backup:chasers[1]?.key,landing}:null};
   });
 }
@@ -344,7 +380,8 @@ export function changePossession(state,side,time,cause) {
   const from=state.lastOwner;
   const nearby=activePlayers(state).filter(p=>p.side===from&&p.role!=='GK'&&distance(p,state.ball)<16);
   const tactics=effectiveTactics(state,from);
-  const lossMode=tactics.lossReaction!=='regroup'&&(tactics.lossReaction==='counterPress'||tactics.press>=.7)&&nearby.length>=2?'counterPress':'regroup';
+  const automatic=state.legacyOpenPlay?tactics.press>=.7:tactics.press>=.7&&nearby.filter(p=>distance(p,state.ball)<9).length>=3;
+  const lossMode=tactics.lossReaction!=='regroup'&&(tactics.lossReaction==='counterPress'||automatic)&&nearby.length>=2?'counterPress':'regroup';
   const coach=state.input.teams[from].headCoach;
   const coachPress=coach?.tacticEnabled && coach.id==='klopp' && lossMode==='counterPress';
   const transition={id:++state.transitionSerial,from,to:side,at:round(time),until:round(time+(coachPress?6:5)),lossMode,...(coachPress?{counterPressSeconds:6}:{}),

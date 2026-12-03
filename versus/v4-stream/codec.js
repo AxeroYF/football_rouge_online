@@ -1,3 +1,4 @@
+import {estimateShotXg} from './shot-xg.js';
 export const STREAM_FORMAT='yffm-v4-stream-1';
 const copy=value=>structuredClone(value);
 const dangerous=new Set(['__proto__','prototype','constructor']);
@@ -83,6 +84,10 @@ export function publicEvent(event,ownerSide=null){
       coverage:event.shotContext.coverage??event.opportunity?.keeperCoverage??.5,
       pressure:event.shotContext.pressure??event.opportunity?.pressureDistance??event.execution?.pressureDistance??3,
       blockers:event.shotContext.blockers??event.opportunity?.blockers?.length??0};
+    if(event.shotContext.modelRevision===32){
+      out.shotContext.modelRevision=32;
+      out.shotContext.xg=estimateShotXg(event);
+    }
     if(event.bodyPart)out.bodyPart=event.bodyPart;
   }
   if(event.traitOpening)out.level=event.level;

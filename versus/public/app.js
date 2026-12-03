@@ -3607,7 +3607,7 @@ function leagueScheduleMarkup() {
 }
 
 function predictionCategoryLabel(category) {
-  return { result:"胜平负", goals:"总进球", cards:"红黄牌总数", halfFull:"半全场" }[category] ?? category;
+  return { winDrawLoss:"胜平负", result:"让球胜平负", goals:"总进球", cards:"红黄牌总数", halfFull:"半全场" }[category] ?? category;
 }
 
 function predictionSelectionLabel(market, category, selection) {
@@ -3709,7 +3709,7 @@ function leaguePredictionsMarkup() {
   const markets = league.matchPredictions ?? [];
   const cards = predictionMatchCardsMarkup(markets);
   const leaderboard = predictionLeaderboardMarkup();
-  return `<section class="prediction-page"><header class="prediction-hero"><div><small>MATCH FORECAST</small><h2>比赛预测</h2><p>选择下一轮联赛或杯赛的比赛进行预测。具体让球数与最终结算赔率均公开。</p></div><aside><small>当前金币</small><b data-prediction-wallet>${coinBalanceMarkup(league.wallet.balance)} 金币</b><span>常规玩法限额 10,000 · 半全场限额 2,000</span></aside></header><div class="prediction-notice"><b>预测规则</b><span>赔率由系统赛前分析生成并含风险折扣，提交后锁定；返还金额包含本金。每场各类别只能投资一次，开赛前2分钟截止。</span></div><div class="prediction-layout"><aside class="prediction-fixture-sidebar"><header><small>UPCOMING</small><h3>待预测比赛</h3><span data-prediction-count>${markets.length}场</span></header><div class="prediction-match-grid" data-prediction-grid>${cards || `<p class="league-empty">下一轮比赛尚未生成，系统会在赛程确定后自动开放预测。</p>`}</div></aside><aside class="prediction-ranking"><header><small>PROFIT RANKING</small><h3>预测收益榜</h3></header><ol data-prediction-ranking>${leaderboard || `<li class="neutral empty"><div><b>暂无玩家</b><small>建立球队后进入排行榜</small></div><strong>0</strong></li>`}</ol><footer>按已结算预测的累计返还减累计投入排序</footer></aside></div></section>`;
+  return `<section class="prediction-page"><header class="prediction-hero"><div><small>MATCH FORECAST</small><h2>比赛预测</h2><p>选择下一轮联赛或杯赛的比赛进行预测。具体让球数与最终结算赔率均公开。</p></div><aside><small>当前金币</small><b data-prediction-wallet>${coinBalanceMarkup(league.wallet.balance)} 金币</b><span>常规玩法限额 10,000 · 总进球及半全场限额 5,000</span></aside></header><div class="prediction-notice"><b>预测规则</b><span>赔率由系统赛前分析生成并含风险折扣，提交后锁定；返还金额包含本金。胜平负按最终赛场比分（含加时，不计点球大战），让球玩法另计主队让球。半全场按半场和90分钟结算。每场各类别只能投资一次，开赛前2分钟截止。</span></div><div class="prediction-layout"><aside class="prediction-fixture-sidebar"><header><small>UPCOMING</small><h3>待预测比赛</h3><span data-prediction-count>${markets.length}场</span></header><div class="prediction-match-grid" data-prediction-grid>${cards || `<p class="league-empty">下一轮比赛尚未生成，系统会在赛程确定后自动开放预测。</p>`}</div></aside><aside class="prediction-ranking"><header><small>PROFIT RANKING</small><h3>预测收益榜</h3></header><ol data-prediction-ranking>${leaderboard || `<li class="neutral empty"><div><b>暂无玩家</b><small>建立球队后进入排行榜</small></div><strong>0</strong></li>`}</ol><footer>按已结算预测的累计返还减累计投入排序</footer></aside></div></section>`;
 }
 
 function openPredictionMarket(marketId) {
@@ -3726,8 +3726,8 @@ function openPredictionMarket(marketId) {
     const maxStake = Number(market.maxStakes?.[category] ?? market.maxStake ?? 0);
     return `<form class="prediction-category" data-prediction-form="${escapeHtml(category)}"><header>${categoryTitle}<b>最多 ${maxStake.toLocaleString("zh-CN")}</b></header><div class="prediction-options">${options}</div><div class="prediction-investment"><label><span>投资金币</span><input type="number" name="amount" min="1" max="${maxStake}" value="100" step="1" ${market.eligible ? "" : "disabled"}></label><button type="submit" class="button primary" ${market.eligible ? "" : "disabled"}>确认预测</button></div></form>`;
   };
-  const visibleCategories = ["result", "goals", "cards", "halfFull"].filter((category) => market.options?.[category]?.some((option) => Number.isFinite(Number(option.payoutRate)) && Number(option.payoutRate) > 0));
-  const overlay = openLeagueDialog(`<header><div><small>${escapeHtml(market.competitionName)} · ${scheduleTimeText(market.startsAt)}</small><h2>${escapeHtml(market.homeName)} vs ${escapeHtml(market.awayName)}</h2></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div class="prediction-dialog-body">${market.eligible ? "" : `<p class="prediction-lock-message">${escapeHtml(market.lockedReason ?? "本场不可参与")}</p>`}${visibleCategories.map(categoryMarkup).join("")}<p class="prediction-private-note">半全场按主队视角的45分钟结果和90分钟常规时间结果结算，加时赛与点球大战不计入。显示赔率提交后锁定，命中返还包含投入本金；后台模拟概率不公开。</p></div>`, "prediction-dialog");
+  const visibleCategories = ["winDrawLoss", "result", "halfFull", "goals", "cards"].filter((category) => market.options?.[category]?.some((option) => Number.isFinite(Number(option.payoutRate)) && Number(option.payoutRate) > 0));
+  const overlay = openLeagueDialog(`<header><div><small>${escapeHtml(market.competitionName)} · ${scheduleTimeText(market.startsAt)}</small><h2>${escapeHtml(market.homeName)} vs ${escapeHtml(market.awayName)}</h2></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><div class="prediction-dialog-body">${market.eligible ? "" : `<p class="prediction-lock-message">${escapeHtml(market.lockedReason ?? "本场不可参与")}</p>`}${visibleCategories.map(categoryMarkup).join("")}<p class="prediction-private-note">半全场按主队视角的45分钟结果和90分钟常规时间结果结算，加时赛与点球大战不计入。显示赔率提交后锁定，命中返还包含投入本金；模型原始概率不公开。</p></div>`, "prediction-dialog");
   overlay.classList.add("prediction-dialog-overlay");
   overlay.querySelectorAll("[data-prediction-form]").forEach((form) => {
     form.onsubmit = async (event) => {

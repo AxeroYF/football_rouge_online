@@ -85,7 +85,10 @@ test('left overlap yields an actual runner and covering midfielder; defensive ta
   const low=createMatch(demoInput({away:'counter'}));
   low.state.ball=structuredClone(s.ball);Object.assign(low.state.players.find(p=>p.key===holder.key),{x:65,y:15});
   // Put ball high in the defending team's local coordinate system: low block waits, high press engages.
-  low.state.ball.x=30;s.ball.x=30;
+  for(const state of [low.state,s]){
+    state.ball.x=30;Object.assign(state.players.find(p=>p.key===holder.key),{x:30,y:15});
+    for(const [key,y] of [['1:p7',17],['1:p8',23]])Object.assign(state.players.find(p=>p.key===key),{x:35,y});
+  }
   assert.ok([...planTasks(s)].some(([key,t])=>key.startsWith('1:')&&t.type==='press'));
   assert.ok(![...planTasks(low.state)].some(([key,t])=>key.startsWith('1:')&&t.type==='press'));
 });

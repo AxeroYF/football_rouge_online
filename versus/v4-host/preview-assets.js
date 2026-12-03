@@ -7,7 +7,7 @@ const files=new Map([
   ['/v4-preview/app.js',['./public/app.js','text/javascript; charset=utf-8']],
   ['/v4-preview/style.css',['./public/style.css','text/css; charset=utf-8']],
   ...['account-playback.js','competition-presentation.js'].map(name=>[`/v4-preview/v4-host/${name}`,[`./${name}`,'text/javascript; charset=utf-8']]),
-  ...['playback.js','publisher.js','codec.js'].map(name=>[`/v4-preview/v4-stream/${name}`,[`../v4-stream/${name}`,'text/javascript; charset=utf-8']]),
+  ...['playback.js','publisher.js','codec.js','shot-xg.js'].map(name=>[`/v4-preview/v4-stream/${name}`,[`../v4-stream/${name}`,'text/javascript; charset=utf-8']]),
   ...['world.js','period-clock.js','replay.js'].map(name=>[`/v4-preview/v4/${name}`,[`../v4/${name}`,'text/javascript; charset=utf-8']]),
 ]);
 export async function handlePreviewAssets(request,response){
