@@ -13254,6 +13254,7 @@ export class YellowDogsLeagueService {
       const division = this.state.teams.find(team => team.id === teams[0].id)?.division;
       return {
         v4MatchId:fixture.id, competition, teams,
+        ...(round.settled?.[fixture.id] ? {finished:true} : {}),
         competitionName:competition === "cup" ? "黄狗冠军杯" : division === "B" ? "黄冠联赛" : division === "A" ? "黄超联赛" : "YFFM1 联赛",
         weather:publicMatchWeather(envelope.input.environment),
       };

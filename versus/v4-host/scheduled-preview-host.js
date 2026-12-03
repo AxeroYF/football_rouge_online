@@ -44,6 +44,7 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
       if(rounds.has(round.key)){if(rounds.get(round.key).identity!==identity)throw new Error('预览轮次已经锁定');return;}
       if([...rounds.values()].reduce((n,r)=>n+r.ids.length,0)+entries.length>16)throw new Error('预览保留比赛已满，请先移除旧轮次');
       const registered=[],finished=new Map();
+      const registration={identity,ids:registered,finished,readers:new Set(),retired:false};
       try{
         for(const entry of entries){
           const task=round.tasks.find(task=>task.fixture.id===entry.matchId);
@@ -59,14 +60,24 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
               archive=reader;
             }catch(error){if(error.code!=='ENOENT')throw error;}
           }
+          function settledReport(){
+            if(!finished.has(entry.matchId)){
+              const receipt=league.state.v4LocalSettlements?.receipts?.[entry.matchId];
+              if(receipt?.context?.binding?.roundKey===round.key){
+                const report=league.state.matches.find(m=>m.id===receipt.matchId)?.report;
+                if(report?.fixtureId===entry.matchId)finished.set(entry.matchId,report);
+              }
+            }
+            return finished.get(entry.matchId);
+          }
           const pendingHead=()=>({matchId:entry.matchId,engineVersion:entry.engineVersion,teams:structuredClone(entry.teams),publishedThrough:-1,segments:[],complete:false});
           let scoreIndex=-1,scoreRead=null;
           host.register({matchId:entry.matchId,homeId:entry.teams[0].id,awayId:entry.teams[1].id,publicWatch,allowedAccountIds},{
             get manifest(){return archive?.manifest??{...structuredClone(entry),segments:[],complete:false};},
             get publishedThrough(){return archive?.publishedThrough??-1;},
-            publishedHead(){return {...(archive?.publishedHead()??pendingHead()),...(finished.has(entry.matchId)?{segments:[],complete:true}:{}),competition:structuredClone(entry.competition)};},
+            publishedHead(){return {...(archive?.publishedHead()??pendingHead()),...(registration.retired && finished.has(entry.matchId)?{segments:[],complete:true}:{}),competition:structuredClone(entry.competition)};},
             read(index,ownerSide){
-              if(finished.has(entry.matchId))throw Object.assign(new Error('本场全场录像已清理'),{code:'V4_REPLAY_EXPIRED'});
+              if(registration.retired && finished.has(entry.matchId))throw Object.assign(new Error('本场全场录像已清理'),{code:'V4_REPLAY_EXPIRED'});
               return archive?.read(index,ownerSide)??null;
             },
             async scoreboard(){
@@ -94,13 +105,16 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
               if (stadium) value.match.stadium = stadium;
               const matchKits = report?.matchKits ?? task.matchKits;
               if (matchKits) value.match.matchKits = unwrapTracked(matchKits);
-              if (!report) return value;
+              if (!report) {
+                if (scheduled && head.complete) value.settlementPending=true;
+                return value;
+              }
               // Settlement can be published one poll before the goal file is committed.
               const unavailable=replayUnavailable(entry.matchId);
               const archiveExists=!unavailable && await fs.access(folder).then(()=>true,()=>false);
               const saved=unavailable?[]:await readGoalFile(path.join(path.dirname(folder),'goal-clips.json.gz'),{fixtureId:entry.matchId,inputFingerprint:entry.inputFingerprint}).catch(error=>error.code==='ENOENT'?null:[]);
               const keyPlays=saved??(archiveExists?value.match.keyPlays:[]);
-              value.replaysPending=saved===null && archiveExists && report.importantEvents.some(e=>isReplayEvent(e)&&!keyPlays.some(c=>c.eventId===e.id));
+              value.replaysPending=saved===null && archiveExists && report.importantEvents.some(isReplayEvent);
               const teams=report.teams.map((team,i)=>{
                 const played=new Map(team.players.map(p=>[p.id,p]));
                 const players=value.match.teams[i].players.map(row=>{
@@ -113,8 +127,9 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
               delete value.match.v4Replay;
               return value;
             },
-            async refresh(){
-              if(finished.has(entry.matchId))return;
+            async refresh({purpose}={}){
+              const report=settledReport();
+              if(report && (registration.retired || purpose==='scoreboard' || purpose==='broadcast'))return;
               if(!archive){opening??=open().finally(()=>{opening=null;});await opening;}
               if(!archive)return;
               await archive.refresh({snapshot:false});
@@ -122,13 +137,18 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
             },
           });registered.push(entry.matchId);
         }
-        rounds.set(round.key,{identity,ids:registered,finished,readers:new Set()});
+        rounds.set(round.key,registration);
       }catch(error){registered.forEach(id=>host.unregister(id));throw error;}
     },
     async finishRound(round,matches){
       const registration=rounds.get(round.key);
       if(!registration)return;
-      for(const {report} of matches)if(registration.ids.includes(report?.fixtureId))registration.finished.set(report.fixtureId,report);
+      registration.retired=true;
+      const fixtureByMatch=new Map(registration.ids.map(id=>[round.settled?.[id]?.matchId??id,id]));
+      for(const match of matches){
+        const id=fixtureByMatch.get(match.id);
+        if(id && match.report?.fixtureId===id)registration.finished.set(id,match.report);
+      }
       await Promise.allSettled([...registration.readers]);
     },
     unregisterRound(key){for(const id of rounds.get(key)?.ids??[])host.unregister(id);rounds.delete(key);},

@@ -26,7 +26,7 @@ export function createStreamService({authorize,now=Date.now,maxMatches=16,maxCli
     entry.read=(async()=>{
       const release=await lifecycle?.acquire(id);
       try{
-        await archive.refresh({snapshot:false});
+        await archive.refresh({snapshot:false,purpose:'scoreboard'});
         return await archive.scoreboard();
       }finally{release?.();}
     })().then(score=>{entry.pending=false;entry.until=now()+1000;return score;})
@@ -85,7 +85,7 @@ export function createStreamService({authorize,now=Date.now,maxMatches=16,maxCli
         // Register before asynchronous archive reads so a later exit wins over an in-flight poll.
         const markWatching=tab&&route[2]==='broadcast'&&typeof archive.broadcast==='function' ? audience.beginRead(identity,tab) : null;
         if(lifecycle)release=await lifecycle.acquire(route[1]);
-        await archive.refresh({snapshot:false});
+        await archive.refresh({snapshot:false,purpose:route[2]});
         if(route[2]==='broadcast'||route[2]==='scoreboard'){
           if(route[2]==='scoreboard'&&typeof archive.scoreboard==='function')send(res,200,await archive.scoreboard());
           else if(typeof archive.broadcast!=='function')send(res,404,{error:'本场暂无直播摘要'});

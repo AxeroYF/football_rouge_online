@@ -50,7 +50,7 @@ export async function openLocalDispatcher(directory,options={}){
 }
 
 async function validateSettlement(settlement){
-  if(typeof settlement?.read!=='function'||typeof settlement.settleJob!=='function'||!['canonical-shadow-only','canonical-local-storage-only','canonical-scheduled'].includes((await settlement.read()).state?.scope))throw new Error('调度需要已注册的业务结算协调层');
+  if(typeof settlement?.read!=='function'||typeof settlement.settleJob!=='function'||!['canonical-shadow-only','canonical-local-storage-only','canonical-scheduled'].includes((await settlement.read({scopeOnly:true})).state?.scope))throw new Error('调度需要已注册的业务结算协调层');
 }
 
 function dispatcher(store,{candidate=null,settlement,now=Date.now}={}){

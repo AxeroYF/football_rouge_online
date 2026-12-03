@@ -32,10 +32,10 @@ function noLegacyLive(league){
 // Pure transitions for a marked local storage adapter. No singleton, scheduler,
 // queue writer or storage backend is imported here. A caller commits the entire
 // returned league and receipt atomically before publishing/enqueuing its tasks.
-export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null,fixtureSeed=null}){
+export function beginScheduledLeagueRound({league:original,isolated=false,seasonId,roundNumber,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null,fixtureSeed=null}){
   instant(at);
   if(typeof seasonId!=='string'||!seasonId||!Number.isSafeInteger(roundNumber)||roundNumber<1||!Number.isFinite(releaseRate)||releaseRate<.25||releaseRate>64)throw new Error('隔离轮次请求无效');
-  const league=copy(original),key=roundKey(seasonId,roundNumber),prior=metadata(league)?.rounds[key];
+  const league=isolated?original:copy(original),key=roundKey(seasonId,roundNumber),prior=metadata(league)?.rounds[key];
   if(league.season.id!==seasonId)throw new Error('轮次赛季已改变');
   if(prior){
     if(prior.duration!==duration||prior.releaseRate!==releaseRate||JSON.stringify(prior.enginePin??null)!==JSON.stringify(enginePin))throw new Error('轮次已锁定到不同播放、比赛或内核配置');
@@ -81,8 +81,8 @@ export function scheduledFixtureBinding(league,context,pinned){
   return {record,round,fixture,matchKits:task.matchKits};
 }
 
-export function finishScheduledLeagueRound({league:original,seasonId,roundNumber,at,createService}){
-  instant(at);const league=copy(original),meta=metadata(league),key=roundKey(seasonId,roundNumber),record=meta?.rounds[key];
+export function finishScheduledLeagueRound({league:original,isolated=false,seasonId,roundNumber,at,createService}){
+  instant(at);const league=isolated?original:copy(original),meta=metadata(league),key=roundKey(seasonId,roundNumber),record=meta?.rounds[key];
   if(!record||league.season.id!==seasonId)throw new Error('隔离轮次不存在');
   if(record.status==='complete')return {league,receipt:copy(record.receipt),duplicate:true};
   noLegacyLive(league);

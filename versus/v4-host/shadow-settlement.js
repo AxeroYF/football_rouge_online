@@ -60,7 +60,7 @@ async function coordinator(store,{createService,now=Date.now}={}){
 
 
 // Pure business application shared by isolated journal and canonical storage adapters.
-export function applyCanonicalShadowResult({state,pinned,result,descriptor,settledAt,createService,scheduledBinding=null}){
+export function applyCanonicalShadowResult({state,pinned,result,descriptor,settledAt,createService,scheduledBinding=null,validateLeague=true}){
         const beforeMatchIds=new Set(state.league.matches.map(record=>record.id));
         const beforeStats=descriptor.competition==='league'?state.league.playerStats:state.league.cup.playerStats;
         const expected=result.report.teams.flatMap(team=>{
@@ -84,5 +84,7 @@ export function applyCanonicalShadowResult({state,pinned,result,descriptor,settl
         for(const player of expected){const consumed=afterStats[player.key];if(!consumed||consumed.appearances!==player.appearances||consumed.ratingTotal!==player.ratingTotal||counters.some(name=>consumed[name]!==player.counters[name]))throw new Error('原结算消费与V4个人战报不一致');}
         if(scheduledBinding)scheduledBinding.record.newUnavailable=[...(descriptor.competition==='cup'?service.cupNewUnavailable:service.roundNewUnavailable)];
         state.league=service.state;Object.defineProperty(state.fixtures,pinned.fixtureId,{value:{...fixture,...copy(descriptor)},enumerable:true,writable:true,configurable:true});
-        finite(state);return state;
+        // Incremental storage validates every changed field before applying its draft.
+        if(validateLeague)finite(state);
+        return state;
 }

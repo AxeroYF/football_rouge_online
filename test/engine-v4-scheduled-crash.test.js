@@ -28,7 +28,13 @@ test('actual death around whole-round JSON/shard commit preserves rewards and ol
   service.save({skipDailyBackup:true});service=createService(templateOptions);service.save({skipDailyBackup:true});
   const scheduler=await openLocalLeagueScheduler({root:template,service,createService,sourceCatalog,candidate:{accepted:true,bundleDirectory,engineVersion:VERSION,sourceDigest:bundle.sourceDigest},enabled:true,now});
   const request={seasonId:service.state.season.id,roundNumber:1,duration:60},produced=await scheduler.advance(request);assert.equal(produced.complete,false);
-  time+=120000;const round=Object.values(service.state[scheduledLeagueField].rounds)[0];
+  const round=Object.values(service.state[scheduledLeagueField].rounds)[0];
+  // Stoppage time varies per fixture, even for a short simulated match.
+  for(const task of round.tasks){
+    const file=path.join(produced.queueDirectory,'jobs',task.fixture.id,'archive','manifest.json');
+    const manifest=JSON.parse(await fs.readFile(file,'utf8'));
+    time=Math.max(time,round.startedAt+Math.ceil(manifest.segments.at(-1).through*1000/round.releaseRate));
+  }
   for(const task of round.tasks)await scheduler.settlement.settleJob(path.join(produced.queueDirectory,'jobs',task.fixture.id),task.context);
   // Explicit round-edge fixtures: one pre-existing suspension must decrement;
   // a newly recorded injury must survive the same round's availability step.

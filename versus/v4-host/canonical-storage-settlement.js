@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
+import {settlementDraft} from './settlement-draft.js';
 import {createHash,randomUUID} from 'node:crypto';
 import {LeagueShardStore,unwrapTracked} from '../league-shard-store.js';
 import {readCompletedShadowJob,applyCanonicalShadowResult} from './shadow-settlement.js';
@@ -100,13 +102,28 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
     }
     return current;
   }
-  assertCurrent();
-  function commit(next,identity,phase){
-    const before=assertCurrent();
+  const incremental=scheduled&&sharded;
+  function assertShardRevision(){
+    const store=service.shardStore;
+    if(!isDeepStrictEqual(JSON.parse(fs.readFileSync(store.manifestPath,'utf8')),store.manifest)){
+      throw new Error('原存储与内存状态不同，分片版本已改变');
+    }
+    // Preserve the strict conflict and pending inbox-read rules for unsaved work.
+    if(service.dirtyScopes.size||service.inboxReadPersistTimer)assertCurrent();
+  }
+  function openDraft(){
+    assertShardRevision();
+    return settlementDraft(service.state);
+  }
+  if(incremental)assertShardRevision();else assertCurrent();
+  function commit(next,identity,phase,draft=null){
+    const before=draft?service.shardStore.manifest:assertCurrent();
+    const apply=draft?.changes();
     for(let attempt=0;;attempt++){
-      service.adoptState(next,true);
+      if(draft)assertShardRevision();
       try{
-        const result=service.save({forceFull:true,skipDailyBackup:true,skipLiveBackupCopy:true,compact:true});
+        if(draft)apply(service.state);else service.adoptState(next,true);
+        const result=service.save({forceFull:!draft,skipDailyBackup:true,skipLiveBackupCopy:true,compact:true});
         if(result?.then)throw new Error('原存储提交必须同步');
         // The original shard writer stores a finished season as a cold archive
         // and reloads only its index. Adopt that committed representation so the
@@ -119,7 +136,7 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
         const disk=load();adopt(disk);
         const committed=phase==='season-boundary'?disk.state[seasonBoundaryField]?.receipts?.[identity.fixtureId]:phase==='cup-start'?disk.state[scheduledCupField]?.events?.[identity.fixtureId]:phase==='cup-finish'?disk.state[scheduledCupField]?.events?.[identity.fixtureId]?.receipt:phase==='round-start'?disk.state[scheduledLeagueField]?.rounds?.[identity.fixtureId]:phase==='round-finish'?disk.state[scheduledLeagueField]?.rounds?.[identity.fixtureId]?.receipt:phase==='pin'?disk.state[field]?.pins?.[identity.fixtureId]:disk.state[field]?.receipts?.[identity.fixtureId];
         if(committed?.identityDigest===identity.identityDigest)return {recoveredCommit:true};
-        if(digest(disk.state)!==digest(before.state))throw new Error('原存储提交状态不确定，已重新载入磁盘，禁止继续结算',{cause:error});
+        if(draft?!isDeepStrictEqual(disk.backend.manifest,before):digest(disk.state)!==digest(before.state))throw new Error('原存储提交状态不确定，已重新载入磁盘，禁止继续结算',{cause:error});
         if(attempt<4&&['EPERM','EACCES','EBUSY'].includes(error.code)){
           // Retry only after proving the previous durable state is unchanged.
           // This synchronous critical section cannot interleave business writes.
@@ -133,7 +150,12 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
     if(service.liveSettlementJobs?.length||service.liveSettlementJobKeys?.size||(!scheduled&&service.liveAiTrainings?.size))throw new Error('存在待结算赛事或AI训练，禁止重叠操作轮次');
   }
   return {
-    async read(){const {state}=load();return {state:{scope:scheduled?'canonical-scheduled':'canonical-local-storage-only',league:state},receipts:copy(state[field]?.receipts??{})};},
+    async read({scopeOnly=false}={}){
+      const scope=scheduled?'canonical-scheduled':'canonical-local-storage-only';
+      if(scopeOnly)return {state:{scope}};
+      const {state}=load();
+      return {state:{scope,league:state},receipts:copy(state[field]?.receipts??{})};
+    },
     async recoverAbandonedLock(){return recoverDispatchLock(lock);},
     async reload(){const release=await acquireDispatchLock(lock,{wait:true});try{adopt(load());}finally{await release();}},
     async finishSeasonBoundary({seasonId,phase}){
@@ -176,23 +198,24 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
       if(!sourceCatalog)throw new Error('启动整轮需要已解析的球员目录');
       const release=await acquireDispatchLock(lock,{wait:true});
       try{
-        noTransientWork();const original=assertCurrent().state;
-        const applied=beginScheduledLeagueRound({league:original,seasonId,roundNumber,duration,releaseRate,enginePin,fixtureSeed,at:now(),createService,catalog:sourceCatalog.catalog,traitCatalog:sourceCatalog.traitCatalog,bondCatalog:sourceCatalog.bondCatalog});
+        noTransientWork();const draft=incremental?openDraft():null;
+        const applied=beginScheduledLeagueRound({league:draft?.league??assertCurrent().state,isolated:Boolean(draft),seasonId,roundNumber,duration,releaseRate,enginePin,fixtureSeed,at:now(),createService,catalog:sourceCatalog.catalog,traitCatalog:sourceCatalog.traitCatalog,bondCatalog:sourceCatalog.bondCatalog});
         if(applied.duplicate)return {...applied.round,duplicate:true};
         const identity={fixtureId:applied.round.key,identityDigest:digest({seasonId,roundNumber,duration,releaseRate,enginePin,sourceFingerprint:applied.round.sourceFingerprint})};
         applied.league[scheduledLeagueField].rounds[applied.round.key].identityDigest=identity.identityDigest;
-        const outcome=commit(applied.league,identity,'round-start');return {...copy(applied.league[scheduledLeagueField].rounds[applied.round.key]),...outcome};
+        const outcome=commit(applied.league,identity,'round-start',draft);return {...copy(applied.league[scheduledLeagueField].rounds[applied.round.key]),...outcome};
       }finally{await release();}
     },
     async finishRound({seasonId,roundNumber}){
       const release=await acquireDispatchLock(lock,{wait:true});
       try{
-        noTransientWork();const applied=finishScheduledLeagueRound({league:assertCurrent().state,seasonId,roundNumber,at:now(),createService});
+        noTransientWork();const draft=incremental?openDraft():null;
+        const applied=finishScheduledLeagueRound({league:draft?.league??assertCurrent().state,isolated:Boolean(draft),seasonId,roundNumber,at:now(),createService});
         if(applied.duplicate)return {...applied.receipt,duplicate:true};
         const record=Object.values(applied.league[scheduledLeagueField].rounds).find(r=>r.seasonId===seasonId&&r.number===roundNumber);
         record.receipt.identityDigest=record.identityDigest;
         record.receipt.localOnly=!scheduled;
-        const outcome=commit(applied.league,{fixtureId:record.key,identityDigest:record.identityDigest},'round-finish');return {...copy(record.receipt),...outcome};
+        const outcome=commit(applied.league,{fixtureId:record.key,identityDigest:record.identityDigest},'round-finish',draft);return {...copy(record.receipt),...outcome};
       }finally{await release();}
     },
     async settleJob(jobDirectory,context){
@@ -205,7 +228,9 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
       }
       const release=await acquireDispatchLock(lock,{wait:true});
       try{
-        let state=copy(assertCurrent().state);
+        const boundLeague=scheduled && descriptor.competition==='league' && Boolean(descriptor.binding);
+        const draft=incremental && boundLeague ? openDraft() : null;
+        let state=draft?.league??copy(assertCurrent().state);
         const at=now();if(!Number.isSafeInteger(at)||at<0)throw new Error('原存储结算时钟无效');
         const identity={fixtureId:pinned.fixtureId,engineVersion:pinned.engineVersion,sourceDigest:pinned.sourceDigest,inputFingerprint:pinned.inputFingerprint,resultDigest:digest(result),seasonId:state.season.id,context:descriptor};
         identity.identityDigest=digest(identity);
@@ -224,19 +249,21 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
         if(!pin){
           if(Object.keys(journal.pins).length>=4096)throw new Error('原存储回执容量已满，需要归档');
           pin={...identity,settledAt:at};Object.defineProperty(journal.pins,pinned.fixtureId,{value:pin,enumerable:true,writable:true,configurable:true});journal.revision++;
-          commit(state,identity,'pin');state=copy(assertCurrent().state);
+          // Bound fixtures already have a durable input and completed result journal.
+          // Publish their identity, business effects and receipt in the same manifest.
+          if(!boundLeague){commit(state,identity,'pin');state=copy(assertCurrent().state);}
         }
         const prior=Object.hasOwn(state[field].receipts,pinned.fixtureId)?state[field].receipts[pinned.fixtureId]:null;
         if(prior){if(prior.identityDigest!==identity.identityDigest)throw new Error('原存储结算回执冲突');return {...copy(prior),duplicate:true};}
         const scheduledBinding=descriptor.binding?fixtureBinding(state,descriptor,pinned):null;
-        const applied=applyCanonicalShadowResult({state:{league:state,fixtures:{}},pinned,result,descriptor,settledAt:pin.settledAt,createService,scheduledBinding});
+        const applied=applyCanonicalShadowResult({state:{league:state,fixtures:{}},pinned,result,descriptor,settledAt:pin.settledAt,createService,scheduledBinding,validateLeague:!draft});
         const receipt={...identity,settledAt:pin.settledAt,matchId:applied.fixtures[pinned.fixtureId].matchId,localOnly:!scheduled};
         if(scheduledBinding){
           receipt.releaseAt=scheduledBinding.record.startedAt+Math.ceil(completedThrough*1000/scheduledBinding.record.releaseRate);
           scheduledBinding.record.settled[pinned.fixtureId]=copy(receipt);applied.league[descriptor.competition==='cup'?scheduledCupField:scheduledLeagueField].revision++;
         }
         Object.defineProperty(applied.league[field].receipts,pinned.fixtureId,{value:receipt,enumerable:true,writable:true,configurable:true});applied.league[field].revision++;
-        const outcome=commit(applied.league,identity,'settlement');return {...receipt,...outcome};
+        const outcome=commit(applied.league,identity,'settlement',draft);return {...receipt,...outcome};
       }finally{await release();}
     },
   };

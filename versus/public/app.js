@@ -1141,6 +1141,7 @@ function broadcastListMarkup(leagueOnly = false) {
   }
 
   const broadcasts = allBroadcasts.filter(tvMatchesFilter);
+  const liveCount = broadcasts.filter(broadcast => !broadcast.finished).length;
   const upcoming = allUpcoming.filter(tvMatchesFilter);
   const tvCrest = (teamOrId, fallbackName = "FC") => {
     const team = leagueOnly && league?.teams?.find(t => t.id === teamOrId || t.name === fallbackName);
@@ -1164,8 +1165,8 @@ function broadcastListMarkup(leagueOnly = false) {
     return `<button type="button" class="broadcast-card is-own-live" ${watchAttrOf(ownLive)}>
       <div class="tv-own-meta">
         <div class="tv-own-tags">
-          <span class="tv-own-ribbon">我方正在比赛</span>
-          <i class="tv-live-pill">LIVE</i>
+          <span class="tv-own-ribbon">${ownLive.finished ? "我方比赛已结束" : "我方正在比赛"}</span>
+          <i class="tv-live-pill">${ownLive.finished ? "FT" : "LIVE"}</i>
           ${compPill(ownLive)}
         </div>
         <div class="tv-live-meta">
@@ -1178,7 +1179,7 @@ function broadcastListMarkup(leagueOnly = false) {
         <strong class="yffm-num">${ownLive.score?.join(" : ") ?? "— : —"}</strong>
         <div class="tv-side is-away">${tvCrest(t1.id ?? t1.teamId ?? t1, t1.name)}<b>${escapeHtml(t1.name)}</b></div>
       </div>
-      <div class="tv-own-cta"><em class="tv-watch-cta is-primary">进入直播 →</em></div>
+      <div class="tv-own-cta"><em class="tv-watch-cta is-primary">${ownLive.finished ? "查看赛果" : "进入直播 →"}</em></div>
       ${tvAudienceMarkup(ownLive)}
     </button>`;
   })() : "";
@@ -1189,7 +1190,7 @@ function broadcastListMarkup(leagueOnly = false) {
       const t1 = broadcast.teams?.[1] ?? { name: "客队" };
       return `<button type="button" class="broadcast-card ${tvCompetition(broadcast).key === "comp-cup" ? "is-cup" : ""}" ${watchAttrOf(broadcast)}>
         <div class="tv-card-top">
-          <div class="tv-live-meta"><i class="tv-live-pill">LIVE</i><span class="yffm-num">${broadcast.minute == null ? "" : broadcast.minute + "′"}</span><small>${broadcast.weather ? weatherIcon(broadcast.weather) : ""} ${escapeHtml(broadcast.weather?.name ?? "比赛中")}</small></div>
+          <div class="tv-live-meta"><i class="tv-live-pill">${broadcast.finished ? "FT" : "LIVE"}</i><span class="yffm-num">${broadcast.minute == null ? "" : broadcast.minute + "′"}</span><small>${broadcast.weather ? weatherIcon(broadcast.weather) : ""} ${escapeHtml(broadcast.weather?.name ?? "比赛中")}</small></div>
           ${compPill(broadcast)}
         </div>
         <div class="tv-card-score">
@@ -1199,7 +1200,7 @@ function broadcastListMarkup(leagueOnly = false) {
         </div>
         <div class="tv-card-foot">
           ${tvAudienceMarkup(broadcast)}
-          <em class="tv-watch-cta">进入直播 →</em>
+          <em class="tv-watch-cta">${broadcast.finished ? "查看赛果" : "进入直播 →"}</em>
         </div>
       </button>`;
     }).join("")}
@@ -1215,7 +1216,7 @@ function broadcastListMarkup(leagueOnly = false) {
 
   const liveGrid = broadcasts.length
     ? `<div class="tv-section">
-        <div class="tv-section-head"><h3>正在直播</h3><span class="yffm-num">${broadcasts.length} 场进行中</span></div>
+        <div class="tv-section-head"><h3>${liveCount === broadcasts.length ? "正在直播" : "本轮比赛"}</h3><span class="yffm-num">${liveCount} 场进行中</span></div>
         ${ownBannerMarkup}
         ${otherCardsMarkup}
       </div>`
@@ -1270,7 +1271,7 @@ function broadcastListMarkup(leagueOnly = false) {
       </div>
       <div class="tv-hub-badges">
         ${filterBar}
-        <span class="tv-badge-live ${broadcasts.length ? "is-active" : ""} yffm-num"><i></i>${broadcasts.length} 场直播中</span>
+        <span class="tv-badge-live ${liveCount ? "is-active" : ""} yffm-num"><i></i>${liveCount} 场直播中</span>
         ${upcoming.length ? `<span class="tv-badge-upcoming yffm-num">${upcoming.length} 场预告</span>` : ""}
       </div>
     </header>
@@ -1587,7 +1588,7 @@ async function startScheduledWatching(id){
   await closeBroadcast();
   const session={code:id,scheduled:true,headers:{...scheduledWatchHeaders(),
     'X-Watch-Session':Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}};spectatorSession=session;
-  try{const value=await fetchScheduledBroadcast(id,session.headers);if(spectatorSession!==session)return;renderBroadcast(value);if(value.live||value.replaysPending)scheduleSpectatorPolling();}
+  try{const value=await fetchScheduledBroadcast(id,session.headers);if(spectatorSession!==session)return;renderBroadcast(value);if(value.live||value.settlementPending||value.replaysPending)scheduleSpectatorPolling();}
   catch(error){if(spectatorSession===session){closeBroadcast(false);showToast(error.message);}}
 }
 async function startWatching(code) {
@@ -1647,7 +1648,7 @@ async function refreshBroadcast() {
     if (spectatorPollingFailures > 0) uiMotion.resetBroadcast();
     spectatorPollingFailures = 0;
     renderBroadcast(value.broadcast);
-    if (value.broadcast.live || value.broadcast.replaysPending) scheduleSpectatorPolling(700);
+    if (value.broadcast.live || value.broadcast.settlementPending || value.broadcast.replaysPending) scheduleSpectatorPolling(700);
     else clearTimeout(spectatorPolling);
   } catch (error) {
     if (spectatorSession !== active || document.hidden) return;
@@ -2981,18 +2982,20 @@ async function refreshLeagueSilently({honorsOnly=false, shelfOnly=false} = {}) {
       return;
     }
     const liveFixture = leagueTab === 'overview' && league.schedule?.fixtures?.find(f => f.status === 'live' && f.v4MatchId);
-    if (liveFixture && !spectatorSession) {
+    if (!changed && liveFixture && !spectatorSession) {
       try {
-        const value = await fetchScheduledBroadcast(liveFixture.v4MatchId);
+        const response = await fetch(`/v4/matches/${encodeURIComponent(liveFixture.v4MatchId)}/scoreboard`, {headers:scheduledWatchHeaders(), cache:'no-store'});
+        if (!response.ok) return;
+        const scoreboard = await response.json();
         if (stillCurrent() && leagueTab === 'overview' && league.schedule?.fixtures?.some(f => f.status === 'live' && f.v4MatchId === liveFixture.v4MatchId)) {
-          homeLiveSnapshot = {v4MatchId:liveFixture.v4MatchId, score:value.match.score, minute:value.match.minute};
+          homeLiveSnapshot = {v4MatchId:liveFixture.v4MatchId, score:scoreboard.score, minute:scoreboard.minute};
           const score = app.querySelector('[data-home-live-score]');
           const clock = app.querySelector('[data-home-live-clock]');
-          if (score) score.textContent = value.match.score.join(' : ');
-          if (clock) clock.textContent = `比赛进行中 · ${value.match.minute}′`;
+          if (score) score.textContent = scoreboard.score.join(' : ');
+          if (clock) clock.textContent = `比赛进行中 · ${scoreboard.minute}′`;
         }
       } catch { /* The next regular refresh retries the published broadcast. */ }
-    } else await refreshBroadcasts();
+    } else if (!changed) await refreshBroadcasts();
     if (!stillCurrent() || leagueInteractionActive()) return;
     if (!changed) {
       if (leagueTab === 'overview') {
@@ -11271,7 +11274,8 @@ setInterval(() => {
 let leagueRefreshTick = 0;
 setInterval(() => {
   leagueRefreshTick = (leagueRefreshTick + 1) % 4;
-  if (leagueTab === "inbox" || !leagueRefreshTick) void refreshLeagueSilently();
+  const homeMatchLive = leagueTab === "overview" && league?.schedule?.fixtures?.some(f=>f.status==="live" && f.v4MatchId);
+  if (homeMatchLive || leagueTab === "inbox" || !leagueRefreshTick) void refreshLeagueSilently();
   else if (leagueTab === "shop") void refreshLeagueSilently({shelfOnly:true});
   else if (leagueTab === "club" && leagueClubPage === "honorRoom") void refreshLeagueSilently({honorsOnly:true});
 }, 3_000);
