@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {planReplayMotion,poseAt,turn} from '../versus/public/replay-3d/motion.js';
 import {publicEvent} from '../versus/v4-stream/codec.js';
 import {planReplayBall} from '../versus/public/replay-3d/ball-motion.js';
+import {planDribbling} from '../versus/public/replay-3d/dribble.js';
 import {calibrateContact,kicks} from '../versus/public/replay-3d/contact-ik.js';
 import {Vector3} from '../versus/public/replay-3d/vendor/build/three.module.min.js';
 
@@ -135,4 +136,38 @@ test('scorer slows and reacts after a goal, with a nearby teammate joining later
   assert.match(partner.name,/celebration/);assert.ok(partner.time>scorer.time);
   const miss=planReplayMotion({...clip,end:{...end,type:'out'}});
   assert.ok(![...miss.byActor.values()].flat().some(c=>c.name.startsWith('celebration')));
+});
+
+test('pair a cut with the beaten marker only across uninterrupted, close possession',()=>{
+  const actor='0:pass',marker='1:mark';
+  const replay={...clip,pass:null,shot:{time:2.2,actor},frames:[0,.5,1,1.5,2].map(t=>({t,h:actor})),
+    squad:squad.filter(s=>[actor,marker].includes(s.key))};
+  function plan({bend=2,x=3,y=1,control}={}){
+    return planDribbling({...replay,control},(key,t)=>key===actor?
+      {x:3*t,y:Math.max(0,t-1)*bend,facing:0,speed:3}:{x,y,facing:Math.PI,speed:0});
+  }
+  const successful=m=>m.moves.filter(a=>a.defender);
+  const m=plan();
+  assert.deepEqual(successful(m).map(a=>a.defender),[marker]);
+  assert.ok(m.at(actor,1).pressure>.9&&m.at(actor,1).shield<0);
+  assert.equal(plan({y:9}).at(actor,1).pressure,0);
+  for(const failed of [plan({bend:0}),plan({x:9}),plan({y:9}),
+    plan({control:[{type:'pass',actor,time:.95},{type:'receive',actor,time:1.12}]})]){
+    assert.deepEqual(successful(failed),[]);
+  }
+});
+
+test('first touch opens to the recorded run, with exact ball positions at receipt and release',()=>{
+  const receive={actor:'0:finish',time:1,position:{x:85,y:34,z:0}};
+  const q={...clip,head:false,pass:{...pass,time:.5,position:{x:85,y:28},target:receive.position},receive,
+    frames:frames.map(f=>({...f,h:f.t>=1&&f.t<=3?receive.actor:null}))};
+  const m=planReplayMotion(q);
+  const trap=m.byActor.get(receive.actor).find(e=>e.time===1);
+  assert.equal(trap.name,'trap/walk/000_D000_IB090');
+  assert.ok(Math.abs(trap.exitAngle)<.05);
+  const ball=planReplayBall(q,m,.135);
+  const touch=ball(1);assert.equal(touch.x,85);assert.equal(touch.y,34);
+  const settle=ball(1.2);assert.ok(settle.x>85);
+  assert.equal(ball(q.shot.time).x,q.shot.position.x);
+  assert.deepEqual(ball(1.2),settle);
 });

@@ -24,6 +24,7 @@ test('both paths from the game entry to the 3D replay scene use content-versione
     ['broadcast-key-plays.js', 'replay-3d/scene.js'],
     ['app.js', 'v4-key-clip.js'],
     ['v4-key-clip.js', 'replay-spatial.js'],
+    ['replay-3d/motion.js', 'replay-3d/dribble.js'],
     ['replay-3d/scene.js', 'replay-3d/motion.js'],
     ['replay-3d/scene.js', 'replay-3d/contact-ik.js'],
     ['replay-3d/scene.js', 'replay-3d/ball-motion.js'],

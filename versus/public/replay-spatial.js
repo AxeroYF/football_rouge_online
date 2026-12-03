@@ -1,6 +1,7 @@
 // Only these visible presentation fields can cross from a private match into a replay.
 export const REPLAY_LOOKBACK = 20;
-const motionEvents = new Set(['pass','receive','shot','goal','save','parry','restart','kickoff','tackle','interception','miscontrol','stoppage','redCard','out','keeperCommitment','shootoutShot','shootoutResult','shootoutGoal','shootoutMiss']);
+const possessionEvents=new Set(['carry','pass','receive','shot','restart','kickoff','tackle','interception','miscontrol','stoppage','out']);
+const motionEvents = new Set([...possessionEvents,'goal','save','parry','redCard','keeperCommitment','shootoutShot','shootoutResult','shootoutGoal','shootoutMiss']);
 const cm = value => Math.round(value * 100) / 100;
 export function replayMotionEvent(event) {
   if (!motionEvents.has(event.type)) return null;
@@ -84,6 +85,8 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
   const commitment=penalty && eventWindow.findLast(e=>e.type==='keeperCommitment' && e.side!==shot.side &&
     e.time<=shot.time && e.time>=shot.time-2 && [-1,0,1].includes(e.sign));
   return {version:1,kind:card?'red':penalty?'penalty':'goal',buildup,squad,frames,end,shot:{...shot,target:{x:direction===1?105:0,y:end.position.y}},head,
+    ...(!penalty&&{control:eventWindow.filter(e=>e.time>=source[0].t&&e.time<=shot.time&&possessionEvents.has(e.type))
+      .map(({time,type,actor,position})=>({time,type,actor,...(type!=='carry'&&position&&{position})}))}),
     ...(commitment&&{keeperCommitment:{actor:commitment.actor,sign:commitment.sign}}),
     pass:pass && {...pass,target:shot.position,loft:Boolean(highPass)},
     receive:pass && reception?.id>pass.id && reception.actor===shot.actor ? reception : null};

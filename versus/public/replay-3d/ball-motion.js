@@ -8,14 +8,27 @@ export function planReplayBall(q,motion,radius){
   const lofts=pairs.filter(({pass})=>pass?.loft)
     .map(({pass,receive})=>[pass.time,receive?.time??shot.time]);
   const keys=new Map(q.frames.map(f=>[f.t,{t:f.t,x:f.b[0],y:f.b[1],z:f.b[2],owner:f.h}]));
+  const phases=new Map(q.squad.map((s,i)=>[s.key,i*.137]));
   function carry(owner,t){
     const p=owner&&motion.pose(owner,t);
     if(!p)return null;
-    const swing=(1-Math.cos(4*Math.PI*p.phase))*.5;
-    const lead=.24+Math.min(p.speed,7)*.055*swing;
-    return {x:p.x+lead*Math.cos(p.facing),y:p.y+lead*Math.sin(p.facing)};
+    const context=motion.dribble.at(owner,t),pressure=context?.pressure??0;
+    const phase=(p.phase+(phases.get(owner)??0))*2*Math.PI;
+    const swing=(1-Math.cos(phase*2))*.5;
+    const lead=.24+Math.min(p.speed,7)*mix(.095,.033,pressure)*swing;
+    const lateral=.17*(context?.shield??0)+.105*Math.cos(phase)*(1-pressure);
+    let face=p.facing;
+    const receipt=motion.byActor.get(owner)?.find(e=>e.exitAngle!=null&&e.time<=t&&t-e.time<.42);
+    if(receipt)face+=Math.atan2(Math.sin(receipt.exitAngle-face),Math.cos(receipt.exitAngle-face))*(1-(t-receipt.time)/.42);
+    return {x:p.x+lead*Math.cos(face)-lateral*Math.sin(face),y:p.y+lead*Math.sin(face)+lateral*Math.cos(face)};
   }
   for(const k of keys.values())Object.assign(k,carry(k.owner,k.t));
+  for(const e of q.control??[]){
+    if(!e.position)continue;
+    const {x,y,z}=e.position;
+    const a=q.frames.findLast(f=>f.t<=e.time)??q.frames[0],b=q.frames.find(f=>f.t>=e.time)??q.frames.at(-1);
+    keys.set(e.time,{t:e.time,x,y,z:z??mix(a.b[2],b.b[2],clamp((e.time-a.t)/(b.t-a.t||1),0,1))});
+  }
   if(q.kind!=='red')for(const e of [...pairs.flatMap(p=>[p.pass,p.receive]),shot,end]){
     if(!e?.position)continue;
     const a=q.frames.findLast(f=>f.t<=e.time)??q.frames[0],b=q.frames.find(f=>f.t>=e.time)??q.frames.at(-1);
@@ -28,6 +41,12 @@ export function planReplayBall(q,motion,radius){
   let rx=0,rz=0;
   for(let i=0;i<knots.length;i++){
     const a=knots[i],b=knots[i+1]??a;
+    const span=motion.dribble.spans.find(s=>s.samples.length&&s.from<=a.t&&s.to>=b.t);
+    if(span&&b.t>a.t){
+      a.carrier=span.actor;
+      const begin=carry(span.actor,a.t),finish=carry(span.actor,b.t);
+      a.enter={x:a.x-begin.x,y:a.y-begin.y};a.leave={x:b.x-finish.x,y:b.y-finish.y};
+    }
     a.loft=lofts.some(([from,to])=>a.t>=from&&b.t<=to&&b.t>from);
     a.roll=(a.loft||Math.max(a.z,b.z)>.45?.22:1)/radius;
     a.rx=rx;a.rz=rz;
@@ -42,8 +61,12 @@ export function planReplayBall(q,motion,radius){
     const a=knots[Math.max(0,i-1)],b=knots[Math.min(knots.length-1,i)],dt=b.t-a.t;
     const u=clamp((t-a.t)/(dt||1),0,1);
     let x=mix(a.x,b.x,u),y=mix(a.y,b.y,u),z=mix(a.z,b.z,u);
-    if(a.owner&&a.owner===b.owner){
-      const p=carry(a.owner,t);if(p){x=p.x;y=p.y;}
+    if(a.carrier){
+      const p=carry(a.carrier,t);
+      // Settle the first touch, or wind up for release, inside the recorded knots.
+      const enter=(1-u)**2,leave=u*u;
+      x=p.x+a.enter.x*enter+a.leave.x*leave;
+      y=p.y+a.enter.y*enter+a.leave.y*leave;
     }
     // Constant gravity between measured heights preserves both ends of each flight.
     if(a.loft)z+=.5*9.81*Math.min(dt,1.6)**2*u*(1-u);

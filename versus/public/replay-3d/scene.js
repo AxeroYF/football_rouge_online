@@ -4,10 +4,10 @@ import {GLTFLoader} from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import {clone} from './vendor/examples/jsm/utils/SkeletonUtils.js';
 import {sculpt,kitTexture,doubleStride,isHalfStride} from './model.js';
 
-import {planReplayMotion,smooth,turn} from './motion.js?v=3a6600cc483a';
+import {planReplayMotion,smooth,turn} from './motion.js?v=2c12bc6af1ff';
 import {kicks,applyContact,calibrateContact,measureApproach,contactPhase,replayLegs} from './contact-ik.js?v=4b405c11efcf';
 
-import {planReplayBall} from './ball-motion.js?v=9e01494d23b9';
+import {planReplayBall} from './ball-motion.js?v=0ddf1778aa9f';
 
 const assetUrl=name=>new URL('./assets/'+name+'.glb',import.meta.url);
 async function load(name,signal){
@@ -76,13 +76,22 @@ function cycle(name){
 }
 const gaits={walk:cycle('movement/walk/045'),carry:cycle('ballcontrol/walk/000'),
  run:cycle('movement/sprint/000_idlelevel1'),side:cycle('movement/walk/090_left_decel'),back:cycle('movement/walk/135_decel')};
-const mirror=gaits.side.clone();mirror.name+='#mirror';
-for(const track of mirror.tracks){
- track.name=track.name.replace(/^(left_|right_)/,side=>side==='left_'?'right_':'left_');
- const stride=track.getValueSize();
- if(stride===4)for(let j=0;j<track.values.length;j+=4){track.values[j+1]*=-1;track.values[j+2]*=-1;}
+gaits.close=cycle('ballcontrol/walk/000_close');
+gaits.push=cycle('ballcontrol/sprint/000');
+gaits.tightRun=cycle('ballcontrol/sprint/000_close');
+const mirrors=new Map();
+function mirrored(clip){
+ if(mirrors.has(clip))return mirrors.get(clip);
+ const mirror=clip.clone();mirror.name+='#mirror';
+ for(const track of mirror.tracks){
+   track.name=track.name.replace(/^(left_|right_)/,side=>side==='left_'?'right_':'left_');
+   const stride=track.getValueSize();
+   if(stride===4)for(let j=0;j<track.values.length;j+=4){track.values[j+1]*=-1;track.values[j+2]*=-1;}
+   if(stride===3)for(let j=0;j<track.values.length;j+=3)track.values[j]*=-1;
+ }
+ mirrors.set(clip,mirror);return mirror;
 }
-gaits.mirrorSide=mirror;
+gaits.mirrorSide=mirrored(gaits.side);
 const heroes=new Set([q.pass?.actor,q.shot.actor,q.end.actor]);for(const s of q.squad)if(s.role==='GK')heroes.add(s.key);
 const actors=q.squad.map((s,i)=>{
  const model=clone(heroes.has(s.key)?clips.scene:low);
@@ -96,11 +105,11 @@ const actors=q.squad.map((s,i)=>{
 });
 const phases=new Map(),cues=[];
 for(const actor of actors)for(const e of actor.cues){
- e.clip=clipsBy.get(e.name);
+ e.clip=e.mirror?mirrored(clipsBy.get(e.name)):clipsBy.get(e.name);
  const strike=e.part==='shoe'&&kicks.get(e.name);
  if(strike){[e.foot,e.contactFraction]=strike;}
  else if(e.part){
-   const key=e.name+'/'+e.part;
+   const key=e.clip.name+'/'+e.part;
    if(!phases.has(key))phases.set(key,contactPhase(actor,e.clip,e.part,e.contactFraction));
    e.contactFraction=phases.get(key);
  }
@@ -149,7 +158,8 @@ function sampleFrame(sec){
    for(const e of pl.cues){
      const local=t-e.time+e.contactFraction*e.clip.duration;
      if(local<0||local>=e.clip.duration)continue;
-     const weight=smooth(0,Math.min(.14,e.clip.duration*.25),local)*
+     const retained=e.from==null?1:smooth(e.from,e.from+.12,t)*(1-smooth(e.to-.12,e.to,t));
+     const weight=retained*smooth(0,Math.min(.14,e.clip.duration*.25),local)*
        smooth(0,Math.min(.19,e.clip.duration*.3),e.clip.duration-local);
      if(e.target){
        const direction=Math.atan2(e.target.y-p.y,e.target.x-p.x)+e.yawOffset;
@@ -171,12 +181,13 @@ function sampleFrame(sec){
    const moving=smooth(.12,1.35,speed),fast=smooth(4.3,7.1,speed);
    const slip=turn(facing,Math.atan2(p.vy,p.vx));
    const sideways=smooth(.5,1.35,Math.abs(slip))*(1-fast);
-   const carry=(u<.5?a:b).h===pl.s.key;
-   const walk=carry?gaits.carry:gaits.walk;
+   const carry=motion.dribble.at(pl.s.key,t),tight=carry?.pressure??0;
+   const walk=carry?gaits.carry:gaits.walk,run=carry?gaits.push:gaits.run;
    const side=Math.abs(slip)>2.25?gaits.back:slip>0?gaits.side:gaits.mirrorSide;
    const phase=(p.phase+pl.i*.137)%1;
    layer(idle,base*(1-moving),((t*.65+pl.i*.21)%idle.duration+idle.duration)%idle.duration);
-   for(const [clip,w] of [[walk,(1-fast)*(1-sideways)],[side,(1-fast)*sideways],[gaits.run,fast]]){
+   for(const [clip,w] of [[walk,(1-fast)*(1-sideways)*(1-tight)],[gaits.close,(1-fast)*(1-sideways)*tight],
+      [side,(1-fast)*sideways],[run,fast*(1-tight)],[gaits.tightRun,fast*tight]]){
      layer(clip,base*moving*w,phase*clip.duration);
    }
    for(const {e,weight,local} of active)layer(e.clip,weight/Math.max(1,sum),local);

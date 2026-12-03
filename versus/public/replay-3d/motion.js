@@ -1,3 +1,4 @@
+import {planDribbling} from './dribble.js?v=fbccb26c6f22';
 // Sampled in match time, so a seek or a second camera pass produces the same pose.
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const mix=(a,b,u)=>a+(b-a)*u;
@@ -120,6 +121,7 @@ export function planReplayMotion(q){
     measure(track);tracks.set(player.key,track);byActor.set(player.key,[]);attention.set(player.key,[]);
   }
   const pose=(actor,t)=>poseAt(tracks.get(actor)??[],t);
+  const dribble=planDribbling(q,pose);
   function anchor(actor,t,point,facing,speed){
     const track=tracks.get(actor),p=pose(actor,t);
     if(!p||!point)return;
@@ -130,7 +132,9 @@ export function planReplayMotion(q){
   }
   function cue(actor,t,name,contactFraction,target,part=null,yawOffset=0){
     if(!byActor.has(actor))return;
-    byActor.get(actor).push({actor,time:t,name,contactFraction,target,part,yawOffset});
+    const action={actor,time:t,name,contactFraction,target,part,yawOffset};
+    byActor.get(actor).push(action);
+    return action;
   }
   function touch(e,name,fraction,target,part,approach){
     const p=pose(e.actor,e.time);if(!p)return;
@@ -183,12 +187,27 @@ export function planReplayMotion(q){
       if(support)attention.get(support).push(watch);
     }
     if(!receive || (q.head&&receive.actor===shot.actor&&Math.abs(receive.time-shot.time)<.25))return;
-    const z=receive.position.z??0,stationary=(pose(receive.actor,receive.time)?.speed??0)<1;
+    const before=q.frames.findLast(f=>f.t<=receive.time),after=q.frames.find(f=>f.t>=receive.time);
+    const height=pass.loft&&before&&after?mix(before.b[2],after.b[2],(receive.time-before.t)/(after.t-before.t||1)):0;
+    const z=receive.position.z??height;
     const next=[...(q.buildup??[]).map(pair=>pair.pass),q.pass,shot].find(e=>e?.actor===receive.actor&&e.time>receive.time);
-    const target=next?.target??pass.position;
-    const nameIn=z>1.1?'trap/idle/highballs/000_chest':z>.55?'trap/walk/highballs/000_knee':
-      stationary?'trap/idle/000_IB000':'trap/walk/000_D000_IB000_decel_decel';
+    const span=dribble.spans.find(s=>s.actor===receive.actor&&s.from<=receive.time&&s.to>receive.time&&s.samples.length);
+    const here=span?.samples[0].p;
+    const run=span?.samples.findLast(s=>s.t<=receive.time+.55)?.p;
+    const runsOn=here&&run&&distance(here,run)>.24;
+    const target=runsOn?offset(receive.position,bearing(here,run),2):next?.target??pass.position;
+    const incoming=bearing(pass.position,receive.position),out=bearing(receive.position,target);
+    const change=turn(incoming,out),sideOn=Math.abs(change)>.66&&Math.abs(change)<2.5;
+    const nameIn=z>1.1?(runsOn&&here.speed>4?'trap/sprint/highballs/000_chest':'trap/idle/highballs/000_chest'):
+      z>.55?(runsOn&&sideOn&&here.speed>4?'trap/sprint/highballs/000_fromside_kneeheight':'trap/walk/highballs/000_knee'):sideOn?'trap/walk/000_D000_IB090':
+      runsOn?'trap/walk/000_D000_IB000_short':'trap/idle/000_IB000';
+    if(next&&next.time-receive.time<.15)return;
     touch(receive,nameIn,.48,target,z>1.1?'chest':z>.55?'knee':'shoe',pass.position);
+    const reception=byActor.get(receive.actor)?.at(-1);
+    if(reception?.time===receive.time){
+      reception.mirror=sideOn&&z<=.55&&change<0;
+      reception.exitAngle=out;
+    }
   }
   for(const pair of q.buildup??[])passPair(pair.pass,pair.receive);
   passPair(q.pass,q.receive);
@@ -255,5 +274,16 @@ export function planReplayMotion(q){
       cue(actor,end.time+(actor===shot.actor?.57:.88),'celebration/happy_normal/000',0);
     }
   }
-  return {tracks,byActor,attention,pose,start};
+  for(const m of dribble.moves){
+    const action=cue(m.actor,m.time,m.name,.48);
+    Object.assign(action,{mirror:m.mirror,from:m.from,to:m.to});
+    if(m.defender){
+      const defender=pose(m.defender,m.time),runner=pose(m.actor,Math.min(m.to,m.time+.25));
+      const side=Math.sin(bearing(defender,runner)-defender.facing);
+      const step=cue(m.defender,m.time+.10,'movement/walk/090_left_decel',.45);
+      Object.assign(step,{mirror:side>0,from:m.from,to:m.to});
+      attention.get(m.defender).push({from:m.time-.28,to:Math.min(m.time+.5,m.to)});
+    }
+  }
+  return {tracks,byActor,attention,pose,start,dribble};
 }
