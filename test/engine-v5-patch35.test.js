@@ -23,6 +23,18 @@ function placed(period) {
 }
 
 for (const period of [1,2]) {
+  test('an onside runner can meet a pass behind the line, period '+period,()=>{
+    const {s,put,hold}=placed(period),carrier=hold('0:p7',57,34);
+    const dir=period===1?1:-1,runner=put('0:p10',79,33);runner.vx=dir*4.3;
+    put('1:p1',102,34);put('1:p3',83,47);put('1:p4',82,19);
+    const options=()=>actionCandidates(s,carrier).filter(c=>c.intent==='throughBall' && c.to===runner.key);
+    const [open]=options();assert.ok(open);
+    assert.ok(localPoint(open.target,0,s).x>83 && open.spatial.runnerArrival<=open.spatial.flightSeconds+.1);
+    put('1:p2',68,34);assert.equal(options().length,0);
+    put('1:p2',53,65);put(runner.key,85,33);assert.equal(options().length,0);
+    put(runner.key,79,33);runner.vx=-dir*4;assert.equal(options().length,0);
+  });
+
   test('open-play cross penalizes a marker in the first three metres of flight, period '+period,()=>{
     const {s,put,hold}=placed(period),wing=hold('0:p9',89,12);
     put('0:p10',89,34);put('1:p1',102,34);put('1:p4',98,58);

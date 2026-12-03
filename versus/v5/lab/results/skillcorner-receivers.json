@@ -1083,6 +1083,16 @@
         "forwardMetres": 1.095,
         "duration": 2.0
       }
+    },
+    "lineRun": {
+      "weights": [
+        -1.74417798,
+        2.86992448,
+        -2.36128187,
+        0.0838271,
+        0.16446698
+      ],
+      "trainingRate": 0.12824010914051842
     }
   },
   "runHoldoutMedianAbsoluteDifference": {
@@ -1120,6 +1130,79 @@
       "startOffset": 0.175,
       "forwardMetres": 0.316,
       "duration": 0.15
+    }
+  },
+  "lineRunDefinition": "Among successful ground passes to onside forward outlets within 13 m of the last outfield line, did the recipient move at least 2 m forward and receive beyond the line at the kick? Uses 0.3 s receiver velocity, initial line gap, distance and width.",
+  "lineRunByMatch": {
+    "1874553": {
+      "eligible": 136,
+      "crossed": 19,
+      "meanProbability": 0.13372920618693154,
+      "brier": 0.054076965797303506,
+      "constantBrier": 0.12031961274428606
+    },
+    "1886347": {
+      "eligible": 134,
+      "crossed": 19,
+      "meanProbability": 0.12393922005223516,
+      "brier": 0.04113009172661911,
+      "constantBrier": 0.1218699722540161
+    },
+    "1899585": {
+      "eligible": 120,
+      "crossed": 16,
+      "meanProbability": 0.13934380970409735,
+      "brier": 0.049859133512888745,
+      "constantBrier": 0.11558149648823385
+    },
+    "1927964": {
+      "eligible": 128,
+      "crossed": 14,
+      "meanProbability": 0.12453233149568242,
+      "brier": 0.036908801081998836,
+      "constantBrier": 0.09776800171788368
+    },
+    "1953632": {
+      "eligible": 75,
+      "crossed": 4,
+      "meanProbability": 0.077632258412517,
+      "brier": 0.02400641133568432,
+      "constantBrier": 0.0560999139507168
+    },
+    "1959846": {
+      "eligible": 140,
+      "crossed": 22,
+      "meanProbability": 0.1430839869149103,
+      "brier": 0.0493325925164646,
+      "constantBrier": 0.13328434843392345
+    },
+    "1925299": {
+      "eligible": 109,
+      "crossed": 22,
+      "meanProbability": 0.12283928071054906,
+      "brier": 0.09961937966286465,
+      "constantBrier": 0.1665137384163829
+    },
+    "1986691": {
+      "eligible": 107,
+      "crossed": 14,
+      "meanProbability": 0.1109388779425491,
+      "brier": 0.05372558186617895,
+      "constantBrier": 0.11372848768644205
+    },
+    "1996435": {
+      "eligible": 154,
+      "crossed": 22,
+      "meanProbability": 0.1283114647403488,
+      "brier": 0.07640559558882304,
+      "constantBrier": 0.1226626372665097
+    },
+    "1996436": {
+      "eligible": 90,
+      "crossed": 14,
+      "meanProbability": 0.14353280310969177,
+      "brier": 0.042696239620017326,
+      "constantBrier": 0.1321041583042108
     }
   }
 }

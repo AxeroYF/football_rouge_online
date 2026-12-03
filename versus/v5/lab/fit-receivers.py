@@ -11,7 +11,7 @@ from statistics import median
 
 import numpy as np
 from scipy.optimize import minimize
-from scipy.special import logsumexp
+from scipy.special import expit,logsumexp
 
 
 FEATURES = ["distance20", "forward20", "ownThirdForward20", "finalThirdForward20",
@@ -34,7 +34,7 @@ def features(carrier, receiver, rivals, keeper):
             abs(dy)/20, min(space,12)/8, lane/4, float(keeper)]
 
 
-def example(event, frame, roster, scale):
+def example(event, frame, roster, scale, previous, line_samples):
     sign = {"left_to_right":1, "right_to_left":-1}[event["attacking_side"]]
     players = {str(p["player_id"]): p for p in frame["player_data"]
                if str(p["player_id"]) in roster and all(isinstance(p.get(k),(int,float)) for k in ("x","y"))}
@@ -59,6 +59,16 @@ def example(event, frame, roster, scale):
         indexes.append(k)
     if target not in indexes or len(options)<2:
         return None, "outsideCandidateRange"
+    if previous and event["pass_outcome"]=="successful" and event["player_targeted_x_reception"]:
+        old=next((p for p in previous["player_data"] if str(p["player_id"])==target),None)
+        if old and isinstance(old.get("x"),(float,int)) and previous["period"]==frame["period"]:
+            line=max(52.5,at[holder][0],sorted((p[0] for p in rivals),reverse=True)[1])
+            rx,ry=at[target];dx=rx-at[holder][0];gap=line-rx
+            if 42<=rx<=99 and dx>=2 and -.15<=gap<=13 and math.dist(at[holder],at[target])<=50:
+                velocity=np.clip((players[target]["x"]-old["x"])*sign*scale[0]/.3,-10,10)
+                end_x=52.5+float(event["player_targeted_x_reception"])*scale[0]
+                crossed=end_x>=line+.5 and end_x>=rx+2
+                line_samples.append(([1.,velocity/5,gap/8,math.dist(at[holder],at[target])/25,abs(ry-34)/25],int(crossed)))
     thirds=[max(0,min(2,int(at[k][0]//35))) for k in (holder,target)]
     return (options,indexes.index(target),thirds), None
 
@@ -94,23 +104,51 @@ def load(root, match, manifest):
     track=path("tracking_extrapolated.jsonl.gz")
     digest=hashlib.sha256()
     examples=[]
+    history={}
+    line_samples=[]
     scale=(105/meta["pitch_length"],68/meta["pitch_width"])
     with gzip.open(track,"rb") as frames:
         for line in frames:
             digest.update(line)
             frame=json.loads(line)
+            at=frame["frame"]
             for e in events.pop(frame["frame"],[]):
-                row,reason=example(e,frame,roster,scale)
+                row,reason=example(e,frame,roster,scale,history.get(at-3),line_samples)
                 if row:
                     examples.append(row)
                 else:
                     excluded[reason]+=1
+            history[at]=frame
+            for stale in list(history):
+                if stale<=at-3: del history[stale]
     if digest.hexdigest()!=manifest["sha256Uncompressed"][track.relative_to(root).as_posix()]:
         raise ValueError(f"Tracking object hash mismatch {match}")
     excluded["missingFrame"]=sum(len(v) for v in events.values())
     if not examples:
         raise ValueError(f"No passes for {match}")
-    return examples,runs,dict(excluded)
+    return examples,runs,dict(excluded),line_samples
+
+
+def fit_line_choice(data,train):
+    rows=[row for i in train for row in data[i][3]]
+    xs=np.asarray([r[0] for r in rows]);ys=np.asarray([r[1] for r in rows])
+    base=float(np.mean(ys))
+    if not 0<base<1: raise ValueError("No variation in observed through runs")
+    prior=np.array([math.log(base/(1-base)),0.,0.,0.,0.])
+    def objective(w):
+        scores=xs@w
+        return np.sum(np.logaddexp(0,scores)-ys*scores)+2*np.sum((w-prior)**2),xs.T@(expit(scores)-ys)+4*(w-prior)
+    fit=minimize(objective,prior,jac=True,method="L-BFGS-B")
+    if not fit.success: raise ValueError(fit.message)
+    coefs=fit.x.round(8)
+    summary={}
+    for i,batch in data.items():
+        if not batch[3]: continue
+        x=np.array([r[0] for r in batch[3]]);y=np.array([r[1] for r in batch[3]])
+        p=expit(x@coefs)
+        summary[i]={"eligible":len(y),"crossed":int(sum(y)),"meanProbability":float(p.mean()),
+                    "brier":float(np.mean((p-y)**2)),"constantBrier":float(np.mean((base-y)**2))}
+    return {"weights":coefs.tolist(),"trainingRate":base},summary
 
 
 def arrays(rows):
@@ -170,7 +208,7 @@ def main():
     distance=fit(reduced)
     tables={}
     for i in ids:
-        examples,runs,excluded=data[i]
+        examples,runs,excluded,_=data[i]
         transitions=[[0]*3 for _ in THIRDS]
         for _,_,(start,end) in examples:
             transitions[start][end]+=1
@@ -185,12 +223,15 @@ def main():
                   for f in ("startOffset","forwardMetres","duration")} for k in kinds}
     run_errors={k:{f:round(median(abs(tables[i]["runs"][k][f]-value) for i in args.holdout),3)
                    for f,value in fit.items()} for k,fit in run_prior.items()}
-    model={"format":"yffm-v5-receivers-1","featureNames":FEATURES,"weights":weights.tolist(),"runs":run_prior}
+    line_model,line_scores=fit_line_choice(data,args.train)
+    model={"format":"yffm-v5-receivers-1","featureNames":FEATURES,"weights":weights.tolist(),"runs":run_prior,"lineRun":line_model}
     report={"provider":"SkillCorner","revision":manifest["revision"],"training":args.train,"holdout":args.holdout,
             "trainingPasses":len(training),"candidateSet":"All other current teammates 1.5–76 m away at the release frame, including off-camera provider estimates.",
             "labels":"Intended known ground-pass targets, regardless of success. Coordinates rotate with attacking direction.",
             "thirdOrder":THIRDS,"distanceOnlyWeights":distance.round(8).tolist(),"matches":tables,"model":model,
-            "runHoldoutMedianAbsoluteDifference":run_errors}
+            "runHoldoutMedianAbsoluteDifference":run_errors,
+            "lineRunDefinition":"Among successful ground passes to onside forward outlets within 13 m of the last outfield line, did the recipient move at least 2 m forward and receive beyond the line at the kick? Uses 0.3 s receiver velocity, initial line gap, distance and width.",
+            "lineRunByMatch":line_scores}
     for p,value in ((args.weights,model),(args.out,report)):
         p.parent.mkdir(parents=True,exist_ok=True)
         p.write_bytes((json.dumps(value,indent=2)+"\n").encode())

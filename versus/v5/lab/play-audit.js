@@ -4,7 +4,7 @@ export function auditPlays(events) {
   const active=new Map(),owners=new Map(),bySide=[null,null],lastEnd=new Map(),kinds={};
   let longest=0,shortestCooldown=null;
   for (const e of events) {
-    if (!['playStart','playStage','playEnd'].includes(e.type)) continue;
+    if (!['playStart','playStage','playHandoff','playEnd'].includes(e.type)) continue;
     const keys=Object.values(e.actors);
     const group=kinds[e.playKind]??={starts:0,pivotReceptions:0,ends:0,completed:0,seconds:0,endReasons:{}};
     if (e.type==='playStart') {
@@ -24,6 +24,12 @@ export function auditPlays(events) {
       if (!start || bySide[e.side]!==e.playId || !keys.every(k=>owners.get(k)===e.playId)) throw new Error('剧本参与者或事件关联不匹配');
       if (e.type==='playStage') {
         group.pivotReceptions++;
+        continue;
+      }
+      if (e.type==='playHandoff') {
+        if (e.playKind!=='shiftHandoff' || e.fromMarker!==e.actors.far || e.toMarker!==e.actors.central ||
+            !e.runner || keys.includes(e.runner)) throw new Error('远点交接参与者不匹配');
+        group.handoffs=(group.handoffs??0)+1;
         continue;
       }
       const duration=e.time-start.time;

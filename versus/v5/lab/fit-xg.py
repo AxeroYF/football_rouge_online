@@ -136,9 +136,34 @@ def fixture_ids(r):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    for flag in ("train","holdout","weights","out"):
+    for flag in ("weights","out"):
         parser.add_argument("--"+flag,required=True,type=Path)
+    for flag in ("train","holdout","club-holdout"):
+        parser.add_argument("--"+flag,type=Path)
     args=parser.parse_args()
+    if args.club_holdout:
+        if args.train or args.holdout: parser.error("Club transfer validation reads an already fitted model")
+        report=json.loads(args.club_holdout.read_text(encoding="utf-8"))
+        model=json.loads(args.weights.read_text(encoding="utf-8"))
+        if (report["format"]!="yffm-reserve-friendly-soak-1" or report["engine"]!="v5" or
+                model["simulationDigest"]!=report["sourceDigest"] or model["modelId"]!=report["reportModelId"]):
+            raise ValueError("Club fixtures and the evaluated model must use the same sealed kernel")
+        matches=report["rows"]
+        if len(set(m["i"] for m in matches))!=report["matches"] or any(len(m["shots"])!=m["shotAttempts"] for m in matches):
+            raise ValueError("Incomplete club shot observations")
+        result={"format":"yffm-v5-club-xg-transfer-1","sourceDigest":report["sourceDigest"],"modelId":model["modelId"],
+                "seedPrefix":report["seedPrefix"],"clubs":report["clubs"],"distinctPairings":report["distinctPairings"],
+                "fixtures":len(matches),"method":"Frozen synthetic-fixture model evaluated on independent simulations of the shipped club rosters. Own goals are excluded from shot conversion; weather-shortened matches are retained.",
+                "sourceFingerprint":report["sourceFingerprint"],"overall":evaluation(model,matches),"weather":{}}
+        for weather in sorted({m["weather"] for m in matches}):
+            cases=[m for m in matches if m["weather"]==weather]
+            scores=evaluation(model,cases)
+            result["weather"][weather]={"fixtures":len(cases),"allShots":scores["metrics"].get("all"),
+                                        "pairedFixtureBootstrap95":scores["pairedFixtureBootstrap95"]}
+        args.out.parent.mkdir(parents=True,exist_ok=True)
+        args.out.write_bytes((json.dumps(result,indent=2)+"\n").encode())
+        return
+    if not args.train or not args.holdout: parser.error("Need both training and held-out synthetic fixtures")
     train,holdout=[json.loads(p.read_text(encoding="utf-8")) for p in (args.train,args.holdout)]
     if any(r["engine"]!="v5" or r["scenario"]["format"]!="full" or not r.get("sourceDigest") for r in (train,holdout)):
         raise ValueError("Expected complete V5 benchmark data and kernel digests")

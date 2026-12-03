@@ -2,14 +2,15 @@ import {createMatchMetrics} from '../../v4-host/match-metrics.js';
 import {publicEvent as projectEvent,publicFrame as projectFrame} from '../../v4-stream/codec.js';
 import {DEFAULT_MODEL,MODEL_REVISION,estimateShotXg,validateModel} from './shot-xg.js';
 
-const playEvents=new Set(['playStart','playStage','playEnd']);
+const playEvents=new Set(['playStart','playStage','playHandoff','playEnd']);
 const definitions={model:'v5-playtest-xg-'+MODEL_REVISION,xg:'V5 合成对局留出集验证的射门前估值，点球单独校准。'};
 
 export function publicEvent(event,ownerSide=null,model=DEFAULT_MODEL) {
   if (playEvents.has(event.type)) {
     if (ownerSide===null || event.side!==ownerSide) return null;
     const {id,time,tick,type,side,clock,playId,playKind,stage,actors,reason,text}=event;
-    return structuredClone({id,time,tick,type,side,clock,playId,playKind,stage,actors,reason,text});
+    return structuredClone({id,time,tick,type,side,clock,playId,playKind,stage,actors,reason,text,
+      ...(type==='playHandoff'?{runner:event.runner,fromMarker:event.fromMarker,toMarker:event.toMarker}:{})});
   }
   const out=projectEvent(event,ownerSide);
   if (out?.type==='shot') {

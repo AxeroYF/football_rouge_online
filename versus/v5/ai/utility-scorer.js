@@ -11,11 +11,23 @@ import {weightsFor} from '../tactics/compiler.js';
 import {carryPath} from './carry.js';
 import {receiverPreference,rankGroundOutlets} from './receiver-preference.js';
 import {groundFlightSpeed} from '../core/pass-flight.js';
+import flightModel from '../tactics/weights/ground-flight.json' with {type:'json'};
+import receiverModel from '../tactics/weights/receivers.json' with {type:'json'};
 
 function closestDistance(players, point) {
   let best = Infinity;
   for (const p of players) best = Math.min(best, distance(p, point));
   return best;
+}
+
+function pursuitSeconds(p,dx,dy,gap,reach) {
+  const speed=(3.4+p.attributes.pace*.043)*(.65+.35*p.fitness/100);
+  const toward=clamp((p.vx*dx+p.vy*dy)/Math.max(.01,gap),-speed,speed);
+  const accel=(2+p.attributes.acceleration*.045)*(.85+p.attributes.agility*.002);
+  const remaining=Math.max(0,gap-reach);
+  const accelerate=(speed-toward)/accel, sprintDistance=(speed+toward)*accelerate/2;
+  return remaining<sprintDistance?(Math.sqrt(toward*toward+2*accel*remaining)-toward)/accel:
+    accelerate+(remaining-sprintDistance)/speed;
 }
 
 // Solve |receiver + velocity*t - passer| = ballSpeed*t. A capped lead
@@ -54,17 +66,40 @@ function groundLane(defenders, carrier, target, travel) {
     const gap = Math.hypot(sx,sy);
     const footReach=.86+.37*clamp((p.attributes.positioning+p.attributes.tackling-90)/110,0,1);
     if (projection >= 0 && projection < 1 && t < .36 && gap < footReach) blocked = true;
-    const speed = (3.4 + p.attributes.pace * .043) * (.65 + .35 * p.fitness / 100);
-    const remaining=Math.max(0,gap-footReach);
-    const toward=clamp((p.vx*sx+p.vy*sy)/Math.max(.01,gap),-speed,speed);
-    const accel=(2+p.attributes.acceleration*.045)*(.85+p.attributes.agility*.002);
-    const accelerate=(speed-toward)/accel;
-    const sprintDistance=(speed+toward)*accelerate/2;
-    const reach=remaining<sprintDistance?(Math.sqrt(toward*toward+2*accel*remaining)-toward)/accel:
-      accelerate+(remaining-sprintDistance)/speed;
+    const reach=pursuitSeconds(p,sx,sy,gap,footReach);
     earliest = Math.min(earliest, (gap < footReach ? 0 : reaction + reach) - t);
   }
   return {margin:earliest, blocked, departure};
+}
+
+function throughOption(state,carrier,receiver,defenders,line,skill,utility,field,play) {
+  const side=carrier.side,at=localPoint(receiver,side,state),origin=localPoint(carrier,side,state);
+  if (at.x<42 || at.x<origin.x+2 || at.x>99 || line-at.x>13 ||
+      !['ST','LW','RW','CM'].includes(receiver.role) && play?.actors.runner!==receiver.key) return null;
+  const dir=direction(side,state);
+  if (receiver.vx*dir<-.7 || receiver.fitness<24) return null;
+  const overlap=play?.kind==='overlap' && play.actors.runner===receiver.key;
+  const kind=overlap?(play.inside?'underlap':'overlap'):receiver.role==='ST'?'behind':'run_ahead_of_the_ball';
+  const x=Math.min(101.5,at.x+flightModel.runLead[kind]);
+  if(x<line+.5 || x<at.x+2) return null;
+  const y=clamp(at.y+clamp(receiver.vy*dir,-3.5,3.5),2,66);
+  const target=worldPoint({x,y},side,state),d=distance(carrier,target);
+  if(d>50+(carrier.attributes.vision-75)*.14) return null;
+  const travel=d/groundFlightSpeed(skill,d,carrier.role==='GK',false);
+  const runnerTime=pursuitSeconds(receiver,target.x-receiver.x,target.y-receiver.y,distance(receiver,target),.72);
+  if(runnerTime>travel+.1) return null;
+  const lane=groundLane(defenders,carrier,target,travel);
+  if(lane.blocked || lane.margin<-.22) return null;
+  const cell=cellAt(target.x,target.y), threat=field.threat[side][cell],control=side===0?field.control[cell]:1-field.control[cell];
+  const opening=clamp((x-line)/6,0,1)*clamp((48-Math.abs(y-34))/32,0,1);
+  const gain=field.threat[side][cell]-field.threat[side][cellAt(receiver.x,receiver.y)];
+  const w=receiverModel.lineRun.weights;
+  const logOdds=w[0]+w[1]*clamp(receiver.vx*dir,-10,10)/5+w[2]*(line-at.x)/8+
+    w[3]*distance(carrier,receiver)/25+w[4]*Math.abs(at.y-34)/25;
+  return {type:'pass',to:receiver.key,target,intent:'throughBall',onside:true,leadSeconds:travel,margin:lane.margin,
+    utility:utility+.25+opening*.95+gain*2+clamp(lane.margin,-.3,.65)+clamp(travel-runnerTime,-.2,.45)+.75*clamp(logOdds,-5,2.5),
+    spatial:{control,threat,openness:field.openness[side][cell],runnerArrival:runnerTime,flightSeconds:travel,
+      lineDepth:line,forwardLead:x-at.x,runLogOdds:logOdds},reason:'接应者出球时在合法位置，比较其启动速度、前插时间、穿越防线的球路和身后空间'};
 }
 
 function aerialMatchup(state, defenders, receiver, target, travel) {
@@ -109,6 +144,8 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
   const duty = dutyFor(state, carrier);
   const play = state.brain.plays.find(p => p.side === side && p.attack);
   const direct = usesLongBallPlan(state,side) || distributionStyle(state,side,tactics) === 'direct';
+  const depths=defenders.map(p=>localPoint(p,side,state).x).sort((a,b)=>b-a);
+  const line=Math.max(52.5,origin.x,depths[1]??105);
   for (const receiver of teammates) {
     const range = distance(carrier, receiver);
     if (range < 1.5 || range > 76 || offside.includes(receiver.key)) continue;
@@ -149,6 +186,10 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
       candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety, spatial:{...spatial}, tacticalBias, margin, leadSeconds:point.lead,
         receiverPreference:receiverPreference(carrier,receiver,defenders,range,attackDirection,origin.x),
         intent, onside:true, reason:'比较接球点控场、传球阴影、推进收益和接应职责'});
+    }
+    if (!restartType) {
+      const through=throughOption(state,carrier,receiver,defenders,line,passSkill,utility,field,play);
+      if (through) candidates.push(through);
     }
     const cross = origin.x > 61 && Math.abs(origin.y - 34) > 12 && local.x > 77 && Math.abs(local.y - 34) < 15;
     const playingKeeper = carrier.role === 'GK' && duty === 'ballPlayingGoalkeeper';

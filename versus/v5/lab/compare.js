@@ -9,6 +9,7 @@ const total = (row,key) => row.stats[0][key]+row.stats[1][key];
 const perMatch = use => row => [use(row),1];
 const metrics = {
   goals:perMatch(row=>sum(row.score)), shots:perMatch(row=>total(row,'shots')),
+  passes:perMatch(row=>total(row,'passes')),
   shotsOnTarget:perMatch(row=>total(row,'shotsOnTarget')), xg:perMatch(row=>total(row,'xg')),
   passCompletion:row=>[total(row,'completed'),total(row,'passes')],
   fitness:row=>[row.fitnessSum,row.fitnessCount],
@@ -43,6 +44,7 @@ function estimate(rows, iterations=1200) {
   const bound = p => draws[Math.floor((draws.length-1)*p)];
   return {reference:means[0],candidate:means[1],difference:means[1]-means[0],ci95:[bound(.025),bound(.975)]};
 }
+export {estimate as pairedEstimate};
 
 function compareStyles(report) {
   const data = report.matches, labels=report.scenario.styles;
@@ -81,6 +83,9 @@ export function compare(reference,candidate) {
     assert.equal(a[i].home,b[i].home); assert.equal(a[i].away,b[i].away);
   }
   const summary=Object.fromEntries(Object.entries(metrics).map(([key,fn])=>[key,estimate(a.map((r,i)=>[fn(r),fn(b[i])] ))]));
+  if (a.every(r=>Number.isFinite(r.inPlaySeconds)) && b.every(r=>Number.isFinite(r.inPlaySeconds))) {
+    summary.inPlayMinutes=estimate(a.map((r,i)=>[[r.inPlaySeconds/60,1],[b[i].inPlaySeconds/60,1]]));
+  }
   return {format:'yffm-v5-paired-1',matches:a.length,scenario:candidate.scenario,
     versions:{reference:reference.sourceDigest??reference.comparisonKernel,candidate:candidate.sourceDigest},
     intervals:'paired fixture bootstrap, 1200 draws, percentile 95%; style contrasts resample complete 16-fixture blocks',
@@ -88,7 +93,7 @@ export function compare(reference,candidate) {
     environments:[reference.environment,candidate.environment]};
 }
 
-const labels={goals:'进球 / 场',shots:'射门 / 场',shotsOnTarget:'射正 / 场',xg:'同口径 xG / 场',passCompletion:'传球成功率',fitness:'终场外场球员体能',
+const labels={goals:'进球 / 场',shots:'射门 / 场',passes:'传球 / 场',inPlayMinutes:'活球分钟 / 场',shotsOnTarget:'射正 / 场',xg:'同口径 xG / 场',passCompletion:'传球成功率',fitness:'终场外场球员体能',
   ownThird:'防守三区触球占比',middleThird:'中场三区触球占比',finalThird:'进攻三区触球占比',
   passLength:'平均传球距离（米）',forwardMetres:'平均向前传球距离（米）',widePassShare:'边路传球占比',ownThirdPassShare:'后场传球占比',
   highRegainShare:'前场夺回球权占比'};

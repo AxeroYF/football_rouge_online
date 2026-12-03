@@ -17,6 +17,13 @@
   ],
   "trainingFlights": 4423,
   "method": "Robust regression of average log speed on log distance and goalkeeper indicators. Kick and next intended receiver positions at 10 Hz.",
+  "runLeadDefinition": "Forward travel between kick and reception, in metres, for the targeted player on a received ground pass linked to an observed run.",
+  "runLeadTrainingCounts": {
+    "behind": 26,
+    "run_ahead_of_the_ball": 209,
+    "overlap": 39,
+    "underlap": 20
+  },
   "matches": {
     "1874553": {
       "matchedFlights": 593,
@@ -31,7 +38,25 @@
       "medianObservedMps": 11.39915875459676,
       "medianObservedSeconds": 1.2,
       "meanAbsoluteSecondsFitted": 0.21468999524629304,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.6867079742842361
+      "meanAbsoluteSecondsPatch35At75Passing": 0.6867079742842361,
+      "runLead": {
+        "behind": {
+          "count": 5,
+          "median": 12.16
+        },
+        "run_ahead_of_the_ball": {
+          "count": 33,
+          "median": 6.87
+        },
+        "overlap": {
+          "count": 4,
+          "median": 12.125
+        },
+        "underlap": {
+          "count": 1,
+          "median": 13.51
+        }
+      }
     },
     "1886347": {
       "matchedFlights": 646,
@@ -46,7 +71,25 @@
       "medianObservedMps": 11.095399079178598,
       "medianObservedSeconds": 1.3,
       "meanAbsoluteSecondsFitted": 0.2404900231980544,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.74513123518394
+      "meanAbsoluteSecondsPatch35At75Passing": 0.74513123518394,
+      "runLead": {
+        "behind": {
+          "count": 5,
+          "median": 8.067
+        },
+        "run_ahead_of_the_ball": {
+          "count": 29,
+          "median": 5.189
+        },
+        "overlap": {
+          "count": 4,
+          "median": 3.367
+        },
+        "underlap": {
+          "count": 4,
+          "median": 6.754
+        }
+      }
     },
     "1899585": {
       "matchedFlights": 495,
@@ -61,7 +104,25 @@
       "medianObservedMps": 10.473830137608655,
       "medianObservedSeconds": 1.3,
       "meanAbsoluteSecondsFitted": 0.24394591728158044,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.750357545703306
+      "meanAbsoluteSecondsPatch35At75Passing": 0.750357545703306,
+      "runLead": {
+        "behind": {
+          "count": 3,
+          "median": 19.91
+        },
+        "run_ahead_of_the_ball": {
+          "count": 20,
+          "median": 3.983
+        },
+        "overlap": {
+          "count": 9,
+          "median": 7.592
+        },
+        "underlap": {
+          "count": 3,
+          "median": 2.988
+        }
+      }
     },
     "1925299": {
       "matchedFlights": 639,
@@ -76,7 +137,25 @@
       "medianObservedMps": 11.056158139810591,
       "medianObservedSeconds": 1.3,
       "meanAbsoluteSecondsFitted": 0.23070790118588805,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.7549004651446728
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7549004651446728,
+      "runLead": {
+        "behind": {
+          "count": 2,
+          "median": 12.29
+        },
+        "run_ahead_of_the_ball": {
+          "count": 28,
+          "median": 6.63
+        },
+        "overlap": {
+          "count": 7,
+          "median": 11.25
+        },
+        "underlap": {
+          "count": 3,
+          "median": 3.32
+        }
+      }
     },
     "1927964": {
       "matchedFlights": 830,
@@ -90,7 +169,25 @@
       "medianObservedMps": 11.145054836976666,
       "medianObservedSeconds": 1.3,
       "meanAbsoluteSecondsFitted": 0.2220598852083123,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.7429886093059146
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7429886093059146,
+      "runLead": {
+        "behind": {
+          "count": 3,
+          "median": 11.29
+        },
+        "run_ahead_of_the_ball": {
+          "count": 46,
+          "median": 5.69
+        },
+        "overlap": {
+          "count": 7,
+          "median": 4.41
+        },
+        "underlap": {
+          "count": 2,
+          "median": 3.145
+        }
+      }
     },
     "1953632": {
       "matchedFlights": 655,
@@ -105,7 +202,21 @@
       "medianObservedMps": 11.212308761740152,
       "medianObservedSeconds": 1.3,
       "meanAbsoluteSecondsFitted": 0.2039871402483572,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.7177228010722014
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7177228010722014,
+      "runLead": {
+        "run_ahead_of_the_ball": {
+          "count": 24,
+          "median": 4.925
+        },
+        "overlap": {
+          "count": 2,
+          "median": 10.76
+        },
+        "underlap": {
+          "count": 3,
+          "median": 5.22
+        }
+      }
     },
     "1959846": {
       "matchedFlights": 565,
@@ -120,7 +231,25 @@
       "medianObservedMps": 11.497530974162116,
       "medianObservedSeconds": 1.3,
       "meanAbsoluteSecondsFitted": 0.20147297897195543,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.6441202031537843
+      "meanAbsoluteSecondsPatch35At75Passing": 0.6441202031537843,
+      "runLead": {
+        "behind": {
+          "count": 8,
+          "median": 6.87
+        },
+        "run_ahead_of_the_ball": {
+          "count": 29,
+          "median": 7.736
+        },
+        "overlap": {
+          "count": 6,
+          "median": 3.814
+        },
+        "underlap": {
+          "count": 4,
+          "median": 11.976
+        }
+      }
     },
     "1986691": {
       "matchedFlights": 558,
@@ -135,7 +264,25 @@
       "medianObservedMps": 10.84978852902428,
       "medianObservedSeconds": 1.25,
       "meanAbsoluteSecondsFitted": 0.21978875897281822,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.7282052035573877
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7282052035573877,
+      "runLead": {
+        "behind": {
+          "count": 5,
+          "median": 7.32
+        },
+        "run_ahead_of_the_ball": {
+          "count": 31,
+          "median": 4.96
+        },
+        "overlap": {
+          "count": 2,
+          "median": 5.775
+        },
+        "underlap": {
+          "count": 3,
+          "median": 4.81
+        }
+      }
     },
     "1996435": {
       "matchedFlights": 630,
@@ -150,7 +297,25 @@
       "medianObservedMps": 10.992474775619073,
       "medianObservedSeconds": 1.2,
       "meanAbsoluteSecondsFitted": 0.20516108664795787,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.6845089550267045
+      "meanAbsoluteSecondsPatch35At75Passing": 0.6845089550267045,
+      "runLead": {
+        "behind": {
+          "count": 7,
+          "median": 9.44
+        },
+        "run_ahead_of_the_ball": {
+          "count": 37,
+          "median": 6.53
+        },
+        "overlap": {
+          "count": 4,
+          "median": 5.38
+        },
+        "underlap": {
+          "count": 4,
+          "median": 9.435
+        }
+      }
     },
     "1996436": {
       "matchedFlights": 414,
@@ -164,7 +329,25 @@
       "medianObservedMps": 10.673558506423408,
       "medianObservedSeconds": 1.2,
       "meanAbsoluteSecondsFitted": 0.2227748330785065,
-      "meanAbsoluteSecondsPatch35At75Passing": 0.7323670663192896
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7323670663192896,
+      "runLead": {
+        "behind": {
+          "count": 4,
+          "median": 7.744
+        },
+        "run_ahead_of_the_ball": {
+          "count": 31,
+          "median": 4.392
+        },
+        "overlap": {
+          "count": 5,
+          "median": 7.38
+        },
+        "underlap": {
+          "count": 2,
+          "median": 11.868
+        }
+      }
     }
   },
   "weights": {
@@ -224,6 +407,12 @@
       13.79766,
       15.12649,
       16.88994
-    ]
+    ],
+    "runLead": {
+      "behind": 9.406,
+      "run_ahead_of_the_ball": 5.72,
+      "overlap": 6.82,
+      "underlap": 5.513
+    }
   }
 }

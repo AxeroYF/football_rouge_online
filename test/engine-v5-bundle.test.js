@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -33,12 +33,26 @@ test('a sealed V5 kernel reproduces in-flight state and rejects a changed depend
   const lab=await openFriendlyKernel('v5',{bundle:directory,digest:expected.sourceDigest});
   assert.equal(lab.reportModel.modelId,reporting.modelId);
   const modelPath=path.join(directory,'report-model.json'),savedModel=JSON.parse(await readFile(modelPath,'utf8'));
+  await rm(modelPath);
+  await assert.rejects(openFriendlyKernel('v5',{bundle:directory,digest:expected.sourceDigest}),/封存报告模型缺失/);
   savedModel.model.weights[0]+=1;
   await writeFile(modelPath,JSON.stringify(savedModel));
   await assert.rejects(openFriendlyKernel('v5',{bundle:directory,digest:expected.sourceDigest}),/封存报告模型/);
   const weightPath=path.join(directory,'versus/v5/tactics/weights/area-epv.json');
   await writeFile(weightPath,(await readFile(weightPath,'utf8'))+' ');
   await assert.rejects(loadReserveBundle(directory,expected),/文件校验失败/);
+});
+
+test('a failed pack leaves no published kernel and the same target can be retried',async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'yffm-v5-pack-retry-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const expected=await verifyLock(),target=path.join(root,'sealed');
+  const files={...expected.files,[expected.entry]:'0'.repeat(64)};
+  await assert.rejects(packReserveKernel(target,{...expected,files}),/打包期间源码发生变化/);
+  assert.deepEqual(await readdir(root),[]);
+  await packReserveKernel(target,expected);
+  await assert.rejects(packReserveKernel(target,expected),/已经存在/);
+  assert.deepEqual(await readdir(root),['sealed']);
 });
 
 test('a Patch 35 local friendly resumes using the saved digest and its own historical bundle',async t=>{

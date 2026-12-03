@@ -76,12 +76,48 @@ export function defendingPattern(ctx) {
   return null;
 }
 
+export function updateFarPostMark(play,ctx) {
+  if (play.kind!=='shiftHandoff') return false;
+  const {state,side,opponents,carrier,ball}=ctx;
+  const at=p=>localPoint(p,side,state);
+  let runner=opponents.find(p=>p.key===play.watchedRunner);
+  if (!runner) {
+    delete play.watchedRunner;delete play.handoffTick;
+    if (ball.x>31) return false;
+    let best=Infinity;
+    for (const candidate of opponents) {
+      if (candidate===carrier || candidate.role==='GK') continue;
+      const q=at(candidate),weak=(q.y-34)*play.flank;
+      if (q.x>28 || weak>-2 || weak< -21) continue;
+      const distanceToPost=Math.hypot(q.x-5,q.y-(34-play.flank*4));
+      if(distanceToPost<best){best=distanceToPost;runner=candidate;}
+    }
+    if (runner) play.watchedRunner=runner.key;
+    return false;
+  }
+  if (play.handoffTick!=null || state.tick<=play.startTick || (at(runner).y-34)*play.flank<-.5) return false;
+  const central=ctx.own.find(p=>p.key===play.actors.central),far=ctx.own.find(p=>p.key===play.actors.far);
+  if (!central || !far || distance(central,runner)>5.5 || distance(central,runner)>distance(far,runner)+.8) return false;
+  play.handoffTick=state.tick;
+  return true;
+}
+
 export function playAssignment(play, p, ctx) {
   const {ball} = ctx;
   const {actors, kind} = play;
   const flank = play.flank;
   const reason = PLAY_LABELS[kind];
   let type, x, y;
+  const marker=play.handoffTick!=null?actors.central:actors.far;
+  if (kind==='shiftHandoff' && play.watchedRunner && p.key===marker) {
+    const runner=ctx.opponents.find(q=>q.key===play.watchedRunner);
+    if (runner) {
+      const at=localPoint(runner,ctx.side,ctx.state);
+      return {type:'mark',target:{x:Math.max(.7,at.x-1.3),y:at.y+(34-at.y)*.12},playId:play.id,
+        targetPlayer:runner.key,reason:play.handoffTick!=null?'中卫接过内切跑动者，边后卫补回远柱':'远端边后卫站在弱侧接应者与球门之间',
+        partners:[...Object.values(actors).filter(k=>k!==p.key),runner.key]};
+    }
+  }
   if (kind === 'overlap' && p.key === actors.runner) {
     const run=receiverModel.runs[play.inside?'underlap':'overlap'];
     type = 'overlap'; x = Math.max(ball.x+3,play.runnerStart.x+run.forwardMetres); y = play.inside ? 34 + flank * 13 : 34 + flank * 29;

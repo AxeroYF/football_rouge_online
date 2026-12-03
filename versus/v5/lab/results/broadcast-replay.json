@@ -1,0 +1,79 @@
+{
+  "format": "yffm-reserve-broadcast-verification-1",
+  "engineVersion": "5.0.0-prototype.1",
+  "sourceDigest": "842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b",
+  "reportModelId": "ee16b12da5214897d75b6d414a2faae22eb0364e356dd4c3da3237d8a67168f2",
+  "matchId": "reserve-replay-3",
+  "segments": 282,
+  "through": 6510,
+  "score": [
+    1,
+    1
+  ],
+  "views": [
+    {
+      "ownerSide": null,
+      "bytes": 3097988,
+      "frames": 6270,
+      "privateEvents": 0,
+      "stats": [
+        {
+          "shots": 9,
+          "xg": 1.6497
+        },
+        {
+          "shots": 12,
+          "xg": 1.0966
+        }
+      ],
+      "cursor": {
+        "frame": 6269,
+        "event": 4922
+      }
+    },
+    {
+      "ownerSide": 0,
+      "bytes": 4658193,
+      "frames": 6270,
+      "privateEvents": 518,
+      "stats": [
+        {
+          "shots": 9,
+          "xg": 1.6497
+        },
+        {
+          "shots": 12,
+          "xg": 1.0966
+        }
+      ],
+      "cursor": {
+        "frame": 6269,
+        "event": 4922
+      }
+    },
+    {
+      "ownerSide": 1,
+      "bytes": 4791919,
+      "frames": 6270,
+      "privateEvents": 520,
+      "stats": [
+        {
+          "shots": 9,
+          "xg": 1.6497
+        },
+        {
+          "shots": 12,
+          "xg": 1.0966
+        }
+      ],
+      "cursor": {
+        "frame": 6269,
+        "event": 4922
+      }
+    }
+  ],
+  "peakRawFrames": 28,
+  "peakRawEvents": 42,
+  "viewerFramesLimit": 96,
+  "viewerEventsLimit": 192
+}

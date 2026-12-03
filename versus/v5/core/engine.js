@@ -27,7 +27,8 @@ export {refreshMatchPlayerEffects} from '../plugins/traits-bridge.js';
 export function refreshTeamDecisions(match) {
   return planTeamMovement(match.state, (type, play, reason) => {
     emit(match,type,null,{side:play.side,playId:play.id,playKind:play.kind,stage:play.stage,
-      actors:{...play.actors},reason,text:PLAY_LABELS[play.kind]});
+      actors:{...play.actors},reason,text:type==='playHandoff'?'中卫接过远点盯人':PLAY_LABELS[play.kind],
+      ...(type==='playHandoff'?{runner:play.watchedRunner,fromMarker:play.actors.far,toMarker:play.actors.central}:{})});
   });
 }
 

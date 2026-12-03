@@ -156,7 +156,7 @@ function assignMarks(ctx) {
 function defendShape(ctx, p) {
   const {ball,state,weights:{tactics}}=ctx;
   const {x,y,depth}=defensiveSlot(ctx,p),mark=ctx.marks?.get(p.key);
-  if (mark) {
+  if (mark && mark.q.key!==ctx.watchedRunner) {
     const lineFloor=tactics.lineStrategy==='offside'&&ball.x>23?Math.max(2,depth-2):2;
     const assignment=task('mark',clamp(mark.rival.x-1.5,lineFloor,x+4),y*.25+mark.rival.y*.75,
       '跟住本侧接应者并保留球门侧距离',[mark.q.key]);
@@ -257,6 +257,7 @@ export function planTeamMovement(state, report) {
     b.phases[side] = phaseFor(state,side,owner,b.phases[side]);
     const ctx = context(state,side,owner,teams,field);
     const play = updatePlay(ctx,report);
+    ctx.watchedRunner=play?.watchedRunner;
     ctx.arrivalSupport=arrivalSupport(ctx,play);
     for (const p of ctx.own) assign(ctx,p,play);
   }

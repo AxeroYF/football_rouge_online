@@ -18,5 +18,5 @@ export function shotFeatures(event) {
   const freeKick=event.restartType==='directFreeKick';
   const features=[1,Math.log(p/(1-p)),Number(header),Number(freeKick),
     event.opportunity?.factors?.quickFinish??0,Math.max(0,Math.min(2,(metres-18)/10))];
-  return {reference,features,kind:event.restartType==='penalty'?'penalty':header?'header':freeKick?'directFreeKick':'openPlay'};
+  return {reference,features,kind:event.restartType==='penalty'?'penalty':header?'header':freeKick?'directFreeKick':event.firstTime?'firstTime':'openPlay'};
 }

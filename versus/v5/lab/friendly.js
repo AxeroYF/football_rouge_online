@@ -27,7 +27,7 @@ export async function openFriendlyKernel(engine,{bundle,digest}={}) {
       return {engine,...expected,api:await loadEngineBundle(bundle,expected)};
     }
     const api=await loadReserveBundle(bundle,expected);
-    const reportModel=await readBundleReport(bundle,digest)??DEFAULT_MODEL;
+    const reportModel=await readBundleReport(bundle,digest)??(DEFAULT_MODEL.simulationDigest===digest?DEFAULT_MODEL:null);
     return {engine,...expected,reportModel,api};
   }
   if (engine==='v5') {
@@ -63,18 +63,20 @@ export async function resumeFriendly(saved,options={}) {
   return {kernel,match:kernel.api.restoreCheckpoint(saved.checkpoint)};
 }
 
-export function friendlyResult(kernel,match) {
-  if (match.state.phase!=='finished' || match.state.version!==kernel.engineVersion) throw new Error('友谊赛尚未完成或引擎版本不符');
+export function reserveResult(kernel,match) {
+  if (match.state.phase!=='finished' || match.state.version!==kernel.engineVersion) throw new Error('实验比赛尚未完成或引擎版本不符');
+  if (kernel.engine==='v5' && !kernel.reportModel) throw new Error('历史 V5 内核缺少匹配的赛后报告模型，需使用带模型的友谊赛存档');
   const metrics=kernel.engine==='v5'?createReserveMetrics(null,kernel.reportModel):createMatchMetrics(null,kernel.engineVersion);
   metrics.consume(match.events);
   const view=metrics.view(match.state.time);
-  return {format:'yffm-reserve-friendly-result-1',engineVersion:kernel.engineVersion,sourceDigest:kernel.sourceDigest,
+  return {format:match.state.input.competitionMode==='league'?'yffm-reserve-league-result-1':'yffm-reserve-friendly-result-1',engineVersion:kernel.engineVersion,sourceDigest:kernel.sourceDigest,
     fixture:match.state.input.fixtureId,inputDigest:hash(match.state.input),sourceFingerprint:match.state.input.sourceFingerprint,
     score:match.state.score,result:match.state.result,periods:match.state.clock.completed,
     abandoned:Boolean(match.state.abandoned),metricModel:view.metricDefinitions.model,
     ...(kernel.reportModel?{reportModelId:kernel.reportModel.modelId,trainingKernel:kernel.reportModel.simulationDigest}:{}),
     stats:view.stats,settlementAllowed:false};
 }
+export const friendlyResult=reserveResult;
 
 // Start a new in-memory league using shipped player/card catalogues. No
 // service save, round settlement, listener or scheduler is involved.
@@ -83,7 +85,8 @@ export async function sampleLeague() {
     import('../../league-service.js'),import('../../player-pool.js'),import('../../trait-pool.js')]);
   const service=new YellowDogsLeagueService({statePath:null,now:()=>Date.UTC(2026,10,24,3),rng:()=>.31});
   const snapshot=createSourceSnapshot({league:service.state,catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS,bondCatalog:S4_BOND_CATALOG});
-  return {snapshot,fixtures:service.state.rounds[0].fixtures.map(f=>({homeId:f.homeId,awayId:f.awayId}))};
+  const schedule=service.state.rounds.map(r=>({number:r.number,fixtures:r.fixtures.map(({homeId,awayId,division})=>({homeId,awayId,division}))}));
+  return {snapshot,schedule,fixtures:schedule[0].fixtures.map(({homeId,awayId})=>({homeId,awayId}))};
 }
 
 if (process.argv[1] && import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href) {

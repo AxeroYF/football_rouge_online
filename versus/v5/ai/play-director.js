@@ -1,4 +1,4 @@
-import {attackingPattern, defendingPattern} from './plays/patterns.js';
+import {attackingPattern, defendingPattern, updateFarPostMark} from './plays/patterns.js';
 import {STEP,localPoint} from '../../v4/world.js';
 
 function receivedFrom(play,state,from,to) {
@@ -53,6 +53,7 @@ export function updatePlay(ctx, report) {
     report?.('playStart', play, 'trigger');
   }
   const {actors} = play;
+  if (updateFarPostMark(play,ctx)) report?.('playHandoff',play,'centralTakesRunner');
   if (play.attack && actors.pivot && carrier?.key === actors.pivot && play.stage === 1) {
     play.stage = 2;
     if (state.lastReception) play.pivotDecisionId=state.lastReception.decisionId;

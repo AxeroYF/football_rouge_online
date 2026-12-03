@@ -5,6 +5,7 @@ import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {isMainThread,parentPort,Worker,workerData} from 'node:worker_threads';
 import {sampleLeague,openFriendlyKernel,startFriendly,saveFriendly,resumeFriendly,friendlyResult} from './friendly.js';
+import {labeledShots} from './shot-samples.js';
 
 const weather=['sunny','rain','storm','snow','superStorm'];
 const referees=['standard','lenient','strict'];
@@ -16,7 +17,7 @@ function finish(api,match,step) {
   }
 }
 
-async function run({engine,bundle,digest,snapshot,matches,workers,start,restoreEvery,seedPrefix}) {
+async function run({engine,bundle,digest,snapshot,matches,workers,start,restoreEvery,seedPrefix,collectShots}) {
   const kernel=await openFriendlyKernel(engine,{bundle,digest}),ids=snapshot.teams.map(t=>t.id);
   for (let i=start;i<matches;i+=workers) {
     const home=i%ids.length,offset=1+Math.floor(i/ids.length)%(ids.length-1),away=(home+offset)%ids.length;
@@ -55,6 +56,7 @@ async function run({engine,bundle,digest,snapshot,matches,workers,start,restoreE
       stateHash,eventsHash,resultHash,inputDigest:result.inputDigest,events:m.events.length,
       injuries:m.events.filter(e=>e.type==='injury').length,cards:m.events.filter(e=>e.type==='redCard').length,
       shotAttempts:result.stats.reduce((n,s)=>n+s.shots,0),counts:result.stats.map(s=>({passes:s.passes,completed:s.completed,xg:s.xg})),
+      ...(collectShots?{shots:labeledShots(m.events)}:{}),
       sourceDigest:kernel.sourceDigest,reportModelId:result.reportModelId});
   }
 }
@@ -62,15 +64,17 @@ async function run({engine,bundle,digest,snapshot,matches,workers,start,restoreE
 if (!isMainThread) {
   await run(workerData);
 } else {
-  const {values}=parseArgs({options:Object.fromEntries(['engine','bundle','digest','matches','workers','restore-every','seed-prefix','out'].map(k=>[k,{type:'string'}]))});
+  const {values}=parseArgs({options:{...Object.fromEntries(['engine','bundle','digest','matches','workers','restore-every','seed-prefix','out'].map(k=>[k,{type:'string'}])),
+    'collect-shots':{type:'boolean'}}});
   const engine=values.engine??'v5',matches=Number(values.matches??32),workers=Math.min(matches,Number(values.workers??4)),restoreEvery=Number(values['restore-every']??4);
   const seedPrefix=values['seed-prefix']??'v5-friendly-soak-';
+  if(values['collect-shots'] && engine!=='v5') throw new Error('实际名单射门模型验证需要 V5 内核');
   if (!values.out || !Number.isSafeInteger(matches)||matches<1||matches>2000 || !Number.isSafeInteger(workers)||workers<1||workers>16 ||
       !Number.isSafeInteger(restoreEvery)||restoreEvery<0) throw new Error('实验参数无效');
   const {snapshot}=await sampleLeague(),original=hash(snapshot),rows=[],pool=[];
   try {
     await Promise.all(Array.from({length:workers},(_,start)=>new Promise((resolve,reject)=>{
-      const worker=new Worker(new URL(import.meta.url),{workerData:{engine,bundle:values.bundle,digest:values.digest,snapshot,matches,workers,start,restoreEvery,seedPrefix}});
+      const worker=new Worker(new URL(import.meta.url),{workerData:{engine,bundle:values.bundle,digest:values.digest,snapshot,matches,workers,start,restoreEvery,seedPrefix,collectShots:values['collect-shots']}});
       pool.push(worker);worker.on('message',r=>{rows.push(r);if (rows.length%25===0) console.error(rows.length+'/'+matches);});
       worker.once('error',reject);worker.once('exit',code=>code?reject(new Error('工作线程退出 '+code)):resolve());
     })));

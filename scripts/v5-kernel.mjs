@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdir, readFile, rename, writeFile} from 'node:fs/promises';
+import {lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
@@ -34,28 +34,47 @@ const modelHash=model=>createHash('sha256').update(JSON.stringify(model)).digest
 const modelFile='report-model.json';
 
 export async function readBundleReport(directory, sourceDigest) {
+  const manifest=JSON.parse(await readFile(path.join(directory,'manifest.json'),'utf8'));
   let text;
   try {text=await readFile(path.join(directory,modelFile),'utf8');}
-  catch(error) {if(error.code==='ENOENT')return null;throw error;}
+  catch(error) {
+    if(error.code!=='ENOENT')throw error;
+    if(manifest.reportDigest) throw new Error('封存报告模型缺失');
+    return null;
+  }
   const saved=JSON.parse(text);
-  if (saved.format!=='yffm-reserve-report-model-1' || saved.sourceDigest!==sourceDigest || modelHash(saved.model)!==saved.digest) {
+  if (saved.format!=='yffm-reserve-report-model-1' || saved.sourceDigest!==sourceDigest || modelHash(saved.model)!==saved.digest ||
+      manifest.reportDigest && manifest.reportDigest!==saved.digest) {
     throw new Error('封存报告模型与引擎包不符');
   }
   return validateModel(saved.model);
 }
 
 export async function packReserveKernel(directory, manifest) {
-  await createEngineBundle(directory,{...manifest,sourceRoot:root});
-  await loadReserveBundle(directory,manifest);
-  const report={format:'yffm-reserve-report-model-1',sourceDigest:manifest.sourceDigest,
-    digest:modelHash(DEFAULT_MODEL),model:DEFAULT_MODEL};
-  await writeFile(path.join(directory,modelFile),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
-  await readBundleReport(directory,manifest.sourceDigest);
+  const target=path.resolve(directory),parent=path.dirname(target);
+  try {await lstat(target);throw new Error('封存目录已经存在');}
+  catch(e){if(e.code!=='ENOENT')throw e;}
+  const temp=await mkdtemp(path.join(parent,'.reserve-pack-'));
+  const staging=path.join(temp,'kernel');
+  try {
+    const packed=await createEngineBundle(staging,{...manifest,sourceRoot:root});
+    const report={format:'yffm-reserve-report-model-1',sourceDigest:manifest.sourceDigest,
+      digest:modelHash(DEFAULT_MODEL),model:DEFAULT_MODEL};
+    await writeFile(path.join(staging,modelFile),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+    await writeFile(path.join(staging,'manifest.json'),JSON.stringify({...packed,reportDigest:report.digest},null,2)+'\n');
+    await loadReserveBundle(staging,manifest);
+    await readBundleReport(staging,manifest.sourceDigest);
+    await rename(staging,target);
+  } finally {
+    if(path.dirname(temp)===parent && path.basename(temp).startsWith('.reserve-pack-')) {
+      await rm(temp,{recursive:true,force:true});
+    }
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const {values} = parseArgs({options:{write:{type:'boolean'},check:{type:'boolean'},pack:{type:'string'}}});
-  if (values.write && (values.pack || values.check)) throw new Error('请分别执行更新锁与校验');
+  const {values} = parseArgs({options:{write:{type:'boolean'},check:{type:'boolean'},'check-report':{type:'boolean'},pack:{type:'string'}}});
+  if (values.write && (values.pack || values.check || values['check-report'])) throw new Error('请分别执行更新锁与校验');
   if (values.write) {
     await mkdir(new URL('.',lock),{recursive:true});
     const temp = fileURLToPath(lock)+'.'+process.pid+'.tmp';
@@ -63,6 +82,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     await rename(temp,lock);
   }
   const manifest = await verifyLock();
+  if(values['check-report']) assert.equal(DEFAULT_MODEL.simulationDigest,manifest.sourceDigest,'V5 报告权重尚未在当前内核上重新校准');
   if (values.pack) await packReserveKernel(values.pack,manifest);
   console.log(manifest.engineVersion,manifest.sourceDigest,Object.keys(manifest.files).length+' source files');
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createMatch, advanceMatch, awardRestart, exportCheckpoint, restoreCheckpoint} from '../versus/v5/core/engine.js';
+import {createMatch, advanceMatch, awardRestart, exportCheckpoint, restoreCheckpoint,refreshTeamDecisions} from '../versus/v5/core/engine.js';
+import {publicEvent} from '../versus/v5/reporting/match-metrics.js';
 import {demoInput} from '../versus/v4/fixtures.js';
 import {phaseFor, changePossession, pressingTrigger, counterPressActive} from '../versus/v5/ai/phase-machine.js';
 import {createBrain, planTeamMovement} from '../versus/v5/ai/planner.js';
@@ -62,6 +63,29 @@ function playScene(kind) {
   planTeamMovement(state);
   return scene;
 }
+
+test('a fullback tracks the far runner until a reachable centre-back takes the mark once',()=>{
+  const {match,state,put,held}=setup();
+  for(const p of state.players) put(p.key,50,p.anchor.y);
+  put('1:p9',14,9);held('1:p9');
+  put('1:p11',10,43);put('0:p2',13,12);put('0:p3',11,31);put('0:p4',16,51);put('0:p5',12,44);
+  refreshTeamDecisions(match);
+  const play=state.brain.plays.find(p=>p.kind==='shiftHandoff');
+  assert.equal(play.watchedRunner,'1:p11');
+  assert.equal(playerByKey(state,play.actors.far).task.targetPlayer,'1:p11');
+  put('1:p11',10,33);put(play.actors.central,24,28);state.tick=2;state.time=.4;
+  refreshTeamDecisions(match);assert.equal(play.handoffTick,undefined);
+  put(play.actors.central,10.5,32);state.tick=4;state.time=.8;
+  refreshTeamDecisions(match);assert.equal(play.handoffTick,4);
+  assert.equal(playerByKey(state,play.actors.central).task.targetPlayer,'1:p11');
+  assert.notEqual(playerByKey(state,play.actors.far).task.targetPlayer,'1:p11');
+  const e=match.events.find(e=>e.type==='playHandoff');
+  assert.equal(e.runner,'1:p11');assert.equal(publicEvent(e,0).toMarker,play.actors.central);
+  assert.equal(publicEvent(e,1),null);assert.equal(publicEvent(e),null);
+  const clone=restoreCheckpoint(exportCheckpoint(match));
+  advanceMatch(match,12);advanceMatch(clone,12);assert.deepEqual(clone,match);
+  assert.equal(match.events.filter(e=>e.type==='playHandoff' && e.playId===play.id).length,1);
+});
 
 for (const kind of ['overlap','pinAndPop','thirdMan','weakSide','shiftHandoff','pressTrap']) {
   test(kind+' uses distinct active players, influences a real target and releases on stoppage',()=>{

@@ -83,6 +83,9 @@ export function validateCheckpoint(match) {
       const expected=play.stage===1?[carrier,pivot??runner]:[pivot,runner];
       if (!Array.isArray(play.nextPass) || play.nextPass.length!==2 || !expected.every((key,i)=>key&&key===play.nextPass[i])) throw new Error('V5 剧本传球链无效');
     } else if (play.stage!==1 || play.nextPass!==null) throw new Error('V5 防守剧本阶段无效');
+    if (play.watchedRunner!=null && (play.kind!=='shiftHandoff' || players.get(play.watchedRunner)?.side!==1-play.side) ||
+        play.handoffTick!=null && (!play.watchedRunner || !integer(play.handoffTick) || play.handoffTick<=play.startTick ||
+          play.handoffTick>state.tick || play.handoffTick>=play.untilTick)) throw new Error('V5 远点盯人交接记录损坏');
     for (const key of actors) {
       if (players.get(key)?.side !== play.side || participants.has(key)) throw new Error('V5 剧本占用冲突');
       participants.add(key);

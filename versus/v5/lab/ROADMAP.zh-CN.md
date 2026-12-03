@@ -24,14 +24,14 @@
 
 ## 追踪数据与阶段阵型
 
-空间跨度使用 SkillCorner 公开数据固定版本 `4340d274572876239c154c90bc507a9b3250a656`。在引擎坐标系 105 × 68 米内，每两秒测量十名外场球员的横向与纵向跨度。样本包含供应商对转播镜头外球员的估算。先按比赛和阶段取中位数，再对三场训练比赛取中位数，两场留出比赛只用于验证。高位防守阶段采用供应商的 high block 标签近似。权重按阶段加载，球员职责、战术板和具体球路继续影响目标位置。[SkillCorner 数据说明](https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656)
+空间跨度使用 SkillCorner 公开数据固定版本 `4340d274572876239c154c90bc507a9b3250a656`。在引擎坐标系 105 × 68 米内，每两秒测量十名外场球员的横向与纵向跨度。样本包含供应商对转播镜头外球员的估算。先按比赛和阶段取中位数，再对六场训练比赛取中位数，另外四场比赛只用于验证。高位防守阶段采用供应商的 high block 标签近似。权重按阶段加载，球员职责、战术板和具体球路继续影响目标位置。[SkillCorner 数据说明](https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656)
 
 ```powershell
-python versus/v5/lab/fetch-skillcorner.py --out outputs/v5/skillcorner --matches 1874553 1886347 1899585 1925299 1996435 --tracking
-python versus/v5/lab/calibrate-shape.py --input outputs/v5/skillcorner --train 1874553 1886347 1899585 --holdout 1925299 1996435 --out outputs/v5/shape-fit.json --weights outputs/v5/phase-shape.json
+python versus/v5/lab/fetch-skillcorner.py --out outputs/v5/skillcorner --matches 1874553 1886347 1899585 1925299 1927964 1953632 1959846 1986691 1996435 1996436 --tracking
+python versus/v5/lab/calibrate-shape.py --input outputs/v5/skillcorner --train 1874553 1886347 1899585 1927964 1953632 1959846 --holdout 1925299 1986691 1996435 1996436 --out outputs/v5/shape-fit.json --weights outputs/v5/phase-shape.json
 ```
 
-五场逐场观测数、被排除的样本、传球起点分布、无球启动时间和留出误差见 `results/skillcorner-shape.json`。原始数据和许可证随下载保存在本地实验目录。
+十场逐场观测数、被排除的样本、传球起点分布、无球启动时间和留出误差见 `results/skillcorner-shape.json`。原始数据和许可证随下载保存在本地实验目录。
 
 ## 区域价值与配合回放
 
@@ -45,3 +45,42 @@ python versus/v5/lab/fit-threat.py --input outputs/v5/skillcorner-events --train
 实验回放中的「定位本场配合」列出选中球队实际触发的剧本。可跳到起点查看参与者号码、跑位和出球选择。批量模拟逐个检查开始、支点接应、结束、占人和冷却时间。第三人前插只有原持球者传给支点，随后支点传给跑动者并由其接稳，才统计为完成。
 
 本地名单友谊赛可用 `node versus/v5/lab/friendly-soak.js --engine=v5 --matches=240 --workers=4 --restore-every=4 --out=outputs/v5/friendlies-240.json` 批量验证。脚本遍历 16 家俱乐部的有序对阵，轮换天气与裁判。抽中的比赛在传球途中、中场休息或下半场死球恢复，并对照完整终场状态和逐条事件的 SHA-256。暴风雨导致的提前结束在报告中单列。
+
+
+## 本轮实现与验收
+
+分支 `codex/engine-v5` 自 Patch 35 提交 `5145e7d` 分出。封存内核版本为 `5.0.0-prototype.1`，69 个依赖文件的摘要为 `842683e7fd917ca19f807f514f3175a34449ac236f9b274869d038ff18adb78b`。射门模型单独封存，修订号 501，模型标识为 `ee16b12da5214897d75b6d414a2faae22eb0364e356dd4c3da3237d8a67168f2`。执行 `npm run check:engine:v5-ready` 可检查两者的配对。使用新目录封包后，将同一 `--bundle=目录` 传入友谊赛、实验联赛和录制命令，可复用已验证版本。
+
+| 层级 | 当前实现 | 验证方法 |
+| --- | --- | --- |
+| 球队阶段与空间 | 七个攻防阶段、21 × 14 可达性、球路遮挡、区域价值和相对球的阵型重心 | 十场跟踪数据拟合，训练与留出按比赛切分 |
+| 小组配合 | 六类配合带占人、冷却、取消和结束；弱侧保护可由边卫移交给中卫 | 500 场中出现 835 次交接；11,408 次第三人启动，1,834 次支点触球，361 次完整接应 |
+| 个体决策 | 比较传球、直塞、推进、射门和直接触球射门；持球者和接球队员共享意图 | 100 场无球审计记录 30,963 次接球前启动和 761 次直接用脚射门。[跑位记录](results/run-audit-100.json) |
+| 运动与规则 | 地滚球飞行、接球队员启动、惯性转向；保留 Patch 35 的门将、边卫、中卫、越位与死球回归 | 1,602 次独立留出地滚球，逐场飞行时间平均绝对误差 0.205–0.223 秒。[地滚球记录](results/skillcorner-ground-flight.json) |
+| 存档与回放 | 浏览器和 Node 交替批长推进、跨存档恢复；中立、主队、客队分视角回放 | 整场回放 282 段，每个视角 6,270 帧，中立视角私有配合事件为零。[回放验证](results/broadcast-replay.json) |
+
+### 500 场同种子比较
+
+| 全场指标 | Patch 35 | V5 |
+| --- | ---: | ---: |
+| 场均进球 | 0.85 | 1.97 |
+| 场均射门 / 射正 | 9.11 / 2.99 | 16.43 / 6.74 |
+| 场均 xG，使用相同 Patch 35 报告公式 | 0.67 | 1.74 |
+| 传球成功率 | 76.27% | 72.72% |
+| 场均传球 | 1,229.86 | 1,409.57 |
+| 活球时间，分钟 | 74.22 | 67.00 |
+
+进球增量的配对 95% 区间为每场 0.95–1.26 个。传球成功率下降约 3.55 个百分点，场均传球增加约 180 次。下一轮先区分回传循环、同伴接应、推进距离和事件计数，再调整传球节奏。跟踪数据的事件定义与引擎存在差异。[500 场逐项比较](results/patch35-v5-500.md)
+
+V5 射门模型使用 500 场、8,215 次射门训练，另用 500 个独立种子的 8,077 次射门验证。相对共用 V4 公式，Brier 分数从 0.08598 降到 0.08524，log loss 从 0.31422 降到 0.30329，校准误差从 0.02682 降到 0.01644。点球和直接任意球的分组表现退步，后者只有 10 个留出样本。此处验证的是引擎生成的进球概率。真实比赛事件主要约束空间、球速和接球倾向。[射门留出数据](results/xg-holdout.json)
+
+### 继续实验
+
+```powershell
+npm run check:engine:v5-ready
+node scripts/v5-kernel.mjs --pack=outputs/v5/reserve-next-01
+npm run league:engine:v5 -- --bundle=outputs/v5/reserve-next-01 --out=outputs/v5/season-next-01
+npm run record:engine:v5 -- --bundle=outputs/v5/reserve-next-01 --out=outputs/v5/replay-next-01
+```
+
+实验联赛按轮保存 16 队、两个级别的积分榜，重复同一命令可继续已封存的比赛。各轮阵容固定，使引擎对照独立于跨轮伤病、经济和转会。录像写入完成后自动逐段验证三个视角、比分、射门与 xG。正式赛程仍由独立的 V4 版本锁控制。

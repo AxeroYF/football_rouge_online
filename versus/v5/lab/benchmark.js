@@ -81,6 +81,24 @@ export function summarize(rows) {
   };
 }
 
+// Keep all paired observations needed by compare.js. Large per-shot training
+// samples remain in the original experiment. Lifecycle checks were applied
+// while each match's original timeline was available.
+export function compactBenchmark(report) {
+  const plays={},matches=report.matches.map(({shots,playAudit,...row})=>{
+    if(playAudit) for(const [kind,activity] of Object.entries(playAudit.kinds)) {
+      const t=plays[kind]??={starts:0,ends:0,completed:0,pivotReceptions:0,handoffs:0,seconds:0,endReasons:{}};
+      for(const key of ['starts','ends','completed','pivotReceptions','handoffs','seconds']) t[key]+=activity[key]??0;
+      for(const [reason,n] of Object.entries(activity.endReasons)) t.endReasons[reason]=(t.endReasons[reason]??0)+n;
+    }
+    return row;
+  });
+  const audits=report.matches.map(m=>m.playAudit).filter(Boolean);
+  const cooldowns=audits.map(a=>a.shortestCooldown).filter(Number.isFinite);
+  return {...report,matches,...(audits.length?{playAudit:{matches:audits.length,kinds:plays,
+    longestSeconds:Math.max(...audits.map(a=>a.longest)),shortestCooldownSeconds:cooldowns.length?Math.min(...cooldowns):null}}:{})};
+}
+
 async function runWorker({engine, duration, start, stride, matches, seedPrefix, bundle, expected, collectShots}) {
   const {simulateMatch} = bundle ? await loadReserveBundle(bundle,expected)
     : engine === 'v4' ? await import('../../v4/engine.js') : await import('../core/engine.js');
@@ -149,8 +167,18 @@ function integer(text, min, max, label) {
 if (!isMainThread && workerData?.stride) {
   await runWorker(workerData);
 } else if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const {values} = parseArgs({options:{...Object.fromEntries(['engine','matches','workers','duration','seed-prefix','bundle','digest','out'].map(k => [k, {type:'string'}])),
+  const {values} = parseArgs({options:{...Object.fromEntries(['engine','matches','workers','duration','seed-prefix','bundle','digest','out','compact-from'].map(k => [k, {type:'string'}])),
     'collect-shots':{type:'boolean'}}});
+  if(values['compact-from']) {
+    if(!values.out || path.resolve(values.out)===path.resolve(values['compact-from'])) throw new Error('需要独立的精简报告文件名');
+    const input=JSON.parse(await readFile(values['compact-from'],'utf8'));
+    if(input.schema!=='yffm-engine-benchmark-1' || !Array.isArray(input.matches)) throw new Error('基准报告格式无效');
+    await mkdir(path.dirname(values.out),{recursive:true});
+    const temp=values.out+'.'+process.pid+'.tmp';
+    await writeFile(temp,JSON.stringify(compactBenchmark(input))+'\n',{flag:'wx'});
+    await rename(temp,values.out);
+    process.exit(0);
+  }
   const matches = integer(values.matches ?? 200, 1, 10000, 'matches');
   const workers = Math.min(matches, integer(values.workers ?? Math.min(4, availableParallelism()), 1, 64, 'workers'));
   const duration = integer(values.duration ?? 5400, 10, 5400, 'duration');

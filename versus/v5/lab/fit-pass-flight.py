@@ -4,7 +4,7 @@ import csv
 import hashlib
 import json
 import math
-from collections import Counter
+from collections import Counter,defaultdict
 from pathlib import Path
 from statistics import mean,median
 
@@ -24,7 +24,15 @@ def load(root,match,manifest):
         return p
     meta=json.loads(checked("match.json").read_text(encoding="utf-8"))
     with checked("dynamic_events.csv").open(encoding="utf-8-sig",newline="") as stream:
-        possessions=sorted((e for e in csv.DictReader(stream) if e["event_type"]=="player_possession"),key=lambda e:int(e["frame_start"]))
+        events=list(csv.DictReader(stream))
+    possessions=sorted((e for e in events if e["event_type"]=="player_possession"),key=lambda e:int(e["frame_start"]))
+    by_id={e["event_id"]:e for e in possessions if e["end_type"]=="pass" and e["high_pass"]=="False"}
+    leads=defaultdict(list)
+    for run in events:
+        if run["event_type"]!="off_ball_run" or run["targeted"]!="True" or run["received"]!="True": continue
+        p=by_id.get(run["associated_player_possession_event_id"])
+        if not p or run["player_id"]!=p["player_targeted_id"] or not p["player_targeted_x_reception"] or not p["player_targeted_x_pass"]: continue
+        leads[run["event_subtype"]].append((float(p["player_targeted_x_reception"])-float(p["player_targeted_x_pass"]))*105/meta["pitch_length"])
     rows=[]
     exclusions=Counter()
     for kick,receipt in zip(possessions,possessions[1:]):
@@ -46,7 +54,7 @@ def load(root,match,manifest):
     rates=meta["home_team_playing_time"]
     return rows,{"matchedFlights":len(rows),"totalTaggedPasses":sum(p["end_type"]=="pass" for p in possessions),
                  "totalTaggedShots":sum(p["end_type"]=="shot" for p in possessions),
-                 "providerInPlayMinutes":rates["minutes_tip"]+rates["minutes_otip"],"excluded":dict(exclusions)}
+                 "providerInPlayMinutes":rates["minutes_tip"]+rates["minutes_otip"],"excluded":dict(exclusions)},leads
 
 
 def features(d,origin,recipient):
@@ -80,10 +88,16 @@ def main():
     if not fit.success:raise ValueError(fit.message)
     tables={k:[round(math.exp(np.dot(features(d,g,h),fit.x)),5) for d in KNOTS]
             for k,g,h in (("outfield",False,False),("keeperFrom",True,False),("keeperTo",False,True))}
-    weights={"format":"yffm-v5-ground-flight-1","metres":KNOTS,**tables}
+    kinds=["behind","run_ahead_of_the_ball","overlap","underlap"]
+    leads={k:[v for i in args.train for v in samples[i][2][k]] for k in kinds}
+    weights={"format":"yffm-v5-ground-flight-1","metres":KNOTS,**tables,
+             "runLead":{k:round(median(v),3) for k,v in leads.items()}}
     report={"provider":"SkillCorner","revision":manifest["revision"],"training":args.train,"holdout":args.holdout,
             "trainingFlights":len(training),"method":"Robust regression of average log speed on log distance and goalkeeper indicators. Kick and next intended receiver positions at 10 Hz.",
-            "matches":{i:{**stats,**score(rows,tables)} for i,(rows,stats) in samples.items()},"weights":weights}
+            "runLeadDefinition":"Forward travel between kick and reception, in metres, for the targeted player on a received ground pass linked to an observed run.",
+            "runLeadTrainingCounts":{k:len(v) for k,v in leads.items()},
+            "matches":{i:{**stats,**score(rows,tables),"runLead":{k:{"count":len(runs[k]),"median":round(median(runs[k]),3)} for k in kinds if runs[k]}}
+                       for i,(rows,stats,runs) in samples.items()},"weights":weights}
     for p,obj in ((args.out,report),(args.weights,weights)):
         p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes((json.dumps(obj,indent=2)+"\n").encode())
 
