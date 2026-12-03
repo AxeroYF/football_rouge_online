@@ -26,6 +26,7 @@ export function createScenario(id='match',options={}) {
   const s=match.state;
   // Local scenarios replace the opening kickoff; retain no hidden opening statistics or RNG draws.
   s.rules={offside:null,restartTouch:null};s.restart=null;s.phase='playing';s.restartSerial=0;
+  delete s.lastPass;delete s.lastReception;delete s.lastKeeperRelease;s.progress=null;
   for(const stats of s.stats)for(const key of Object.keys(stats))stats[key]=0;
   for(const [name,stream] of Object.entries(s.random)){stream.value=seedState(`${s.input.seed}:${name}`);stream.draws=0;}
   for(const p of s.players)Object.assign(p,worldPoint(p.anchor,p.side),{vx:0,vy:0,task:null,nextDecision:.6,nextTouch:0,nextTackle:0});

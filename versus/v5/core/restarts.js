@@ -1,7 +1,7 @@
-import {round, worldPoint, coordinates, playerByKey} from '../../v4/world.js';
+import {round} from '../../v4/world.js';
 import {restartTiming} from '../../v4/period-clock.js';
 import {shotOpportunity} from '../../v4/opportunity.js';
-import {effectiveTactics} from '../../v4/tactical-plan.js';
+import {arrangeCorner,cornerChoice} from '../tactics/corners.js';
 import {actionCandidates} from '../ai/utility-scorer.js';
 import {activePlayers, freeKickSpot, arrangeRestart, RESTART_NAMES} from '../../v4/rules.js';
 import {hold} from './possession.js';
@@ -22,19 +22,19 @@ export function awardRestart(match,type,side,spot,reason,time=match.state.time,c
 export function beginRestart(match) {
   const s=match.state,r=s.restart;s.restartSerial++;
   syncTacticalPlans(match);
-  const {worldPoint}=coordinates(s);
   const carrier=arrangeRestart(s,r);
+  const corner=r.type==='corner'?arrangeCorner(s,r,carrier):null;
   hold(s,carrier);s.phase='playing';s.restart=null;
   s.rules.restartTouch={type:r.type,kicker:carrier.key,side:r.side};
-  emit(match,'restart',carrier,{text:`${s.input.teams[carrier.side].name}执行${RESTART_NAMES[r.type]}`,reason:r.reason,restartType:r.type,spot:r.spot,lostSeconds:r.lossAccrued??0});
+  emit(match,'restart',carrier,{text:`${s.input.teams[carrier.side].name}执行${RESTART_NAMES[r.type]}`,reason:r.reason,restartType:r.type,spot:r.spot,lostSeconds:r.lossAccrued??0,
+    ...(corner?{routine:corner.routine,boxRunners:corner.runners.map(p=>p.key),shortOption:corner.support?.key??null}:{})});
   if(r.type==='penalty')s.pendingPenalty={side:r.side,kicker:carrier.key,kicked:true};
   const candidates=actionCandidates(s,carrier,{restartType:r.type,allowTargetBall:r.type==='goalKick'});
   const shot=r.type==='penalty'||r.type==='directFreeKick'&&candidates[0].type==='shot';
   const opportunity=shot?shotOpportunity(s,carrier):null;
   let choice=shot?{type:'shot',utility:opportunity.utility,target:opportunity.target,opportunity:opportunity.evidence,reason:`${RESTART_NAMES[r.type]}直接射门：${opportunity.reason}`}:
     candidates.find(c=>c.type==='pass')??(()=>{const receiver=activePlayers(s).find(p=>p.side===r.side&&p.key!==carrier.key);return {type:'pass',to:receiver.key,target:{x:receiver.x,y:receiver.y},utility:0,reason:'定位球交给队友'};})();
-  if(r.cornerTarget){const receiver=playerByKey(s,r.cornerTarget);choice={type:'pass',to:receiver.key,target:{x:receiver.x,y:receiver.y},trajectory:'loft',intent:'cross',utility:choice.utility,
-    reason:`执行赛前${effectiveTactics(s,r.side).setPieceRoutine==='far'?'远点':'近点'}角球套路；按实际高球触球争顶，其他队员保留二点与反击保护`};}
+  if(corner) choice=cornerChoice(corner,candidates)??choice;
   const legal=candidates.filter(c=>r.type==='penalty'?c.type==='shot':c.type==='pass'||r.type==='directFreeKick'&&c.type==='shot');
   release(match,carrier,choice,[choice,...legal.filter(c=>c!==choice)],r.type);
   record(match);

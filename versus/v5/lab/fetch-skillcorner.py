@@ -25,7 +25,7 @@ def fetch(url):
 def save(directory, relative, tracking=False):
     target = directory / (relative + (".gz" if tracking else ""))
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target.with_suffix(target.suffix + ".part")
+    temporary = target.with_suffix(target.suffix + f".{os.getpid()}.part")
     for attempt in range(3):
         try:
             with fetch(f"{RAW}/{relative}") as remote:
@@ -68,16 +68,30 @@ def main():
         jobs.extend((prefix + name, False) for name in ("match.json", "phases_of_play.csv", "dynamic_events.csv"))
         if args.tracking:
             jobs.append((prefix + "tracking_extrapolated.jsonl", True))
-    files = {}
+    manifest = args.out / "sources.json"
+    existing=json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
+    if existing and (existing.get("provider")!="SkillCorner" or existing.get("revision")!=REVISION):
+        raise ValueError("Choose a different output directory for a different data revision")
+    files = dict(existing.get("sha256Uncompressed",{}))
+    pending_jobs=[]
+    for name,tracking in jobs:
+        relative=name+(".gz" if tracking else "")
+        target=args.out/relative
+        if target.is_file() and relative in files:
+            digest=hashlib.sha256()
+            with (gzip.open(target,"rb") if tracking else target.open("rb")) as stream:
+                while chunk:=stream.read(1024*1024): digest.update(chunk)
+            if digest.hexdigest()==files[relative]:
+                continue
+        pending_jobs.append((name,tracking))
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        pending = [pool.submit(save,args.out,name,tracking) for name,tracking in jobs]
+        pending = [pool.submit(save,args.out,name,tracking) for name,tracking in pending_jobs]
         for result in concurrent.futures.as_completed(pending):
             name, digest = result.result()
             files[name] = digest
             print(f"{name} {digest}", flush=True)
     record = {"provider":"SkillCorner","revision":REVISION,"sha256Uncompressed":dict(sorted(files.items()))}
-    manifest = args.out / "sources.json"
-    temporary = manifest.with_suffix(".json.part")
+    temporary = manifest.with_suffix(f".json.{os.getpid()}.part")
     temporary.write_text(json.dumps(record,indent=2)+"\n", encoding="utf-8")
     os.replace(temporary,manifest)
 

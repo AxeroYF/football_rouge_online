@@ -1,10 +1,12 @@
-import {STEP, clamp, direction} from '../../v4/world.js';
+import {STEP, clamp, direction, playerByKey, round} from '../../v4/world.js';
 import {weightsFor} from '../tactics/compiler.js';
 import {counterPressActive} from './phase-machine.js';
 
 const buffers = new WeakMap();
 const watchesBall = new Set(['keeper','mark','screen','receive','pressCover']);
 const pressSupport = new Set(['pressCover','screen','recover']);
+const attackingRuns=new Set(['run','support','width','overlap','secondSupport']);
+const defensiveRuns=new Set(['mark','screen','pressCover','recover','keeper']);
 const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 
 // Solve all velocities from the same pre-step positions. A player earlier
@@ -24,10 +26,20 @@ export function steerPlayers(state) {
     const dx = target.x - p.x, dy = target.y - p.y, gap = Math.sqrt(dx * dx + dy * dy);
     const carrying = type === 'carry' || type === 'secure';
     const stride = carrying ? .78 : 1;
-    const speed = (3.4 + p.attributes.pace * .043) * (.65 + .35 * p.fitness / 100) * stride;
+    const reading=attackingRuns.has(type)?p.attributes.offBall:defensiveRuns.has(type)?p.attributes.positioning:75;
+    const speed = (3.4 + p.attributes.pace * .043) * (.65 + .35 * p.fitness / 100) * stride
+      * clamp(1+(reading-75)*.0015,.90,1.12);
     const acceleration = (2 + p.attributes.acceleration * .045) * (.85 + p.attributes.agility * .002);
     const approach = Math.min(speed, gap / STEP, Math.sqrt(2 * acceleration * Math.max(0, gap - .12)));
     let vx = gap > .08 ? dx / gap * approach : 0, vy = gap > .08 ? dy / gap * approach : 0;
+    if (type==='mark' && p.role==='CB' && p.task.targetPlayer) {
+      const runner=playerByKey(state,p.task.targetPlayer),dir=direction(p.side,state);
+      if (runner?.active && (dir===1?p.x:105-p.x)<30 && vx*dir<0) {
+        const cushion=(runner.x-p.x)*dir;
+        const tracking=Math.max(0,-runner.vx*dir)+Math.sqrt(2*acceleration*Math.max(0,1.7-cushion));
+        vx=dir*Math.max(vx*dir,-tracking);
+      }
+    }
     for (const q of players) {
       if (!q.active || q === p) continue;
       const sx = p.x - q.x, sy = p.y - q.y, squared = sx * sx + sy * sy;
@@ -55,7 +67,9 @@ export function steerPlayers(state) {
     const maxTurn = (2.8 + p.attributes.agility * .018) * STEP;
     next[i * 3] = vx;
     next[i * 3 + 1] = vy;
-    next[i * 3 + 2] = p.facing + clamp(angleDelta(p.facing, heading), -maxTurn, maxTurn);
+    // Trigonometric functions may differ by an ULP between JavaScript
+    // runtimes. Commit heading at microradian precision before the next tick.
+    next[i * 3 + 2] = round(p.facing + clamp(angleDelta(p.facing, heading), -maxTurn, maxTurn));
   }
   for (let i = 0; i < count; i++) {
     const p = players[i];

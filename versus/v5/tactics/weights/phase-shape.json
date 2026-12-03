@@ -2,32 +2,132 @@
   "format": "yffm-v5-phase-shape-1",
   "metresAt105x68": {
     "ATTACK_TRANSITION": {
-      "length": 36.053,
-      "width": 35.57
+      "length": 35.794,
+      "width": 35.775
     },
     "BUILD_UP": {
-      "length": 39.249,
-      "width": 54.955
+      "length": 39.085,
+      "width": 55.627
     },
     "DEFENSE_TRANSITION": {
-      "length": 37.012,
-      "width": 35.77
+      "length": 36.483,
+      "width": 35.52
     },
     "FINAL_THIRD": {
-      "length": 33.12,
-      "width": 42.91
+      "length": 33.402,
+      "width": 43.965
     },
     "HIGH_PRESS": {
-      "length": 35.427,
-      "width": 38.39
+      "length": 35.346,
+      "width": 38.712
     },
     "MID_LOW_BLOCK": {
-      "length": 25.664,
-      "width": 35.15
+      "length": 25.605,
+      "width": 35.76
     },
     "PROGRESSION": {
-      "length": 33.257,
-      "width": 52.375
+      "length": 33.086,
+      "width": 53.433
+    }
+  },
+  "centerFromBall": {
+    "ATTACK_TRANSITION": {
+      "longitudinal": [
+        46.8462,
+        0.6544,
+        -32.915,
+        47.1119
+      ],
+      "lateral": [
+        33.9051,
+        0.3501,
+        -29.0053,
+        30.3345
+      ]
+    },
+    "BUILD_UP": {
+      "longitudinal": [
+        51.1212,
+        0.4614,
+        -47.6178,
+        -20.9149
+      ],
+      "lateral": [
+        34.5193,
+        0.1966,
+        -30.4337,
+        29.0362
+      ]
+    },
+    "DEFENSE_TRANSITION": {
+      "longitudinal": [
+        55.0257,
+        0.6132,
+        -47.0309,
+        32.915
+      ],
+      "lateral": [
+        33.8069,
+        0.2896,
+        -30.5465,
+        29.0053
+      ]
+    },
+    "FINAL_THIRD": {
+      "longitudinal": [
+        64.4276,
+        0.291,
+        6.6188,
+        47.7204
+      ],
+      "lateral": [
+        33.4819,
+        0.2793,
+        -32.082,
+        31.805
+      ]
+    },
+    "HIGH_PRESS": {
+      "longitudinal": [
+        49.5078,
+        0.5005,
+        20.9154,
+        47.6152
+      ],
+      "lateral": [
+        33.8076,
+        0.291,
+        -29.0135,
+        30.2727
+      ]
+    },
+    "MID_LOW_BLOCK": {
+      "longitudinal": [
+        43.8518,
+        0.5242,
+        -45.0585,
+        26.6225
+      ],
+      "lateral": [
+        34.2711,
+        0.3176,
+        -31.3937,
+        31.39
+      ]
+    },
+    "PROGRESSION": {
+      "longitudinal": [
+        54.3796,
+        0.4309,
+        -28.8503,
+        20.6833
+      ],
+      "lateral": [
+        34.058,
+        0.1886,
+        -31.0557,
+        30.7368
+      ]
     }
   }
 }

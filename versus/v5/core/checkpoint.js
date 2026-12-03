@@ -78,6 +78,7 @@ export function validateCheckpoint(match) {
         !Number.isFinite(play.startX) || play.startX<0 || play.startX>105 || ![-1,1].includes(play.flank) ||
         !integer(play.restart) || play.restart<0 || play.restart>state.restartSerial) throw new Error('V5 剧本参与者或运行阶段无效');
     if (play.attack) {
+      if (!onPitch(play.runnerStart)) throw new Error('V5 剧本跑动起点无效');
       const {carrier,pivot,runner}=play.actors;
       const expected=play.stage===1?[carrier,pivot??runner]:[pivot,runner];
       if (!Array.isArray(play.nextPass) || play.nextPass.length!==2 || !expected.every((key,i)=>key&&key===play.nextPass[i])) throw new Error('V5 剧本传球链无效');
@@ -92,6 +93,12 @@ export function validateCheckpoint(match) {
   }
   for (const p of state.players) {
     if (p.task && (typeof p.task.type !== 'string' || !onPitch(p.task.target))) throw new Error('V5 球员任务损坏');
+    const run=p.task?.anticipation;
+    if (run && (p.task.type!=='support' || !validEvent(run.flightId) || players.get(run.receiver)?.side!==p.side ||
+        run.receiver===p.key || !integer(run.restart) || run.restart<0 || run.restart>state.restartSerial ||
+        !validTime(run.at) || !Number.isFinite(run.endsAt) || run.endsAt<=run.at || !onPitch(run.target))) {
+      throw new Error('V5 提前接应记录损坏');
+    }
     if (p.control && (!onPitch(p.control.target) || !Number.isFinite(p.control.until))) throw new Error('V5 接球记忆损坏');
   }
   if (!state.random || !['decision','execution','availability','competition','contact'].every(k => Object.hasOwn(state.random,k))) {

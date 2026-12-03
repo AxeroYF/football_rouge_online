@@ -1,0 +1,229 @@
+{
+  "provider": "SkillCorner",
+  "revision": "4340d274572876239c154c90bc507a9b3250a656",
+  "training": [
+    1874553,
+    1886347,
+    1899585,
+    1925299,
+    1927964,
+    1953632,
+    1959846
+  ],
+  "holdout": [
+    1986691,
+    1996435,
+    1996436
+  ],
+  "trainingFlights": 4423,
+  "method": "Robust regression of average log speed on log distance and goalkeeper indicators. Kick and next intended receiver positions at 10 Hz.",
+  "matches": {
+    "1874553": {
+      "matchedFlights": 593,
+      "totalTaggedPasses": 837,
+      "totalTaggedShots": 26,
+      "providerInPlayMinutes": 54.68,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 231,
+        "unmatchedTrackingBoundary": 11,
+        "outsideMeasurementRange": 1
+      },
+      "medianObservedMps": 11.39915875459676,
+      "medianObservedSeconds": 1.2,
+      "meanAbsoluteSecondsFitted": 0.21468999524629304,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.6867079742842361
+    },
+    "1886347": {
+      "matchedFlights": 646,
+      "totalTaggedPasses": 852,
+      "totalTaggedShots": 27,
+      "providerInPlayMinutes": 53.33,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 199,
+        "outsideMeasurementRange": 2,
+        "unmatchedTrackingBoundary": 4
+      },
+      "medianObservedMps": 11.095399079178598,
+      "medianObservedSeconds": 1.3,
+      "meanAbsoluteSecondsFitted": 0.2404900231980544,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.74513123518394
+    },
+    "1899585": {
+      "matchedFlights": 495,
+      "totalTaggedPasses": 741,
+      "totalTaggedShots": 27,
+      "providerInPlayMinutes": 49.71,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 237,
+        "unmatchedTrackingBoundary": 7,
+        "outsideMeasurementRange": 2
+      },
+      "medianObservedMps": 10.473830137608655,
+      "medianObservedSeconds": 1.3,
+      "meanAbsoluteSecondsFitted": 0.24394591728158044,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.750357545703306
+    },
+    "1925299": {
+      "matchedFlights": 639,
+      "totalTaggedPasses": 912,
+      "totalTaggedShots": 30,
+      "providerInPlayMinutes": 60.03,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 238,
+        "unmatchedTrackingBoundary": 34,
+        "outsideMeasurementRange": 1
+      },
+      "medianObservedMps": 11.056158139810591,
+      "medianObservedSeconds": 1.3,
+      "meanAbsoluteSecondsFitted": 0.23070790118588805,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7549004651446728
+    },
+    "1927964": {
+      "matchedFlights": 830,
+      "totalTaggedPasses": 996,
+      "totalTaggedShots": 30,
+      "providerInPlayMinutes": 62.56,
+      "excluded": {
+        "unmatchedTrackingBoundary": 6,
+        "unmatchedGroundPassToNextHolder": 160
+      },
+      "medianObservedMps": 11.145054836976666,
+      "medianObservedSeconds": 1.3,
+      "meanAbsoluteSecondsFitted": 0.2220598852083123,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7429886093059146
+    },
+    "1953632": {
+      "matchedFlights": 655,
+      "totalTaggedPasses": 865,
+      "totalTaggedShots": 15,
+      "providerInPlayMinutes": 54.6,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 202,
+        "unmatchedTrackingBoundary": 7,
+        "outsideMeasurementRange": 1
+      },
+      "medianObservedMps": 11.212308761740152,
+      "medianObservedSeconds": 1.3,
+      "meanAbsoluteSecondsFitted": 0.2039871402483572,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7177228010722014
+    },
+    "1959846": {
+      "matchedFlights": 565,
+      "totalTaggedPasses": 815,
+      "totalTaggedShots": 34,
+      "providerInPlayMinutes": 51.07,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 245,
+        "outsideMeasurementRange": 2,
+        "unmatchedTrackingBoundary": 3
+      },
+      "medianObservedMps": 11.497530974162116,
+      "medianObservedSeconds": 1.3,
+      "meanAbsoluteSecondsFitted": 0.20147297897195543,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.6441202031537843
+    },
+    "1986691": {
+      "matchedFlights": 558,
+      "totalTaggedPasses": 766,
+      "totalTaggedShots": 32,
+      "providerInPlayMinutes": 53.41,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 203,
+        "outsideMeasurementRange": 3,
+        "unmatchedTrackingBoundary": 1
+      },
+      "medianObservedMps": 10.84978852902428,
+      "medianObservedSeconds": 1.25,
+      "meanAbsoluteSecondsFitted": 0.21978875897281822,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7282052035573877
+    },
+    "1996435": {
+      "matchedFlights": 630,
+      "totalTaggedPasses": 878,
+      "totalTaggedShots": 30,
+      "providerInPlayMinutes": 53.61,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 236,
+        "unmatchedTrackingBoundary": 11,
+        "outsideMeasurementRange": 1
+      },
+      "medianObservedMps": 10.992474775619073,
+      "medianObservedSeconds": 1.2,
+      "meanAbsoluteSecondsFitted": 0.20516108664795787,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.6845089550267045
+    },
+    "1996436": {
+      "matchedFlights": 414,
+      "totalTaggedPasses": 660,
+      "totalTaggedShots": 33,
+      "providerInPlayMinutes": 45.81,
+      "excluded": {
+        "unmatchedGroundPassToNextHolder": 242,
+        "unmatchedTrackingBoundary": 3
+      },
+      "medianObservedMps": 10.673558506423408,
+      "medianObservedSeconds": 1.2,
+      "meanAbsoluteSecondsFitted": 0.2227748330785065,
+      "meanAbsoluteSecondsPatch35At75Passing": 0.7323670663192896
+    }
+  },
+  "weights": {
+    "format": "yffm-v5-ground-flight-1",
+    "metres": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      14,
+      18,
+      24,
+      32,
+      42,
+      55,
+      76
+    ],
+    "outfield": [
+      5.72736,
+      7.25433,
+      8.3299,
+      9.18841,
+      9.91481,
+      11.12013,
+      12.11505,
+      13.36368,
+      14.74099,
+      16.17318,
+      17.73078,
+      19.79784
+    ],
+    "keeperFrom": [
+      5.8999,
+      7.47287,
+      8.58084,
+      9.46522,
+      10.21349,
+      11.45513,
+      12.48002,
+      13.76626,
+      15.18507,
+      16.6604,
+      18.26492,
+      20.39425
+    ],
+    "keeperTo": [
+      4.88612,
+      6.18882,
+      7.10641,
+      7.83882,
+      8.45852,
+      9.48681,
+      10.33559,
+      11.40082,
+      12.57584,
+      13.79766,
+      15.12649,
+      16.88994
+    ]
+  }
+}

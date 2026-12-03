@@ -1,4 +1,4 @@
-import {clamp, distance, localPoint, worldPoint} from '../../v4/world.js';
+import {clamp, direction, distance, localPoint, worldPoint} from '../../v4/world.js';
 import {offsideSnapshot, inPenaltyArea} from '../../v4/rules.js';
 import {aerialReach} from '../../v4/aerial.js';
 import {usesLongBallPlan} from '../../v4/tactical-plan.js';
@@ -9,6 +9,8 @@ import {cellAt} from '../spatial/grid.js';
 import {readPitch} from '../spatial/awareness.js';
 import {weightsFor} from '../tactics/compiler.js';
 import {carryPath} from './carry.js';
+import {receiverPreference,rankGroundOutlets} from './receiver-preference.js';
+import {groundFlightSpeed} from '../core/pass-flight.js';
 
 function closestDistance(players, point) {
   let best = Infinity;
@@ -20,7 +22,7 @@ function closestDistance(players, point) {
 // prevents extrapolating a current sprint through the touchline.
 function receivingPoint(carrier, receiver, range) {
   const skill = carrier.role === 'GK' ? keeperPassSkill(carrier.attributes, range) : carrier.attributes.passing;
-  const speed = groundPassSpeed(skill, range, receiver.role === 'GK');
+  const speed = groundFlightSpeed(skill, range, carrier.role==='GK', receiver.role === 'GK');
   const dot = (receiver.x - carrier.x) * receiver.vx + (receiver.y - carrier.y) * receiver.vy;
   const speedGap = speed ** 2 - receiver.vx ** 2 - receiver.vy ** 2;
   const denominator = Math.sqrt(Math.max(0, dot * dot + speedGap * range * range)) - dot;
@@ -34,22 +36,35 @@ function receivingPoint(carrier, receiver, range) {
 function groundLane(defenders, carrier, target, travel) {
   const dx = target.x - carrier.x, dy = target.y - carrier.y;
   const squared = dx * dx + dy * dy;
-  let earliest = 2, blocked = false;
+  const length=Math.max(.01,Math.sqrt(squared));
+  let earliest = 2, blocked = false, departure=0;
   for (const p of defenders) {
     const projection = ((p.x - carrier.x) * dx + (p.y - carrier.y) * dy) / Math.max(squared,.01);
-    if (projection<0 && (p.vx-carrier.vx)*dx+(p.vy-carrier.vy)*dy<Math.sqrt(squared)*3) continue;
+    if (projection<0 && (p.vx-carrier.vx)*dx+(p.vy-carrier.vy)*dy<length*3) continue;
+    const along=projection*length;
+    if (along>0 && along<=3) {
+      const lateral=Math.abs((p.x-carrier.x)*dy-(p.y-carrier.y)*dx)/length;
+      departure=Math.max(departure,clamp(1-lateral/1.3,0,1)*clamp((3.5-along)/1.5,0,1));
+    }
     const fraction = clamp(projection, 0, 1);
     const t = fraction * travel;
     const reaction = Math.min(.22, t);
     const x = p.x + p.vx * reaction, y = p.y + p.vy * reaction;
-    const gap = Math.hypot(carrier.x + fraction * dx - x, carrier.y + fraction * dy - y);
+    const sx=carrier.x+fraction*dx-x, sy=carrier.y+fraction*dy-y;
+    const gap = Math.hypot(sx,sy);
     const footReach=.86+.37*clamp((p.attributes.positioning+p.attributes.tackling-90)/110,0,1);
     if (projection >= 0 && projection < 1 && t < .36 && gap < footReach) blocked = true;
     const speed = (3.4 + p.attributes.pace * .043) * (.65 + .35 * p.fitness / 100);
-    const reach = Math.max(0, gap - footReach) / speed;
+    const remaining=Math.max(0,gap-footReach);
+    const toward=clamp((p.vx*sx+p.vy*sy)/Math.max(.01,gap),-speed,speed);
+    const accel=(2+p.attributes.acceleration*.045)*(.85+p.attributes.agility*.002);
+    const accelerate=(speed-toward)/accel;
+    const sprintDistance=(speed+toward)*accelerate/2;
+    const reach=remaining<sprintDistance?(Math.sqrt(toward*toward+2*accel*remaining)-toward)/accel:
+      accelerate+(remaining-sprintDistance)/speed;
     earliest = Math.min(earliest, (gap < footReach ? 0 : reaction + reach) - t);
   }
-  return {margin:earliest, blocked};
+  return {margin:earliest, blocked, departure};
 }
 
 function aerialMatchup(state, defenders, receiver, target, travel) {
@@ -75,6 +90,7 @@ function aerialMatchup(state, defenders, receiver, target, travel) {
 
 export function actionCandidates(state, carrier, {field=readPitch(state), allowTargetBall=true, restartType=null} = {}) {
   const side = carrier.side, weights = weightsFor(state, side), tactics = weights.tactics;
+  const attackDirection=direction(side,state);
   const teammates = state.players.filter(p => p.active && p.side === side && p !== carrier);
   const defenders = state.players.filter(p => p.active && p.side !== side);
   const pressure = closestDistance(defenders, carrier);
@@ -109,8 +125,9 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
     const intent = cutback ? 'cutback' : switchSide ? 'switch' : dx < -3 ? 'layoff' : dx <= 3 ? 'square' : 'forward';
     const tacticalBias = passIntentBonus(tactics, carrier, receiver, local, origin, pressure, duty);
     const passSkill = carrier.role === 'GK' ? keeperPassSkill(carrier.attributes,range) : carrier.attributes.passing;
-    const travel = distance(carrier,target) / groundPassSpeed(passSkill,range,receiver.role === 'GK');
-    const {margin,blocked} = groundLane(defenders,carrier,target,travel);
+    const flightRange=distance(carrier,target);
+    const travel = flightRange / groundFlightSpeed(passSkill,flightRange,carrier.role==='GK',receiver.role === 'GK');
+    const {margin,blocked,departure} = groundLane(defenders,carrier,target,travel);
     const sequence = play?.nextPass?.[0] === carrier.key && play.nextPass[1] === receiver.key ? .72 : 0;
     let utility = .88 + .58 * control + open * .65 + .10 * Math.min(receiverSpace, 9)
       + advance * weights.advance * .68 + gain * 1.7 + tacticalBias + sequence - Math.max(0, range - 21) * .034;
@@ -126,8 +143,11 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
     }
     const visibleRange=(switchSide?57:48)+(carrier.attributes.vision-75)*.12;
     if (!blocked && range <= visibleRange) {
-      const safety = clamp(margin,-1.6,1.5) * (margin < 0 ? 2.6 / weights.risk : 1.55);
-      candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety, spatial, tacticalBias, margin, leadSeconds:point.lead,
+      // Extra seconds after the receiver can already settle the ball have
+      // diminishing value. Otherwise a free centre-back outbids every exit.
+      const safety=margin<0?Math.max(-1.6,margin)*2.6/weights.risk:1.1*margin/(.45+margin);
+      candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety, spatial:{...spatial}, tacticalBias, margin, leadSeconds:point.lead,
+        receiverPreference:receiverPreference(carrier,receiver,defenders,range,attackDirection,origin.x),
         intent, onside:true, reason:'比较接球点控场、传球阴影、推进收益和接应职责'});
     }
     const cross = origin.x > 61 && Math.abs(origin.y - 34) > 12 && local.x > 77 && Math.abs(local.y - 34) < 15;
@@ -135,15 +155,17 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
     const targetBall = allowTargetBall && origin.x < 67 && range > 24 && (direct || tactics.buildUpOutlet === 'target' || carrier.role === 'GK' && pressure < 5)
       && (receiver.role === 'ST' || dutyFor(state, receiver) === 'targetForward');
     if (!cross && !targetBall) continue;
-    const matchup = aerialMatchup(state,defenders,receiver,target,Math.max(1.3,travel));
+    const airTravel=Math.max(1.3,flightRange/groundPassSpeed(passSkill,flightRange,false));
+    const matchup = aerialMatchup(state,defenders,receiver,target,airTravel);
     const crossingBias = tactics.crossing === 'increase' ? .6 : tactics.crossing === 'reduce' ? -.8 : 0;
     const loftUtility = utility + (1 - open) * 1.3 - .8 - matchup.cost
-      + (cross ? crossingBias : .28 * weights.advance) + (playingKeeper && direct ? 1.3 : 0)
+      + (cross ? crossingBias-1.5*departure : .28 * weights.advance) + (playingKeeper && direct ? 1.3 : 0)
       + (carrier.role === 'GK' && pressure < 3 ? .9 : 0);
     candidates.push({type:'pass', to:receiver.key, target, utility:loftUtility, trajectory:'loft',
-      matchup, spatial, leadSeconds:point.lead, intent:cross ? 'cross' : 'targetBall', onside:true,
+      matchup, spatial:{...spatial,crossDeparturePressure:cross?departure:0}, leadSeconds:point.lead, intent:cross ? 'cross' : 'targetBall', onside:true,
       reason:cross ? '地面传球受阻时比较传中落点、接应空间和头球能力' : '比较越过压迫线的高球与地面出球'});
   }
+  if (!restartType) rankGroundOutlets(candidates);
   if (carrier.role==='GK' && !candidates.some(c=>c.type==='pass')) {
     // All intended receivers are screened or offside. Punt into an open
     // channel; the normal flight and second-ball rules determine possession.

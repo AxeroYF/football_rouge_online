@@ -9,9 +9,25 @@ import {activePlayers, offsideSnapshot, offsideInvolvement, opponentDeliberatePl
 import {takeControl} from './possession.js';
 import {emit, contactRecord} from './events.js';
 import {awardRestart} from './restarts.js';
-import {shotContext} from './kicking.js';
+import {release,shotContext} from './kicking.js';
+import {actionCandidates} from '../ai/utility-scorer.js';
 import {dispatch} from './event-bus.js';
 import {finishShootoutAttempt} from './periods.js';
+
+function firstTimeOptions(world, actual, point, flight) {
+  if (flight?.kind!=='pass' || flight.side!==actual.side || actual.role==='GK' ||
+      world.shootout || point.z>.65) return null;
+  const {worldPoint}=coordinates(world),goal=worldPoint({x:105,y:34},actual.side);
+  const range=distance(point,goal);
+  if (range>19 || range<.15) return null;
+  const facing=(Math.cos(actual.facing)*(goal.x-point.x)+Math.sin(actual.facing)*(goal.y-point.y))/range;
+  if (facing<.15 || Math.hypot(world.ball.vx-actual.vx,world.ball.vy-actual.vy)>22) return null;
+  const shooter=playerByKey(world,actual.key);
+  const atContact={...world,ball:{...world.ball,mode:'held',holder:shooter.key,flight:null}};
+  const options=actionCandidates(atContact,shooter);
+  const shot=options[0];
+  return shot.type==='shot' && shot.opportunity.angleDegrees>=18 && !shot.opportunity.blockers.length?options:null;
+}
 
 function headBall(match,player,actual,point,time,flight,contact,duel,world){
   const s=match.state,{localPoint,worldPoint}=coordinates(s),local=localPoint(point,player.side);
@@ -73,7 +89,7 @@ function clearRebound(match,world,player,actual,point,time,profile,roll,contact,
   const quality=clamp(skill/100*.55+profile.alignment*.2+.25-profile.relativeSpeed*.01,.12,1);
   const angle=flank*.7+(roll-.5)*(2.8-2*quality);
   const length=(10+player.attributes.strength*.22)*quality;
-  const target=worldPoint({x:at.x+Math.cos(angle)*length,y:at.y+Math.sin(angle)*length},player.side);
+  const target=worldPoint({x:round(at.x+Math.cos(angle)*length),y:round(at.y+Math.sin(angle)*length)},player.side);
   const travel=length/(8+quality*14),source=s.ball.decisionId??null;
   const towardsGoal=-s.ball.vx*coordinates(s).direction(player.side);
   const goalTime=towardsGoal>0?at.x/towardsGoal:Infinity;
@@ -198,6 +214,7 @@ export function ballStep(match,oldPlayers) {
         contactRecord(match,oldPlayers,offset/STEP,point,event);continue;
       }
       const profile=controlProfile(world,actual,b),roll=random(s,'execution');
+      profile.probability=round(profile.probability);
       if(b.contest?.shot?.side===1-p.side&&time-b.contest.createdAt<3&&p.role!=='GK'&&
         inPenaltyArea(point,p.side,s)&&profile.pressureDistance<3&&point.z<.85){
         const event=clearRebound(match,world,p,actual,point,time,profile,roll,{point,playerPoint:{x:actual.x,y:actual.y},radius},duel);
@@ -226,7 +243,17 @@ export function ballStep(match,oldPlayers) {
         if(enemy&&f.kind==='pass')s.stats[p.side].interceptions++;
         else if(f?.kind==='pass')s.stats[p.side].completed++;
         contactRecord(match,oldPlayers,offset/STEP,point,event);
-        takeControl(match,p,time,type);event.controlPlan=structuredClone(p.control);return;
+        const options=firstTimeOptions(world,actual,point,f);
+        takeControl(match,p,time,type);
+        if (options) {
+          p.control=null;
+          event.firstTime=true;event.text=p.name+'迎到来球';event.reason='先触到队友来球，直接完成下一脚射门';
+          const shot=release(match,p,options[0],options,null,{world,actual,point,time,
+            relativeSpeed:profile.relativeSpeed,supplyId:f.decisionId,contact:event.contact});
+          contactRecord(match,oldPlayers,offset/STEP,point,shot);
+          continue;
+        }
+        event.controlPlan=structuredClone(p.control);return;
       }
       // A teammate's new touch sets a new line. Opponent deflections/saves retain the old line.
       if(s.rules.offside?.side===p.side)s.rules.offside=offsideSnapshot({...world,ball:s.ball},actual,time);
@@ -235,6 +262,7 @@ export function ballStep(match,oldPlayers) {
         const net=coordinates(s).worldPoint({x:0,y:34},p.side),d=Math.max(.01,distance(point,net));
         rebound.vx=(net.x-point.x)/d*22;rebound.vy=(net.y-point.y)/d*22;
       }
+      rebound.vx=round(rebound.vx);rebound.vy=round(rebound.vy);
       s.stats[p.side][type==='parry'?'parries':type==='deflection'?'deflections':'miscontrols']++;
       const remainingFlight=f?Math.max(0,f.endsAt-time):0;
       const incoming={...b,...point,vz:vertical.vz};
@@ -291,7 +319,7 @@ export function ballStep(match,oldPlayers) {
     }
     const vertical=verticalAt(b,duration);s.ball.x=end.x;s.ball.y=end.y;s.ball.z=vertical.z;if(s.ball.airborne){s.ball.vz=vertical.vz;if(vertical.z===0)s.ball.airborne=false;}offset+=duration;
     if(f&&offset<STEP-1e-9)continue;
-    if(!f&&s.ball.z===0){const drag=Math.exp(-1.5*duration);s.ball.vx*=drag;s.ball.vy*=drag;if(Math.hypot(s.ball.vx,s.ball.vy)<.1){s.ball.vx=0;s.ball.vy=0;}}
+    if(!f&&s.ball.z===0){const drag=Math.exp(-1.5*duration);s.ball.vx=round(s.ball.vx*drag);s.ball.vy=round(s.ball.vy*drag);if(Math.hypot(s.ball.vx,s.ball.vy)<.1){s.ball.vx=0;s.ball.vy=0;}}
     if(s.pendingPenalty?.kicked&&Math.hypot(s.ball.vx,s.ball.vy)<.1)s.pendingPenalty=null;
     if(s.shootout?.current&&Math.hypot(s.ball.vx,s.ball.vy)<.1&&s.ball.z===0){finishShootoutAttempt(match,false,s.time+offset,'球已停止运动');return;}
   }

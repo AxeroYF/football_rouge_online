@@ -4,72 +4,77 @@
   "train": [
     1874553,
     1886347,
-    1899585
+    1899585,
+    1927964,
+    1953632,
+    1959846
   ],
   "holdout": [
     1925299,
-    1996435
+    1986691,
+    1996435,
+    1996436
   ],
   "sample": "Every two seconds of mapped in-play phases with ten outfield players. Includes provider-extrapolated locations. High block is a proxy for high press.",
   "estimate": "Within-match phase medians, then median across training matches. Holdout errors compare match medians.",
   "holdoutMedianAbsoluteErrorMetres": {
     "ATTACK_TRANSITION": {
-      "length": 0.527,
-      "width": 0.81
+      "length": 0.482,
+      "width": 1.16
     },
     "BUILD_UP": {
       "length": 0.685,
-      "width": 3.607
+      "width": 5.372
     },
     "DEFENSE_TRANSITION": {
-      "length": 2.615,
-      "width": 1.95
+      "length": 2.09,
+      "width": 2.22
     },
     "FINAL_THIRD": {
-      "length": 0.282,
-      "width": 0.727
+      "length": 0.602,
+      "width": 1.783
     },
     "HIGH_PRESS": {
-      "length": 1.01,
-      "width": 2.645
+      "length": 1.288,
+      "width": 2.587
     },
     "MID_LOW_BLOCK": {
-      "length": 1.42,
-      "width": 1.66
+      "length": 1.462,
+      "width": 1.232
     },
     "PROGRESSION": {
-      "length": 1.023,
-      "width": 1.238
+      "length": 0.729,
+      "width": 1.636
     }
   },
   "fitted": {
     "ATTACK_TRANSITION": {
-      "length": 36.053,
-      "width": 35.57
+      "length": 35.794,
+      "width": 35.775
     },
     "BUILD_UP": {
-      "length": 39.249,
-      "width": 54.955
+      "length": 39.085,
+      "width": 55.627
     },
     "DEFENSE_TRANSITION": {
-      "length": 37.012,
-      "width": 35.77
+      "length": 36.483,
+      "width": 35.52
     },
     "FINAL_THIRD": {
-      "length": 33.12,
-      "width": 42.91
+      "length": 33.402,
+      "width": 43.965
     },
     "HIGH_PRESS": {
-      "length": 35.427,
-      "width": 38.39
+      "length": 35.346,
+      "width": 38.712
     },
     "MID_LOW_BLOCK": {
-      "length": 25.664,
-      "width": 35.15
+      "length": 25.605,
+      "width": 35.76
     },
     "PROGRESSION": {
-      "length": 33.257,
-      "width": 52.375
+      "length": 33.086,
+      "width": 53.433
     }
   },
   "matches": {
@@ -229,6 +234,162 @@
         "outside_pitch_team_frames": 12
       }
     },
+    "1927964": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 37.42,
+          "width": 35.98,
+          "teamFrames": 88
+        },
+        "BUILD_UP": {
+          "length": 39.38,
+          "width": 54.48,
+          "teamFrames": 313
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 37.015,
+          "width": 34.175,
+          "teamFrames": 88
+        },
+        "FINAL_THIRD": {
+          "length": 34.52,
+          "width": 46.28,
+          "teamFrames": 393
+        },
+        "HIGH_PRESS": {
+          "length": 35.57,
+          "width": 39.67,
+          "teamFrames": 319
+        },
+        "MID_LOW_BLOCK": {
+          "length": 25.675,
+          "width": 36.585,
+          "teamFrames": 1280
+        },
+        "PROGRESSION": {
+          "length": 34.22,
+          "width": 54.54,
+          "teamFrames": 886
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 504,
+        "defensive_third": 344,
+        "attacking_third": 148
+      },
+      "offBallRunCount": 530,
+      "runStartVsPossessionSecondsMedian": -0.3,
+      "trackedPlayerPoints": 33670,
+      "observedPlayerPoints": 24224,
+      "excluded": {
+        "unmapped_team_frames": 290,
+        "outside_pitch_team_frames": 9
+      }
+    },
+    "1953632": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 34.29,
+          "width": 36.45,
+          "teamFrames": 60
+        },
+        "BUILD_UP": {
+          "length": 38.92,
+          "width": 56.3,
+          "teamFrames": 255
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 35.955,
+          "width": 36.165,
+          "teamFrames": 60
+        },
+        "FINAL_THIRD": {
+          "length": 32.08,
+          "width": 45.055,
+          "teamFrames": 232
+        },
+        "HIGH_PRESS": {
+          "length": 34.06,
+          "width": 39.035,
+          "teamFrames": 256
+        },
+        "MID_LOW_BLOCK": {
+          "length": 25.46,
+          "width": 39.745,
+          "teamFrames": 1080
+        },
+        "PROGRESSION": {
+          "length": 32.915,
+          "width": 56.49,
+          "teamFrames": 848
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 483,
+        "defensive_third": 278,
+        "attacking_third": 104
+      },
+      "offBallRunCount": 459,
+      "runStartVsPossessionSecondsMedian": -0.3,
+      "trackedPlayerPoints": 27910,
+      "observedPlayerPoints": 21129,
+      "excluded": {
+        "unmapped_team_frames": 438,
+        "outside_pitch_team_frames": 1
+      }
+    },
+    "1959846": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 33.456,
+          "width": 33.51,
+          "teamFrames": 120
+        },
+        "BUILD_UP": {
+          "length": 38.018,
+          "width": 56.37,
+          "teamFrames": 247
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 33.734,
+          "width": 35.27,
+          "teamFrames": 120
+        },
+        "FINAL_THIRD": {
+          "length": 33.684,
+          "width": 40.16,
+          "teamFrames": 384
+        },
+        "HIGH_PRESS": {
+          "length": 33.511,
+          "width": 37.805,
+          "teamFrames": 258
+        },
+        "MID_LOW_BLOCK": {
+          "length": 25.547,
+          "width": 35.78,
+          "teamFrames": 906
+        },
+        "PROGRESSION": {
+          "length": 32.114,
+          "width": 52.92,
+          "teamFrames": 516
+        }
+      },
+      "passOriginCounts": {
+        "defensive_third": 257,
+        "attacking_third": 188,
+        "middle_third": 370
+      },
+      "offBallRunCount": 491,
+      "runStartVsPossessionSecondsMedian": -0.4,
+      "trackedPlayerPoints": 25510,
+      "observedPlayerPoints": 17406,
+      "excluded": {
+        "unmapped_team_frames": 382,
+        "outside_pitch_team_frames": 17
+      }
+    },
     "1925299": {
       "shape": {
         "ATTACK_TRANSITION": {
@@ -281,6 +442,58 @@
         "outside_pitch_team_frames": 13
       }
     },
+    "1986691": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 35.445,
+          "width": 34.655,
+          "teamFrames": 104
+        },
+        "BUILD_UP": {
+          "length": 35.7,
+          "width": 50.69,
+          "teamFrames": 261
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 38.35,
+          "width": 32.165,
+          "teamFrames": 104
+        },
+        "FINAL_THIRD": {
+          "length": 34.04,
+          "width": 43.73,
+          "teamFrames": 339
+        },
+        "HIGH_PRESS": {
+          "length": 33.015,
+          "width": 36.01,
+          "teamFrames": 266
+        },
+        "MID_LOW_BLOCK": {
+          "length": 26.38,
+          "width": 34.925,
+          "teamFrames": 892
+        },
+        "PROGRESSION": {
+          "length": 34.11,
+          "width": 52.67,
+          "teamFrames": 549
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 366,
+        "defensive_third": 232,
+        "attacking_third": 168
+      },
+      "offBallRunCount": 466,
+      "runStartVsPossessionSecondsMedian": -0.5,
+      "trackedPlayerPoints": 25150,
+      "observedPlayerPoints": 17740,
+      "excluded": {
+        "unmapped_team_frames": 512,
+        "outside_pitch_team_frames": 9
+      }
+    },
     "1996435": {
       "shape": {
         "ATTACK_TRANSITION": {
@@ -331,6 +544,315 @@
       "excluded": {
         "unmapped_team_frames": 458,
         "outside_pitch_team_frames": 7
+      }
+    },
+    "1996436": {
+      "shape": {
+        "ATTACK_TRANSITION": {
+          "length": 35.417,
+          "width": 36.975,
+          "teamFrames": 58
+        },
+        "BUILD_UP": {
+          "length": 39.224,
+          "width": 46.42,
+          "teamFrames": 123
+        },
+        "DEFENSE_TRANSITION": {
+          "length": 36.831,
+          "width": 37.67,
+          "teamFrames": 59
+        },
+        "FINAL_THIRD": {
+          "length": 35.296,
+          "width": 40.815,
+          "teamFrames": 298
+        },
+        "HIGH_PRESS": {
+          "length": 36.366,
+          "width": 37.32,
+          "teamFrames": 126
+        },
+        "MID_LOW_BLOCK": {
+          "length": 27.754,
+          "width": 35.74,
+          "teamFrames": 845
+        },
+        "PROGRESSION": {
+          "length": 33.519,
+          "width": 51.795,
+          "teamFrames": 550
+        }
+      },
+      "passOriginCounts": {
+        "middle_third": 340,
+        "defensive_third": 162,
+        "attacking_third": 158
+      },
+      "offBallRunCount": 429,
+      "runStartVsPossessionSecondsMedian": -0.2,
+      "trackedPlayerPoints": 20590,
+      "observedPlayerPoints": 14492,
+      "excluded": {
+        "unmapped_team_frames": 638,
+        "outside_pitch_team_frames": 9
+      }
+    }
+  },
+  "centerModel": "Matched ball detections. For each phase and axis use [intercept, slope, lower, upper] on ball coordinates relative to midfield. Per-match Huber fits, median across training games. Target is the midpoint of outermost outfielders.",
+  "centerFromBall": {
+    "ATTACK_TRANSITION": {
+      "longitudinal": [
+        46.8462,
+        0.6544,
+        -32.915,
+        47.1119
+      ],
+      "lateral": [
+        33.9051,
+        0.3501,
+        -29.0053,
+        30.3345
+      ]
+    },
+    "BUILD_UP": {
+      "longitudinal": [
+        51.1212,
+        0.4614,
+        -47.6178,
+        -20.9149
+      ],
+      "lateral": [
+        34.5193,
+        0.1966,
+        -30.4337,
+        29.0362
+      ]
+    },
+    "DEFENSE_TRANSITION": {
+      "longitudinal": [
+        55.0257,
+        0.6132,
+        -47.0309,
+        32.915
+      ],
+      "lateral": [
+        33.8069,
+        0.2896,
+        -30.5465,
+        29.0053
+      ]
+    },
+    "FINAL_THIRD": {
+      "longitudinal": [
+        64.4276,
+        0.291,
+        6.6188,
+        47.7204
+      ],
+      "lateral": [
+        33.4819,
+        0.2793,
+        -32.082,
+        31.805
+      ]
+    },
+    "HIGH_PRESS": {
+      "longitudinal": [
+        49.5078,
+        0.5005,
+        20.9154,
+        47.6152
+      ],
+      "lateral": [
+        33.8076,
+        0.291,
+        -29.0135,
+        30.2727
+      ]
+    },
+    "MID_LOW_BLOCK": {
+      "longitudinal": [
+        43.8518,
+        0.5242,
+        -45.0585,
+        26.6225
+      ],
+      "lateral": [
+        34.2711,
+        0.3176,
+        -31.3937,
+        31.39
+      ]
+    },
+    "PROGRESSION": {
+      "longitudinal": [
+        54.3796,
+        0.4309,
+        -28.8503,
+        20.6833
+      ],
+      "lateral": [
+        34.058,
+        0.1886,
+        -31.0557,
+        30.7368
+      ]
+    }
+  },
+  "centerHoldoutErrorsMetres": {
+    "ATTACK_TRANSITION": {
+      "1925299": {
+        "frames": 61,
+        "longitudinalMAE": 3.391,
+        "lateralMAE": 3.7
+      },
+      "1986691": {
+        "frames": 102,
+        "longitudinalMAE": 5.928,
+        "lateralMAE": 3.898
+      },
+      "1996435": {
+        "frames": 55,
+        "longitudinalMAE": 3.801,
+        "lateralMAE": 3.392
+      },
+      "1996436": {
+        "frames": 55,
+        "longitudinalMAE": 4.549,
+        "lateralMAE": 2.817
+      }
+    },
+    "BUILD_UP": {
+      "1925299": {
+        "frames": 236,
+        "longitudinalMAE": 6.426,
+        "lateralMAE": 3.75
+      },
+      "1986691": {
+        "frames": 227,
+        "longitudinalMAE": 5.431,
+        "lateralMAE": 3.987
+      },
+      "1996435": {
+        "frames": 303,
+        "longitudinalMAE": 4.877,
+        "lateralMAE": 3.212
+      },
+      "1996436": {
+        "frames": 109,
+        "longitudinalMAE": 5.489,
+        "lateralMAE": 4.105
+      }
+    },
+    "DEFENSE_TRANSITION": {
+      "1925299": {
+        "frames": 61,
+        "longitudinalMAE": 5.563,
+        "lateralMAE": 4.41
+      },
+      "1986691": {
+        "frames": 102,
+        "longitudinalMAE": 6.565,
+        "lateralMAE": 4.604
+      },
+      "1996435": {
+        "frames": 55,
+        "longitudinalMAE": 4.419,
+        "lateralMAE": 3.78
+      },
+      "1996436": {
+        "frames": 55,
+        "longitudinalMAE": 5.497,
+        "lateralMAE": 3.131
+      }
+    },
+    "FINAL_THIRD": {
+      "1925299": {
+        "frames": 476,
+        "longitudinalMAE": 3.255,
+        "lateralMAE": 3.444
+      },
+      "1986691": {
+        "frames": 326,
+        "longitudinalMAE": 3.164,
+        "lateralMAE": 3.728
+      },
+      "1996435": {
+        "frames": 389,
+        "longitudinalMAE": 3.105,
+        "lateralMAE": 3.444
+      },
+      "1996436": {
+        "frames": 287,
+        "longitudinalMAE": 3.124,
+        "lateralMAE": 3.926
+      }
+    },
+    "HIGH_PRESS": {
+      "1925299": {
+        "frames": 234,
+        "longitudinalMAE": 5.67,
+        "lateralMAE": 3.779
+      },
+      "1986691": {
+        "frames": 232,
+        "longitudinalMAE": 4.745,
+        "lateralMAE": 3.724
+      },
+      "1996435": {
+        "frames": 304,
+        "longitudinalMAE": 4.757,
+        "lateralMAE": 3.234
+      },
+      "1996436": {
+        "frames": 110,
+        "longitudinalMAE": 5.266,
+        "lateralMAE": 3.915
+      }
+    },
+    "MID_LOW_BLOCK": {
+      "1925299": {
+        "frames": 1106,
+        "longitudinalMAE": 6.225,
+        "lateralMAE": 3.62
+      },
+      "1986691": {
+        "frames": 848,
+        "longitudinalMAE": 6.239,
+        "lateralMAE": 3.635
+      },
+      "1996435": {
+        "frames": 917,
+        "longitudinalMAE": 6.518,
+        "lateralMAE": 3.359
+      },
+      "1996436": {
+        "frames": 807,
+        "longitudinalMAE": 5.39,
+        "lateralMAE": 3.873
+      }
+    },
+    "PROGRESSION": {
+      "1925299": {
+        "frames": 619,
+        "longitudinalMAE": 5.871,
+        "lateralMAE": 3.515
+      },
+      "1986691": {
+        "frames": 518,
+        "longitudinalMAE": 6.109,
+        "lateralMAE": 3.345
+      },
+      "1996435": {
+        "frames": 524,
+        "longitudinalMAE": 6.095,
+        "lateralMAE": 3.247
+      },
+      "1996436": {
+        "frames": 522,
+        "longitudinalMAE": 5.503,
+        "lateralMAE": 3.858
       }
     }
   }

@@ -23,9 +23,9 @@ export function takeControl(match,p,time,cause) {
   const transition=changePossession(s,p.side,time,cause);
   if(transition) {
     s.stats[p.side].transitions++;
-    if(previous?.from===p.side&&previous.lossMode==='counterPress'&&time<=previous.at+3)s.stats[p.side].counterPressRecoveries++;
+    if(previous?.from===p.side&&previous.lossMode==='counterPress'&&time<=previous.at+(previous.counterPressSeconds??3))s.stats[p.side].counterPressRecoveries++;
     emit(match,'transition',p,{time:round(time),text:`${s.input.teams[p.side].name}获得控制，攻守转换`,
-      reason:transition.lossMode==='counterPress'?'丢球方附近有协同人数，先进行3秒反抢；得球方寻找出口':'丢球方先回撤恢复结构，得球方寻找向前出口',transition:structuredClone(transition)});
+      reason:transition.lossMode==='counterPress'?'丢球方附近有队友支援，启动'+(transition.counterPressSeconds??3)+'秒反抢，得球方寻找出口':'丢球方先回撤恢复结构，得球方寻找向前出口',transition:structuredClone(transition)});
   }
   hold(s,p);p.control=controlPlan(s,p,time);
   if(cause==='save'){

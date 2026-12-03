@@ -8,6 +8,7 @@ import {keeperPassSkill, groundPassSpeed} from '../../v4/goalkeeper.js';
 import {keeperContactRadius} from '../../v4/ball-control.js';
 import {activePlayers, offsideSnapshot, inPenaltyArea} from '../../v4/rules.js';
 import {emit} from './events.js';
+import {groundFlightSpeed} from './pass-flight.js';
 
 // Pre-kick context for the report. No outcome, random draw or simulated trajectory is used.
 export function shotContext(state,shooter,point,time){
@@ -19,9 +20,11 @@ export function shotContext(state,shooter,point,time){
   return {keeperInReach, defenderInReach:reachable.some(p=>p!==keeper&&distance(p,point)<=.72),
     modelRevision:32};
 }
-export function release(match,carrier,choice,candidates,restartType=null) {
+export function release(match,player,choice,candidates,restartType=null,touch=null) {
+  const carrier=touch?{...touch.actual,x:touch.point.x,y:touch.point.y}:player;
   const {worldPoint}=coordinates(match.state);
   const s=match.state,goal=worldPoint({x:105,y:34},carrier.side);
+  const world=touch?.world??s,at=touch?.time??s.time,lift=touch?.point.z??0;
   const guaranteedKeeper=restartType==='penalty'?preparePenaltyKeeper(match,carrier.side):null;
   let target={...(choice.target??goal)};
   const attributes=carrier.attributes;
@@ -30,7 +33,7 @@ export function release(match,carrier,choice,candidates,restartType=null) {
   if(choice.type==='pass'&&carrier.role==='GK')skill=keeperPassSkill(attributes,distance(carrier,target));
   if(['corner','directFreeKick','indirectFreeKick'].includes(restartType))skill=clamp(skill+(attributes.setPieces-75)*.25,1,100);
   skill=clamp(skill*positionExecution(carrier)*(s.input.environment?.execution??1),1,100);
-  const pressure=Math.min(...activePlayers(s).filter(p=>p.side!==carrier.side).map(p=>distance(p,carrier)));
+  const pressure=Math.min(...activePlayers(world).filter(p=>p.side!==carrier.side).map(p=>distance(p,carrier)));
   const fatigueError=choice.type==='shot'?(100-carrier.fitness)*(restartType==='penalty'?.02:.06):0;
   const leadership=captainModifiers(s,carrier.side),leadershipEffect=leadership.stage[choice.type==='shot'?'shot':coordinates(s).localPoint(carrier,carrier.side).x<40?'buildUp':'progression']??0;
   // Contact variability remains at elite skill. The skill-dependent part is
@@ -45,7 +48,8 @@ export function release(match,carrier,choice,candidates,restartType=null) {
   const openPlayShot=choice.type==='shot'&&!restartType;
   // A settled finish keeps its normal accuracy. Turning under pressure or
   // shooting across a closed angle adds more dispersion than an open look.
-  const kickError=error*(1+rushed)*(1-.38*cleanFinish)*accuracyFactor*(openPlayShot?1.20+.35*rushed:1);
+  const movingContact=touch?1+clamp((touch.relativeSpeed-5)/25,0,.48)*(1.3-attributes.firstTouch*.006):1;
+  const kickError=error*(1+rushed)*(1-.38*cleanFinish)*accuracyFactor*(openPlayShot?1.20+.35*rushed:1)*movingContact;
   const deviation=(random(s,'execution')*2-1)*kickError;
   if(choice.type==='shot'){const aimed=coordinates(s).localPoint(target,carrier.side);target=worldPoint({x:105,y:aimed.y+(random(s,'execution')*2-1)*.6+deviation},carrier.side);}
   else {const dx=target.x-carrier.x,dy=target.y-carrier.y,d=Math.max(.01,Math.hypot(dx,dy));target={x:clamp(target.x-dy/d*deviation,.2,104.8),y:clamp(target.y+dx/d*deviation,.2,67.8)};}
@@ -63,7 +67,9 @@ export function release(match,carrier,choice,candidates,restartType=null) {
     }
   }
   const d=distance(carrier,target),toKeeper=!special&&choice.trajectory!=='loft'&&playerByKey(s,choice.to)?.role==='GK';
-  const speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:groundPassSpeed(skill,d,toKeeper);
+  const measuredGround=choice.type==='pass' && choice.to && choice.trajectory!=='loft' && !special;
+  const speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:
+    measuredGround?groundFlightSpeed(skill,d,carrier.role==='GK',toKeeper):groundPassSpeed(skill,d,toKeeper);
   let travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):Math.max(.02,d/speed);
   const loft=choice.trajectory==='loft'&&!special;
   const openShot=choice.type==='shot'&&!restartType&&!special&&shotWindow;
@@ -74,26 +80,29 @@ export function release(match,carrier,choice,candidates,restartType=null) {
     // Allow flight time for that lift so a post rebound cannot inherit an unbounded vertical speed.
     travel=Math.max(travel,target.z/speed);
   }
-  const vertical=loft?launchVertical(0,1.8,travel):openShot?launchVertical(0,target.z,travel):null;
+  const vertical=loft?launchVertical(0,1.8,travel):openShot?launchVertical(lift,target.z,travel):null;
   const landing=loft?2*vertical.vz/9.81:travel;
   const landingTarget=loft?{x:carrier.x+(target.x-carrier.x)*landing/travel,y:carrier.y+(target.y-carrier.y)*landing/travel}:target;
   const flight={kind:choice.type,side:carrier.side,from:carrier.key,to:choice.to??null,
     ...((choice.intent==='targetBall'||choice.intent==='cross')?{intent:choice.intent}:{}),
-    start:{x:carrier.x,y:carrier.y},target:landingTarget,receivePoint:target,startedAt:s.time,endsAt:s.time+landing,trajectory:choice.trajectory??'ground',restartType,decisionId:s.nextEventId,...(special?{special}:{}),...(guaranteedKeeper?{guaranteedKeeper:guaranteedKeeper.key}:{})};
+    start:{x:carrier.x,y:carrier.y},target:landingTarget,receivePoint:target,startedAt:at,endsAt:at+landing,trajectory:choice.trajectory??'ground',restartType,decisionId:s.nextEventId,...(special?{special}:{}),...(guaranteedKeeper?{guaranteedKeeper:guaranteedKeeper.key}:{})};
   if(choice.type==='pass'&&carrier.role==='GK'&&dutyFor(s,carrier)==='ballPlayingGoalkeeper'){
     s.lastKeeperRelease??=[null,null];
     s.lastKeeperRelease[carrier.side]=s.time;
   }
   if(choice.type==='pass')s.lastPass={side:carrier.side,at:s.time,from:carrier.key,to:choice.to,backward:(target.x-carrier.x)*coordinates(s).direction(carrier.side)<-3};
-  if(choice.type==='shot')carrier.nextTouch=Math.max(carrier.nextTouch,round(s.time+.45));
-  s.ball={mode:'flight',holder:null,x:carrier.x,y:carrier.y,z:0,vx:(target.x-carrier.x)/travel,vy:(target.y-carrier.y)/travel,flight,
+  if(choice.type==='shot')player.nextTouch=Math.max(player.nextTouch,round(at+.45));
+  s.ball={mode:'flight',holder:null,x:carrier.x,y:carrier.y,z:lift,vx:(target.x-carrier.x)/travel,vy:(target.y-carrier.y)/travel,flight,
     ...(vertical??{})};
-  s.rules.offside=offsideSnapshot(s,carrier,s.time,restartType);
+  s.rules.offside=offsideSnapshot(world,carrier,at,restartType);
   s.stats[carrier.side][choice.type==='shot'?'shots':'passes']++;
   if(choice.intent==='cross')s.stats[carrier.side].crosses++;
-  emit(match,s.shootout?.active?'shootoutShot':choice.type,carrier,{to:choice.to??null,target:{...target},text:special==='backpass'?carrier.name+'回传失误，球直奔自家球门！':choice.type==='shot'?`${carrier.name}起脚射门`:choice.to?`${carrier.name}传给${playerByKey(s,choice.to)?.name}`:`${carrier.name}大脚解围`,
+  const intended=choice.type==='pass' && choice.to ? playerByKey(s,choice.to) : null;
+  return emit(match,s.shootout?.active?'shootoutShot':choice.type,carrier,{to:choice.to??null,target:{...target},text:special==='backpass'?carrier.name+'回传失误，球直奔自家球门！':choice.type==='shot'?carrier.name+(touch?'迎球直接射门':'起脚射门'):choice.to?`${carrier.name}传给${playerByKey(s,choice.to)?.name}`:`${carrier.name}大脚解围`,
+    ...(touch?{time:at,firstTime:true,bodyPart:'foot',supplyId:touch.supplyId,contact:touch.contact}:{}),
+    ...(intended?{receiverAtKick:{x:intended.x,y:intended.y}}:{}),
     reason:choice.reason,task:carrier.task?.type,actorRole:carrier.role,intent:choice.intent??null,trajectory:choice.trajectory??'ground',opportunity:choice.opportunity??null,decision:decisionTrace(choice,candidates),
-    ...(choice.type==='shot'?{shotContext:shotContext(s,carrier,carrier,s.time)}:{}),restartType,offside:structuredClone(s.rules.offside),execution:{skill,leadershipEffect,attributeContext:{passing:attributes.passing,...(carrier.role==='GK'&&choice.type==='pass'?{shortPassing:attributes.shortPassing??attributes.passing,longPassing:attributes.longPassing??attributes.passing,goalkeeperKicking:attributes.goalkeeperKicking??attributes.passing}:{}),crossing:attributes.crossing,finishing:attributes.finishing,longShots:attributes.longShots,setPieces:attributes.setPieces,composure:attributes.composure},fitness:round(carrier.fitness),fatigueError:round(fatigueError),pressureDistance:round(pressure),deviation:round(deviation),errorRange:round(kickError),distance:round(d)}});
+    ...(choice.type==='shot'?{shotContext:shotContext(world,carrier,carrier,at)}:{}),restartType,offside:structuredClone(s.rules.offside),execution:{skill,leadershipEffect,attributeContext:{passing:attributes.passing,...(carrier.role==='GK'&&choice.type==='pass'?{shortPassing:attributes.shortPassing??attributes.passing,longPassing:attributes.longPassing??attributes.passing,goalkeeperKicking:attributes.goalkeeperKicking??attributes.passing}:{}),crossing:attributes.crossing,finishing:attributes.finishing,longShots:attributes.longShots,setPieces:attributes.setPieces,composure:attributes.composure},fitness:round(carrier.fitness),fatigueError:round(fatigueError),pressureDistance:round(pressure),deviation:round(deviation),errorRange:round(kickError),distance:round(d)}});
 }
 
 function preparePenaltyKeeper(match,kickingSide){

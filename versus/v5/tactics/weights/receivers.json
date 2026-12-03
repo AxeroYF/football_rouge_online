@@ -1,0 +1,60 @@
+{
+  "format": "yffm-v5-receivers-1",
+  "featureNames": [
+    "distance20",
+    "forward20",
+    "ownThirdForward20",
+    "finalThirdForward20",
+    "lateral20",
+    "receiverSpace8",
+    "laneSpace4",
+    "keeper"
+  ],
+  "weights": [
+    -3.35170143,
+    0.83792347,
+    0.14756811,
+    0.70032396,
+    0.32837759,
+    2.25446738,
+    1.71069678,
+    -0.06968241
+  ],
+  "runs": {
+    "run_ahead_of_the_ball": {
+      "startOffset": -0.075,
+      "forwardMetres": 9.175,
+      "duration": 2.1
+    },
+    "behind": {
+      "startOffset": 0.325,
+      "forwardMetres": 11.226,
+      "duration": 2.475
+    },
+    "support": {
+      "startOffset": -0.45,
+      "forwardMetres": 7.677,
+      "duration": 1.95
+    },
+    "coming_short": {
+      "startOffset": -0.425,
+      "forwardMetres": -3.428,
+      "duration": 1.8
+    },
+    "overlap": {
+      "startOffset": -0.425,
+      "forwardMetres": 16.975,
+      "duration": 3.325
+    },
+    "underlap": {
+      "startOffset": -0.425,
+      "forwardMetres": 12.281,
+      "duration": 2.425
+    },
+    "pulling_wide": {
+      "startOffset": -0.65,
+      "forwardMetres": 1.095,
+      "duration": 2.0
+    }
+  }
+}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createMatch, advanceMatch, awardRestart, exportCheckpoint, restoreCheckpoint} from '../versus/v5/core/engine.js';
 import {demoInput} from '../versus/v4/fixtures.js';
-import {phaseFor, changePossession} from '../versus/v5/ai/phase-machine.js';
+import {phaseFor, changePossession, pressingTrigger, counterPressActive} from '../versus/v5/ai/phase-machine.js';
 import {createBrain, planTeamMovement} from '../versus/v5/ai/planner.js';
 import {steerPlayers} from '../versus/v5/ai/steering.js';
 import {localPoint, worldPoint, playerByKey} from '../versus/v4/world.js';
@@ -132,4 +132,50 @@ test('shot geometry, covered outlets and third-man runs survive independent chec
   const cloned=restoreCheckpoint(exportCheckpoint(match));
   advanceMatch(match,90);advanceMatch(cloned,90);assert.deepEqual(match,cloned);
   for(const p of state.players){const at=localPoint(p,p.side,state);assert.ok(at.x>=0 && at.x<=105);}
+});
+
+test('a third-man label cannot complete after a direct ball or a pivot recovering a rebound',()=>{
+  for (const viaPivot of [false,true]) {
+    const {state,held}=playScene('thirdMan'),play=state.brain.plays.find(p=>p.kind==='thirdMan');
+    const events=[];
+    held(viaPivot?play.actors.pivot:play.actors.runner);
+    state.tick++;state.time=.2;state.lastReception=null;
+    planTeamMovement(state,(type,p,reason)=>events.push({type,p,reason}));
+    assert.ok(events.some(e=>e.type==='playEnd' && e.p.id===play.id && e.reason===(viaPivot?'brokenSequence':'differentOutlet')));
+    assert.ok(!events.some(e=>e.reason==='completed'||e.type==='playStage'));
+  }
+});
+
+test('defensive marking allocates each opponent once, in either attacking direction',()=>{
+  for (const period of [1,2]) {
+    const {state,put,held}=setup('balanced','balanced',period);
+    put('1:p7',35,33);put('1:p10',15,27);put('1:p11',16,42);held('1:p7');
+    planTeamMovement(state);
+    const assigned=state.players.filter(p=>p.side===0 && p.task.targetPlayer);
+    assert.ok(assigned.length>=2);
+    assert.equal(new Set(assigned.map(p=>p.task.targetPlayer)).size,assigned.length);
+    for(const p of assigned) {
+      const rival=playerByKey(state,p.task.targetPlayer);
+      assert.equal(rival.side,1);
+      assert.ok(localPoint(p.task.target,0,state).x<localPoint(rival,0,state).x);
+    }
+  }
+});
+
+test('press trigger respects the last passing side, age and territory; Klopp extends a supported recovery',()=>{
+  const {state,put,held}=setup('press');put('0:p7',35,12);held('0:p7');
+  assert.ok(pressingTrigger(state,0,{pressTrigger:'wide'}));
+  assert.ok(pressingTrigger(state,0,{pressTrigger:'ownHalf'}));
+  state.lastPass={side:0,at:0,backward:true};
+  assert.ok(!pressingTrigger(state,0,{pressTrigger:'backPass'}));
+  state.lastPass.side=1;assert.ok(pressingTrigger(state,0,{pressTrigger:'backPass'}));
+  state.time=4;assert.ok(!pressingTrigger(state,0,{pressTrigger:'backPass'}));
+  put('0:p8',36,14);put('0:p9',39,13);
+  state.input=structuredClone(state.input);
+  state.input.teams[0].tactics.lossReaction='counterPress';
+  state.input.teams[0].headCoach={id:'klopp',tacticEnabled:true};
+  const transition=changePossession(state,1,4,'interception');
+  assert.equal(transition.counterPressSeconds,6);
+  state.time=9.8;assert.ok(counterPressActive(state,0));
+  state.time=10;assert.ok(!counterPressActive(state,0));
 });

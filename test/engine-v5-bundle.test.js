@@ -4,17 +4,17 @@ import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {verifyLock, loadReserveBundle} from '../scripts/v5-kernel.mjs';
+import {verifyLock, loadReserveBundle, packReserveKernel,readBundleReport} from '../scripts/v5-kernel.mjs';
 import {createEngineBundle} from '../versus/v4-rollout/bundle.js';
 import {demoInput} from '../versus/v4/fixtures.js';
 import * as current from '../versus/v5/core/engine.js';
+import {openFriendlyKernel,saveFriendly,resumeFriendly} from '../versus/v5/lab/friendly.js';
 
 test('a sealed V5 kernel reproduces in-flight state and rejects a changed dependency or engine identity',async t=>{
   const root=await mkdtemp(path.join(tmpdir(),'yffm-v5-bundle-'));
   t.after(()=>rm(root,{recursive:true,force:true}));
   const directory=path.join(root,'kernel'), expected=await verifyLock();
-  const sourceRoot=fileURLToPath(new URL('..',import.meta.url));
-  await createEngineBundle(directory,{...expected,sourceRoot});
+  await packReserveKernel(directory,expected);
   const archived=await loadReserveBundle(directory,expected);
   const match=current.createMatch(demoInput({seed:'v5-pack',duration:35}));
   while (match.state.ball.mode!=='flight' && match.state.phase!=='finished') current.advanceMatch(match);
@@ -29,7 +29,31 @@ test('a sealed V5 kernel reproduces in-flight state and rejects a changed depend
   await writeFile(manifestPath,JSON.stringify({...expected,entry:'versus/v4/world.js'}));
   await assert.rejects(loadReserveBundle(directory,expected),/入口无效/);
   await writeFile(manifestPath,original);
+  const reporting=await readBundleReport(directory,expected.sourceDigest);
+  const lab=await openFriendlyKernel('v5',{bundle:directory,digest:expected.sourceDigest});
+  assert.equal(lab.reportModel.modelId,reporting.modelId);
+  const modelPath=path.join(directory,'report-model.json'),savedModel=JSON.parse(await readFile(modelPath,'utf8'));
+  savedModel.model.weights[0]+=1;
+  await writeFile(modelPath,JSON.stringify(savedModel));
+  await assert.rejects(openFriendlyKernel('v5',{bundle:directory,digest:expected.sourceDigest}),/封存报告模型/);
   const weightPath=path.join(directory,'versus/v5/tactics/weights/area-epv.json');
   await writeFile(weightPath,(await readFile(weightPath,'utf8'))+' ');
   await assert.rejects(loadReserveBundle(directory,expected),/文件校验失败/);
+});
+
+test('a Patch 35 local friendly resumes using the saved digest and its own historical bundle',async t=>{
+  const root=await mkdtemp(path.join(tmpdir(),'yffm-reserve-v4-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const directory=path.join(root,'historical');
+  const manifest=JSON.parse(await readFile(new URL('../versus/v4-rollout/scheduled-kernel.json',import.meta.url)));
+  await createEngineBundle(directory,{...manifest,sourceRoot:fileURLToPath(new URL('..',import.meta.url))});
+  const kernel=await openFriendlyKernel('v4',{bundle:directory,digest:manifest.sourceDigest});
+  const m=kernel.api.createMatch(demoInput({duration:16}),{recording:false});
+  kernel.api.advanceMatch(m,7);
+  const saved=saveFriendly(kernel,m);
+  const restored=await resumeFriendly(saved,{bundle:directory});
+  kernel.api.advanceMatch(m,100);
+  restored.kernel.api.advanceMatch(restored.match,100);
+  assert.deepEqual(restored.match,m);
+  await assert.rejects(openFriendlyKernel('v5',{bundle:directory,digest:manifest.sourceDigest}),/入口无效/);
 });

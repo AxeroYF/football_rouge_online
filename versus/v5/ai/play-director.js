@@ -1,5 +1,5 @@
 import {attackingPattern, defendingPattern} from './plays/patterns.js';
-import {STEP} from '../../v4/world.js';
+import {STEP,localPoint} from '../../v4/world.js';
 
 function receivedFrom(play,state,from,to) {
   const receipt=state.lastReception;
@@ -45,6 +45,10 @@ export function updatePlay(ctx, report) {
     play = {...proposed, id:++brain.playSerial, side, restart:state.restartSerial, stage:1,
       startTick:state.tick, untilTick:state.tick + (proposed.kind === 'pressTrap' ? 15 : 25),
       startX:ball.x, flank:ball.y < 34 ? -1 : 1, nextPass:null};
+    if (play.attack) {
+      const runner=ctx.own.find(p=>p.key===play.actors.runner);
+      play.runnerStart=localPoint(runner,side,state);
+    }
     brain.plays.push(play);
     report?.('playStart', play, 'trigger');
   }

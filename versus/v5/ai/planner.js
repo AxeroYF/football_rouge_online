@@ -7,6 +7,7 @@ import {counterPressActive, phaseFor, possessionSide, pressingTrigger} from './p
 import {updatePlay} from './play-director.js';
 import {playAssignment} from './plays/patterns.js';
 import {keeperTask} from './goalkeeper.js';
+import {arrivalSupport} from './arrival-support.js';
 import phaseGeometry from '../tactics/weights/phase-shape.json' with {type:'json'};
 
 const offsets = [[0,0],[-4,0],[4,0],[0,-5],[0,5],[-4,-4],[-4,4],[4,-4],[4,4]];
@@ -47,8 +48,11 @@ function context(state, side, owner, teams, field) {
   const outlets = carrier?.side === side ? own.filter(p => p!==carrier && ['DM','CM','LB','RB'].includes(p.role))
     .sort((a,b) => distance(a,carrier)-distance(b,carrier)).slice(0,2) : [];
   const phase = state.brain.phases[side];
+  const observed=phaseGeometry.centerFromBall[phase];
+  const center=(coordinate,[intercept,slope,low,high])=>intercept+slope*clamp(coordinate,low,high);
   const ctx={state, side, owner, own, opponents, ball, carrier, ballSide, field,
     weights:weightsFor(state, side), phase, geometry:phaseGeometry.metresAt105x68[phase], direction:heading,
+    centerX:center(ball.x-52.5,observed.longitudinal),centerY:center(ball.y-34,observed.lateral),
     onside:Math.max(52.5, ball.x, depths[1] ?? 105), interceptor, outlets,
     challenger:nearestFieldPlayer(own, state.ball)};
   if (flight?.side===side && flight.intent==='targetBall') {
@@ -95,10 +99,10 @@ function attackShape(ctx, p) {
   // tactical width visible when several teams share the same phase target.
   const lengthScale = .18 + .82*ctx.geometry.length/52;
   const widthScale = ctx.geometry.width/50 * (.73+.33*weights.width);
-  let x = 49 + (p.anchor.x-49)*lengthScale + (ball.x-52.5)*.77 + transition + (weights.tactics.mentality-.5)*9;
-  let y = 34 + (p.anchor.y-34)*widthScale + (ball.y-34)*.13;
+  let x = ctx.centerX + (p.anchor.x-49)*lengthScale + transition + (weights.tactics.mentality-.5)*9;
+  let y = ctx.centerY + (p.anchor.y-34)*widthScale;
   const holds = p.role === 'CB' || p.role === 'DM' && weights.tactics.restDefense === 'conservative';
-  if (holds) x = Math.min(x, Math.max(6, ball.x-12));
+  if (holds) x = Math.min(x, Math.max(ctx.centerX-ctx.geometry.length/2-2, ball.x-12));
   const outletIndex = ctx.outlets.indexOf(p);
   if (outletIndex >= 0 && !holds) {
     const lateral = ball.y < 14 ? 1 : ball.y > 54 ? -1 : p.anchor.y < 34 ? -1 : 1;
@@ -116,11 +120,11 @@ function defensiveSlot(ctx,p) {
   const {ball,weights}=ctx;
   const tactics=weights.tactics;
   const strategy=tactics.lineStrategy==='drop'?-3:tactics.lineStrategy==='offside'&&ball.x>23?3:0;
-  const depth = clamp(ball.x*.65 - 6 + weights.depth*13 + strategy, 3.5, 55);
   const lineSpan = ctx.geometry.length * (1.12-.21*weights.compactness);
+  const depth = clamp(ctx.centerX-lineSpan/2+(weights.depth-.5)*13+strategy,3.5,55);
   const x = depth + layer[p.role]/23 * lineSpan;
   const width=tactics.defensiveWidth==='protectCenter'?.88:tactics.defensiveWidth==='forceWide'?1.1:1;
-  const y = 34 + (p.anchor.y-34) * ctx.geometry.width/50 * (1.12-.2*weights.compactness)*width + (ball.y-34) * .32;
+  const y = ctx.centerY + (p.anchor.y-34) * ctx.geometry.width/50 * (1.12-.2*weights.compactness)*width;
   return {x,y,depth};
 }
 
@@ -187,6 +191,10 @@ function ballTask(ctx, p) {
     const point=ctx.secondSupport.point;
     return task('secondSupport',point.x,point.y,'向支点侧后方接应争顶后的摆渡或第二落点',[flight.to]);
   }
+  if (p===ctx.arrivalSupport?.player) {
+    const run=ctx.arrivalSupport.run;
+    return {...task('support',Math.min(run.target.x,ctx.onside-.5),run.target.y,'队友接地面球前，提前移动到斜向接应位置',[run.receiver]),anticipation:run};
+  }
   if (p.role === 'GK') return keeperTask(ctx, p);
   if (state.ball.mode === 'loose' && interceptor === p) {
     return task('chase',ball.x + state.ball.vx*ctx.direction*.28,ball.y + state.ball.vy*ctx.direction*.28,'争夺下一处可达的自由球');
@@ -249,6 +257,7 @@ export function planTeamMovement(state, report) {
     b.phases[side] = phaseFor(state,side,owner,b.phases[side]);
     const ctx = context(state,side,owner,teams,field);
     const play = updatePlay(ctx,report);
+    ctx.arrivalSupport=arrivalSupport(ctx,play);
     for (const p of ctx.own) assign(ctx,p,play);
   }
   const ball = state.ball, cell = cellAt(ball.x,ball.y);

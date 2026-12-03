@@ -1,6 +1,7 @@
 import {clamp, distance, localPoint} from '../../../v4/world.js';
 import {dutyFor} from '../../../v4/execution.js';
 import {counterPressActive,pressingTrigger} from '../phase-machine.js';
+import receiverModel from '../../tactics/weights/receivers.json' with {type:'json'};
 
 export const PLAY_LABELS = Object.freeze({
   overlap:'边路套插', pinAndPop:'中锋回撤与斜插', thirdMan:'第三人前插', weakSide:'弱侧出口与三角接应',
@@ -76,13 +77,14 @@ export function defendingPattern(ctx) {
 }
 
 export function playAssignment(play, p, ctx) {
-  const {ball, state, side} = ctx;
+  const {ball} = ctx;
   const {actors, kind} = play;
-  const flank = play.flank, at = localPoint(p, side, state);
+  const flank = play.flank;
   const reason = PLAY_LABELS[kind];
   let type, x, y;
   if (kind === 'overlap' && p.key === actors.runner) {
-    type = 'overlap'; x = ball.x + 10; y = play.inside ? 34 + flank * 13 : 34 + flank * 29;
+    const run=receiverModel.runs[play.inside?'underlap':'overlap'];
+    type = 'overlap'; x = Math.max(ball.x+3,play.runnerStart.x+run.forwardMetres); y = play.inside ? 34 + flank * 13 : 34 + flank * 29;
   } else if (kind === 'weakSide' && p.key === actors.runner) {
     type = 'width'; x = ball.x + 3; y = 34 - flank * 25;
   } else if (kind === 'weakSide' && p.key === actors.pivot) {
@@ -90,7 +92,8 @@ export function playAssignment(play, p, ctx) {
   } else if (['pinAndPop','thirdMan'].includes(kind) && p.key === actors.pivot) {
     type = 'support'; x = ball.x + 8; y = 34 + flank * 4;
   } else if (['pinAndPop','thirdMan'].includes(kind) && p.key === actors.runner) {
-    type = 'run'; x = Math.max(ball.x + 13, at.x + 3); y = 34 - flank * 9;
+    const run=receiverModel.runs[kind==='pinAndPop'?'behind':'run_ahead_of_the_ball'];
+    type = 'run'; x = Math.max(ball.x+5,play.runnerStart.x+run.forwardMetres); y = 34 - flank * 9;
   } else if (kind === 'pressTrap' && p.key === actors.lead) {
     const screen=ctx.weights.tactics.pressAssignment==='screen';
     type = screen?'screen':'press'; x = ball.x-(screen?3:0); y = ball.y;

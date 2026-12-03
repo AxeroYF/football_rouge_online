@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {startV5Lab} from './serve-v5-lab.mjs';
+import {createMatch,advanceMatch,exportCheckpoint} from '../versus/v5/core/engine.js';
+import {demoInput} from '../versus/v4/fixtures.js';
+import {createScenario} from '../versus/v5/lab/scenarios.js';
 
 const require = createRequire(process.env.PLAYWRIGHT_PACKAGE_PATH || import.meta.url);
 const {chromium} = require('playwright');
@@ -20,6 +24,25 @@ try {
   const ready = () => page.waitForSelector('body[data-ready="true"]');
   await ready();
   assert.match(await page.locator('#status').innerText(),/V5 开发版/);
+  for (const spec of [{scenario:'aerialCross',duration:24},{scenario:'match',duration:5400},
+    {scenario:'match',duration:5400,home:'counter',away:'balanced'},
+    {scenario:'match',duration:5400,home:'press',away:'counter'}]) {
+    const options={seed:'v5-node-chrome-'+(spec.home??spec.scenario),duration:spec.duration,home:spec.home??'left',away:spec.away??'press'};
+    const m=spec.scenario==='match'?createMatch(demoInput(options),{recording:false}):createScenario(spec.scenario,options);
+    while (m.state.phase!=='finished') advanceMatch(m,103);
+    const expected=createHash('sha256').update(exportCheckpoint(m)).digest('hex');
+    const browserHash=await page.evaluate(async ({scenario,options})=>{
+      const engine=await import('/versus/v5/core/engine.js');
+      const {demoInput}=await import('/versus/v4/fixtures.js');
+      const {createScenario}=await import('/versus/v5/lab/scenarios.js');
+      let m=scenario==='match'?engine.createMatch(demoInput(options),{recording:false}):createScenario(scenario,options);
+      engine.advanceMatch(m,7);m=engine.restoreCheckpoint(engine.exportCheckpoint(m));
+      while (m.state.phase!=='finished') engine.advanceMatch(m,139);
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(engine.exportCheckpoint(m)));
+      return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    },{scenario:spec.scenario,options});
+    assert.equal(browserHash,expected,'Node / Chromium checkpoint differs in '+options.seed);
+  }
   assert.ok(await page.locator('#seek-play').isEnabled());
   await page.locator('#seek-play').click();
   assert.match(await page.locator('#plays').innerText(),/号/);
@@ -52,7 +75,7 @@ try {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:path.join(output,'patch35-mobile.png'),fullPage:true});
   assert.deepEqual(errors,[]);
-  console.log('V5/V4 replay, worker, transport, heatmaps, mobile layout OK');
+  console.log('Node / Chromium aerial clip and three full-match checkpoint hashes agree. V5/V4 replay, worker, transport, heatmaps and mobile layout OK');
 } finally {
   await browser?.close();
   await lab.stop();

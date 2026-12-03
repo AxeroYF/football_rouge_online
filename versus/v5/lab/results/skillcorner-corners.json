@@ -1,0 +1,1049 @@
+{
+  "provider": "SkillCorner",
+  "revision": "4340d274572876239c154c90bc507a9b3250a656",
+  "train": [
+    1874553,
+    1886347,
+    1899585,
+    1927964,
+    1953632,
+    1959846
+  ],
+  "holdout": [
+    1925299,
+    1986691,
+    1996435,
+    1996436
+  ],
+  "estimate": "At tracked corner departure, count outfield players in the penalty area. Slot x is attacking depth in metres; y is distance from the kicking touchline.",
+  "trainingGeometry": {
+    "departures": 25,
+    "withThreeAttackers": 25,
+    "medianAttackersInBox": 6,
+    "medianDefendersInBox": 10,
+    "medianSlots": [
+      [
+        100.49,
+        29.96
+      ],
+      [
+        97.57,
+        34.71
+      ],
+      [
+        97.54,
+        39.27
+      ]
+    ]
+  },
+  "holdoutGeometry": {
+    "departures": 19,
+    "withThreeAttackers": 18,
+    "medianAttackersInBox": 5,
+    "medianDefendersInBox": 9,
+    "medianSlots": [
+      [
+        101.39,
+        32.52
+      ],
+      [
+        97.23,
+        36.52
+      ],
+      [
+        93.91,
+        39.39
+      ]
+    ]
+  },
+  "matches": {
+    "1874553": {
+      "labeledSequences": 7,
+      "excluded": {},
+      "observations": [
+        {
+          "frame": 9327,
+          "attackersInBox": 5,
+          "defendersInBox": 8,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 11.48,
+          "nearMiddleFar": [
+            [
+              99.38,
+              33.88
+            ],
+            [
+              98.61,
+              36.27
+            ],
+            [
+              98.19,
+              42.51
+            ]
+          ]
+        },
+        {
+          "frame": 15054,
+          "attackersInBox": 5,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.92,
+          "nearMiddleFar": [
+            [
+              102.22,
+              29.96
+            ],
+            [
+              103.81,
+              33.31
+            ],
+            [
+              102.74,
+              36.51
+            ]
+          ]
+        },
+        {
+          "frame": 31224,
+          "attackersInBox": 7,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.59,
+          "nearMiddleFar": [
+            [
+              101.16,
+              26.18
+            ],
+            [
+              94.88,
+              35.28
+            ],
+            [
+              93.2,
+              38.61
+            ]
+          ]
+        },
+        {
+          "frame": 45170,
+          "attackersInBox": 7,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.97,
+          "nearMiddleFar": [
+            [
+              99.88,
+              21.75
+            ],
+            [
+              93.95,
+              33.96
+            ],
+            [
+              93.62,
+              40.3
+            ]
+          ]
+        },
+        {
+          "frame": 46613,
+          "attackersInBox": 7,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 5.63,
+          "nearMiddleFar": [
+            [
+              100.2,
+              25.73
+            ],
+            [
+              94.35,
+              33.93
+            ],
+            [
+              94.22,
+              39.08
+            ]
+          ]
+        },
+        {
+          "frame": 51442,
+          "attackersInBox": 8,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 11.92,
+          "nearMiddleFar": [
+            [
+              100.5,
+              25.49
+            ],
+            [
+              93.67,
+              34.68
+            ],
+            [
+              91.44,
+              41.04
+            ]
+          ]
+        },
+        {
+          "frame": 52529,
+          "attackersInBox": 7,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 12.37,
+          "nearMiddleFar": [
+            [
+              99.57,
+              31.61
+            ],
+            [
+              97.95,
+              36.16
+            ],
+            [
+              99.86,
+              42.68
+            ]
+          ]
+        }
+      ]
+    },
+    "1886347": {
+      "labeledSequences": 8,
+      "excluded": {
+        "noVerifiedDeparture": 5
+      },
+      "observations": [
+        {
+          "frame": 40796,
+          "attackersInBox": 6,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 13.03,
+          "nearMiddleFar": [
+            [
+              94.58,
+              26.76
+            ],
+            [
+              101.62,
+              32.07
+            ],
+            [
+              99.68,
+              35.38
+            ]
+          ]
+        },
+        {
+          "frame": 46462,
+          "attackersInBox": 7,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 4.15,
+          "nearMiddleFar": [
+            [
+              96.4,
+              35.37
+            ],
+            [
+              89.6,
+              37.26
+            ],
+            [
+              96.04,
+              42.12
+            ]
+          ]
+        },
+        {
+          "frame": 56501,
+          "attackersInBox": 4,
+          "defendersInBox": 7,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 9.95,
+          "nearMiddleFar": [
+            [
+              91.3,
+              32.85
+            ],
+            [
+              95.21,
+              35.11
+            ],
+            [
+              99.7,
+              42.12
+            ]
+          ]
+        }
+      ]
+    },
+    "1899585": {
+      "labeledSequences": 5,
+      "excluded": {
+        "noVerifiedDeparture": 2
+      },
+      "observations": [
+        {
+          "frame": 2179,
+          "attackersInBox": 5,
+          "defendersInBox": 8,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 13.0,
+          "nearMiddleFar": [
+            [
+              103.29,
+              30.27
+            ],
+            [
+              103.19,
+              34.45
+            ],
+            [
+              102.34,
+              35.81
+            ]
+          ]
+        },
+        {
+          "frame": 6842,
+          "attackersInBox": 4,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 13.66,
+          "nearMiddleFar": [
+            [
+              104.12,
+              31.05
+            ],
+            [
+              102.81,
+              34.71
+            ],
+            [
+              102.21,
+              37.56
+            ]
+          ]
+        },
+        {
+          "frame": 28229,
+          "attackersInBox": 5,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.76,
+          "nearMiddleFar": [
+            [
+              104.07,
+              26.23
+            ],
+            [
+              103.23,
+              32.75
+            ],
+            [
+              103.16,
+              37.94
+            ]
+          ]
+        }
+      ]
+    },
+    "1927964": {
+      "labeledSequences": 5,
+      "excluded": {
+        "noVerifiedDeparture": 2
+      },
+      "observations": [
+        {
+          "frame": 43465,
+          "attackersInBox": 6,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 4.86,
+          "nearMiddleFar": [
+            [
+              102.24,
+              34.02
+            ],
+            [
+              98.06,
+              40.3
+            ],
+            [
+              89.87,
+              43.84
+            ]
+          ]
+        },
+        {
+          "frame": 44701,
+          "attackersInBox": 6,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 13.47,
+          "nearMiddleFar": [
+            [
+              104.35,
+              34.4
+            ],
+            [
+              103.61,
+              35.95
+            ],
+            [
+              97.35,
+              38.56
+            ]
+          ]
+        },
+        {
+          "frame": 56506,
+          "attackersInBox": 6,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 12.6,
+          "nearMiddleFar": [
+            [
+              95.36,
+              20.53
+            ],
+            [
+              101.6,
+              36.59
+            ],
+            [
+              98.53,
+              38.39
+            ]
+          ]
+        }
+      ]
+    },
+    "1953632": {
+      "labeledSequences": 6,
+      "excluded": {
+        "noVerifiedDeparture": 3
+      },
+      "observations": [
+        {
+          "frame": 44187,
+          "attackersInBox": 7,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 4.68,
+          "nearMiddleFar": [
+            [
+              96.49,
+              32.08
+            ],
+            [
+              95.41,
+              34.22
+            ],
+            [
+              105.32,
+              37.53
+            ]
+          ]
+        },
+        {
+          "frame": 54738,
+          "attackersInBox": 8,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 9.54,
+          "nearMiddleFar": [
+            [
+              90.53,
+              27.11
+            ],
+            [
+              94.1,
+              34.54
+            ],
+            [
+              96.01,
+              40.86
+            ]
+          ]
+        },
+        {
+          "frame": 58846,
+          "attackersInBox": 5,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.91,
+          "nearMiddleFar": [
+            [
+              101.85,
+              27.0
+            ],
+            [
+              94.44,
+              33.45
+            ],
+            [
+              95.32,
+              37.53
+            ]
+          ]
+        }
+      ]
+    },
+    "1959846": {
+      "labeledSequences": 9,
+      "excluded": {
+        "noVerifiedDeparture": 3
+      },
+      "observations": [
+        {
+          "frame": 3883,
+          "attackersInBox": 6,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 8.33,
+          "nearMiddleFar": [
+            [
+              98.09,
+              28.93
+            ],
+            [
+              94.1,
+              34.18
+            ],
+            [
+              94.4,
+              37.38
+            ]
+          ]
+        },
+        {
+          "frame": 8982,
+          "attackersInBox": 5,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 12.33,
+          "nearMiddleFar": [
+            [
+              102.0,
+              28.86
+            ],
+            [
+              96.23,
+              33.81
+            ],
+            [
+              95.46,
+              41.6
+            ]
+          ]
+        },
+        {
+          "frame": 16444,
+          "attackersInBox": 6,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.41,
+          "nearMiddleFar": [
+            [
+              100.49,
+              28.61
+            ],
+            [
+              99.23,
+              36.47
+            ],
+            [
+              99.39,
+              42.43
+            ]
+          ]
+        },
+        {
+          "frame": 16822,
+          "attackersInBox": 6,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 11.94,
+          "nearMiddleFar": [
+            [
+              100.29,
+              31.78
+            ],
+            [
+              97.57,
+              35.44
+            ],
+            [
+              97.54,
+              40.8
+            ]
+          ]
+        },
+        {
+          "frame": 22003,
+          "attackersInBox": 6,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 11.45,
+          "nearMiddleFar": [
+            [
+              101.94,
+              30.07
+            ],
+            [
+              93.68,
+              34.85
+            ],
+            [
+              91.75,
+              43.38
+            ]
+          ]
+        },
+        {
+          "frame": 50420,
+          "attackersInBox": 5,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.84,
+          "nearMiddleFar": [
+            [
+              102.38,
+              31.1
+            ],
+            [
+              100.69,
+              35.11
+            ],
+            [
+              99.38,
+              39.27
+            ]
+          ]
+        }
+      ]
+    },
+    "1925299": {
+      "labeledSequences": 3,
+      "excluded": {
+        "noVerifiedDeparture": 2
+      },
+      "observations": [
+        {
+          "frame": 3554,
+          "attackersInBox": 6,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.56,
+          "nearMiddleFar": [
+            [
+              101.17,
+              29.56
+            ],
+            [
+              99.53,
+              35.42
+            ],
+            [
+              94.9,
+              35.77
+            ]
+          ]
+        }
+      ]
+    },
+    "1986691": {
+      "labeledSequences": 6,
+      "excluded": {
+        "noVerifiedDeparture": 3
+      },
+      "observations": [
+        {
+          "frame": 22433,
+          "attackersInBox": 5,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 11.92,
+          "nearMiddleFar": [
+            [
+              102.24,
+              32.84
+            ],
+            [
+              91.49,
+              34.44
+            ],
+            [
+              91.87,
+              38.98
+            ]
+          ]
+        },
+        {
+          "frame": 40078,
+          "attackersInBox": 5,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 7.78,
+          "nearMiddleFar": [
+            [
+              102.34,
+              34.26
+            ],
+            [
+              92.4,
+              35.65
+            ],
+            [
+              91.88,
+              40.72
+            ]
+          ]
+        },
+        {
+          "frame": 41024,
+          "attackersInBox": 6,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 11.2,
+          "nearMiddleFar": [
+            [
+              101.64,
+              29.87
+            ],
+            [
+              102.18,
+              33.51
+            ],
+            [
+              102.17,
+              37.78
+            ]
+          ]
+        }
+      ]
+    },
+    "1996435": {
+      "labeledSequences": 8,
+      "excluded": {
+        "noVerifiedDeparture": 2
+      },
+      "observations": [
+        {
+          "frame": 4363,
+          "attackersInBox": 5,
+          "defendersInBox": 8,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 9.08,
+          "nearMiddleFar": [
+            [
+              102.79,
+              32.2
+            ],
+            [
+              93.21,
+              36.57
+            ],
+            [
+              93.75,
+              42.6
+            ]
+          ]
+        },
+        {
+          "frame": 16280,
+          "attackersInBox": 6,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 12.36,
+          "nearMiddleFar": [
+            [
+              102.87,
+              33.37
+            ],
+            [
+              96.71,
+              39.73
+            ],
+            [
+              95.84,
+              40.09
+            ]
+          ]
+        },
+        {
+          "frame": 17993,
+          "attackersInBox": 5,
+          "defendersInBox": 7,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 7.77,
+          "nearMiddleFar": [
+            [
+              97.18,
+              27.06
+            ],
+            [
+              93.44,
+              36.08
+            ],
+            [
+              93.74,
+              41.65
+            ]
+          ]
+        },
+        {
+          "frame": 42048,
+          "attackersInBox": 6,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 4.33,
+          "nearMiddleFar": [
+            [
+              96.08,
+              33.43
+            ],
+            [
+              97.76,
+              39.18
+            ],
+            [
+              94.08,
+              40.97
+            ]
+          ]
+        },
+        {
+          "frame": 42676,
+          "attackersInBox": 6,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 11.63,
+          "nearMiddleFar": [
+            [
+              101.23,
+              34.1
+            ],
+            [
+              99.77,
+              36.79
+            ],
+            [
+              95.56,
+              39.12
+            ]
+          ]
+        },
+        {
+          "frame": 54984,
+          "attackersInBox": 5,
+          "defendersInBox": 8,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 6.67,
+          "nearMiddleFar": [
+            [
+              95.6,
+              32.84
+            ],
+            [
+              89.78,
+              37.96
+            ],
+            [
+              89.4,
+              39.39
+            ]
+          ]
+        }
+      ]
+    },
+    "1996436": {
+      "labeledSequences": 10,
+      "excluded": {
+        "noVerifiedDeparture": 1
+      },
+      "observations": [
+        {
+          "frame": 15249,
+          "attackersInBox": 5,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 8.07,
+          "nearMiddleFar": [
+            [
+              101.54,
+              31.7
+            ],
+            [
+              100.49,
+              38.17
+            ],
+            [
+              98.06,
+              40.67
+            ]
+          ]
+        },
+        {
+          "frame": 26597,
+          "attackersInBox": 5,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 8.75,
+          "nearMiddleFar": [
+            [
+              89.63,
+              33.21
+            ],
+            [
+              103.17,
+              34.51
+            ],
+            [
+              91.63,
+              45.46
+            ]
+          ]
+        },
+        {
+          "frame": 33608,
+          "attackersInBox": 7,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 10.34,
+          "nearMiddleFar": [
+            [
+              102.33,
+              29.43
+            ],
+            [
+              102.07,
+              33.39
+            ],
+            [
+              100.7,
+              38.08
+            ]
+          ]
+        },
+        {
+          "frame": 36439,
+          "attackersInBox": 5,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 4.32,
+          "nearMiddleFar": [
+            [
+              101.67,
+              29.46
+            ],
+            [
+              101.12,
+              34.02
+            ],
+            [
+              100.62,
+              34.94
+            ]
+          ]
+        },
+        {
+          "frame": 37666,
+          "attackersInBox": 2,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 5.19
+        },
+        {
+          "frame": 44648,
+          "attackersInBox": 5,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 4.64,
+          "nearMiddleFar": [
+            [
+              102.6,
+              32.87
+            ],
+            [
+              100.08,
+              37.2
+            ],
+            [
+              94.13,
+              44.04
+            ]
+          ]
+        },
+        {
+          "frame": 55681,
+          "attackersInBox": 4,
+          "defendersInBox": 8,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 12.03,
+          "nearMiddleFar": [
+            [
+              91.44,
+              33.2
+            ],
+            [
+              92.39,
+              37.4
+            ],
+            [
+              91.24,
+              39.07
+            ]
+          ]
+        },
+        {
+          "frame": 56913,
+          "attackersInBox": 6,
+          "defendersInBox": 9,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 9.1,
+          "nearMiddleFar": [
+            [
+              99.39,
+              28.9
+            ],
+            [
+              94.49,
+              36.96
+            ],
+            [
+              91.72,
+              37.98
+            ]
+          ]
+        },
+        {
+          "frame": 59524,
+          "attackersInBox": 8,
+          "defendersInBox": 10,
+          "ballDetected": true,
+          "ballTravelNext0_6s": 8.44,
+          "nearMiddleFar": [
+            [
+              98.78,
+              30.57
+            ],
+            [
+              96.32,
+              36.46
+            ],
+            [
+              92.64,
+              39.4
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

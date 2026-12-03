@@ -6,8 +6,8 @@ import {parseArgs} from 'node:util';
 import {compileRealMatch} from '../../v4-adapter/compile-match.js';
 import {createSourceSnapshot} from '../../v4-adapter/source-snapshot.js';
 import {dependencyHashes} from '../../../scripts/v4-source-hashes.mjs';
-import {verifyLock,loadReserveBundle} from '../../../scripts/v5-kernel.mjs';
-import {bundleDigest} from '../../v4-rollout/bundle.js';
+import {verifyLock,loadReserveBundle,readBundleReport} from '../../../scripts/v5-kernel.mjs';
+import {bundleDigest,loadEngineBundle} from '../../v4-rollout/bundle.js';
 import {createReserveMetrics} from '../reporting/match-metrics.js';
 import {DEFAULT_MODEL,validateModel} from '../reporting/shot-xg.js';
 import {createMatchMetrics} from '../../v4-host/match-metrics.js';
@@ -17,17 +17,23 @@ const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex
 const kinds={'yffm-v4-checkpoint-1':'v4','yffm-v5-checkpoint-1':'v5'};
 
 export async function openFriendlyKernel(engine,{bundle,digest}={}) {
-  if (engine==='v5') {
-    if (bundle) {
-      if (!/^[a-f0-9]{64}$/.test(digest)) throw new Error('恢复已封存的 V5 包需要固定摘要');
-      const manifest=JSON.parse(await readFile(path.join(bundle,'manifest.json'),'utf8'));
-      const expected={engineVersion:manifest.engineVersion,sourceDigest:digest};
-      return {engine,...expected,reportModel:DEFAULT_MODEL,api:await loadReserveBundle(bundle,expected)};
+  if (!['v4','v5'].includes(engine)) throw new Error('储备实验室引擎选择无效');
+  if (bundle) {
+    if (!/^[a-f0-9]{64}$/.test(digest)) throw new Error('封存引擎包需要固定摘要');
+    const manifest=JSON.parse(await readFile(path.join(bundle,'manifest.json'),'utf8'));
+    const expected={engineVersion:manifest.engineVersion,sourceDigest:digest};
+    if (engine==='v4') {
+      if (manifest.entry!=='versus/v4/engine.js' || !manifest.engineVersion.startsWith('4.')) throw new Error('V4 引擎包入口无效');
+      return {engine,...expected,api:await loadEngineBundle(bundle,expected)};
     }
+    const api=await loadReserveBundle(bundle,expected);
+    const reportModel=await readBundleReport(bundle,digest)??DEFAULT_MODEL;
+    return {engine,...expected,reportModel,api};
+  }
+  if (engine==='v5') {
     const {engineVersion,sourceDigest}=await verifyLock();
     return {engine,engineVersion,sourceDigest,reportModel:DEFAULT_MODEL,api:await import('../core/engine.js')};
   }
-  if (engine!=='v4' || bundle) throw new Error('储备实验室引擎选择无效');
   const m=JSON.parse(await readFile(new URL('../../v4-rollout/scheduled-kernel.json',import.meta.url),'utf8'));
   if (bundleDigest(dependencyHashes([path.join(root,m.entry)],root))!==m.sourceDigest) throw new Error('Patch 35 内核锁不匹配');
   return {engine,engineVersion:m.engineVersion,sourceDigest:m.sourceDigest,api:await import('../../v4/engine.js')};
@@ -47,7 +53,7 @@ export function saveFriendly(kernel,match) {
 
 export async function resumeFriendly(saved,options={}) {
   if (saved?.format!=='yffm-reserve-friendly-1') throw new Error('储备友谊赛存档格式不匹配');
-  const kernel=await openFriendlyKernel(kinds[saved.checkpoint?.format],options);
+  const kernel=await openFriendlyKernel(kinds[saved.checkpoint?.format],{...options,digest:options.digest??saved.sourceDigest});
   if (kernel.engineVersion!==saved.engineVersion || kernel.sourceDigest!==saved.sourceDigest ||
       saved.inputDigest!==hash(saved.checkpoint.state.input)) throw new Error('友谊赛存档与锁定的内核或输入不匹配');
   if (saved.reportModel || saved.reportDigest) {

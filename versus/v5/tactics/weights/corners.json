@@ -1,0 +1,19 @@
+{
+  "format": "yffm-v5-corner-geometry-1",
+  "slots": [
+    [
+      100.49,
+      29.96
+    ],
+    [
+      97.57,
+      34.71
+    ],
+    [
+      97.54,
+      39.27
+    ]
+  ],
+  "attackers": 6,
+  "defenders": 10
+}
