@@ -1,0 +1,130 @@
+{
+  "fixtureSet": "within-division league",
+  "offset": 0,
+  "fixtures": 32,
+  "prefix": "reserve-duty-pilot-",
+  "selected": "run",
+  "reference": "b4669116ba45fbd23a82ed50c5fed989d3722f3b53d397b84df7462e94f1da4c",
+  "variants": {
+    "facing": {
+      "digest": "ba0e8ddc8318b5bf061ba7339e8a292e17d79800f5b7624139330be5da6ebad3",
+      "reportSha256": "05b6b8e49df325373e1a496350d81ee8541309a873169abf31b3826a12fd4fe9",
+      "firstTime": {
+        "reference": 5.96875,
+        "candidate": 5.78125,
+        "difference": -0.1875,
+        "ci95": [
+          -1.3125,
+          0.625
+        ]
+      },
+      "closed": {
+        "reference": 4.15625,
+        "candidate": 1.625,
+        "difference": -2.53125,
+        "ci95": [
+          -3.25,
+          -1.8125
+        ]
+      },
+      "strikerRange": {
+        "reference": 0.4346687211093991,
+        "candidate": 0.43308434484905073,
+        "difference": -0.0015843762603483524,
+        "ci95": [
+          -0.022330412300057667,
+          0.016330843245201454
+        ]
+      },
+      "strikerFacing": {
+        "reference": 0.4210503682228208,
+        "candidate": 0.5978954479253964,
+        "difference": 0.17684507970257557,
+        "ci95": [
+          0.13669678427499415,
+          0.22303634928637145
+        ]
+      }
+    },
+    "run": {
+      "digest": "2baf11cc4fc80301f78b766b744eb56b9e6bf8bd45989dbc104ad539e0b52354",
+      "reportSha256": "ab89354da1051a2188455338471934885331543de96f8eb2cc0ce25160c7534f",
+      "firstTime": {
+        "reference": 5.96875,
+        "candidate": 5.9375,
+        "difference": -0.03125,
+        "ci95": [
+          -1.28125,
+          1.1875
+        ]
+      },
+      "closed": {
+        "reference": 4.15625,
+        "candidate": 1,
+        "difference": -3.15625,
+        "ci95": [
+          -3.96875,
+          -2.4375
+        ]
+      },
+      "strikerRange": {
+        "reference": 0.4346687211093991,
+        "candidate": 0.5123236443991162,
+        "difference": 0.07765492328971707,
+        "ci95": [
+          0.054367771418177224,
+          0.09868478659588575
+        ]
+      },
+      "strikerFacing": {
+        "reference": 0.4210503682228208,
+        "candidate": 0.561590749499581,
+        "difference": 0.14054038127676016,
+        "ci95": [
+          0.09602676784502595,
+          0.19426836278568538
+        ]
+      }
+    },
+    "service": {
+      "digest": "cdb2cc0c5e23e79d14157899bf393e184b3b98c0b43ffcdf49f30cd6a1d661c8",
+      "reportSha256": "5df0ad98a0311d7f496185a0992aee01c16f4a5fd2dfc5ef8c94de2881a165d3",
+      "firstTime": {
+        "reference": 5.96875,
+        "candidate": 5.65625,
+        "difference": -0.3125,
+        "ci95": [
+          -1.59375,
+          0.84375
+        ]
+      },
+      "closed": {
+        "reference": 4.15625,
+        "candidate": 1.03125,
+        "difference": -3.125,
+        "ci95": [
+          -3.9375,
+          -2.40625
+        ]
+      },
+      "strikerRange": {
+        "reference": 0.4346687211093991,
+        "candidate": 0.5107508532423208,
+        "difference": 0.07608213213292175,
+        "ci95": [
+          0.051372151480109096,
+          0.09779153412956393
+        ]
+      },
+      "strikerFacing": {
+        "reference": 0.4210503682228208,
+        "candidate": 0.5579357459375915,
+        "difference": 0.13688537771477072,
+        "ci95": [
+          0.09301800493884277,
+          0.19091582348794633
+        ]
+      }
+    }
+  }
+}

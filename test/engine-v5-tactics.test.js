@@ -51,6 +51,63 @@ function setup(home='balanced',away='balanced',period=1) {
   return {match,state,put,held};
 }
 
+test('finishing duties open one shoulder before a close pass and keep it as the ball crosses behind them',()=>{
+  function heading(duty,period,side,depth) {
+    const {state}=setup('balanced','balanced',period);
+    const player=playerByKey(state,side+':p10'),passer=playerByKey(state,side+':p7');
+    for (const p of state.players) p.active=p===player || p===passer;
+    const world=(x,y)=>worldPoint({x,y},side,state);
+    Object.assign(player,world(depth,34),{dutyPlans:{normal:duty}});
+    Object.assign(passer,world(depth-8,34));
+    const goalHeading=world(105,34).x>player.x?0:Math.PI;
+    player.facing=goalHeading+1.3;
+    player.task={type:'support',target:world(depth,34)};
+    passer.task={type:'carry',target:world(depth-8,34)};
+    state.lastOwner=side;state.ball={...world(depth-8,34),mode:'held',holder:passer.key,flight:null};
+    for(let i=0;i<5;i++) steerPlayers(state);
+    const before=player.facing-goalHeading;
+    player.task={type:'receive',target:world(depth,34)};
+    Object.assign(state.ball,{mode:'flight',holder:null,flight:{kind:'pass',side,to:player.key}});
+    const during=[];
+    for(const y of [33.9,34.1,33.9,34.1]) {
+      Object.assign(state.ball,world(depth-3,y));steerPlayers(state);
+      during.push(player.facing-goalHeading);
+    }
+    return {before,during};
+  }
+  for(const side of [0,1]) for(const period of [1,2]) {
+    for(const duty of ['advancedForward','shadowStriker','insideForward']) {
+      const {before,during}=heading(duty,period,side,93);
+      assert.ok(Math.cos(before)>.15);
+      assert.ok(during.every(a=>Math.sin(a)>0 && Math.cos(a)>.15));
+    }
+    assert.deepEqual(heading('deepLyingForward',period,side,93),heading(null,period,side,93));
+    assert.deepEqual(heading('advancedForward',period,side,60),heading(null,period,side,60));
+  }
+});
+
+test('an advanced forward can get ahead of early wide service and stay behind a byline cutback',()=>{
+  function target(period,side,ballX,line,duty) {
+    const {state,held}=setup('balanced','balanced',period);
+    const world=(x,y)=>worldPoint({x,y},side,state);
+    const carrier=playerByKey(state,side+':p2'),runner=playerByKey(state,side+':p10');
+    for (const p of state.players) {
+      if (p.side!==side) Object.assign(p,world(line,p.anchor.y));
+      state.brain.cooldown[p.key]=state.tick+8;
+    }
+    Object.assign(carrier,world(ballX,10));
+    Object.assign(runner,world(78,34),{dutyPlans:{normal:duty}});
+    held(carrier.key);planTeamMovement(state);
+    return localPoint(runner.task.target,side,state).x;
+  }
+  for(const side of [0,1]) for(const period of [1,2]) {
+    assert.ok(target(period,side,80,98,'advancedForward')>84);
+    assert.ok(target(period,side,80,83,'advancedForward')<=82.5);
+    assert.ok(target(period,side,96,99,'advancedForward')<95);
+    assert.ok(target(period,side,80,98,'deepLyingForward')<84);
+  }
+});
+
 test('all seven team phases use attacking direction, a transition window and hysteresis',()=>{
   for(const period of [1,2]){
     const {state,put,held}=setup('balanced','press',period);

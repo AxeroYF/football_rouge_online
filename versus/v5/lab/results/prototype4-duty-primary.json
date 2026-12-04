@@ -1,0 +1,3796 @@
+{
+  "reference": "b4669116ba45fbd23a82ed50c5fed989d3722f3b53d397b84df7462e94f1da4c",
+  "candidate": "2baf11cc4fc80301f78b766b744eb56b9e6bf8bd45989dbc104ad539e0b52354",
+  "prefix": "v5p4-cross-frozen-dec04-",
+  "offset": 0,
+  "fixtures": 128,
+  "matches": 256,
+  "source": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+  "design": "Same unmodified club fixture on both kernels.",
+  "fixtureSet": "cross-division",
+  "bootstrapUnit": "home/away pair",
+  "primary": "firstTime per match for both teams combined",
+  "observations": [
+    {
+      "index": 0,
+      "home": "ydl-team-1",
+      "away": "ydl-team-9",
+      "inputDigest": "6d85d51755d0735e63799302910825c616127014b3d42ea42c6b59dd7fa4d1c9",
+      "reference": 2,
+      "candidate": 4
+    },
+    {
+      "index": 1,
+      "home": "ydl-team-9",
+      "away": "ydl-team-1",
+      "inputDigest": "6a2966dfe8fbbef5c869d6d992a310f2685dd5e8558c8e7969dc623f4e3aafaf",
+      "reference": 4,
+      "candidate": 5
+    },
+    {
+      "index": 2,
+      "home": "ydl-team-1",
+      "away": "ydl-team-10",
+      "inputDigest": "bdc8ef98485af5feaae5e1f319490dede818326ee3fb60369c450e362449136a",
+      "reference": 6,
+      "candidate": 6
+    },
+    {
+      "index": 3,
+      "home": "ydl-team-10",
+      "away": "ydl-team-1",
+      "inputDigest": "4ef566b13016f6efce39653e75d5e6f654a2a1159ff1e225a10b50ff1c8e4743",
+      "reference": 3,
+      "candidate": 2
+    },
+    {
+      "index": 4,
+      "home": "ydl-team-1",
+      "away": "ydl-team-11",
+      "inputDigest": "8f601c250ead10cc36f1bdbe5da3cab24f00bf84230662d650dfc317288cfc66",
+      "reference": 1,
+      "candidate": 4
+    },
+    {
+      "index": 5,
+      "home": "ydl-team-11",
+      "away": "ydl-team-1",
+      "inputDigest": "4197511c1d889993b793f3dfddbdee86c4c4b9dcae985d8266b129a083308e1c",
+      "reference": 0,
+      "candidate": 3
+    },
+    {
+      "index": 6,
+      "home": "ydl-team-1",
+      "away": "ydl-team-12",
+      "inputDigest": "a8bac450c384b9e1cf29a985e11ad1857aaeb63a20e0ff8c9486b57e1534e751",
+      "reference": 6,
+      "candidate": 0
+    },
+    {
+      "index": 7,
+      "home": "ydl-team-12",
+      "away": "ydl-team-1",
+      "inputDigest": "688c74792e5d316ba152a6c4ab24dd0900a3ef4bc24bd8da5ac8f9b0bdb8720e",
+      "reference": 3,
+      "candidate": 3
+    },
+    {
+      "index": 8,
+      "home": "ydl-team-1",
+      "away": "ydl-team-13",
+      "inputDigest": "b455f1bc5de7d15b16b8a5bd3b6088a733cfbb0182e97d45dc565757cd9c1aae",
+      "reference": 3,
+      "candidate": 3
+    },
+    {
+      "index": 9,
+      "home": "ydl-team-13",
+      "away": "ydl-team-1",
+      "inputDigest": "096891cfaf68fd2ba4ad3e424c34ecd97e5b59c50de4bc20100b841a7dc352c1",
+      "reference": 1,
+      "candidate": 1
+    },
+    {
+      "index": 10,
+      "home": "ydl-team-1",
+      "away": "ydl-team-14",
+      "inputDigest": "ca20ee593d0f5ae8e41f53f4c8f39cb157355206af3ca5d70ad4a9338a47f1d3",
+      "reference": 2,
+      "candidate": 7
+    },
+    {
+      "index": 11,
+      "home": "ydl-team-14",
+      "away": "ydl-team-1",
+      "inputDigest": "becf91ae1aab2c784b413d080d6340269a33013cce49f63f733b41e9d8776b8f",
+      "reference": 0,
+      "candidate": 4
+    },
+    {
+      "index": 12,
+      "home": "ydl-team-1",
+      "away": "ydl-team-15",
+      "inputDigest": "0d6a87e504f9ef9856edae59cc229b54f85992fe47a5057a8fe38dec317cae5f",
+      "reference": 4,
+      "candidate": 3
+    },
+    {
+      "index": 13,
+      "home": "ydl-team-15",
+      "away": "ydl-team-1",
+      "inputDigest": "bf0da45c45a46ae69ec008e375daf9a6f3877f424155044aeacca43dd06a119b",
+      "reference": 6,
+      "candidate": 4
+    },
+    {
+      "index": 14,
+      "home": "ydl-team-1",
+      "away": "ydl-team-16",
+      "inputDigest": "4a957a953e856257e360f18ea2a1550a9450170050193739e87c26c0983f3ed2",
+      "reference": 2,
+      "candidate": 3
+    },
+    {
+      "index": 15,
+      "home": "ydl-team-16",
+      "away": "ydl-team-1",
+      "inputDigest": "7b4b3ec12a8f186327ba8452cc58511f9d5826d16d70f6b31464b05f73b06966",
+      "reference": 4,
+      "candidate": 3
+    },
+    {
+      "index": 16,
+      "home": "ydl-team-2",
+      "away": "ydl-team-9",
+      "inputDigest": "d466c816cbc8ecb4b0462c5f19edb6f58a0c1e144cfc2e0185a6f743530d2b19",
+      "reference": 4,
+      "candidate": 8
+    },
+    {
+      "index": 17,
+      "home": "ydl-team-9",
+      "away": "ydl-team-2",
+      "inputDigest": "0e96f7ebdeb21d83740cb3bc4b390b292221ab83b7170223651b9f7e30caeeff",
+      "reference": 7,
+      "candidate": 6
+    },
+    {
+      "index": 18,
+      "home": "ydl-team-2",
+      "away": "ydl-team-10",
+      "inputDigest": "c36fd84ec9f62bf71e817beb4e5da1dd4507747f5a4e367e8b26370c09df7ceb",
+      "reference": 6,
+      "candidate": 12
+    },
+    {
+      "index": 19,
+      "home": "ydl-team-10",
+      "away": "ydl-team-2",
+      "inputDigest": "930d0a002c43b37047100466486349add03d254bc3b98c996d8b4f6b42d5c040",
+      "reference": 8,
+      "candidate": 10
+    },
+    {
+      "index": 20,
+      "home": "ydl-team-2",
+      "away": "ydl-team-11",
+      "inputDigest": "7ef7b81bd062a1c3446ba981b0bdd6e53e3fe44022cb38f58e9682a57d31a5d0",
+      "reference": 5,
+      "candidate": 4
+    },
+    {
+      "index": 21,
+      "home": "ydl-team-11",
+      "away": "ydl-team-2",
+      "inputDigest": "4f9fef6e1b15914a52baae2cecd48e84143f640f25f30c326f56aa7852282030",
+      "reference": 3,
+      "candidate": 4
+    },
+    {
+      "index": 22,
+      "home": "ydl-team-2",
+      "away": "ydl-team-12",
+      "inputDigest": "84fa058c4f431905774bd36f844965d84e5b0e788c41a16f1bc9b072e8c29216",
+      "reference": 1,
+      "candidate": 5
+    },
+    {
+      "index": 23,
+      "home": "ydl-team-12",
+      "away": "ydl-team-2",
+      "inputDigest": "b5061369d36c9dbf14049664080470b725903b6da9ed73819d21e75953723f4d",
+      "reference": 1,
+      "candidate": 2
+    },
+    {
+      "index": 24,
+      "home": "ydl-team-2",
+      "away": "ydl-team-13",
+      "inputDigest": "a358c2df1bcb67b7e016ba4ddc70486fff39043399aa152b5c912a44f2fedc38",
+      "reference": 6,
+      "candidate": 12
+    },
+    {
+      "index": 25,
+      "home": "ydl-team-13",
+      "away": "ydl-team-2",
+      "inputDigest": "50426a62f1ecc4f6860d4c5d4af7de65cfbe648bdb224f5efbbbaf3c93f83431",
+      "reference": 14,
+      "candidate": 11
+    },
+    {
+      "index": 26,
+      "home": "ydl-team-2",
+      "away": "ydl-team-14",
+      "inputDigest": "76df79395c85c5edfc7c2228cfafcb0c1e66d8017ebf58ba95ff317c5e7105a0",
+      "reference": 10,
+      "candidate": 5
+    },
+    {
+      "index": 27,
+      "home": "ydl-team-14",
+      "away": "ydl-team-2",
+      "inputDigest": "3a2075d0fff6800819af50279e55c09f6ae5debee46047ec85281e17cdcab6b2",
+      "reference": 8,
+      "candidate": 8
+    },
+    {
+      "index": 28,
+      "home": "ydl-team-2",
+      "away": "ydl-team-15",
+      "inputDigest": "9bc333b9ec4101fbf5372092de6521be0c760b352ec88ff536a15b523b62b6e7",
+      "reference": 2,
+      "candidate": 8
+    },
+    {
+      "index": 29,
+      "home": "ydl-team-15",
+      "away": "ydl-team-2",
+      "inputDigest": "ea2c0765febf7c4539ae51d5c2222a9cf10c1e418df2ac01bbcc054ee4dad037",
+      "reference": 5,
+      "candidate": 3
+    },
+    {
+      "index": 30,
+      "home": "ydl-team-2",
+      "away": "ydl-team-16",
+      "inputDigest": "4f609867ccfd2fe9f2ed587c637760d20c095783908338564e0dfe635daf809d",
+      "reference": 4,
+      "candidate": 4
+    },
+    {
+      "index": 31,
+      "home": "ydl-team-16",
+      "away": "ydl-team-2",
+      "inputDigest": "b0b25b33f7e3d4a3db040bf3d633a19e65901a433ae4300443d691b87007548c",
+      "reference": 5,
+      "candidate": 5
+    },
+    {
+      "index": 32,
+      "home": "ydl-team-3",
+      "away": "ydl-team-9",
+      "inputDigest": "452ee40a5720864bff093a55f52d963f38d3f3c896beaa2aa3a7784cda31fa96",
+      "reference": 1,
+      "candidate": 1
+    },
+    {
+      "index": 33,
+      "home": "ydl-team-9",
+      "away": "ydl-team-3",
+      "inputDigest": "31b76412e79a7736d23ef563505a27ef5c9827cd3c27d1386846f65c7c91ecbb",
+      "reference": 6,
+      "candidate": 3
+    },
+    {
+      "index": 34,
+      "home": "ydl-team-3",
+      "away": "ydl-team-10",
+      "inputDigest": "fe493680a838515186282809e43065cb02e4c495c6e85015b598eeaaa28a6372",
+      "reference": 16,
+      "candidate": 14
+    },
+    {
+      "index": 35,
+      "home": "ydl-team-10",
+      "away": "ydl-team-3",
+      "inputDigest": "44043c916ee7f51b06ee4710500896ebb19cd3faa785c298603c59e98693a10c",
+      "reference": 17,
+      "candidate": 10
+    },
+    {
+      "index": 36,
+      "home": "ydl-team-3",
+      "away": "ydl-team-11",
+      "inputDigest": "9c2def9bfc4d5f982f65bbe7699eab50a43c4ed1b3a790924e85cb4235493ab4",
+      "reference": 3,
+      "candidate": 2
+    },
+    {
+      "index": 37,
+      "home": "ydl-team-11",
+      "away": "ydl-team-3",
+      "inputDigest": "5f93a9b5a06fc26726e93f48f25fa2b1fe5debc180b90ee5632fdba142dbbf4e",
+      "reference": 1,
+      "candidate": 1
+    },
+    {
+      "index": 38,
+      "home": "ydl-team-3",
+      "away": "ydl-team-12",
+      "inputDigest": "412bbfadb0c5b3b6fd766737519f0229521599a52316b74647670a8e510014cf",
+      "reference": 1,
+      "candidate": 1
+    },
+    {
+      "index": 39,
+      "home": "ydl-team-12",
+      "away": "ydl-team-3",
+      "inputDigest": "626bcb1bd90b6010fbfa02e54c1b605470dfd07487b4a663459b38395caea0eb",
+      "reference": 2,
+      "candidate": 3
+    },
+    {
+      "index": 40,
+      "home": "ydl-team-3",
+      "away": "ydl-team-13",
+      "inputDigest": "49193229b87f46679e4fd16df2cde7a55d3a0efaecec7b1bc9959d98abaf74c0",
+      "reference": 5,
+      "candidate": 5
+    },
+    {
+      "index": 41,
+      "home": "ydl-team-13",
+      "away": "ydl-team-3",
+      "inputDigest": "9e938d14beeebb0b3c6a5fc0911191b37a5db11782ae148bac28cddc7245d643",
+      "reference": 5,
+      "candidate": 5
+    },
+    {
+      "index": 42,
+      "home": "ydl-team-3",
+      "away": "ydl-team-14",
+      "inputDigest": "0ae227f762d3fa380331a223fc820aacf00d22008ac21aabe64319331c0f342f",
+      "reference": 9,
+      "candidate": 17
+    },
+    {
+      "index": 43,
+      "home": "ydl-team-14",
+      "away": "ydl-team-3",
+      "inputDigest": "f3b5d22a50490876ea4f58c5f1b91fe0a1848886dda0c5d913dd71931f5c1b41",
+      "reference": 12,
+      "candidate": 18
+    },
+    {
+      "index": 44,
+      "home": "ydl-team-3",
+      "away": "ydl-team-15",
+      "inputDigest": "ec059e1afb42f54e58fb0ef29065405834c38e91c68838a5b39a677e81b90e17",
+      "reference": 14,
+      "candidate": 11
+    },
+    {
+      "index": 45,
+      "home": "ydl-team-15",
+      "away": "ydl-team-3",
+      "inputDigest": "b2f59cf78165a459f66c2f5d775777b825e9eddf7bc28d52eb23853e455de500",
+      "reference": 10,
+      "candidate": 11
+    },
+    {
+      "index": 46,
+      "home": "ydl-team-3",
+      "away": "ydl-team-16",
+      "inputDigest": "9ae59f3c4eada0318065ffc85bedcdd22e11d6cfd50cac4db1aa553cd24eb90f",
+      "reference": 1,
+      "candidate": 0
+    },
+    {
+      "index": 47,
+      "home": "ydl-team-16",
+      "away": "ydl-team-3",
+      "inputDigest": "10d1f55587d7f009e81cd5e23ef1be59cea3e6746f16adaa884169804ebf31a5",
+      "reference": 4,
+      "candidate": 6
+    },
+    {
+      "index": 48,
+      "home": "ydl-team-4",
+      "away": "ydl-team-9",
+      "inputDigest": "fd051477299554fabc6a57c0d19f067960494cfd22e5d0fe3f4a6616f4769612",
+      "reference": 6,
+      "candidate": 11
+    },
+    {
+      "index": 49,
+      "home": "ydl-team-9",
+      "away": "ydl-team-4",
+      "inputDigest": "f20402b1308317629b3c2a6459681621683c9c5d5f5f728589a5263b29e3c021",
+      "reference": 3,
+      "candidate": 7
+    },
+    {
+      "index": 50,
+      "home": "ydl-team-4",
+      "away": "ydl-team-10",
+      "inputDigest": "605acfa9749a9db7f9db26c5413bcc978d07475cc5aeff923b286879a79d9624",
+      "reference": 10,
+      "candidate": 3
+    },
+    {
+      "index": 51,
+      "home": "ydl-team-10",
+      "away": "ydl-team-4",
+      "inputDigest": "d656ebd6499a0530997c0fa68ca920256bcb8e80ee134f0f11c3a938abab15d0",
+      "reference": 12,
+      "candidate": 10
+    },
+    {
+      "index": 52,
+      "home": "ydl-team-4",
+      "away": "ydl-team-11",
+      "inputDigest": "8d8e826f4f08baead8128c54fb4676ad6c7429572d0985bb5150f0a949061396",
+      "reference": 4,
+      "candidate": 6
+    },
+    {
+      "index": 53,
+      "home": "ydl-team-11",
+      "away": "ydl-team-4",
+      "inputDigest": "839e1f2c659dd25193a1342d1fbbf68bde87494c02b156e6000203a5e6662725",
+      "reference": 8,
+      "candidate": 5
+    },
+    {
+      "index": 54,
+      "home": "ydl-team-4",
+      "away": "ydl-team-12",
+      "inputDigest": "fcef45ed830f1e318b9eb2c45d423d8b9328403e3d2b9e0ba10206de086fe35b",
+      "reference": 1,
+      "candidate": 5
+    },
+    {
+      "index": 55,
+      "home": "ydl-team-12",
+      "away": "ydl-team-4",
+      "inputDigest": "553aaadaba1f4b87fec139f045df4189240f416edf0445324d0e1703204d66ae",
+      "reference": 6,
+      "candidate": 5
+    },
+    {
+      "index": 56,
+      "home": "ydl-team-4",
+      "away": "ydl-team-13",
+      "inputDigest": "722f971876c3f8edde2e3836152edeac179fafa73a7302f0474ff0e04b09cc75",
+      "reference": 11,
+      "candidate": 15
+    },
+    {
+      "index": 57,
+      "home": "ydl-team-13",
+      "away": "ydl-team-4",
+      "inputDigest": "9110e6c813cfe733c6718dd6d21088472f8a211e7885eb2dec9c2e8dee8b01ea",
+      "reference": 10,
+      "candidate": 15
+    },
+    {
+      "index": 58,
+      "home": "ydl-team-4",
+      "away": "ydl-team-14",
+      "inputDigest": "47320f2ea7c6828c19076469fce936b7b119cd23b4ba45dc216b72f64752561b",
+      "reference": 7,
+      "candidate": 6
+    },
+    {
+      "index": 59,
+      "home": "ydl-team-14",
+      "away": "ydl-team-4",
+      "inputDigest": "8172036156969090d3bdf668454cfeb0747c0249f74a5e2e67b1c02bee965f27",
+      "reference": 5,
+      "candidate": 17
+    },
+    {
+      "index": 60,
+      "home": "ydl-team-4",
+      "away": "ydl-team-15",
+      "inputDigest": "2b37845c9f07d13f4f43df16eb5b1c30720cf9c8099b835314f99085aae9d2db",
+      "reference": 6,
+      "candidate": 3
+    },
+    {
+      "index": 61,
+      "home": "ydl-team-15",
+      "away": "ydl-team-4",
+      "inputDigest": "392455becea872890c494c6673f427263b625ca4fac499d34a376d7d233cdb69",
+      "reference": 2,
+      "candidate": 4
+    },
+    {
+      "index": 62,
+      "home": "ydl-team-4",
+      "away": "ydl-team-16",
+      "inputDigest": "6f1b253a88257cdf2de9799fcf38d55e96b24d70d1aea54fa73e0c9f58ae1354",
+      "reference": 6,
+      "candidate": 5
+    },
+    {
+      "index": 63,
+      "home": "ydl-team-16",
+      "away": "ydl-team-4",
+      "inputDigest": "f7f2cd7cd3a82edd33dca144c7c05083d8fe9585627519d3dad0165617fb12ac",
+      "reference": 4,
+      "candidate": 8
+    },
+    {
+      "index": 64,
+      "home": "ydl-team-5",
+      "away": "ydl-team-9",
+      "inputDigest": "c38de8f7ba8032b69cdf1cdf02ddb970cb685e8111722aca5435813caed5196f",
+      "reference": 2,
+      "candidate": 5
+    },
+    {
+      "index": 65,
+      "home": "ydl-team-9",
+      "away": "ydl-team-5",
+      "inputDigest": "90995e1c627ecc631af656d4062588ec756711cfccebc6ad2b4c07f8fd634e99",
+      "reference": 11,
+      "candidate": 7
+    },
+    {
+      "index": 66,
+      "home": "ydl-team-5",
+      "away": "ydl-team-10",
+      "inputDigest": "3bcc0a4eedb6c89198d2c6e5170624736792e760cc82b88c58c8c8d412c2670a",
+      "reference": 2,
+      "candidate": 6
+    },
+    {
+      "index": 67,
+      "home": "ydl-team-10",
+      "away": "ydl-team-5",
+      "inputDigest": "f7639a63d60f77afd795443f0c617fee13a931752d2947939a30b31700bc2a6c",
+      "reference": 1,
+      "candidate": 5
+    },
+    {
+      "index": 68,
+      "home": "ydl-team-5",
+      "away": "ydl-team-11",
+      "inputDigest": "5f0ec74ae50709577c68ae41d8ea620ba5080bd089abb1d200b9ea127016a157",
+      "reference": 1,
+      "candidate": 2
+    },
+    {
+      "index": 69,
+      "home": "ydl-team-11",
+      "away": "ydl-team-5",
+      "inputDigest": "fcdcb896247b27feb2bc043abbc950eb18f32201566ee3ea0da47810aaf1cc80",
+      "reference": 1,
+      "candidate": 1
+    },
+    {
+      "index": 70,
+      "home": "ydl-team-5",
+      "away": "ydl-team-12",
+      "inputDigest": "0ccf9ccb22b2a110498bba8e5e81d133fa3c4d0de99a8319b7578e9ecb906a9b",
+      "reference": 5,
+      "candidate": 0
+    },
+    {
+      "index": 71,
+      "home": "ydl-team-12",
+      "away": "ydl-team-5",
+      "inputDigest": "3221fda4a18e2ff8ba0a71d6b103e82a66598f49bbb5ae3d0141c1ae905faa86",
+      "reference": 1,
+      "candidate": 3
+    },
+    {
+      "index": 72,
+      "home": "ydl-team-5",
+      "away": "ydl-team-13",
+      "inputDigest": "5d388edd90a2b1adfa72e8671239192999e63e16edaec6cc4fb1f8ab6078eb21",
+      "reference": 4,
+      "candidate": 4
+    },
+    {
+      "index": 73,
+      "home": "ydl-team-13",
+      "away": "ydl-team-5",
+      "inputDigest": "ff733cc4dc5badac4bbc3723357da055a7703d007aeb47c3bcbb4d22c7f2a1e4",
+      "reference": 5,
+      "candidate": 5
+    },
+    {
+      "index": 74,
+      "home": "ydl-team-5",
+      "away": "ydl-team-14",
+      "inputDigest": "0e5cf0ba53bd2d39bed47600a05ab8937ca714c3b5474568724daddf3d7f22c0",
+      "reference": 6,
+      "candidate": 3
+    },
+    {
+      "index": 75,
+      "home": "ydl-team-14",
+      "away": "ydl-team-5",
+      "inputDigest": "98e6c62cd056388701f91daab78fa187678e39fc833c6fc8b45382346c534218",
+      "reference": 8,
+      "candidate": 9
+    },
+    {
+      "index": 76,
+      "home": "ydl-team-5",
+      "away": "ydl-team-15",
+      "inputDigest": "1285d2d6aa0f3569bc88a6e0d70413a0bec95994053959a383c54cc81994ee71",
+      "reference": 1,
+      "candidate": 3
+    },
+    {
+      "index": 77,
+      "home": "ydl-team-15",
+      "away": "ydl-team-5",
+      "inputDigest": "7d0ddc01f0a273a5c87b213aa4b98fd8befc66cfbabd66472e11ac1f3f08ccd2",
+      "reference": 1,
+      "candidate": 1
+    },
+    {
+      "index": 78,
+      "home": "ydl-team-5",
+      "away": "ydl-team-16",
+      "inputDigest": "70c2dff7dfddc0b230be1c16256752a753d438ec910e3cc7397d158ec0ae9287",
+      "reference": 4,
+      "candidate": 3
+    },
+    {
+      "index": 79,
+      "home": "ydl-team-16",
+      "away": "ydl-team-5",
+      "inputDigest": "9fb69b704d4cc84a1d080e2cadd618f53d489750dc9bf66fd4c138f39e8c866f",
+      "reference": 5,
+      "candidate": 8
+    },
+    {
+      "index": 80,
+      "home": "ydl-team-6",
+      "away": "ydl-team-9",
+      "inputDigest": "23b0c51346e9402f5c8c1004dfcb145610e4d6bcc4765e7020b52acc0e181745",
+      "reference": 3,
+      "candidate": 4
+    },
+    {
+      "index": 81,
+      "home": "ydl-team-9",
+      "away": "ydl-team-6",
+      "inputDigest": "be93d096c5a783a2dde355d8ef693c749e66f314d4bde0f9c910eb7162a1e919",
+      "reference": 2,
+      "candidate": 8
+    },
+    {
+      "index": 82,
+      "home": "ydl-team-6",
+      "away": "ydl-team-10",
+      "inputDigest": "bb50cf269ea87fd3dc5deaa43c39e06a7b04555f85fae44057e1c2abaa2c128f",
+      "reference": 3,
+      "candidate": 11
+    },
+    {
+      "index": 83,
+      "home": "ydl-team-10",
+      "away": "ydl-team-6",
+      "inputDigest": "ea679bb35136e4c1695f63401a38da139e653f918759925bdc0273112174772c",
+      "reference": 9,
+      "candidate": 8
+    },
+    {
+      "index": 84,
+      "home": "ydl-team-6",
+      "away": "ydl-team-11",
+      "inputDigest": "25404a9692f2d746be279f242c278330ba4ab640c54645825ce3635743bdca98",
+      "reference": 1,
+      "candidate": 6
+    },
+    {
+      "index": 85,
+      "home": "ydl-team-11",
+      "away": "ydl-team-6",
+      "inputDigest": "c76e42c9d636b178c2ecb88beb2f25696ea467b0557e0f8a69d138c0c4f0d2dc",
+      "reference": 6,
+      "candidate": 4
+    },
+    {
+      "index": 86,
+      "home": "ydl-team-6",
+      "away": "ydl-team-12",
+      "inputDigest": "6a9183a30dccb10f496041a7205dc710e0f586fc5436b75fad50fbe5f17190d2",
+      "reference": 2,
+      "candidate": 3
+    },
+    {
+      "index": 87,
+      "home": "ydl-team-12",
+      "away": "ydl-team-6",
+      "inputDigest": "47947d65697633b15810bec11f96796215068aad31902af63f068b81afc09d6d",
+      "reference": 1,
+      "candidate": 1
+    },
+    {
+      "index": 88,
+      "home": "ydl-team-6",
+      "away": "ydl-team-13",
+      "inputDigest": "097024bd9bbf3ea4446641bc5b70171b3504b168511450c13b35a6ebefab5b2c",
+      "reference": 10,
+      "candidate": 14
+    },
+    {
+      "index": 89,
+      "home": "ydl-team-13",
+      "away": "ydl-team-6",
+      "inputDigest": "f828b741f8a9ee1048c6d2e0e40af9ae2c6fe3823e91a0fe8bd96b813cdd1de7",
+      "reference": 12,
+      "candidate": 16
+    },
+    {
+      "index": 90,
+      "home": "ydl-team-6",
+      "away": "ydl-team-14",
+      "inputDigest": "75ffeb9e9351c53dcc1e240ed3df4139ab051e738dfcc18a60344299cc49a952",
+      "reference": 11,
+      "candidate": 9
+    },
+    {
+      "index": 91,
+      "home": "ydl-team-14",
+      "away": "ydl-team-6",
+      "inputDigest": "8ce21bddd7dcf3cacad13f6f72221939b7d3f3ed3c2714ebb3415a9d46dbeda7",
+      "reference": 12,
+      "candidate": 7
+    },
+    {
+      "index": 92,
+      "home": "ydl-team-6",
+      "away": "ydl-team-15",
+      "inputDigest": "6fc8bd6429154959383861fd3c122e29cd9e63c24a5c8c007b66f9668c9e64b0",
+      "reference": 7,
+      "candidate": 10
+    },
+    {
+      "index": 93,
+      "home": "ydl-team-15",
+      "away": "ydl-team-6",
+      "inputDigest": "b857529a6f6b365877b94fb8becc793543a54033a5e7ac9d5a3d11da1b170473",
+      "reference": 7,
+      "candidate": 5
+    },
+    {
+      "index": 94,
+      "home": "ydl-team-6",
+      "away": "ydl-team-16",
+      "inputDigest": "df00e87feba2d4c192dcea26ca2a04f87c5f4314e62f6bc6a115d0a29f6a7b79",
+      "reference": 5,
+      "candidate": 6
+    },
+    {
+      "index": 95,
+      "home": "ydl-team-16",
+      "away": "ydl-team-6",
+      "inputDigest": "335b8c22a2f78fead6a35897e2ce2f5205752357f3b9a6fad31eb32fcba8b36e",
+      "reference": 4,
+      "candidate": 6
+    },
+    {
+      "index": 96,
+      "home": "ydl-team-7",
+      "away": "ydl-team-9",
+      "inputDigest": "5baac49caa97a1c494759bfd52dd729c9cac0d901f938ee9a3fffe45eb134988",
+      "reference": 2,
+      "candidate": 7
+    },
+    {
+      "index": 97,
+      "home": "ydl-team-9",
+      "away": "ydl-team-7",
+      "inputDigest": "0fba77c2d55af1762e8457338a43043fea6882742a97f10af89c539176abc94d",
+      "reference": 5,
+      "candidate": 0
+    },
+    {
+      "index": 98,
+      "home": "ydl-team-7",
+      "away": "ydl-team-10",
+      "inputDigest": "5e91fa2bf1ff5539c078dee7a6363b449c1892ac441820b6ad0d3db31370cea6",
+      "reference": 3,
+      "candidate": 8
+    },
+    {
+      "index": 99,
+      "home": "ydl-team-10",
+      "away": "ydl-team-7",
+      "inputDigest": "f6ee342c7d18f52fb66122dcf4e636704238bac0c724deda054e7254555a644b",
+      "reference": 7,
+      "candidate": 5
+    },
+    {
+      "index": 100,
+      "home": "ydl-team-7",
+      "away": "ydl-team-11",
+      "inputDigest": "32aabcf86837337f65501fb53b960f912da14cd796b16405aebb1363a50e4725",
+      "reference": 1,
+      "candidate": 2
+    },
+    {
+      "index": 101,
+      "home": "ydl-team-11",
+      "away": "ydl-team-7",
+      "inputDigest": "dbb1ec767c4c7875fbb7e6ace0624fcaa2c40062fb2fa3e8d8e9ca2af2c27a9b",
+      "reference": 0,
+      "candidate": 1
+    },
+    {
+      "index": 102,
+      "home": "ydl-team-7",
+      "away": "ydl-team-12",
+      "inputDigest": "fe57674e11c2a3c208d2f9a811c9f8e0f226c464ec47c7ab39903be04e08f32f",
+      "reference": 0,
+      "candidate": 1
+    },
+    {
+      "index": 103,
+      "home": "ydl-team-12",
+      "away": "ydl-team-7",
+      "inputDigest": "b4c7d73be6ca9afb36a1db17f3a1020dee8285a49286a6c5f03cccb5d17c1d79",
+      "reference": 0,
+      "candidate": 3
+    },
+    {
+      "index": 104,
+      "home": "ydl-team-7",
+      "away": "ydl-team-13",
+      "inputDigest": "a0995bf0f5babb3ff3ce36c4048712965d4c5e5b3083c36d199097a09b5bc702",
+      "reference": 10,
+      "candidate": 14
+    },
+    {
+      "index": 105,
+      "home": "ydl-team-13",
+      "away": "ydl-team-7",
+      "inputDigest": "19857a7e9ac441a00eeca1d98ae1767c6245357da738f1488e88f1f19dd67dd5",
+      "reference": 7,
+      "candidate": 10
+    },
+    {
+      "index": 106,
+      "home": "ydl-team-7",
+      "away": "ydl-team-14",
+      "inputDigest": "9b40a9eeafb59bf18319ade66cec9dcb9daa8fcd11da0554d16d20c6b51f16dc",
+      "reference": 3,
+      "candidate": 4
+    },
+    {
+      "index": 107,
+      "home": "ydl-team-14",
+      "away": "ydl-team-7",
+      "inputDigest": "205355fd719277ee74a2ba85c6f2c93a9e99ff487185ec493753f38210d5c7b5",
+      "reference": 6,
+      "candidate": 7
+    },
+    {
+      "index": 108,
+      "home": "ydl-team-7",
+      "away": "ydl-team-15",
+      "inputDigest": "59f8878f9adcd0f35eb4e6ddece032a3b7a182ff72f9244f52cc5a467725023c",
+      "reference": 3,
+      "candidate": 4
+    },
+    {
+      "index": 109,
+      "home": "ydl-team-15",
+      "away": "ydl-team-7",
+      "inputDigest": "7c7856832e3cee65d1d75fcb4a524b5ed3e0f828bcf16eb45f90262295495d46",
+      "reference": 3,
+      "candidate": 2
+    },
+    {
+      "index": 110,
+      "home": "ydl-team-7",
+      "away": "ydl-team-16",
+      "inputDigest": "4d1f5c83d0bee62e47b2c2e4a988a7ccbc33d604a9129db59521589c47cb9308",
+      "reference": 3,
+      "candidate": 3
+    },
+    {
+      "index": 111,
+      "home": "ydl-team-16",
+      "away": "ydl-team-7",
+      "inputDigest": "a28606becf7b4488a15f5f49bcb56aee4d071b89e3528f929b2e0f6afd40c860",
+      "reference": 5,
+      "candidate": 6
+    },
+    {
+      "index": 112,
+      "home": "ydl-team-8",
+      "away": "ydl-team-9",
+      "inputDigest": "68e5bc1450d6fb5be75ea604bbc894f5de28c3b35db8ef93acc0592bdafd8302",
+      "reference": 2,
+      "candidate": 4
+    },
+    {
+      "index": 113,
+      "home": "ydl-team-9",
+      "away": "ydl-team-8",
+      "inputDigest": "fb3984885f07899c0e448f38566ac5caf368553b44fabe7fab68b2b95016c182",
+      "reference": 1,
+      "candidate": 3
+    },
+    {
+      "index": 114,
+      "home": "ydl-team-8",
+      "away": "ydl-team-10",
+      "inputDigest": "44c304e69eb4a066dcdf7552b34399a1e70c7ca72b9db521da0bb06e2fbfdf87",
+      "reference": 7,
+      "candidate": 8
+    },
+    {
+      "index": 115,
+      "home": "ydl-team-10",
+      "away": "ydl-team-8",
+      "inputDigest": "1a08a8612166fa64e9128fc70ac66604c9642f7cdb803f93936439e831548cc7",
+      "reference": 5,
+      "candidate": 1
+    },
+    {
+      "index": 116,
+      "home": "ydl-team-8",
+      "away": "ydl-team-11",
+      "inputDigest": "7a6e35410c6cadafdee17b0246187d3c87617c64964a15180374f874083740fb",
+      "reference": 1,
+      "candidate": 0
+    },
+    {
+      "index": 117,
+      "home": "ydl-team-11",
+      "away": "ydl-team-8",
+      "inputDigest": "26527c1624ddb8deaa018771a3518a15f7111ae6b8fa47d93f2e14bf4edb0cfc",
+      "reference": 1,
+      "candidate": 4
+    },
+    {
+      "index": 118,
+      "home": "ydl-team-8",
+      "away": "ydl-team-12",
+      "inputDigest": "cc6f6608423586a22f70815022188f9aa449b891f5c27f57376e0fd50fec897e",
+      "reference": 1,
+      "candidate": 0
+    },
+    {
+      "index": 119,
+      "home": "ydl-team-12",
+      "away": "ydl-team-8",
+      "inputDigest": "8104726682a2dc3146e70bdb268f3d96f0e40808316978379872b6eb39e1f380",
+      "reference": 2,
+      "candidate": 2
+    },
+    {
+      "index": 120,
+      "home": "ydl-team-8",
+      "away": "ydl-team-13",
+      "inputDigest": "62818e632ab32257ca11b6e32d6cfd34234f864034e3326d8172821a520e69d6",
+      "reference": 3,
+      "candidate": 5
+    },
+    {
+      "index": 121,
+      "home": "ydl-team-13",
+      "away": "ydl-team-8",
+      "inputDigest": "ddcdd1e317e3095fe1417fc3fa86b8bfb3b07db503fcc52ed215e0d84303ac78",
+      "reference": 2,
+      "candidate": 5
+    },
+    {
+      "index": 122,
+      "home": "ydl-team-8",
+      "away": "ydl-team-14",
+      "inputDigest": "6be83e4bc84d112c2c3a4da464b4a6ce9f661dd49825c43c3912fba5111c102b",
+      "reference": 4,
+      "candidate": 1
+    },
+    {
+      "index": 123,
+      "home": "ydl-team-14",
+      "away": "ydl-team-8",
+      "inputDigest": "fdf4e1502ce6f35da19b2941f6428a248f09da42520d24a33a7542d1038679d0",
+      "reference": 2,
+      "candidate": 3
+    },
+    {
+      "index": 124,
+      "home": "ydl-team-8",
+      "away": "ydl-team-15",
+      "inputDigest": "0860ec0dd35e21d5b41fdc25e802f189d35c24926785fa7885b1fc3e74ac6215",
+      "reference": 4,
+      "candidate": 6
+    },
+    {
+      "index": 125,
+      "home": "ydl-team-15",
+      "away": "ydl-team-8",
+      "inputDigest": "08d88f4ec57e123ff0c802d92e02c59db284bfe0988a2e998061047bea322373",
+      "reference": 1,
+      "candidate": 4
+    },
+    {
+      "index": 126,
+      "home": "ydl-team-8",
+      "away": "ydl-team-16",
+      "inputDigest": "7a353d838b02ff345b9c67908ef61c852156ced4f63394452c291e038096070b",
+      "reference": 3,
+      "candidate": 0
+    },
+    {
+      "index": 127,
+      "home": "ydl-team-16",
+      "away": "ydl-team-8",
+      "inputDigest": "727af866c182d5af18765d1234fff6f612acba5330442969361393b6c3a7bdfc",
+      "reference": 0,
+      "candidate": 7
+    }
+  ],
+  "summary": {
+    "candidate": {
+      "fixtures": 128,
+      "all": {
+        "passesToRange": {
+          "reference": 40.6875,
+          "candidate": 44.7265625,
+          "difference": 4.0390625,
+          "ci95": [
+            1.734375,
+            6.546875
+          ]
+        },
+        "closeContacts": {
+          "reference": 19.875,
+          "candidate": 20.8515625,
+          "difference": 0.9765625,
+          "ci95": [
+            -0.8515625,
+            2.890625
+          ]
+        },
+        "closed": {
+          "reference": 3.4296875,
+          "candidate": 1.078125,
+          "difference": -2.3515625,
+          "ci95": [
+            -2.7734375,
+            -1.9296875
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 16.4453125,
+          "candidate": 19.7734375,
+          "difference": 3.328125,
+          "ci95": [
+            1.7265625,
+            5.0546875
+          ]
+        },
+        "firstTime": {
+          "reference": 4.640625,
+          "candidate": 5.53125,
+          "difference": 0.890625,
+          "ci95": [
+            0.3203125,
+            1.4453125
+          ]
+        },
+        "intended": {
+          "reference": 18.828125,
+          "candidate": 20.03125,
+          "difference": 1.203125,
+          "ci95": [
+            -0.4140625,
+            2.9765625
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.4849861125252928,
+          "candidate": 0.5742163442312511,
+          "difference": 0.08923023170595834,
+          "ci95": [
+            0.07170481258334704,
+            0.10773732102663769
+          ]
+        },
+        "meanRun": {
+          "reference": 5.195093282806238,
+          "candidate": 5.165104151920119,
+          "difference": -0.02998913088611932,
+          "ci95": [
+            -0.19843295843044473,
+            0.13193327053471915
+          ]
+        },
+        "meanForward": {
+          "reference": 2.897197446675169,
+          "candidate": 2.895516529155418,
+          "difference": -0.0016809175197511905,
+          "ci95": [
+            -0.2506741980673741,
+            0.22524995008497406
+          ]
+        },
+        "meanDepth": {
+          "reference": 62.64669016641035,
+          "candidate": 62.77803508698868,
+          "difference": 0.13134492057832858,
+          "ci95": [
+            -0.17328604411737558,
+            0.4338640702416683
+          ]
+        },
+        "meanWidth": {
+          "reference": 11.821518398767616,
+          "candidate": 11.762368161096065,
+          "difference": -0.0591502376715507,
+          "ci95": [
+            -0.11655844787641101,
+            0.0008829045703571126
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.2529962327785078,
+          "candidate": 0.2726825321563814,
+          "difference": 0.019686299377873584,
+          "ci95": [
+            0.01276366123314554,
+            0.02650992194014115
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.06983400485570643,
+          "candidate": 0.07738326913527224,
+          "difference": 0.007549264279565815,
+          "ci95": [
+            0.004288830270395755,
+            0.010958539500991737
+          ]
+        },
+        "closedShare": {
+          "reference": 0.172562893081761,
+          "candidate": 0.0517047583364556,
+          "difference": -0.1208581347453054,
+          "ci95": [
+            -0.13762213542842297,
+            -0.10481549647347128
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.23349056603773585,
+          "candidate": 0.26526789059572875,
+          "difference": 0.0317773245579929,
+          "ci95": [
+            0.010868630571280513,
+            0.054521142920527316
+          ]
+        },
+        "suppliedClose": {
+          "reference": 19.875,
+          "candidate": 20.8515625,
+          "difference": 0.9765625,
+          "ci95": [
+            -0.8515625,
+            2.890625
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 4.640625,
+          "candidate": 5.53125,
+          "difference": 0.890625,
+          "ci95": [
+            0.3203125,
+            1.4453125
+          ]
+        }
+      },
+      "holdingFullback": {
+        "passesToRange": {
+          "reference": 0,
+          "candidate": 0.0078125,
+          "difference": 0.0078125,
+          "ci95": [
+            0,
+            0.0234375
+          ]
+        },
+        "closeContacts": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "firstTime": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "intended": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanFacing": null,
+        "meanRun": null,
+        "meanForward": null,
+        "meanDepth": {
+          "reference": 35.221733543186396,
+          "candidate": 35.51914825739456,
+          "difference": 0.29741471420816623,
+          "ci95": [
+            0.09607603761907768,
+            0.4768256068580712
+          ]
+        },
+        "meanWidth": {
+          "reference": 18.652709533070627,
+          "candidate": 18.62054113574995,
+          "difference": -0.03216839732067811,
+          "ci95": [
+            -0.17184918626968937,
+            0.12447929364103416
+          ]
+        },
+        "preKickFacing": {
+          "reference": -0.10481069100316548,
+          "candidate": -0.11656418980836857,
+          "difference": -0.011753498805203086,
+          "ci95": [
+            -0.021187668922793945,
+            -0.0020805269960466055
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.0013829690759045979,
+          "candidate": 0.0017406030954509103,
+          "difference": 0.0003576340195463124,
+          "ci95": [
+            -0.0002007764750435396,
+            0.0009524949232674244
+          ]
+        },
+        "closedShare": null,
+        "firstTimeShare": null,
+        "suppliedClose": {
+          "reference": 0.0703125,
+          "candidate": 0.125,
+          "difference": 0.0546875,
+          "ci95": [
+            -0.0234375,
+            0.140625
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0,
+          "candidate": 0.0234375,
+          "difference": 0.0234375,
+          "ci95": [
+            0,
+            0.0625
+          ]
+        }
+      },
+      "coverDefender": {
+        "passesToRange": {
+          "reference": 0.0859375,
+          "candidate": 0.1015625,
+          "difference": 0.015625,
+          "ci95": [
+            -0.078125,
+            0.09375
+          ]
+        },
+        "closeContacts": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "firstTime": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "intended": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanFacing": null,
+        "meanRun": null,
+        "meanForward": null,
+        "meanDepth": {
+          "reference": 54.537639176517835,
+          "candidate": 54.45469663964267,
+          "difference": -0.08294253687516573,
+          "ci95": [
+            -0.3078145624860511,
+            0.1613714226686298
+          ]
+        },
+        "meanWidth": {
+          "reference": 7.825245832022647,
+          "candidate": 7.773863541803666,
+          "difference": -0.051382290218980664,
+          "ci95": [
+            -0.2304624335061627,
+            0.1119059372225939
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.4044555590470573,
+          "candidate": 0.40382933279213357,
+          "difference": -0.0006262262549237563,
+          "ci95": [
+            -0.01182175061608659,
+            0.009936617909658108
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.0053383392485260904,
+          "candidate": 0.005826415094339623,
+          "difference": 0.0004880758458135322,
+          "ci95": [
+            -0.0009725273808539239,
+            0.0019542678869772833
+          ]
+        },
+        "closedShare": null,
+        "firstTimeShare": null,
+        "suppliedClose": {
+          "reference": 0.0078125,
+          "candidate": 0.0625,
+          "difference": 0.0546875,
+          "ci95": [
+            0.0078125,
+            0.1171875
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0,
+          "candidate": 0.0078125,
+          "difference": 0.0078125,
+          "ci95": [
+            0,
+            0.03125
+          ]
+        }
+      },
+      "stopper": {
+        "passesToRange": {
+          "reference": 0.140625,
+          "candidate": 0.171875,
+          "difference": 0.03125,
+          "ci95": [
+            -0.0390625,
+            0.109375
+          ]
+        },
+        "closeContacts": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "firstTime": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "intended": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "meanFacing": null,
+        "meanRun": null,
+        "meanForward": null,
+        "meanDepth": {
+          "reference": 56.887771960526564,
+          "candidate": 56.740524743914214,
+          "difference": -0.14724721661234952,
+          "ci95": [
+            -0.40001908361703187,
+            0.13812104230557054
+          ]
+        },
+        "meanWidth": {
+          "reference": 8.347940501278542,
+          "candidate": 8.366209118167804,
+          "difference": 0.01826861688926229,
+          "ci95": [
+            -0.14883327460317908,
+            0.18016718647691654
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.38352556943920785,
+          "candidate": 0.3905415839384143,
+          "difference": 0.007016014499206469,
+          "ci95": [
+            -0.0070936372212959675,
+            0.02079830508492525
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.0045480011864350925,
+          "candidate": 0.004220881152544738,
+          "difference": -0.00032712003389035425,
+          "ci95": [
+            -0.0016317288948449818,
+            0.0010285448720646758
+          ]
+        },
+        "closedShare": null,
+        "firstTimeShare": null,
+        "suppliedClose": {
+          "reference": 0.0859375,
+          "candidate": 0.0546875,
+          "difference": -0.03125,
+          "ci95": [
+            -0.0859375,
+            0.0234375
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0,
+          "candidate": 0.0234375,
+          "difference": 0.0234375,
+          "ci95": [
+            0,
+            0.0546875
+          ]
+        }
+      },
+      "anchor": {
+        "passesToRange": {
+          "reference": 0,
+          "candidate": 0.0390625,
+          "difference": 0.0390625,
+          "ci95": [
+            0.0078125,
+            0.0703125
+          ]
+        },
+        "closeContacts": {
+          "reference": 0,
+          "candidate": 0.015625,
+          "difference": 0.015625,
+          "ci95": [
+            0,
+            0.0390625
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0.0078125,
+          "difference": 0.0078125,
+          "ci95": [
+            0,
+            0.0234375
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0,
+          "candidate": 0.0078125,
+          "difference": 0.0078125,
+          "ci95": [
+            0,
+            0.0234375
+          ]
+        },
+        "firstTime": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "intended": {
+          "reference": 0,
+          "candidate": 0.015625,
+          "difference": 0.015625,
+          "ci95": [
+            0,
+            0.0390625
+          ]
+        },
+        "meanFacing": null,
+        "meanRun": null,
+        "meanForward": null,
+        "meanDepth": {
+          "reference": 51.91881391535293,
+          "candidate": 52.0697373693387,
+          "difference": 0.15092345398576867,
+          "ci95": [
+            -0.027875511591055613,
+            0.3270879900918686
+          ]
+        },
+        "meanWidth": {
+          "reference": 6.559980442594517,
+          "candidate": 6.545814963863058,
+          "difference": -0.014165478731459125,
+          "ci95": [
+            -0.13223121962068696,
+            0.10845546171022491
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.11525035723113503,
+          "candidate": 0.12159800128281707,
+          "difference": 0.006347644051682047,
+          "ci95": [
+            -0.002566316023669385,
+            0.016078878484851886
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.0017747519711384598,
+          "candidate": 0.0016896988715225394,
+          "difference": -0.00008505309961592041,
+          "ci95": [
+            -0.0006617304152857278,
+            0.0005484665753897942
+          ]
+        },
+        "closedShare": null,
+        "firstTimeShare": null,
+        "suppliedClose": {
+          "reference": 0.109375,
+          "candidate": 0.09375,
+          "difference": -0.015625,
+          "ci95": [
+            -0.078125,
+            0.046875
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.03125,
+          "candidate": 0.0234375,
+          "difference": -0.0078125,
+          "ci95": [
+            -0.0390625,
+            0.0234375
+          ]
+        }
+      },
+      "advancedPlaymaker": {
+        "passesToRange": {
+          "reference": 4.171875,
+          "candidate": 4.4140625,
+          "difference": 0.2421875,
+          "ci95": [
+            -0.359375,
+            0.84375
+          ]
+        },
+        "closeContacts": {
+          "reference": 3.4453125,
+          "candidate": 3.921875,
+          "difference": 0.4765625,
+          "ci95": [
+            0.0078125,
+            1
+          ]
+        },
+        "closed": {
+          "reference": 0.328125,
+          "candidate": 0.2421875,
+          "difference": -0.0859375,
+          "ci95": [
+            -0.234375,
+            0.0546875
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 3.1171875,
+          "candidate": 3.6796875,
+          "difference": 0.5625,
+          "ci95": [
+            0.140625,
+            1.0078125
+          ]
+        },
+        "firstTime": {
+          "reference": 0.546875,
+          "candidate": 0.640625,
+          "difference": 0.09375,
+          "ci95": [
+            -0.0390625,
+            0.234375
+          ]
+        },
+        "intended": {
+          "reference": 3.3125,
+          "candidate": 3.7421875,
+          "difference": 0.4296875,
+          "ci95": [
+            -0.015625,
+            0.8984375
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.5975339334190267,
+          "candidate": 0.6390875320994971,
+          "difference": 0.04155359868047037,
+          "ci95": [
+            -0.004982930461765789,
+            0.08952386930115641
+          ]
+        },
+        "meanRun": {
+          "reference": 5.022716964034628,
+          "candidate": 4.926388314475898,
+          "difference": -0.0963286495587301,
+          "ci95": [
+            -0.40771248830661033,
+            0.1841132264681189
+          ]
+        },
+        "meanForward": {
+          "reference": 3.4375560946378068,
+          "candidate": 3.286557142613563,
+          "difference": -0.15099895202424385,
+          "ci95": [
+            -0.5640671817213869,
+            0.24392091956874218
+          ]
+        },
+        "meanDepth": {
+          "reference": 73.59141626566085,
+          "candidate": 73.56525311811963,
+          "difference": -0.02616314754122584,
+          "ci95": [
+            -0.3783363027322366,
+            0.31748412278896865
+          ]
+        },
+        "meanWidth": {
+          "reference": 8.420261771906087,
+          "candidate": 8.306315228517764,
+          "difference": -0.11394654338832311,
+          "ci95": [
+            -0.2303303102385481,
+            0.020654903608935626
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.37498352388976763,
+          "candidate": 0.3784769326718693,
+          "difference": 0.0034934087821016924,
+          "ci95": [
+            -0.00907886415658421,
+            0.015641015934175717
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.068100975329891,
+          "candidate": 0.07384551789299634,
+          "difference": 0.005744542563105345,
+          "ci95": [
+            -0.0009178678733969686,
+            0.012233485550509501
+          ]
+        },
+        "closedShare": {
+          "reference": 0.09523809523809523,
+          "candidate": 0.061752988047808766,
+          "difference": -0.03348510719028647,
+          "ci95": [
+            -0.07115384615384615,
+            0.003991043940666107
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.15873015873015872,
+          "candidate": 0.16334661354581673,
+          "difference": 0.004616454815658005,
+          "ci95": [
+            -0.033476963871395427,
+            0.044265617198742974
+          ]
+        },
+        "suppliedClose": {
+          "reference": 4.7734375,
+          "candidate": 4.8203125,
+          "difference": 0.046875,
+          "ci95": [
+            -0.5,
+            0.5859375
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.9609375,
+          "candidate": 1.390625,
+          "difference": 0.4296875,
+          "ci95": [
+            0.2265625,
+            0.6484375
+          ]
+        }
+      },
+      "advancedForward": {
+        "passesToRange": {
+          "reference": 21.0625,
+          "candidate": 24.5390625,
+          "difference": 3.4765625,
+          "ci95": [
+            1.9375,
+            5.25
+          ]
+        },
+        "closeContacts": {
+          "reference": 8.3359375,
+          "candidate": 8.5390625,
+          "difference": 0.203125,
+          "ci95": [
+            -0.640625,
+            1.0625
+          ]
+        },
+        "closed": {
+          "reference": 1.828125,
+          "candidate": 0.0625,
+          "difference": -1.765625,
+          "ci95": [
+            -2.0859375,
+            -1.453125
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 6.5078125,
+          "candidate": 8.4765625,
+          "difference": 1.96875,
+          "ci95": [
+            1.234375,
+            2.71875
+          ]
+        },
+        "firstTime": {
+          "reference": 2.1796875,
+          "candidate": 2.921875,
+          "difference": 0.7421875,
+          "ci95": [
+            0.3984375,
+            1.09375
+          ]
+        },
+        "intended": {
+          "reference": 7.9375,
+          "candidate": 8.296875,
+          "difference": 0.359375,
+          "ci95": [
+            -0.4921875,
+            1.1953125
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.4078912438849451,
+          "candidate": 0.5457526081228545,
+          "difference": 0.13786136423790946,
+          "ci95": [
+            0.10907882083393583,
+            0.16821318731665713
+          ]
+        },
+        "meanRun": {
+          "reference": 5.483200718046637,
+          "candidate": 5.509717149152152,
+          "difference": 0.026516431105514826,
+          "ci95": [
+            -0.33021943887124294,
+            0.33599861788433927
+          ]
+        },
+        "meanForward": {
+          "reference": 2.704276165493065,
+          "candidate": 2.7501076071416835,
+          "difference": 0.0458314416486183,
+          "ci95": [
+            -0.3989418536462406,
+            0.46296055940754455
+          ]
+        },
+        "meanDepth": {
+          "reference": 84.5146135607096,
+          "candidate": 85.7415362065959,
+          "difference": 1.2269226458862903,
+          "ci95": [
+            1.0239069146167736,
+            1.4188797390646926
+          ]
+        },
+        "meanWidth": {
+          "reference": 4.658407022108357,
+          "candidate": 4.821587373533665,
+          "difference": 0.16318035142530807,
+          "ci95": [
+            0.07139291767475431,
+            0.2619902242643857
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.19895545683373572,
+          "candidate": 0.3963791248927772,
+          "difference": 0.1974236680590415,
+          "ci95": [
+            0.18096289757613737,
+            0.21226022702081015
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.41068171212828236,
+          "candidate": 0.49692009855684616,
+          "difference": 0.0862383864285638,
+          "ci95": [
+            0.07154739278994054,
+            0.10088805938259365
+          ]
+        },
+        "closedShare": {
+          "reference": 0.21930646672914714,
+          "candidate": 0.007319304666056725,
+          "difference": -0.2119871620630904,
+          "ci95": [
+            -0.2426690378298069,
+            -0.18330606824611714
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.2614807872539831,
+          "candidate": 0.3421774931381519,
+          "difference": 0.08069670588416877,
+          "ci95": [
+            0.05314840839342083,
+            0.11026278409090912
+          ]
+        },
+        "suppliedClose": {
+          "reference": 3.359375,
+          "candidate": 4.09375,
+          "difference": 0.734375,
+          "ci95": [
+            0.203125,
+            1.328125
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.8671875,
+          "candidate": 1.078125,
+          "difference": 0.2109375,
+          "ci95": [
+            -0.0546875,
+            0.4765625
+          ]
+        }
+      },
+      "bylineWinger": {
+        "passesToRange": {
+          "reference": 0.0234375,
+          "candidate": 0.0078125,
+          "difference": -0.015625,
+          "ci95": [
+            -0.0390625,
+            0
+          ]
+        },
+        "closeContacts": {
+          "reference": 0.0390625,
+          "candidate": 0.0390625,
+          "difference": 0,
+          "ci95": [
+            -0.046875,
+            0.0390625
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0.0390625,
+          "candidate": 0.0390625,
+          "difference": 0,
+          "ci95": [
+            -0.046875,
+            0.0390625
+          ]
+        },
+        "firstTime": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "intended": {
+          "reference": 0.0390625,
+          "candidate": 0.0390625,
+          "difference": 0,
+          "ci95": [
+            -0.046875,
+            0.0390625
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.8810785975936263,
+          "candidate": 0.5377415414394509,
+          "difference": -0.3433370561541754,
+          "ci95": [
+            -0.49971586815306746,
+            -0.21250841728588898
+          ]
+        },
+        "meanRun": {
+          "reference": 8.221885957634985,
+          "candidate": 5.2111989849137945,
+          "difference": -3.0106869727211905,
+          "ci95": [
+            -9.191906693218806,
+            0.1533242488131581
+          ]
+        },
+        "meanForward": {
+          "reference": 4.496399591639556,
+          "candidate": 1.6980441357051776,
+          "difference": -2.7983554559343786,
+          "ci95": [
+            -5.700711242616132,
+            -0.438683022911334
+          ]
+        },
+        "meanDepth": {
+          "reference": 87.26960829717905,
+          "candidate": 86.93376711573423,
+          "difference": -0.33584118144482034,
+          "ci95": [
+            -1.3582048319722873,
+            0.5397094629012003
+          ]
+        },
+        "meanWidth": {
+          "reference": 24.802126599827947,
+          "candidate": 24.588042043377254,
+          "difference": -0.21408455645069324,
+          "ci95": [
+            -0.5714969633449627,
+            0.09503382503972091
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.22643037066852442,
+          "candidate": 0.22235739952259231,
+          "difference": -0.004072971145932108,
+          "ci95": [
+            -0.030158127578549215,
+            0.024199747581871156
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.00960401891252955,
+          "candidate": 0.00740974302380577,
+          "difference": -0.002194275888723781,
+          "ci95": [
+            -0.00535615633876861,
+            0.0008837688892906134
+          ]
+        },
+        "closedShare": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "suppliedClose": {
+          "reference": 0.796875,
+          "candidate": 0.734375,
+          "difference": -0.0625,
+          "ci95": [
+            -0.2890625,
+            0.1484375
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.0390625,
+          "candidate": 0.0234375,
+          "difference": -0.015625,
+          "ci95": [
+            -0.0625,
+            0.0234375
+          ]
+        }
+      },
+      "wideMidfielder": {
+        "passesToRange": {
+          "reference": 0.484375,
+          "candidate": 0.4296875,
+          "difference": -0.0546875,
+          "ci95": [
+            -0.2265625,
+            0.1328125
+          ]
+        },
+        "closeContacts": {
+          "reference": 0.5625,
+          "candidate": 0.609375,
+          "difference": 0.046875,
+          "ci95": [
+            -0.15625,
+            0.28125
+          ]
+        },
+        "closed": {
+          "reference": 0.0234375,
+          "candidate": 0.046875,
+          "difference": 0.0234375,
+          "ci95": [
+            -0.0234375,
+            0.0703125
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0.5390625,
+          "candidate": 0.5625,
+          "difference": 0.0234375,
+          "ci95": [
+            -0.1796875,
+            0.25
+          ]
+        },
+        "firstTime": {
+          "reference": 0.09375,
+          "candidate": 0.09375,
+          "difference": 0,
+          "ci95": [
+            -0.0625,
+            0.0625
+          ]
+        },
+        "intended": {
+          "reference": 0.5546875,
+          "candidate": 0.6015625,
+          "difference": 0.046875,
+          "ci95": [
+            -0.1484375,
+            0.2734375
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.7504197766386042,
+          "candidate": 0.6541521637538257,
+          "difference": -0.09626761288477848,
+          "ci95": [
+            -0.19727991857103921,
+            0.03393248148106798
+          ]
+        },
+        "meanRun": {
+          "reference": 5.720293929674369,
+          "candidate": 5.598856869079236,
+          "difference": -0.1214370605951336,
+          "ci95": [
+            -0.8321858440505263,
+            0.6917142596710129
+          ]
+        },
+        "meanForward": {
+          "reference": 3.9816954528311133,
+          "candidate": 3.193724435123564,
+          "difference": -0.7879710177075494,
+          "ci95": [
+            -1.4926578949471092,
+            -0.022534377124248994
+          ]
+        },
+        "meanDepth": {
+          "reference": 79.21496607005068,
+          "candidate": 79.01998723695512,
+          "difference": -0.1949788330955613,
+          "ci95": [
+            -0.517073296160703,
+            0.12968544589779185
+          ]
+        },
+        "meanWidth": {
+          "reference": 21.106346778019486,
+          "candidate": 20.918669009406063,
+          "difference": -0.18767776861342256,
+          "ci95": [
+            -0.321088715008198,
+            -0.05809298869277413
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.24514247078357054,
+          "candidate": 0.2545237549378389,
+          "difference": 0.009381284154268366,
+          "ci95": [
+            -0.0002174505094001411,
+            0.01917216927825033
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.011121011121011121,
+          "candidate": 0.012639046733477976,
+          "difference": 0.0015180356124668542,
+          "ci95": [
+            -0.0007156053277490148,
+            0.0038045168116030495
+          ]
+        },
+        "closedShare": {
+          "reference": 0.041666666666666664,
+          "candidate": 0.07692307692307693,
+          "difference": 0.03525641025641026,
+          "ci95": [
+            -0.043478260869565216,
+            0.10876404494382022
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.16666666666666666,
+          "candidate": 0.15384615384615385,
+          "difference": -0.012820512820512803,
+          "ci95": [
+            -0.11602564102564103,
+            0.08561296859169201
+          ]
+        },
+        "suppliedClose": {
+          "reference": 3.8515625,
+          "candidate": 3.859375,
+          "difference": 0.0078125,
+          "ci95": [
+            -0.5703125,
+            0.65625
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.75,
+          "candidate": 0.6640625,
+          "difference": -0.0859375,
+          "ci95": [
+            -0.2734375,
+            0.109375
+          ]
+        }
+      },
+      "deepLyingForward": {
+        "passesToRange": {
+          "reference": 4.078125,
+          "candidate": 4.09375,
+          "difference": 0.015625,
+          "ci95": [
+            -0.5,
+            0.5234375
+          ]
+        },
+        "closeContacts": {
+          "reference": 2.3125,
+          "candidate": 2.0546875,
+          "difference": -0.2578125,
+          "ci95": [
+            -0.671875,
+            0.1171875
+          ]
+        },
+        "closed": {
+          "reference": 0.46875,
+          "candidate": 0.328125,
+          "difference": -0.140625,
+          "ci95": [
+            -0.296875,
+            0.0078125
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 1.84375,
+          "candidate": 1.7265625,
+          "difference": -0.1171875,
+          "ci95": [
+            -0.453125,
+            0.2109375
+          ]
+        },
+        "firstTime": {
+          "reference": 0.390625,
+          "candidate": 0.3671875,
+          "difference": -0.0234375,
+          "ci95": [
+            -0.140625,
+            0.1015625
+          ]
+        },
+        "intended": {
+          "reference": 2.1015625,
+          "candidate": 1.9375,
+          "difference": -0.1640625,
+          "ci95": [
+            -0.4921875,
+            0.15625
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.45528791673642477,
+          "candidate": 0.4924127527124527,
+          "difference": 0.03712483597602795,
+          "ci95": [
+            -0.018307247271041993,
+            0.09458950949648365
+          ]
+        },
+        "meanRun": {
+          "reference": 4.665942138173696,
+          "candidate": 4.777235168398127,
+          "difference": 0.11129303022443082,
+          "ci95": [
+            -0.2824436628489142,
+            0.5055558231623278
+          ]
+        },
+        "meanForward": {
+          "reference": 2.4522750899642065,
+          "candidate": 2.613842662181963,
+          "difference": 0.16156757221775653,
+          "ci95": [
+            -0.39961245037353743,
+            0.7458005898285629
+          ]
+        },
+        "meanDepth": {
+          "reference": 84.28878539363241,
+          "candidate": 83.55318021281036,
+          "difference": -0.7356051808220485,
+          "ci95": [
+            -1.2358340916741781,
+            -0.17457947582502698
+          ]
+        },
+        "meanWidth": {
+          "reference": 6.9131566491010314,
+          "candidate": 6.693033546917963,
+          "difference": -0.2201231021830683,
+          "ci95": [
+            -0.529236920107806,
+            0.11888262723268195
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.36018136011732976,
+          "candidate": 0.39307770400655667,
+          "difference": 0.03289634388922691,
+          "ci95": [
+            0.004799656138876729,
+            0.05911102710146793
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.36794506782783454,
+          "candidate": 0.3424681445278408,
+          "difference": -0.025476923299993737,
+          "ci95": [
+            -0.051867716033670686,
+            0.005770360569258726
+          ]
+        },
+        "closedShare": {
+          "reference": 0.20270270270270271,
+          "candidate": 0.1596958174904943,
+          "difference": -0.04300688521220841,
+          "ci95": [
+            -0.10622823984526114,
+            0.01775359331629428
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.16891891891891891,
+          "candidate": 0.17870722433460076,
+          "difference": 0.009788305415681847,
+          "ci95": [
+            -0.05500184569952013,
+            0.0725733429916697
+          ]
+        },
+        "suppliedClose": {
+          "reference": 1.6328125,
+          "candidate": 1.5390625,
+          "difference": -0.09375,
+          "ci95": [
+            -0.578125,
+            0.34375
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.484375,
+          "candidate": 0.625,
+          "difference": 0.140625,
+          "ci95": [
+            -0.0546875,
+            0.34375
+          ]
+        }
+      },
+      "shadowStriker": {
+        "passesToRange": {
+          "reference": 3.421875,
+          "candidate": 3.0625,
+          "difference": -0.359375,
+          "ci95": [
+            -1.3203125,
+            0.640625
+          ]
+        },
+        "closeContacts": {
+          "reference": 1.6171875,
+          "candidate": 1.5703125,
+          "difference": -0.046875,
+          "ci95": [
+            -0.5,
+            0.40625
+          ]
+        },
+        "closed": {
+          "reference": 0.3203125,
+          "candidate": 0.0390625,
+          "difference": -0.28125,
+          "ci95": [
+            -0.40625,
+            -0.1640625
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 1.296875,
+          "candidate": 1.53125,
+          "difference": 0.234375,
+          "ci95": [
+            -0.15625,
+            0.625
+          ]
+        },
+        "firstTime": {
+          "reference": 0.46875,
+          "candidate": 0.5078125,
+          "difference": 0.0390625,
+          "ci95": [
+            -0.140625,
+            0.21875
+          ]
+        },
+        "intended": {
+          "reference": 1.4453125,
+          "candidate": 1.4140625,
+          "difference": -0.03125,
+          "ci95": [
+            -0.4296875,
+            0.3828125
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.4465598224314844,
+          "candidate": 0.5730157177043415,
+          "difference": 0.12645589527285706,
+          "ci95": [
+            0.0630438602776564,
+            0.18498718566424005
+          ]
+        },
+        "meanRun": {
+          "reference": 4.137720325277083,
+          "candidate": 4.680862011610376,
+          "difference": 0.5431416863332927,
+          "ci95": [
+            0.13228986525876163,
+            1.0118606162199555
+          ]
+        },
+        "meanForward": {
+          "reference": 1.3455946215467538,
+          "candidate": 1.7444431075809537,
+          "difference": 0.39884848603419987,
+          "ci95": [
+            -0.20703787036745536,
+            0.9962666689282755
+          ]
+        },
+        "meanDepth": {
+          "reference": 81.77608130784344,
+          "candidate": 81.486572817871,
+          "difference": -0.28950848997244805,
+          "ci95": [
+            -1.1449467449222226,
+            0.5495621967801725
+          ]
+        },
+        "meanWidth": {
+          "reference": 5.681892894061298,
+          "candidate": 5.282055319475723,
+          "difference": -0.39983757458557534,
+          "ci95": [
+            -0.6587019296540264,
+            -0.11858118393782657
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.4242283061143329,
+          "candidate": 0.5159715706042007,
+          "difference": 0.09174326448986786,
+          "ci95": [
+            0.05859614379211875,
+            0.12757308297990633
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.36638851154667185,
+          "candidate": 0.37179745814000403,
+          "difference": 0.005408946593332187,
+          "ci95": [
+            -0.025241147656359042,
+            0.03660300870374705
+          ]
+        },
+        "closedShare": {
+          "reference": 0.19806763285024154,
+          "candidate": 0.024875621890547265,
+          "difference": -0.17319201095969428,
+          "ci95": [
+            -0.23139200274878668,
+            -0.11518661518661519
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.2898550724637681,
+          "candidate": 0.32338308457711445,
+          "difference": 0.03352801211334633,
+          "ci95": [
+            -0.06363949088407295,
+            0.12393894408282902
+          ]
+        },
+        "suppliedClose": {
+          "reference": 1.1328125,
+          "candidate": 1.046875,
+          "difference": -0.0859375,
+          "ci95": [
+            -0.4921875,
+            0.3203125
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.28125,
+          "candidate": 0.3125,
+          "difference": 0.03125,
+          "ci95": [
+            -0.140625,
+            0.2109375
+          ]
+        }
+      },
+      "defensiveWideMidfielder": {
+        "passesToRange": {
+          "reference": 0.0234375,
+          "candidate": 0.03125,
+          "difference": 0.0078125,
+          "ci95": [
+            -0.03125,
+            0.0546875
+          ]
+        },
+        "closeContacts": {
+          "reference": 0.046875,
+          "candidate": 0.015625,
+          "difference": -0.03125,
+          "ci95": [
+            -0.0703125,
+            0
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0.046875,
+          "candidate": 0.015625,
+          "difference": -0.03125,
+          "ci95": [
+            -0.0703125,
+            0
+          ]
+        },
+        "firstTime": {
+          "reference": 0.015625,
+          "candidate": 0,
+          "difference": -0.015625,
+          "ci95": [
+            -0.0390625,
+            0
+          ]
+        },
+        "intended": {
+          "reference": 0.046875,
+          "candidate": 0.015625,
+          "difference": -0.03125,
+          "ci95": [
+            -0.0703125,
+            0
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.8093813937787958,
+          "candidate": 0.7707704658645962,
+          "difference": -0.03861092791419962,
+          "ci95": [
+            -0.44169100598130684,
+            0.2995455432255645
+          ]
+        },
+        "meanRun": {
+          "reference": 4.327524482843658,
+          "candidate": 6.286003854483763,
+          "difference": 1.958479371640105,
+          "ci95": [
+            -0.6267697603262521,
+            3.563901206197119
+          ]
+        },
+        "meanForward": {
+          "reference": 3.6410331976499655,
+          "candidate": 6.278138781253581,
+          "difference": 2.6371055836036157,
+          "ci95": [
+            -0.1493348508494723,
+            4.7051706440961265
+          ]
+        },
+        "meanDepth": {
+          "reference": 67.47216434508815,
+          "candidate": 67.51193991387443,
+          "difference": 0.039775568786282633,
+          "ci95": [
+            -1.0170779290771037,
+            0.9635017706931848
+          ]
+        },
+        "meanWidth": {
+          "reference": 17.852605050439326,
+          "candidate": 17.991911167839607,
+          "difference": 0.13930611740028098,
+          "ci95": [
+            -0.43015756451993425,
+            0.7210263456069725
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.18709622444862803,
+          "candidate": 0.21779016031107465,
+          "difference": 0.03069393586244662,
+          "ci95": [
+            -0.004989089736259306,
+            0.06074640928235017
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.0018827959519887032,
+          "candidate": 0.0030410542321338066,
+          "difference": 0.0011582582801451034,
+          "ci95": [
+            -0.0023395189593551783,
+            0.0047728998560447435
+          ]
+        },
+        "closedShare": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.3333333333333333,
+          "candidate": 0,
+          "difference": -0.3333333333333333,
+          "ci95": [
+            -1,
+            0
+          ]
+        },
+        "suppliedClose": {
+          "reference": 0.2265625,
+          "candidate": 0.171875,
+          "difference": -0.0546875,
+          "ci95": [
+            -0.1640625,
+            0.0390625
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.0390625,
+          "candidate": 0.0234375,
+          "difference": -0.015625,
+          "ci95": [
+            -0.0625,
+            0.03125
+          ]
+        }
+      },
+      "ballPlayingDefender": {
+        "passesToRange": {
+          "reference": 0.015625,
+          "candidate": 0.03125,
+          "difference": 0.015625,
+          "ci95": [
+            -0.0234375,
+            0.0625
+          ]
+        },
+        "closeContacts": {
+          "reference": 0,
+          "candidate": 0.0078125,
+          "difference": 0.0078125,
+          "ci95": [
+            0,
+            0.0234375
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0.0078125,
+          "difference": 0.0078125,
+          "ci95": [
+            0,
+            0.0234375
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "firstTime": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "intended": {
+          "reference": 0,
+          "candidate": 0.0078125,
+          "difference": 0.0078125,
+          "ci95": [
+            0,
+            0.0234375
+          ]
+        },
+        "meanFacing": null,
+        "meanRun": null,
+        "meanForward": null,
+        "meanDepth": {
+          "reference": 55.675393312088055,
+          "candidate": 56.04001633110103,
+          "difference": 0.3646230190129742,
+          "ci95": [
+            -0.21948906790346712,
+            0.9620159111321271
+          ]
+        },
+        "meanWidth": {
+          "reference": 7.822618376242507,
+          "candidate": 7.683050003592298,
+          "difference": -0.13956837265020905,
+          "ci95": [
+            -0.4005874232076314,
+            0.12721761162988443
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.47348008166196665,
+          "candidate": 0.4529341212486883,
+          "difference": -0.02054596041327833,
+          "ci95": [
+            -0.05535055982138609,
+            0.018327933873339197
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.007528703180877094,
+          "candidate": 0.009643377001455605,
+          "difference": 0.0021146738205785106,
+          "ci95": [
+            -0.002050159979881512,
+            0.006379395872907803
+          ]
+        },
+        "closedShare": null,
+        "firstTimeShare": null,
+        "suppliedClose": {
+          "reference": 0.0078125,
+          "candidate": 0.03125,
+          "difference": 0.0234375,
+          "ci95": [
+            -0.0078125,
+            0.0546875
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0,
+          "candidate": 0.015625,
+          "difference": 0.015625,
+          "ci95": [
+            0,
+            0.0390625
+          ]
+        }
+      },
+      "insideForward": {
+        "passesToRange": {
+          "reference": 3.234375,
+          "candidate": 3.5234375,
+          "difference": 0.2890625,
+          "ci95": [
+            -0.34375,
+            0.8984375
+          ]
+        },
+        "closeContacts": {
+          "reference": 2.0546875,
+          "candidate": 2.4375,
+          "difference": 0.3828125,
+          "ci95": [
+            -0.15625,
+            0.9296875
+          ]
+        },
+        "closed": {
+          "reference": 0.2265625,
+          "candidate": 0.015625,
+          "difference": -0.2109375,
+          "ci95": [
+            -0.328125,
+            -0.1171875
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 1.828125,
+          "candidate": 2.421875,
+          "difference": 0.59375,
+          "ci95": [
+            0.0859375,
+            1.1484375
+          ]
+        },
+        "firstTime": {
+          "reference": 0.6328125,
+          "candidate": 0.6796875,
+          "difference": 0.046875,
+          "ci95": [
+            -0.234375,
+            0.3046875
+          ]
+        },
+        "intended": {
+          "reference": 1.9765625,
+          "candidate": 2.390625,
+          "difference": 0.4140625,
+          "ci95": [
+            -0.09375,
+            0.90625
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.581705632561569,
+          "candidate": 0.6768696226213403,
+          "difference": 0.09516399005977128,
+          "ci95": [
+            0.04831406086022805,
+            0.13724433879493214
+          ]
+        },
+        "meanRun": {
+          "reference": 5.403629286939826,
+          "candidate": 4.8810230778292025,
+          "difference": -0.5226062091106236,
+          "ci95": [
+            -1.0222057420544175,
+            -0.03416227868345434
+          ]
+        },
+        "meanForward": {
+          "reference": 3.528457958635008,
+          "candidate": 3.2863880858264474,
+          "difference": -0.24206987280856085,
+          "ci95": [
+            -0.7251838563604287,
+            0.25084171617284357
+          ]
+        },
+        "meanDepth": {
+          "reference": 83.23633430699327,
+          "candidate": 83.09458329348917,
+          "difference": -0.14175101350410557,
+          "ci95": [
+            -0.7329439492101102,
+            0.45107361143939784
+          ]
+        },
+        "meanWidth": {
+          "reference": 11.338612844800275,
+          "candidate": 11.573320795899582,
+          "difference": 0.2347079510993062,
+          "ci95": [
+            -0.13529048439646552,
+            0.6252406535861841
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.4390350685754095,
+          "candidate": 0.4997688074413023,
+          "difference": 0.060733738865892783,
+          "ci95": [
+            0.03702184818142268,
+            0.08243393517840275
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.30590896239751203,
+          "candidate": 0.28709208614083764,
+          "difference": -0.018816876256674386,
+          "ci95": [
+            -0.04799366764016533,
+            0.007892526802890987
+          ]
+        },
+        "closedShare": {
+          "reference": 0.11026615969581749,
+          "candidate": 0.00641025641025641,
+          "difference": -0.10385590328556107,
+          "ci95": [
+            -0.13935340022296544,
+            -0.07491090520313613
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.30798479087452474,
+          "candidate": 0.27884615384615385,
+          "difference": -0.029138637028370884,
+          "ci95": [
+            -0.10241705725576697,
+            0.06031543052003413
+          ]
+        },
+        "suppliedClose": {
+          "reference": 2.078125,
+          "candidate": 2.421875,
+          "difference": 0.34375,
+          "ci95": [
+            -0.140625,
+            0.84375
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.75,
+          "candidate": 0.84375,
+          "difference": 0.09375,
+          "ci95": [
+            -0.1171875,
+            0.2890625
+          ]
+        }
+      },
+      "overlappingFullback": {
+        "passesToRange": {
+          "reference": 0.0234375,
+          "candidate": 0.0703125,
+          "difference": 0.046875,
+          "ci95": [
+            -0.0234375,
+            0.109375
+          ]
+        },
+        "closeContacts": {
+          "reference": 0.0234375,
+          "candidate": 0.0390625,
+          "difference": 0.015625,
+          "ci95": [
+            -0.0390625,
+            0.0625
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0.0234375,
+          "candidate": 0.0390625,
+          "difference": 0.015625,
+          "ci95": [
+            -0.0390625,
+            0.0625
+          ]
+        },
+        "firstTime": {
+          "reference": 0,
+          "candidate": 0.0234375,
+          "difference": 0.0234375,
+          "ci95": [
+            0,
+            0.0546875
+          ]
+        },
+        "intended": {
+          "reference": 0.0234375,
+          "candidate": 0.0390625,
+          "difference": 0.015625,
+          "ci95": [
+            -0.0390625,
+            0.0625
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.6832417928041113,
+          "candidate": 0.643050403441831,
+          "difference": -0.040191389362280394,
+          "ci95": [
+            -0.22630734982216105,
+            0.0727040942832261
+          ]
+        },
+        "meanRun": {
+          "reference": 6.580352685654661,
+          "candidate": 4.947533294201998,
+          "difference": -1.6328193914526627,
+          "ci95": [
+            -3.692386377785766,
+            -0.7986694210149752
+          ]
+        },
+        "meanForward": {
+          "reference": 5.822885297538043,
+          "candidate": 4.244621469170296,
+          "difference": -1.5782638283677475,
+          "ci95": [
+            -3.692121777785214,
+            -0.43659072368423857
+          ]
+        },
+        "meanDepth": {
+          "reference": 60.13949073784856,
+          "candidate": 60.14257462867636,
+          "difference": 0.003083890827795699,
+          "ci95": [
+            -0.33756514505223123,
+            0.3306181211998478
+          ]
+        },
+        "meanWidth": {
+          "reference": 19.576040111279845,
+          "candidate": 19.490874616591235,
+          "difference": -0.08516549468861001,
+          "ci95": [
+            -0.2756207582679586,
+            0.08276801037620274
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.3416156338262518,
+          "candidate": 0.3375900385204243,
+          "difference": -0.004025595305827523,
+          "ci95": [
+            -0.019937690146125953,
+            0.011927394804231606
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.004294695829274772,
+          "candidate": 0.0043272481406355645,
+          "difference": 0.00003255231136079211,
+          "ci95": [
+            -0.0016067959127555559,
+            0.0015431868310460577
+          ]
+        },
+        "closedShare": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0,
+          "candidate": 0.6,
+          "difference": 0.6,
+          "ci95": [
+            0,
+            1
+          ]
+        },
+        "suppliedClose": {
+          "reference": 0.2578125,
+          "candidate": 0.2265625,
+          "difference": -0.03125,
+          "ci95": [
+            -0.140625,
+            0.078125
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.03125,
+          "candidate": 0.015625,
+          "difference": -0.015625,
+          "ci95": [
+            -0.0390625,
+            0
+          ]
+        }
+      },
+      "deepLyingPlaymaker": {
+        "passesToRange": {
+          "reference": 0.0859375,
+          "candidate": 0.09375,
+          "difference": 0.0078125,
+          "ci95": [
+            -0.0703125,
+            0.078125
+          ]
+        },
+        "closeContacts": {
+          "reference": 0.2109375,
+          "candidate": 0.171875,
+          "difference": -0.0390625,
+          "ci95": [
+            -0.1640625,
+            0.078125
+          ]
+        },
+        "closed": {
+          "reference": 0.0078125,
+          "candidate": 0,
+          "difference": -0.0078125,
+          "ci95": [
+            -0.0234375,
+            0
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0.203125,
+          "candidate": 0.171875,
+          "difference": -0.03125,
+          "ci95": [
+            -0.1484375,
+            0.0859375
+          ]
+        },
+        "firstTime": {
+          "reference": 0.03125,
+          "candidate": 0.0078125,
+          "difference": -0.0234375,
+          "ci95": [
+            -0.0546875,
+            0
+          ]
+        },
+        "intended": {
+          "reference": 0.2109375,
+          "candidate": 0.1640625,
+          "difference": -0.046875,
+          "ci95": [
+            -0.171875,
+            0.0703125
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.7656384258233657,
+          "candidate": 0.7317764012349546,
+          "difference": -0.033862024588411144,
+          "ci95": [
+            -0.15509603949158557,
+            0.06538383455053043
+          ]
+        },
+        "meanRun": {
+          "reference": 5.220697582203752,
+          "candidate": 4.4174293786761165,
+          "difference": -0.8032682035276357,
+          "ci95": [
+            -2.273829421751387,
+            0.6028811493729682
+          ]
+        },
+        "meanForward": {
+          "reference": 4.253722124417976,
+          "candidate": 4.003746972966472,
+          "difference": -0.24997515145150384,
+          "ci95": [
+            -1.6120220143850523,
+            1.0491504939077796
+          ]
+        },
+        "meanDepth": {
+          "reference": 64.57131231870169,
+          "candidate": 64.42243993168172,
+          "difference": -0.14887238701996353,
+          "ci95": [
+            -0.7567192210166027,
+            0.5203201392697707
+          ]
+        },
+        "meanWidth": {
+          "reference": 9.379607633059496,
+          "candidate": 9.243173302524772,
+          "difference": -0.13643433053472442,
+          "ci95": [
+            -0.44110797247119393,
+            0.19255412336232425
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.4448826240577577,
+          "candidate": 0.4478956349719971,
+          "difference": 0.003013010914239389,
+          "ci95": [
+            -0.02111868925676552,
+            0.026489243744174773
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.005729166666666666,
+          "candidate": 0.00686228111689541,
+          "difference": 0.0011331144502287433,
+          "ci95": [
+            -0.002040503668627066,
+            0.00416919236065929
+          ]
+        },
+        "closedShare": {
+          "reference": 0.037037037037037035,
+          "candidate": 0,
+          "difference": -0.037037037037037035,
+          "ci95": [
+            -0.1,
+            0
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.14814814814814814,
+          "candidate": 0.045454545454545456,
+          "difference": -0.10269360269360268,
+          "ci95": [
+            -0.23529411764705882,
+            -0.00749625187406297
+          ]
+        },
+        "suppliedClose": {
+          "reference": 0.359375,
+          "candidate": 0.3125,
+          "difference": -0.046875,
+          "ci95": [
+            -0.1796875,
+            0.09375
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.09375,
+          "candidate": 0.140625,
+          "difference": 0.046875,
+          "ci95": [
+            -0.046875,
+            0.1484375
+          ]
+        }
+      },
+      "targetForward": {
+        "passesToRange": {
+          "reference": 3.4453125,
+          "candidate": 3.6171875,
+          "difference": 0.171875,
+          "ci95": [
+            -0.171875,
+            0.5390625
+          ]
+        },
+        "closeContacts": {
+          "reference": 0.765625,
+          "candidate": 0.90625,
+          "difference": 0.140625,
+          "ci95": [
+            -0.0625,
+            0.375
+          ]
+        },
+        "closed": {
+          "reference": 0.203125,
+          "candidate": 0.296875,
+          "difference": 0.09375,
+          "ci95": [
+            -0.0234375,
+            0.234375
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0.5625,
+          "candidate": 0.609375,
+          "difference": 0.046875,
+          "ci95": [
+            -0.1328125,
+            0.234375
+          ]
+        },
+        "firstTime": {
+          "reference": 0.2109375,
+          "candidate": 0.21875,
+          "difference": 0.0078125,
+          "ci95": [
+            -0.109375,
+            0.125
+          ]
+        },
+        "intended": {
+          "reference": 0.7265625,
+          "candidate": 0.875,
+          "difference": 0.1484375,
+          "ci95": [
+            -0.046875,
+            0.375
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.3337073596602536,
+          "candidate": 0.3386928922766654,
+          "difference": 0.00498553261641177,
+          "ci95": [
+            -0.13788485904673087,
+            0.14305502728746994
+          ]
+        },
+        "meanRun": {
+          "reference": 5.282605796933024,
+          "candidate": 5.746562381096061,
+          "difference": 0.46395658416303753,
+          "ci95": [
+            -0.2874957700059433,
+            1.3664125624286294
+          ]
+        },
+        "meanForward": {
+          "reference": 3.147173384631807,
+          "candidate": 3.63280130905319,
+          "difference": 0.48562792442138303,
+          "ci95": [
+            -0.22672014949313368,
+            1.4390612473527025
+          ]
+        },
+        "meanDepth": {
+          "reference": 87.82144831468119,
+          "candidate": 87.85531136453322,
+          "difference": 0.03386304985203026,
+          "ci95": [
+            -0.5304295609235652,
+            0.5515758102876731
+          ]
+        },
+        "meanWidth": {
+          "reference": 3.99279595600576,
+          "candidate": 4.020644858592548,
+          "difference": 0.02784890258678807,
+          "ci95": [
+            -0.2226718582619025,
+            0.22093656474084167
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.4259588830025384,
+          "candidate": 0.40350183909417026,
+          "difference": -0.02245704390836817,
+          "ci95": [
+            -0.04501171467259002,
+            -0.0004937630603256138
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.5852644087938206,
+          "candidate": 0.579582230067667,
+          "difference": -0.005682178726153619,
+          "ci95": [
+            -0.031198786625077135,
+            0.02127568018334336
+          ]
+        },
+        "closedShare": {
+          "reference": 0.2653061224489796,
+          "candidate": 0.3275862068965517,
+          "difference": 0.062280084447572104,
+          "ci95": [
+            -0.06621044627712463,
+            0.21456380677721704
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.2755102040816326,
+          "candidate": 0.2413793103448276,
+          "difference": -0.03413089373680503,
+          "ci95": [
+            -0.15807978363759295,
+            0.06688353936239427
+          ]
+        },
+        "suppliedClose": {
+          "reference": 0.5390625,
+          "candidate": 0.65625,
+          "difference": 0.1171875,
+          "ci95": [
+            -0.03125,
+            0.28125
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.1640625,
+          "candidate": 0.171875,
+          "difference": 0.0078125,
+          "ci95": [
+            -0.1015625,
+            0.125
+          ]
+        }
+      },
+      "ballWinningMidfielder": {
+        "passesToRange": {
+          "reference": 0.390625,
+          "candidate": 0.4921875,
+          "difference": 0.1015625,
+          "ci95": [
+            0.0078125,
+            0.21875
+          ]
+        },
+        "closeContacts": {
+          "reference": 0.4609375,
+          "candidate": 0.5234375,
+          "difference": 0.0625,
+          "ci95": [
+            -0.0546875,
+            0.1953125
+          ]
+        },
+        "closed": {
+          "reference": 0.0234375,
+          "candidate": 0.03125,
+          "difference": 0.0078125,
+          "ci95": [
+            -0.015625,
+            0.03125
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 0.4375,
+          "candidate": 0.4921875,
+          "difference": 0.0546875,
+          "ci95": [
+            -0.078125,
+            0.21875
+          ]
+        },
+        "firstTime": {
+          "reference": 0.0703125,
+          "candidate": 0.0703125,
+          "difference": 0,
+          "ci95": [
+            -0.046875,
+            0.0390625
+          ]
+        },
+        "intended": {
+          "reference": 0.453125,
+          "candidate": 0.4921875,
+          "difference": 0.0390625,
+          "ci95": [
+            -0.0703125,
+            0.15625
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.6129384923620027,
+          "candidate": 0.6683250954749248,
+          "difference": 0.055386603112922095,
+          "ci95": [
+            -0.013944041856466138,
+            0.14000548713787897
+          ]
+        },
+        "meanRun": {
+          "reference": 5.287557012980215,
+          "candidate": 4.273382014382021,
+          "difference": -1.014174998598194,
+          "ci95": [
+            -1.8490754437224441,
+            -0.31877898632757784
+          ]
+        },
+        "meanForward": {
+          "reference": 3.8594096238074505,
+          "candidate": 2.770779421232762,
+          "difference": -1.0886302025746883,
+          "ci95": [
+            -2.1889920349513927,
+            -0.09205712651146003
+          ]
+        },
+        "meanDepth": {
+          "reference": 71.5581903987269,
+          "candidate": 71.88139108333489,
+          "difference": 0.3232006846079969,
+          "ci95": [
+            -0.2086368360928219,
+            0.9733653764710652
+          ]
+        },
+        "meanWidth": {
+          "reference": 7.985489687501066,
+          "candidate": 8.121443201068907,
+          "difference": 0.13595351356784047,
+          "ci95": [
+            -0.2410715690843519,
+            0.43423490324238845
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.35278837411662445,
+          "candidate": 0.34983227954460777,
+          "difference": -0.0029560945720166765,
+          "ci95": [
+            -0.02452444289025485,
+            0.014435289506233073
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.033372711163614885,
+          "candidate": 0.03532490187527257,
+          "difference": 0.0019521907116576837,
+          "ci95": [
+            -0.008206161120937465,
+            0.011819599688836616
+          ]
+        },
+        "closedShare": {
+          "reference": 0.05084745762711865,
+          "candidate": 0.05970149253731343,
+          "difference": 0.008854034910194784,
+          "ci95": [
+            -0.05476190476190476,
+            0.06811594202898552
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.15254237288135594,
+          "candidate": 0.13432835820895522,
+          "difference": -0.01821401467240072,
+          "ci95": [
+            -0.13066037735849056,
+            0.08802670004171884
+          ]
+        },
+        "suppliedClose": {
+          "reference": 0.5859375,
+          "candidate": 0.6015625,
+          "difference": 0.015625,
+          "ci95": [
+            -0.09375,
+            0.125
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.1484375,
+          "candidate": 0.1484375,
+          "difference": 0,
+          "ci95": [
+            -0.0390625,
+            0.0390625
+          ]
+        }
+      }
+    }
+  }
+}

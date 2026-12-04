@@ -76,6 +76,10 @@ if (values['previous-friendlies']) {
   summary.friendlyComparison={previous:previous.sourceDigest,candidate:friendlies.sourceDigest,matches:pairs.length,
     shots:pairedEstimate(pairs.map(pair=>pair.map(r=>[r.shotAttempts,1]))),
     goals:pairedEstimate(pairs.map(pair=>pair.map(r=>[r.score[0]+r.score[1],1])))};
+  if (pairs.every(pair=>pair.every(r=>Array.isArray(r.shots)))) {
+    for (const pair of pairs) for(const r of pair) assert.equal(r.shots.length,r.shotAttempts);
+    summary.friendlyComparison.firstTimeFootShots=pairedEstimate(pairs.map(pair=>pair.map(r=>[r.shots.filter(s=>s.kind==='firstTime').length,1])));
+  }
 }
 const abnormal=rows.filter(r=>r.abandoned);
 if(abnormal.length) {

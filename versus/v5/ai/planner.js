@@ -1,5 +1,5 @@
 import {clamp, direction, distance, localPoint, playerByKey, worldPoint} from '../../v4/world.js';
-import {roleTask} from '../../v4/execution.js';
+import {dutyFor,roleTask} from '../../v4/execution.js';
 import {weightsFor} from '../tactics/compiler.js';
 import {cellAt} from '../spatial/grid.js';
 import {readPitch} from '../spatial/awareness.js';
@@ -112,6 +112,13 @@ function attackShape(ctx, p) {
   }
   const type = holds ? 'hold' : ['LW','RW'].includes(p.role) ? 'width' : p.role === 'ST' ? 'run' : 'support';
   const base = roleTask(ctx.state, p, task(type, x, y, '按职责、球的位置和全队进攻阶段形成接应角度'), ball, true);
+  if (ctx.carrier?.side===ctx.side && dutyFor(ctx.state,p)==='advancedForward' && ball.x>75 && Math.abs(ball.y-34)>12) {
+    // A wide pass can be delivered before the carrier reaches the byline.
+    // Stretch the last line until the delivery turns into a cutback.
+    const targetDepth=Math.min(ball.x+10,94,ctx.onside-.5);
+    const earlyService=clamp((92-ball.x)/7,0,1);
+    base.target.x+=Math.max(0,targetDepth-base.target.x)*earlyService;
+  }
   base.target = bestSupport(ctx, p, base.target);
   return base;
 }

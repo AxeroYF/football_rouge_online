@@ -1,0 +1,555 @@
+{
+  "model": {
+    "modelRevision": 501,
+    "featureNames": [
+      "intercept",
+      "patch35LogOdds",
+      "header",
+      "directFreeKick",
+      "quickFinish",
+      "distanceBeyond18"
+    ],
+    "weights": [
+      -0.760514679,
+      0.587574744,
+      -0.69459374,
+      -0.0362285,
+      0.546670352,
+      -0.072231575
+    ],
+    "penalty": 0.776093294,
+    "penaltyPriorAttempts": 20,
+    "simulationDigest": "2baf11cc4fc80301f78b766b744eb56b9e6bf8bd45989dbc104ad539e0b52354",
+    "modelId": "3dba53ca7ed01184d640e4c452f04b2aa22746f3ebbe41feccb1d18b9efb0d17"
+  },
+  "trainingFixtures": 500,
+  "holdoutFixtures": 500,
+  "trainingSeedPrefix": "engine-ab-1-",
+  "holdoutSeedPrefix": "v5-receiver-holdout-",
+  "trainingShots": 8130,
+  "trainingGoals": 969,
+  "holdout": {
+    "metrics": {
+      "all": {
+        "v5": {
+          "shots": 8178,
+          "goals": 889,
+          "meanXg": 0.11428132795304476,
+          "brier": 0.07918206374052336,
+          "logLoss": 0.28259419540032304,
+          "ece": 0.009773428711176323,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.02,
+              "count": 303,
+              "predicted": 0.01402013201320132,
+              "observed": 0.0033003300330033004
+            },
+            {
+              "lower": 0.02,
+              "upper": 0.05,
+              "count": 1777,
+              "predicted": 0.03820410804727068,
+              "observed": 0.031513787281935844
+            },
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 3519,
+              "predicted": 0.07127289002557545,
+              "observed": 0.07161125319693094
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1703,
+              "predicted": 0.13909712272460364,
+              "observed": 0.12213740458015267
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 583,
+              "predicted": 0.2565293310463122,
+              "observed": 0.2830188679245283
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.65,
+              "count": 6,
+              "predicted": 0.41114999999999996,
+              "observed": 0.5
+            },
+            {
+              "lower": 0.65,
+              "upper": 0.85,
+              "count": 287,
+              "predicted": 0.7761,
+              "observed": 0.710801393728223
+            }
+          ]
+        },
+        "patch35": {
+          "shots": 8178,
+          "goals": 889,
+          "meanXg": 0.10048938615798483,
+          "brier": 0.07989100582538518,
+          "logLoss": 0.2903091996719514,
+          "ece": 0.020726143311323064,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.02,
+              "count": 1057,
+              "predicted": 0.01079678334910123,
+              "observed": 0.023651844843897825
+            },
+            {
+              "lower": 0.02,
+              "upper": 0.05,
+              "count": 2929,
+              "predicted": 0.03420303857972004,
+              "observed": 0.062137248207579376
+            },
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 2112,
+              "predicted": 0.06908910984848485,
+              "observed": 0.0771780303030303
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1110,
+              "predicted": 0.14124198198198198,
+              "observed": 0.12162162162162163
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 648,
+              "predicted": 0.26890694444444446,
+              "observed": 0.24537037037037038
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.65,
+              "count": 35,
+              "predicted": 0.4326514285714286,
+              "observed": 0.6
+            },
+            {
+              "lower": 0.65,
+              "upper": 0.85,
+              "count": 287,
+              "predicted": 0.76,
+              "observed": 0.710801393728223
+            }
+          ]
+        }
+      },
+      "openPlay": {
+        "v5": {
+          "shots": 2659,
+          "goals": 177,
+          "meanXg": 0.06424520496427229,
+          "brier": 0.05938716200075216,
+          "logLoss": 0.2256745069424598,
+          "ece": 0.009439187664535534,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.02,
+              "count": 290,
+              "predicted": 0.013978620689655172,
+              "observed": 0.0034482758620689655
+            },
+            {
+              "lower": 0.02,
+              "upper": 0.05,
+              "count": 688,
+              "predicted": 0.03838604651162791,
+              "observed": 0.029069767441860465
+            },
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 1393,
+              "predicted": 0.06898341708542714,
+              "observed": 0.07609475951184494
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 237,
+              "predicted": 0.13515063291139243,
+              "observed": 0.14767932489451477
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 51,
+              "predicted": 0.24,
+              "observed": 0.29411764705882354
+            }
+          ]
+        },
+        "patch35": {
+          "shots": 2659,
+          "goals": 177,
+          "meanXg": 0.038256299360661904,
+          "brier": 0.060488762937194435,
+          "logLoss": 0.2374184053648835,
+          "ece": 0.028310078977059044,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.02,
+              "count": 934,
+              "predicted": 0.010294111349036402,
+              "observed": 0.019271948608137045
+            },
+            {
+              "lower": 0.02,
+              "upper": 0.05,
+              "count": 1250,
+              "predicted": 0.0304344,
+              "observed": 0.076
+            },
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 320,
+              "predicted": 0.064360625,
+              "observed": 0.084375
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 67,
+              "predicted": 0.1528731343283582,
+              "observed": 0.19402985074626866
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 87,
+              "predicted": 0.2623195402298851,
+              "observed": 0.26436781609195403
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.65,
+              "count": 1,
+              "predicted": 0.4061,
+              "observed": 1.0
+            }
+          ]
+        }
+      },
+      "header": {
+        "v5": {
+          "shots": 1560,
+          "goals": 61,
+          "meanXg": 0.05218294871794872,
+          "brier": 0.037369465884615385,
+          "logLoss": 0.1638277299789376,
+          "ece": 0.013422948717948715,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.02,
+              "count": 11,
+              "predicted": 0.014190909090909089,
+              "observed": 0.0
+            },
+            {
+              "lower": 0.02,
+              "upper": 0.05,
+              "count": 944,
+              "predicted": 0.03748866525423729,
+              "observed": 0.03072033898305085
+            },
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 520,
+              "predicted": 0.06621307692307692,
+              "observed": 0.04038461538461539
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 82,
+              "predicted": 0.1304439024390244,
+              "observed": 0.12195121951219512
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 3,
+              "predicted": 0.24426666666666666,
+              "observed": 0.3333333333333333
+            }
+          ]
+        },
+        "patch35": {
+          "shots": 1560,
+          "goals": 61,
+          "meanXg": 0.0662948717948718,
+          "brier": 0.03861613137179487,
+          "logLoss": 0.17081068127693974,
+          "ece": 0.027301666666666665,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.02,
+              "count": 36,
+              "predicted": 0.015044444444444444,
+              "observed": 0.0
+            },
+            {
+              "lower": 0.02,
+              "upper": 0.05,
+              "count": 667,
+              "predicted": 0.03808110944527736,
+              "observed": 0.03298350824587706
+            },
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 662,
+              "predicted": 0.06698564954682779,
+              "observed": 0.0377643504531722
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 145,
+              "predicted": 0.13485655172413794,
+              "observed": 0.04827586206896552
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 48,
+              "predicted": 0.2638520833333333,
+              "observed": 0.125
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.65,
+              "count": 2,
+              "predicted": 0.45735,
+              "observed": 0.5
+            }
+          ]
+        }
+      },
+      "firstTime": {
+        "v5": {
+          "shots": 3665,
+          "goals": 442,
+          "meanXg": 0.12496938608458391,
+          "brier": 0.10056312533151432,
+          "logLoss": 0.3473564587456824,
+          "ece": 0.012653260572987726,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.02,
+              "count": 2,
+              "predicted": 0.0191,
+              "observed": 0.0
+            },
+            {
+              "lower": 0.02,
+              "upper": 0.05,
+              "count": 145,
+              "predicted": 0.041998620689655174,
+              "observed": 0.04827586206896552
+            },
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 1604,
+              "predicted": 0.07488279301745636,
+              "observed": 0.07793017456359103
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 1384,
+              "predicted": 0.14028562138728323,
+              "observed": 0.11777456647398844
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 524,
+              "predicted": 0.2579209923664122,
+              "observed": 0.2748091603053435
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.65,
+              "count": 6,
+              "predicted": 0.41114999999999996,
+              "observed": 0.5
+            }
+          ]
+        },
+        "patch35": {
+          "shots": 3665,
+          "goals": 442,
+          "meanXg": 0.10808821282401092,
+          "brier": 0.10124636797544338,
+          "logLoss": 0.3541196195277356,
+          "ece": 0.023833697135061394,
+          "bins": [
+            {
+              "lower": 0,
+              "upper": 0.02,
+              "count": 87,
+              "predicted": 0.014435632183908045,
+              "observed": 0.08045977011494253
+            },
+            {
+              "lower": 0.02,
+              "upper": 0.05,
+              "count": 1012,
+              "predicted": 0.03630197628458498,
+              "observed": 0.06422924901185771
+            },
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 1128,
+              "predicted": 0.07167074468085106,
+              "observed": 0.09840425531914894
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 898,
+              "predicted": 0.14140523385300668,
+              "observed": 0.12806236080178174
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 513,
+              "predicted": 0.2704970760233918,
+              "observed": 0.253411306042885
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.65,
+              "count": 27,
+              "predicted": 0.4280851851851852,
+              "observed": 0.5185185185185185
+            }
+          ]
+        }
+      },
+      "penalty": {
+        "v5": {
+          "shots": 287,
+          "goals": 204,
+          "meanXg": 0.7761,
+          "brier": 0.20982668038327526,
+          "logLoss": 0.6129714408544372,
+          "ece": 0.06529860627177697,
+          "bins": [
+            {
+              "lower": 0.65,
+              "upper": 0.85,
+              "count": 287,
+              "predicted": 0.7761,
+              "observed": 0.710801393728223
+            }
+          ]
+        },
+        "patch35": {
+          "shots": 287,
+          "goals": 204,
+          "meanXg": 0.76,
+          "brier": 0.20798327526132404,
+          "logLoss": 0.6077901534539764,
+          "ece": 0.04919860627177697,
+          "bins": [
+            {
+              "lower": 0.65,
+              "upper": 0.85,
+              "count": 287,
+              "predicted": 0.76,
+              "observed": 0.710801393728223
+            }
+          ]
+        }
+      },
+      "directFreeKick": {
+        "v5": {
+          "shots": 7,
+          "goals": 5,
+          "meanXg": 0.22940000000000002,
+          "brier": 0.3657107314285714,
+          "logLoss": 0.9187617755070612,
+          "ece": 0.5342,
+          "bins": [
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 2,
+              "predicted": 0.08629999999999999,
+              "observed": 0.0
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.4,
+              "count": 5,
+              "predicted": 0.28664,
+              "observed": 1.0
+            }
+          ]
+        },
+        "patch35": {
+          "shots": 7,
+          "goals": 5,
+          "meanXg": 0.3422,
+          "brier": 0.2155316314285714,
+          "logLoss": 0.5863218070750734,
+          "ece": 0.4097142857142857,
+          "bins": [
+            {
+              "lower": 0.05,
+              "upper": 0.1,
+              "count": 2,
+              "predicted": 0.06585,
+              "observed": 0.0
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.65,
+              "count": 5,
+              "predicted": 0.45274000000000003,
+              "observed": 1.0
+            }
+          ]
+        }
+      }
+    },
+    "pairedFixtureBootstrap95": {
+      "brierDifference": [
+        -0.0011566124904356405,
+        -0.00027044742907801465
+      ],
+      "logLossDifference": [
+        -0.010758852541745476,
+        -0.004634079003383135
+      ]
+    }
+  }
+}

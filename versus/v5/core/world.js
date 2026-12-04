@@ -1,7 +1,7 @@
 import {STEP, distance, playerByKey, round, snapshot as replaySnapshot} from '../../v4/world.js';
 export {STEP, FIELD, matchAbility, clamp, distance, round, physicalSide, direction, localPoint,
   worldPoint, coordinates, scoringSideAt, playerByKey, seedState, random, sweptContact, clockSnapshot} from '../../v4/world.js';
-export const VERSION = '5.0.0-prototype.3';
+export const VERSION = '5.0.0-prototype.4';
 
 export function snapshot(state) {
   const frame = replaySnapshot(state);

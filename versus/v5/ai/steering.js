@@ -1,6 +1,7 @@
 import {STEP, clamp, direction, playerByKey, round} from '../../v4/world.js';
 import {weightsFor} from '../tactics/compiler.js';
 import {counterPressActive} from './phase-machine.js';
+import {dutyFor} from '../../v4/execution.js';
 
 const buffers = new WeakMap();
 const watchesBall = new Set(['keeper','mark','screen','receive','pressCover']);
@@ -8,6 +9,25 @@ const pressSupport = new Set(['pressCover','screen','recover']);
 const attackingRuns=new Set(['run','support','width','overlap','secondSupport']);
 const defensiveRuns=new Set(['mark','screen','pressCover','recover','keeper']);
 const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+const finishingDuties=new Set(['advancedForward','insideForward','shadowStriker']);
+
+function finishingHeading(state,p,type,goalX) {
+  if (!finishingDuties.has(dutyFor(state,p)) || Math.hypot(goalX-p.x,34-p.y)>19) return null;
+  const ball=state.ball;
+  const expecting=type==='receive' && ball.flight?.kind==='pass' && ball.flight.to===p.key;
+  const showing=attackingRuns.has(type) && ball.mode==='held' && ball.holder!==p.key && state.lastOwner===p.side &&
+    Math.hypot(ball.x-p.x,ball.y-p.y)<=25;
+  if (!expecting && !showing) return null;
+  const goal=Math.atan2(34-p.y,goalX-p.x),incoming=Math.atan2(ball.y-p.y,ball.x-p.x);
+  // Open the body while showing for the ball. With a pass from directly
+  // behind, keep the same shoulder as the ball crosses the centre line.
+  let turn=angleDelta(goal,incoming);
+  if (Math.abs(turn)>Math.PI-.16) {
+    const prior=angleDelta(goal,p.facing);
+    if (Math.abs(prior)>.2) turn=Math.sign(prior)*Math.abs(turn);
+  }
+  return goal+clamp(turn*.5,-Math.PI*.40,Math.PI*.40);
+}
 
 // Solve all velocities from the same pre-step positions. A player earlier
 // in the roster can never push a later player using a future position.
@@ -57,8 +77,10 @@ export function steerPlayers(state) {
     const looksAtBall = watchesBall.has(type);
     let heading = looksAtBall ? Math.atan2(state.ball.y - p.y, state.ball.x - p.x)
       : Math.abs(vx) + Math.abs(vy) > .1 ? Math.atan2(vy, vx) : p.facing;
-    if (type === 'receive' && p.role !== 'GK') {
-      const goalX = direction(p.side,state) === 1 ? 105 : 0;
+    const goalX = direction(p.side,state) === 1 ? 105 : 0;
+    const finishing=p.role!=='GK' && (attackingRuns.has(type) || type==='receive') ? finishingHeading(state,p,type,goalX) : null;
+    if (finishing!==null) heading=finishing;
+    else if (type === 'receive' && p.role !== 'GK') {
       const goalHeading = Math.atan2(34-p.y,goalX-p.x);
       // A side-on reception keeps both the incoming ball and the next forward
       // action in view. Turning speed is still limited below.
