@@ -49,7 +49,16 @@ export function release(match,player,choice,candidates,restartType=null,touch=nu
   // A settled finish keeps its normal accuracy. Turning under pressure or
   // shooting across a closed angle adds more dispersion than an open look.
   const movingContact=touch?1+clamp((touch.relativeSpeed-5)/25,0,.48)*(1.3-attributes.firstTouch*.006):1;
-  const kickError=error*(1+rushed)*(1-.38*cleanFinish)*accuracyFactor*(openPlayShot?1.20+.35*rushed:1)*movingContact;
+  // A balanced receiver can guide a low pass with the inside of the foot.
+  // Trading power for control also gives the keeper more time to intervene.
+  let placement=0;
+  if(touch && openPlayShot && world.ball.flight?.to===carrier.key) {
+    const facing=Math.cos(carrier.facing-Math.atan2(goal.y-carrier.y,goal.x-carrier.x));
+    placement=clamp((18-distance(carrier,goal))/7,0,1)*clamp((facing-.2)/.55,0,1)
+      *clamp((pressure-.8)/2,0,1)*clamp((22-touch.relativeSpeed)/9,0,1)
+      *clamp((attributes.firstTouch+attributes.finishing)/170,0,1)*clamp(1-lift/.65,0,1);
+  }
+  const kickError=error*(1+rushed)*(1-.38*cleanFinish)*accuracyFactor*(openPlayShot?1.20+.35*rushed:1)*movingContact*(1-.48*placement);
   const deviation=(random(s,'execution')*2-1)*kickError;
   if(choice.type==='shot'){const aimed=coordinates(s).localPoint(target,carrier.side);target=worldPoint({x:105,y:aimed.y+(random(s,'execution')*2-1)*.6+deviation},carrier.side);}
   else {const dx=target.x-carrier.x,dy=target.y-carrier.y,d=Math.max(.01,Math.hypot(dx,dy));target={x:clamp(target.x-dy/d*deviation,.2,104.8),y:clamp(target.y+dx/d*deviation,.2,67.8)};}
@@ -68,7 +77,7 @@ export function release(match,player,choice,candidates,restartType=null,touch=nu
   }
   const d=distance(carrier,target),toKeeper=!special&&choice.trajectory!=='loft'&&playerByKey(s,choice.to)?.role==='GK';
   const measuredGround=choice.type==='pass' && choice.to && choice.trajectory!=='loft' && !special;
-  const speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:
+  const speed=special==='superWorldie'?37:choice.type==='shot'?(24+skill*.06)*(1-.16*placement):
     choice.intent==='leadToFinish' && measuredGround?finishingPassSpeed(skill,d,playerByKey(s,choice.to).attributes.firstTouch):
     measuredGround?groundFlightSpeed(skill,d,carrier.role==='GK',toKeeper):groundPassSpeed(skill,d,toKeeper);
   let travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):Math.max(.02,d/speed);
@@ -76,7 +85,7 @@ export function release(match,player,choice,candidates,restartType=null,touch=nu
   const openShot=choice.type==='shot'&&!restartType&&!special&&shotWindow;
   if(openShot){
     const liftError=(.82+(100-skill)*.019+d*.034)*(1+rushed);
-    target.z=Math.max(0,1.05+(random(s,'execution')*2-1)*liftError*accuracyFactor);
+    target.z=Math.max(0,1.05-.38*placement+(random(s,'execution')*2-1)*liftError*accuracyFactor*(1-.35*placement));
     // In a point-blank shot the lift can exceed the horizontal distance.
     // Allow flight time for that lift so a post rebound cannot inherit an unbounded vertical speed.
     travel=Math.max(travel,target.z/speed);
@@ -100,7 +109,7 @@ export function release(match,player,choice,candidates,restartType=null,touch=nu
   if(choice.intent==='cross')s.stats[carrier.side].crosses++;
   const intended=choice.type==='pass' && choice.to ? playerByKey(s,choice.to) : null;
   return emit(match,s.shootout?.active?'shootoutShot':choice.type,carrier,{to:choice.to??null,target:{...target},text:special==='backpass'?carrier.name+'回传失误，球直奔自家球门！':choice.type==='shot'?carrier.name+(touch?'迎球直接射门':'起脚射门'):choice.to?`${carrier.name}传给${playerByKey(s,choice.to)?.name}`:`${carrier.name}大脚解围`,
-    ...(touch?{time:at,firstTime:true,bodyPart:'foot',supplyId:touch.supplyId,contact:touch.contact}:{}),
+    ...(touch?{time:at,firstTime:true,bodyPart:'foot',supplyId:touch.supplyId,contact:touch.contact,placement:round(placement)}:{}),
     ...(intended?{receiverAtKick:{x:intended.x,y:intended.y}}:{}),
     reason:choice.reason,task:carrier.task?.type,actorRole:carrier.role,intent:choice.intent??null,trajectory:choice.trajectory??'ground',opportunity:choice.opportunity??null,decision:decisionTrace(choice,candidates),
     ...(choice.type==='shot'?{shotContext:shotContext(world,carrier,carrier,at)}:{}),restartType,offside:structuredClone(s.rules.offside),execution:{skill,leadershipEffect,attributeContext:{passing:attributes.passing,...(carrier.role==='GK'&&choice.type==='pass'?{shortPassing:attributes.shortPassing??attributes.passing,longPassing:attributes.longPassing??attributes.passing,goalkeeperKicking:attributes.goalkeeperKicking??attributes.passing}:{}),crossing:attributes.crossing,finishing:attributes.finishing,longShots:attributes.longShots,setPieces:attributes.setPieces,composure:attributes.composure},fitness:round(carrier.fitness),fatigueError:round(fatigueError),pressureDistance:round(pressure),deviation:round(deviation),errorRange:round(kickError),distance:round(d)}});

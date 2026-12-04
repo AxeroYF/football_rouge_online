@@ -8,11 +8,11 @@ import {updatePlay} from './play-director.js';
 import {playAssignment} from './plays/patterns.js';
 import {keeperTask} from './goalkeeper.js';
 import {arrivalSupport} from './arrival-support.js';
-import {finishingLane} from './finishing-lane.js';
+import {finishingLane,shadowReceivingLane} from './finishing-lane.js';
 import phaseGeometry from '../tactics/weights/phase-shape.json' with {type:'json'};
 
 const offsets = [[0,0],[-4,0],[4,0],[0,-5],[0,5],[-4,-4],[-4,4],[4,-4],[4,4]];
-const shadowOffsets=[...offsets,[0,-9],[0,9],[4,-8],[4,8]];
+const shadowOffsets=[...offsets,[0,-9],[0,9],[4,-8],[4,8],[-4,-8],[-4,8]];
 const layer = {CB:0, LB:2, RB:2, DM:7, CM:13, LW:17, RW:17, ST:23};
 const backLine = new Set(['CB','LB','RB']);
 
@@ -94,7 +94,7 @@ function bestSupport(ctx, p, anchor, finish=0,shadow=false) {
         // defence recovers. A longer diagonal gives the marker time to screen.
         const serviceSeconds=Math.hypot(x-ball.x,y-ball.y)/13;
         const arrival=clamp(Math.max(d/5,serviceSeconds),.2,1);
-        const future=finishingLane(ctx.opponents,ctx.direction,worldX,worldY,arrival);
+        const future=shadowReceivingLane(ctx.opponents,ctx.direction,worldX,worldY,arrival);
         shootingLane=.45*shootingLane+1.6*future-.65*clamp(serviceSeconds-.8,0,1.3);
       }
     }

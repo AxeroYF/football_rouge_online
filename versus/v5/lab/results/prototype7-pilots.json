@@ -1,0 +1,155 @@
+[
+  {
+    "variant": "guided contact",
+    "reference": "a06e919939fba5c9d12741a1aebe3d74aa8c5e0fb28b98caf191bd6f2b05cbe3",
+    "candidate": "756df167bccb506f804d205df9438a08f86d1adadb210c7a08fd09c63ba5da5e",
+    "seedPrefix": "p7-dev-B-",
+    "matchesPerArm": 112,
+    "qualityModel": "c1444e7310afc7f988b508bccf570017e41e23159702f12d8bd9206a5cfc90e8",
+    "totals": {
+      "reference": {
+        "attempts": 102,
+        "onTarget": 37,
+        "goals": 16,
+        "xg": 16.492
+      },
+      "candidate": {
+        "attempts": 92,
+        "onTarget": 40,
+        "goals": 13,
+        "xg": 13.1854
+      }
+    },
+    "endpoints": {
+      "onTarget": {
+        "reference": 0.33035714285714285,
+        "candidate": 0.35714285714285715,
+        "difference": 0.0267857142857143,
+        "ci95": [
+          -0.1339285714285714,
+          0.17857142857142855
+        ]
+      },
+      "goals": {
+        "reference": 0.14285714285714285,
+        "candidate": 0.11607142857142858,
+        "difference": -0.026785714285714274,
+        "ci95": [
+          -0.16964285714285715,
+          0.08928571428571429
+        ]
+      },
+      "xgPerShot": {
+        "reference": 0.16168627450980388,
+        "candidate": 0.1433195652173913,
+        "difference": -0.018366709292412575,
+        "ci95": [
+          -0.042058319980278536,
+          0.013191353851627813
+        ]
+      }
+    }
+  },
+  {
+    "variant": "guided contact and marker clearance",
+    "reference": "a06e919939fba5c9d12741a1aebe3d74aa8c5e0fb28b98caf191bd6f2b05cbe3",
+    "candidate": "f6a36bebd89fe153e23a9d4dcabc9a6a84073319bb70d1e93c85f76f18dc7931",
+    "seedPrefix": "p7-dev-B-",
+    "matchesPerArm": 112,
+    "qualityModel": "c1444e7310afc7f988b508bccf570017e41e23159702f12d8bd9206a5cfc90e8",
+    "totals": {
+      "reference": {
+        "attempts": 102,
+        "onTarget": 37,
+        "goals": 16,
+        "xg": 16.492
+      },
+      "candidate": {
+        "attempts": 101,
+        "onTarget": 45,
+        "goals": 15,
+        "xg": 13.1478
+      }
+    },
+    "endpoints": {
+      "onTarget": {
+        "reference": 0.33035714285714285,
+        "candidate": 0.4017857142857143,
+        "difference": 0.07142857142857145,
+        "ci95": [
+          -0.0982142857142857,
+          0.22321428571428575
+        ]
+      },
+      "goals": {
+        "reference": 0.14285714285714285,
+        "candidate": 0.13392857142857142,
+        "difference": -0.008928571428571425,
+        "ci95": [
+          -0.09821428571428573,
+          0.06250000000000001
+        ]
+      },
+      "xgPerShot": {
+        "reference": 0.16168627450980388,
+        "candidate": 0.13017623762376238,
+        "difference": -0.03151003688604151,
+        "ci95": [
+          -0.052226594202898574,
+          -0.006070184291355835
+        ]
+      }
+    }
+  },
+  {
+    "variant": "guided contact, marker clearance and two goal lanes",
+    "reference": "a06e919939fba5c9d12741a1aebe3d74aa8c5e0fb28b98caf191bd6f2b05cbe3",
+    "candidate": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+    "seedPrefix": "p7-dev-B-",
+    "matchesPerArm": 112,
+    "qualityModel": "c1444e7310afc7f988b508bccf570017e41e23159702f12d8bd9206a5cfc90e8",
+    "totals": {
+      "reference": {
+        "attempts": 102,
+        "onTarget": 37,
+        "goals": 16,
+        "xg": 16.492
+      },
+      "candidate": {
+        "attempts": 93,
+        "onTarget": 40,
+        "goals": 20,
+        "xg": 14.4005
+      }
+    },
+    "endpoints": {
+      "onTarget": {
+        "reference": 0.33035714285714285,
+        "candidate": 0.35714285714285715,
+        "difference": 0.0267857142857143,
+        "ci95": [
+          -0.1517857142857143,
+          0.19642857142857145
+        ]
+      },
+      "goals": {
+        "reference": 0.14285714285714285,
+        "candidate": 0.17857142857142858,
+        "difference": 0.035714285714285726,
+        "ci95": [
+          -0.10714285714285714,
+          0.1517857142857143
+        ]
+      },
+      "xgPerShot": {
+        "reference": 0.16168627450980388,
+        "candidate": 0.15484408602150534,
+        "difference": -0.0068421884882985395,
+        "ci95": [
+          -0.03215428571428569,
+          0.022387952329360833
+        ]
+      }
+    }
+  }
+]

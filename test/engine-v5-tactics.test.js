@@ -9,7 +9,7 @@ import {steerPlayers} from '../versus/v5/ai/steering.js';
 import {localPoint, worldPoint, playerByKey} from '../versus/v4/world.js';
 import {actionCandidates} from '../versus/v5/ai/utility-scorer.js';
 import {decide} from '../versus/v5/ai/decide.js';
-import {finishingLane} from '../versus/v5/ai/finishing-lane.js';
+import {finishingLane,shadowReceivingLane} from '../versus/v5/ai/finishing-lane.js';
 import {finishingPassSpeed,groundFlightSpeed} from '../versus/v5/core/pass-flight.js';
 import {release} from '../versus/v5/core/kicking.js';
 import {rankGroundOutlets} from '../versus/v5/ai/receiver-preference.js';
@@ -140,7 +140,10 @@ test('second-line finishing runs offer separate lanes, onside, in either attacki
     const near=target('insideForward',side,period,57,99);
     assert.ok(second.x>=87 && second.y<34);
     const onTheWay=target('shadowStriker',side,period,9,99,true);
-    assert.ok(onTheWay.x>=87 && onTheWay.y<34);
+    // While the ball travels to the flank the second runner can already
+    // choose the other shoulder, while staying central and apart from the winger.
+    assert.ok(onTheWay.x>=87 && Math.abs(onTheWay.y-34)<=8);
+    assert.ok(Math.hypot(onTheWay.x-far.x,onTheWay.y-far.y)>=4);
     assert.ok(far.x>=89 && far.y>34 && far.y<near.y && far.x>near.x);
     for(const duty of ['shadowStriker','insideForward']) assert.ok(target(duty,side,period,9,86).x<=85.5);
   }
@@ -162,10 +165,26 @@ test('ground service rewards a visible finish only when the runner can face the 
   runner.dutyPlans.normal='shadowStriker';
   const marker=state.players.find(p=>p.side===1 && p.role==='CB');
   Object.assign(marker,{x:97.5,y:36.5});
-  assert.equal(pass().spatial.finishingWindow,undefined);
+  assert.equal(finishingLane([marker],1,90,39),0);
+  assert.ok(pass().spatial.finishingWindow>0);
   const lead=passes().find(o=>o.intent==='leadToFinish');
   assert.ok(lead.spatial.shadowDelivery>0);
   assert.notDeepEqual(lead.target,pass().target);
+  Object.assign(marker,{x:90.1,y:39});
+  assert.ok(!pass()?.spatial.finishingWindow);
+});
+
+test('a central receiver weighs the exposed side of the goal and a closing marker on either half',()=>{
+  for(const dir of [-1,1]) {
+    const x=dir===1?93:12;
+    const keeper={role:'GK',x:x+dir*9,y:34,vx:0,vy:0};
+    const marker={role:'CB',x:x-dir*2,y:34,vx:dir*2,vy:0};
+    const centered=shadowReceivingLane([keeper],dir,x,34,1);
+    assert.ok(centered>0);
+    keeper.y=39;
+    assert.ok(shadowReceivingLane([keeper],dir,x,34,1)>centered);
+    assert.equal(shadowReceivingLane([keeper,marker],dir,x,34,1),0);
+  }
 });
 
 test('a moving marker can shut or uncover a shooting lane during the pass',()=>{

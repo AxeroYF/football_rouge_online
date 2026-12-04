@@ -9,7 +9,7 @@ import {cellAt} from '../spatial/grid.js';
 import {readPitch} from '../spatial/awareness.js';
 import {weightsFor} from '../tactics/compiler.js';
 import {carryPath} from './carry.js';
-import {finishingLane} from './finishing-lane.js';
+import {finishingLane,shadowReceivingLane} from './finishing-lane.js';
 import {receiverPreference,rankGroundOutlets} from './receiver-preference.js';
 import {finishingPassSpeed,groundFlightSpeed} from '../core/pass-flight.js';
 import flightModel from '../tactics/weights/ground-flight.json' with {type:'json'};
@@ -89,7 +89,7 @@ function shadowLeadPoint(carrier,receiver,defenders,dir,feet) {
     if(run>travel+.05) continue;
     const lane=groundLane(defenders,carrier,target,travel);
     if(lane.blocked || lane.margin<-.35) continue;
-    const opening=finishingLane(defenders,dir,x,y,Math.min(1,travel));
+    const opening=shadowReceivingLane(defenders,dir,x,y,Math.min(1,travel));
     const value=opening*clamp((lane.margin+.35)/.7,0,1)*clamp((travel-run+.2)/.45,0,1);
     if(value>bestValue) {bestValue=value;best={x,y,lead:travel,shadowLead:true};}
   }
@@ -217,7 +217,7 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
           if (duty==='shadowStriker' || duty==='insideForward') {
             const facing=Math.cos(receiver.facing-Math.atan2(goal.y-target.y,goal.x-target.x));
             if(duty==='shadowStriker') {
-              const arrivalLane=finishingLane(defenders,attackDirection,target.x,target.y,Math.min(1,travel));
+              const arrivalLane=shadowReceivingLane(defenders,attackDirection,target.x,target.y,Math.min(1,travel));
               shadowDelivery=arrivalLane*clamp((facing+.1)/.65,0,1)*clamp((margin+.4)/.7,0,1)*clamp((receiverSpace-.7)/1.7,0,1);
               finish=3*shadowDelivery;
             } else {

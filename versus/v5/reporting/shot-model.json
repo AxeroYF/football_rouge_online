@@ -9,15 +9,15 @@
     "distanceBeyond18"
   ],
   "weights": [
-    -0.760514679,
-    0.587574744,
-    -0.69459374,
-    -0.0362285,
-    0.546670352,
-    -0.072231575
+    -0.52732073,
+    0.652845035,
+    -0.911580108,
+    -0.086315224,
+    0.900498939,
+    -0.060958973
   ],
-  "penalty": 0.776093294,
+  "penalty": 0.734210526,
   "penaltyPriorAttempts": 20,
-  "simulationDigest": "a06e919939fba5c9d12741a1aebe3d74aa8c5e0fb28b98caf191bd6f2b05cbe3",
-  "modelId": "c1444e7310afc7f988b508bccf570017e41e23159702f12d8bd9206a5cfc90e8"
+  "simulationDigest": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+  "modelId": "d138b87c439a263ea141c0ac5c38fb6a7f28c36076daa584039bad75e0cfeaae"
 }

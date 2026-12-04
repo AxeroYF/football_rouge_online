@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
@@ -10,6 +10,8 @@ import {DUTIES,dutyFor} from '../../v4/execution.js';
 import {STEP,direction} from '../../v4/world.js';
 import {pairedEstimate} from './compare.js';
 import {openFriendlyKernel,sampleLeague} from './friendly.js';
+import {blockProfile,qualityReport,shotQuality} from './finishing-quality.js';
+import {validateModel} from '../reporting/shot-xg.js';
 
 function crossDivisionFixtures(teams,leagueFixtures) {
   const pairs=[];
@@ -64,6 +66,7 @@ function observeWindows(match,shotOpportunity,shadowAudit) {
           window.kickBlocked=shotOpportunity(atKick,release.runner).evidence.blockers.length>0;
           window.endpointBlocked=shotOpportunity(atKick,shooter).evidence.blockers.length>0;
           window.flightSeconds=event.time-flight.startedAt;
+          window.pressure=evidence.pressureDistance;
           const closest=evidence.blockers.reduce((best,b)=>!best || b.gap<best.gap?b:best,null);
           if(closest) window.blockerTask=players.find(p=>p.key===closest.key).task?.type;
         }
@@ -74,7 +77,7 @@ function observeWindows(match,shotOpportunity,shadowAudit) {
   };
   return windows;
 }
-function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit) {
+function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit,model) {
   const match=kernel.api.createMatch(input,{recording:false}),state=match.state;
   const windows=finishingAudit && observeWindows(match,kernel.shotOpportunity,shadowAudit);
   const central={eligible:0,firstTime:0,blocked:0,kickAndEndpointBlocked:0,runIntoBlock:0,
@@ -83,9 +86,13 @@ function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit) {
   const players=new Map(state.players.map(p=>[p.key,p])),plans=new Map();
   for (const [side,t] of source.teams.entries()) for (const p of [...t.players,...t.bench]) plans.set(side+':'+p.id,p.dutyPlans);
   const duties={},all=blank(),passes=new Map();
-  function groups(key,mode) {
+  const selectedShots=[],buckets={};
+  function activeDuty(key,mode) {
     const plan=plans.get(key);
-    const duty=plan && Object.hasOwn(plan,mode)?plan[mode]:plan?.normal;
+    return plan && Object.hasOwn(plan,mode)?plan[mode]:plan?.normal;
+  }
+  function groups(key,mode) {
+    const duty=activeDuty(key,mode);
     return [all,duties[duty??'none']??=blank()];
   }
   let cursor=0;
@@ -115,6 +122,7 @@ function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit) {
       const e=match.events[cursor];
       if (['substitution','emergencyKeeper'].includes(e.type) && plans.get(e.departed)) plans.set(e.actor,plans.get(e.departed));
       const dir=e.clock.attackDirections[e.side],gx=dir===1?105:0;
+      if(model && e.type==='shot' && e.firstTime && e.bodyPart==='foot' && activeDuty(e.actor,e.plan)==='shadowStriker') selectedShots.push(e.id);
       if (e.type==='pass') {
         passes.set(e.id,e);
         const early=e.decision?.candidates[0]?.spatial?.earlyReleaseSeconds;
@@ -141,6 +149,7 @@ function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit) {
       const facing=(Math.cos(heading)*(gx-at.x)+Math.sin(heading)*(34-at.y))/gap;
       if(window?.flightSeconds!==undefined && facing>=.15 && window.speed<=22 && window.geometry!=='narrow') {
         central.eligible++;
+        if(model) blockProfile(buckets,window,feed,at,dir,gap);
         if(e.firstTime) central.firstTime++;
         if(feed.decision?.candidates[0]?.spatial?.earlyReleaseSeconds>0) {
           central.earlyCentral++;if(e.firstTime) central.earlyShots++;
@@ -185,7 +194,9 @@ function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit) {
     assert.equal(central.eligible,central.clear+central.blocked);
     assert.ok(central.firstTime<=central.clear && central.firstTime<=(duties.shadowStriker?.firstTime??0));
   }
-  return {all,duties,central,shots:state.stats.reduce((sum,s)=>sum+s.shots,0),goals:state.score[0]+state.score[1]};
+  if(model) assert.equal(selectedShots.length,duties.shadowStriker?.firstTime??0);
+  return {all,duties,central,...(model?{quality:shotQuality(match.events,selectedShots,model),buckets}:{}),
+    shots:state.stats.reduce((sum,s)=>sum+s.shots,0),goals:state.score[0]+state.score[1]};
 }
 function removeDuty(input,duty) {
   const out=structuredClone(input);
@@ -212,8 +223,8 @@ if (!isMainThread) {
   for(let i=start;i<count*repeats;i+=stride) {
     const index=i+offset,f=fixtures[i%count+offset];
     const {input}=compileRealMatch(snapshot,{...f,fixtureId:'duty-receptions-'+index,seed:prefix+index,duration:5400,competition:'league'});
-    const full=observe(kernel,input,input,supportShape,finishingAudit,shadowAudit),arms={};
-    if(next) arms.candidate=observe(next,input,input,supportShape,finishingAudit,shadowAudit);
+    const full=observe(kernel,input,input,supportShape,finishingAudit,shadowAudit,workerData.model),arms={};
+    if(next) arms.candidate=observe(next,input,input,supportShape,finishingAudit,shadowAudit,workerData.model);
     else {
       const available=new Set(input.teams.flatMap(t=>t.players.flatMap(p=>Object.values(p.dutyPlans??{}))));
       for (const duty of selected) if(available.has(duty)) arms[duty]=observe(kernel,removeDuty(input,duty),input,supportShape,finishingAudit);
@@ -223,15 +234,18 @@ if (!isMainThread) {
   }
 } else {
   const {values}=parseArgs({options:{...Object.fromEntries(['baseline','digest','candidate','candidate-digest','duties','offset','fixtures','workers','seed-prefix','out','division','repeats'].map(k=>[k,{type:'string'}])),
-    'shadow-audit':{type:'boolean'},'finishing-audit':{type:'boolean'},'support-shape':{type:'boolean',default:false},'cross-division':{type:'boolean',default:false}}});
+    'quality-model':{type:'string'},'shadow-audit':{type:'boolean'},'finishing-audit':{type:'boolean'},'support-shape':{type:'boolean',default:false},'cross-division':{type:'boolean',default:false}}});
   const count=Number(values.fixtures??32),offset=Number(values.offset??0),stride=Number(values.workers??4);
   const selected=values.duties?values.duties.split(','):DUTIES;
   const crossDivision=values['cross-division'];
-  const shadowAudit=values['shadow-audit'],finishingAudit=shadowAudit || values['finishing-audit'],division=values.division;
+  const modelFile=values['quality-model'] && JSON.parse(await readFile(values['quality-model'],'utf8'));
+  const model=modelFile && validateModel(modelFile.model??modelFile);
+  const shadowAudit=Boolean(model || values['shadow-audit']),finishingAudit=shadowAudit || values['finishing-audit'],division=values.division;
   const repeats=Number(values.repeats??1);
   const pairedLegs=crossDivision || (values.candidate && division && offset===0 && count===56);
   assert.ok(Number.isSafeInteger(repeats) && repeats>=1 && (repeats===1 || pairedLegs));
   if(shadowAudit) assert.ok(values.candidate);
+  if(model) assert.ok(pairedLegs);
   assert.ok(!division || (!crossDivision && ['A','B'].includes(division)));
   assert.ok(Number.isInteger(count)&&count>1&&Number.isInteger(offset)&&offset>=0);
   if(crossDivision) assert.ok(values.candidate && count%2===0 && offset%2===0,'Use complete home/away pairs');
@@ -241,7 +255,7 @@ if (!isMainThread) {
   try {
     await Promise.all(Array.from({length:Math.min(count,stride)},(_,start)=>new Promise((resolve,reject)=>{
       const w=new Worker(new URL(import.meta.url),{workerData:{start,stride,count,offset,prefix,selected,baseline:values.baseline,
-        digest:values.digest,candidate:values.candidate,candidateDigest:values['candidate-digest'],supportShape:values['support-shape'],crossDivision,division,finishingAudit,shadowAudit,repeats}});
+        digest:values.digest,candidate:values.candidate,candidateDigest:values['candidate-digest'],supportShape:values['support-shape'],crossDivision,division,finishingAudit,shadowAudit,repeats,model}});
       workers.push(w);w.on('message',r=>rows.push(r));w.on('error',reject);w.on('exit',c=>c?reject(new Error('worker '+c)):resolve());
     })));
   } finally {await Promise.all(workers.map(w=>w.terminate()));}
@@ -289,7 +303,8 @@ if (!isMainThread) {
     design:values.candidate?'Same unmodified club fixture on both kernels.':'Enabled minus disabled, restricted to fixtures listing that duty; other duties, team plans, lineups and seed fixed. Individual 95% fixture bootstrap intervals.',
     ...(values.candidate?{fixtureSet:crossDivision?'cross-division':division??'league schedule',
       bootstrapUnit:repeats>1?'opponent pairing with all legs and seeds':pairedLegs?'home/away pair':'fixture',
-      primary:shadowAudit?'shadowStriker first-time foot shots per match':finishingAudit?'firstTime per match separately for shadowStriker and insideForward':'firstTime per match for both teams combined',
+      ...(model?{quality:qualityReport(rows,model.modelId)}:{}),
+      primary:model?'shadowStriker first-time foot shots on target and goals per match':shadowAudit?'shadowStriker first-time foot shots per match':finishingAudit?'firstTime per match separately for shadowStriker and insideForward':'firstTime per match for both teams combined',
       ...(shadowAudit?{repeats,central:Object.fromEntries(['reference','candidate'].map(side=>{
         const records=rows.map(r=>(side==='reference'?r.full:r.arms.candidate).central);
         return [side,Object.fromEntries(Object.keys(records[0]).map(k=>[k,records.reduce((n,r)=>n+r[k],0)]))];

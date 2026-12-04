@@ -4,6 +4,7 @@ import {createReserveMetrics,publicEvent,publicFrame} from '../versus/v5/reporti
 import {estimateShotXg,MODEL_REVISION} from '../versus/v5/reporting/shot-xg.js';
 import {labeledShots} from '../versus/v5/lab/shot-samples.js';
 import {shotDecisions} from '../versus/v5/lab/roster-factors.js';
+import {shotQuality} from '../versus/v5/lab/finishing-quality.js';
 import {createScenario} from '../versus/v5/lab/scenarios.js';
 import {advanceMatch} from '../versus/v5/core/engine.js';
 
@@ -37,6 +38,15 @@ test('match-separated shot samples attach actual scoring events and exclude own 
   const input=[shot,{...shot,id:2},{id:3,type:'goal',ownGoal:true,decisionId:2,scoringSide:0},
     {...shot,type:'shootoutShot',id:4},{id:5,type:'goal',scoringSide:0,sourceShotId:1}];
   assert.deepEqual(labeledShots(input).map(({id,goal})=>[id,goal]),[[1,1],[2,0]]);
+});
+
+test('club finishing audit assigns goals and on-target shots to the original kick exactly once',()=>{
+  const kick=id=>({...shot,id,opportunity:{...shot.opportunity,distance:11}});
+  const events=[kick(1),{id:2,type:'parry',side:1,decisionId:1},{id:3,type:'goal',scoringSide:0,sourceShotId:1},
+    {...kick(4),target:{x:105,y:45,z:1}},{id:5,type:'save',side:1,decisionId:4},
+    kick(6),{id:7,type:'goal',ownGoal:true,scoringSide:0,decisionId:6},kick(8),{id:9,type:'goal',scoringSide:0,decisionId:8}];
+  const value=shotQuality(events,[1,4,6]);
+  assert.deepEqual([value.attempts,value.onTarget,value.goals,value.wide],[3,1,1,1]);
 });
 
 test('raw, public and resumed V5 ledgers agree on xG, scoring and repeated batches',()=>{

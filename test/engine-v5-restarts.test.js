@@ -71,7 +71,7 @@ test('corner commitment uses available runners and preserves cover after dismiss
   assert.equal(count('attack',true),3);
 });
 
-function atCutback(side,blocked) {
+function atCutback(side,blocked,intended=true) {
   const m=createMatch(demoInput({duration:120,seed:'first-time-physical'}),{recording:true}),s=m.state;
   const put=(p,x,y)=>Object.assign(p,worldPoint({x,y},side,s),{vx:0,vy:0,nextTouch:0});
   for(const p of s.players) put(p,40,4+p.number);
@@ -88,7 +88,7 @@ function atCutback(side,blocked) {
   const id=m.events.at(-1).id;
   s.rules={offside:null,restartTouch:null};s.lastOwner=side;
   s.ball={...start,z:0,vx:0,vy:6*dir,mode:'flight',holder:null,
-    flight:{kind:'pass',side,from:supplier.key,to:shooter.key,start,target,receivePoint:target,
+    flight:{kind:'pass',side,from:supplier.key,to:intended?shooter.key:null,start,target,receivePoint:target,
       trajectory:'ground',startedAt:s.time,endsAt:s.time+.2,decisionId:id}};
   const replay=restoreCheckpoint(exportCheckpoint(m));
   for(const match of [m,replay]) {
@@ -109,4 +109,9 @@ for(const side of [0,1]) test('first-time finish uses actual contact, time, dire
   assert.equal(m.state.ball.flight.decisionId,shot.id);assert.equal(m.state.ball.flight.startedAt,shot.time);
   assert.ok(distance(m.state.ball,m.state.ball.flight.start)>.2);
   assert.equal(atCutback(side,true).shot,undefined);
+  const improvised=atCutback(side,false,false);
+  assert.ok(shot.placement>0 && improvised.shot.placement===0);
+  assert.ok(shot.execution.errorRange<improvised.shot.execution.errorRange);
+  const speed=ball=>Math.hypot(ball.vx,ball.vy);
+  assert.ok(speed(m.state.ball)<speed(improvised.m.state.ball));
 });
