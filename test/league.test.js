@@ -1,3 +1,4 @@
+import {pricePredictionMarkets} from '../versus/odds/pricing.js';
 import {startLegacyKnockoutCup} from './helpers/legacy-knockout-cup.js';
 import { submitAdminGrant } from "../versus/infrastructure/admin-grant.js";
 import {addLegacyXPlayer} from "./helpers/legacy-x-player.js";
@@ -1160,13 +1161,13 @@ test("比赛预测公开压缩让球和最终赔率并隐藏后台模拟，同�
   assert.equal(placedMail.payload.potentialPayout, Math.floor(10000 * publicBet.payoutRate));
   assert.throws(() => service.placeMatchPrediction(user, eligibleMarket.id, "result", "away", 100), /只能投资一次/);
   const internalMarket = service.state.matchPredictions.markets[eligibleMarket.id];
-  assert.equal(internalMarket.pricingVersion,10);
+  assert.equal(internalMarket.pricingVersion,11);
   assert.equal(internalMarket.modelProbe.modelVersion,'YFFM1-Odds-V2');
   assert.ok(view.matchPredictions.every(m=>!('modelProbe' in m)&&m.options.winDrawLoss.length===3));
   for(const [category,p] of Object.entries(internalMarket.modelProbe.probabilities)) {
     assert.ok(Math.abs(Object.values(p).reduce((a,b)=>a+b,0)-1)<1e-5);
     assert.ok(service.predictionMarketRtp(internalMarket.payoutRates[category])<=
-      (['result','winDrawLoss'].includes(category)?.72:.80)+1e-9);
+      ({result:.85,winDrawLoss:.85,goals:.90,halfFull:.88,cards:.92}[category])+1e-9);
   }
   assert.ok(Object.values(internalMarket.payoutRates.cards).every((rate) => rate >= 1.02));
   assert.ok(internalMarket.payoutRates.result.home > 1);
@@ -1261,15 +1262,22 @@ test("prediction goal bands use the new ranges while preserving legacy market se
   assert.equal(service.predictionGoalBandForMarket(11, legacyMarket), "11+");
 });
 
-test("预测公开赔率对高赔率折扣更深并使用固定混淆", () => {
-  const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
-  const low = service.predictionPublishedPayoutRate(2, "market-a", "result", "home");
-  const high = service.predictionPublishedPayoutRate(10, "market-a", "result", "away");
-  assert.equal(service.predictionPublishedPayoutRate(10, "market-a", "result", "away"), high);
-  assert.ok(low / 2 > high / 10);
-  // Two distinct seeds can round to the same two-decimal price.
-  const prices = Array.from({ length:20 }, (_, index) => service.predictionPublishedPayoutRate(4, `market-${index}`, "result", "home"));
-  assert.ok(new Set(prices).size > 1);
+test("预测定价对普通盘和让球盘采用相同折扣，半全场长赔率平滑收敛", () => {
+  const wdl = {home:.5, draw:.3, away:.2};
+  const probabilities = {winDrawLoss:wdl, result:wdl, goals:{"0-3":.5,"4-5":.25,"6+":.25},
+    halfFull:{"home-home":.5,"home-draw":.10,"home-away":.05,"draw-home":.10,"draw-draw":.04,
+      "draw-away":.08,"away-home":.06,"away-draw":.07,"away-away":0},
+    cards:{"0":0,"1":.04,"2":.01,"3":.05,"4+":.9}};
+  const {rawPayoutRates, payoutRates} = pricePredictionMarkets(probabilities);
+  assert.deepEqual(payoutRates.winDrawLoss,{home:1.7,draw:2.83,away:4.25});
+  assert.deepEqual(payoutRates.result,payoutRates.winDrawLoss);
+  assert.equal(payoutRates.goals["0-3"],1.80);
+  assert.ok(payoutRates.halfFull["home-away"] > 12);
+  assert.ok(payoutRates.halfFull["draw-draw"] > payoutRates.halfFull["home-away"]);
+  assert.equal(payoutRates.halfFull["away-away"],18);
+  assert.equal(payoutRates.cards["0"],12);
+  assert.equal(payoutRates.cards["4+"],1.02);
+  assert.ok(rawPayoutRates.result.draw > payoutRates.result.draw);
 });
 
 test("比赛预测在开赛前两分钟由服务端停止投注", () => {

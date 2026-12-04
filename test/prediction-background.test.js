@@ -47,7 +47,7 @@ test('background generation deduplicates concurrent ticks and publishes once',as
   for(let n=0;n<5;n++)service.ensurePredictionMarkets(1,{background:true});
   assert.equal(calls(),1);assert.equal(service.state.matchPredictions.markets[entry.id].status,'preparing');
   complete();assert.equal(await job.promise,true);
-  assert.equal(service.state.matchPredictions.markets[entry.id].pricingVersion,10);
+  assert.equal(service.state.matchPredictions.markets[entry.id].pricingVersion,11);
   assert.equal(saves,1);assert.equal(service.predictionGenerationJob,null);
 });
 
@@ -63,7 +63,7 @@ test('successful asynchronous publication advances the client revision and keeps
   assert.equal(JSON.stringify(service.state.teams),teamsBefore);
   const market=service.state.matchPredictions.markets[entry.id],rate=market.payoutRates.result.home;
   service.placeMatchPrediction(user,entry.id,'result','home',100);
-  market.pricingVersion=0;service.ensurePredictionMarkets(0);
+  market.pricingVersion=10;service.ensurePredictionMarkets(0);
   assert.equal(market.status,'open');assert.equal(service.state.matchPredictions.bets[0].payoutRate,rate);
   assert.equal(service.predictionGenerationJob,null);
 });
