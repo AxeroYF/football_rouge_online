@@ -29,7 +29,7 @@ test('finance brackets, broadcast rewards and attendance use the division and la
   assert.equal(computeHomeTicketIncome({division:'B',form:['D']}).amount,2236);
 });
 
-test('only the actual starting eleven incur wages, using effective ratings, with a single capped debit', () => {
+test('only the actual starting eleven incur wages, using effective ratings, with a single full debit even across zero', () => {
   const {service,user,home}=fixture();
   const players=Array.from({length:11},(_,i)=>({id:String(i),overall:70,effectiveOverall:94,startedMatch:true}));
   players.unshift({id:'sub',overall:99,enteredAsSubstitute:true});
@@ -37,12 +37,13 @@ test('only the actual starting eleven incur wages, using effective ratings, with
   const wallet=service.wallet(user.id);
   wallet.balance=100;
   const result=service.settleStarterWagesAfterMatch(home,record,0);
-  assert.deepEqual(result,{division:'A',starterCount:11,totalWage:3850,paidWage:100,unpaidWage:3750});
-  assert.equal(wallet.balance,0);
+  assert.deepEqual(result,{division:'A',starterCount:11,totalWage:3850,chargedWage:3850,paidWage:100,unpaidWage:3750});
+  assert.equal(wallet.balance,-3750);
   wallet.balance=5000;
   assert.deepEqual(service.settleStarterWagesAfterMatch(home,record,0),result);
   assert.equal(wallet.balance,5000);
-  assert.equal(service.state.ledger.filter(e=>e.matchId===record.id).length,1);
+  const entries=service.state.ledger.filter(e=>e.matchId===record.id);
+  assert.deepEqual(entries.map(e=>[e.type,e.amount]),[['starter-wage',-3850]]);
   assert.equal(service.settleStarterWagesAfterMatch(home,{...record,competition:'friendly'},0),null);
   assert.equal(service.settleStarterWagesAfterMatch(home,{...record,report:{abandoned:true}},0),null);
 });
