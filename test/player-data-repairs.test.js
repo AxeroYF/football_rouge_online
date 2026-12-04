@@ -13,6 +13,22 @@ import {migrateKnownPlayerDataPatch} from '../versus/player-data-migrations.js';
 import {applyS4Enhancement,s4EnhancementAbilityBonus} from '../versus/s4-balance.js';
 import {REAL_PLAYER_POOLS} from '../versus/player-pool.js';
 import {correctLegacyDlcPlayer} from '../devtool/player-dlc-corrections.js';
+import chinaRoster from '../reference/china-player-pack/roster.json' with {type:'json'};
+import chinaCatalog from '../data/china-player-catalog.json' with {type:'json'};
+
+test('中国系列从选材名单到球员库逐人保留报名身高',()=>{
+  const expected=new Map(chinaRoster.map(p=>['cn-'+String(p.id).padStart(3,'0'),p.heightCm]));
+  assert.equal(expected.size,chinaCatalog.length);
+  for(const card of chinaCatalog){
+    const height=expected.get(card.id);
+    assert.ok(Number.isInteger(height),card.id);
+    assert.equal(card.heightCm,height,card.id);
+    assert.equal(REAL_PLAYER_BY_ID[card.id].heightCm,height,card.id);
+  }
+  assert.equal(REAL_PLAYER_BY_ID['cn-037'].heightCm,174); // 武磊
+  assert.equal(REAL_PLAYER_BY_ID['cn-041'].heightCm,180); // 吴曦
+  assert.equal(REAL_PLAYER_BY_ID['cn-101'].heightCm,194); // 赵松源
+});
 
 test('Neville missing composure is estimated once and Coentrao belongs to the defensive pool',()=>{
   const canonical=JSON.parse(fs.readFileSync(new URL('../data/player-dlc-s4-final.json',import.meta.url),'utf8')).players;

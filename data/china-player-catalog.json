@@ -5,6 +5,7 @@
     "role": "CB",
     "secondaryRole": "ST",
     "club": "上海申花",
+    "heightCm": 183,
     "overall": 83,
     "grade": "B",
     "attributes": {
@@ -81,6 +82,7 @@
     "role": "RB",
     "secondaryRole": "DM",
     "club": "曼城",
+    "heightCm": 178,
     "overall": 83,
     "grade": "B",
     "attributes": {
@@ -157,6 +159,7 @@
     "role": "ST",
     "secondaryRole": "LW",
     "club": "法兰克福",
+    "heightCm": 185,
     "overall": 80,
     "grade": "B",
     "attributes": {
@@ -233,6 +236,7 @@
     "role": "AM",
     "secondaryRole": "LM",
     "club": "科特布斯",
+    "heightCm": 188,
     "overall": 79,
     "grade": "C",
     "attributes": {
@@ -309,6 +313,7 @@
     "role": "ST",
     "secondaryRole": null,
     "club": "山东鲁能",
+    "heightCm": 186,
     "overall": 80,
     "grade": "B",
     "attributes": {
@@ -385,6 +390,7 @@
     "role": "CB",
     "secondaryRole": null,
     "club": "深圳健力宝",
+    "heightCm": 183,
     "overall": 80,
     "grade": "B",
     "attributes": {
@@ -461,6 +467,7 @@
     "role": "LB",
     "secondaryRole": "LM",
     "club": "上海申花",
+    "heightCm": 183,
     "overall": 78,
     "grade": "C",
     "attributes": {
@@ -537,6 +544,7 @@
     "role": "RM",
     "secondaryRole": "DM",
     "club": "沙尔克04",
+    "heightCm": 181,
     "overall": 79,
     "grade": "C",
     "attributes": {
@@ -613,6 +621,7 @@
     "role": "CB",
     "secondaryRole": null,
     "club": "广州恒大",
+    "heightCm": 186,
     "overall": 78,
     "grade": "C",
     "attributes": {
@@ -689,6 +698,7 @@
     "role": "LM",
     "secondaryRole": "AM",
     "club": "四川全兴",
+    "heightCm": 176,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -765,6 +775,7 @@
     "role": "ST",
     "secondaryRole": "CB",
     "club": "四川全兴",
+    "heightCm": 186,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -841,6 +852,7 @@
     "role": "ST",
     "secondaryRole": null,
     "club": "亚琛",
+    "heightCm": 189,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -917,6 +929,7 @@
     "role": "AM",
     "secondaryRole": "ST",
     "club": "上海申花",
+    "heightCm": 178,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -993,6 +1006,7 @@
     "role": "DM",
     "secondaryRole": "AM",
     "club": "辽足",
+    "heightCm": 183,
     "overall": 76,
     "grade": "C",
     "attributes": {
@@ -1069,6 +1083,7 @@
     "role": "RW",
     "secondaryRole": "ST",
     "club": "青岛中能",
+    "heightCm": 183,
     "overall": 76,
     "grade": "C",
     "attributes": {
@@ -1145,6 +1160,7 @@
     "role": "CB",
     "secondaryRole": null,
     "club": "上海申花",
+    "heightCm": 189,
     "overall": 76,
     "grade": "C",
     "attributes": {
@@ -1221,6 +1237,7 @@
     "role": "GK",
     "secondaryRole": null,
     "club": "广东宏远",
+    "heightCm": 180,
     "overall": 78,
     "grade": "C",
     "attributes": {
@@ -1297,6 +1314,7 @@
     "role": "AM",
     "secondaryRole": "LM",
     "club": "沈阳金德",
+    "heightCm": 178,
     "overall": 76,
     "grade": "C",
     "attributes": {
@@ -1373,6 +1391,7 @@
     "role": "ST",
     "secondaryRole": "LW",
     "club": "广州恒大",
+    "heightCm": 185,
     "overall": 78,
     "grade": "C",
     "attributes": {
@@ -1449,6 +1468,7 @@
     "role": "ST",
     "secondaryRole": "RW",
     "club": "曼联",
+    "heightCm": 183,
     "overall": 72,
     "grade": "C",
     "attributes": {
@@ -1525,6 +1545,7 @@
     "role": "DM",
     "secondaryRole": "AM",
     "club": "山东鲁能",
+    "heightCm": 185,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -1601,6 +1622,7 @@
     "role": "DM",
     "secondaryRole": null,
     "club": "大连实德",
+    "heightCm": 185,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -1677,6 +1699,7 @@
     "role": "LM",
     "secondaryRole": "LB",
     "club": "贵州人和",
+    "heightCm": 185,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -1753,6 +1776,7 @@
     "role": "RB",
     "secondaryRole": "ST",
     "club": "大连实德",
+    "heightCm": 181,
     "overall": 72,
     "grade": "C",
     "attributes": {
@@ -1829,6 +1853,7 @@
     "role": "DM",
     "secondaryRole": "AM",
     "club": "广州恒大",
+    "heightCm": 180,
     "overall": 83,
     "grade": "B",
     "attributes": {
@@ -1905,6 +1930,7 @@
     "role": "RW",
     "secondaryRole": "ST",
     "club": "上海海港",
+    "heightCm": 174,
     "overall": 82,
     "grade": "B",
     "attributes": {
@@ -1981,6 +2007,7 @@
     "role": "RB",
     "secondaryRole": "CB",
     "club": "广州恒大",
+    "heightCm": 185,
     "overall": 80,
     "grade": "B",
     "attributes": {
@@ -2057,6 +2084,7 @@
     "role": "GK",
     "secondaryRole": null,
     "club": "广州恒大",
+    "heightCm": 192,
     "overall": 78,
     "grade": "C",
     "attributes": {
@@ -2133,6 +2161,7 @@
     "role": "GK",
     "secondaryRole": null,
     "club": "山东泰山",
+    "heightCm": 187,
     "overall": 79,
     "grade": "C",
     "attributes": {
@@ -2209,6 +2238,7 @@
     "role": "AM",
     "secondaryRole": "DM",
     "club": "江苏苏宁",
+    "heightCm": 180,
     "overall": 78,
     "grade": "C",
     "attributes": {
@@ -2285,6 +2315,7 @@
     "role": "ST",
     "secondaryRole": "LW",
     "club": "广州恒大",
+    "heightCm": 180,
     "overall": 82,
     "grade": "B",
     "attributes": {
@@ -2361,6 +2392,7 @@
     "role": "CB",
     "secondaryRole": null,
     "club": "上海海港",
+    "heightCm": 188,
     "overall": 79,
     "grade": "C",
     "attributes": {
@@ -2437,6 +2469,7 @@
     "role": "LW",
     "secondaryRole": "RW",
     "club": "广州恒大",
+    "heightCm": 179,
     "overall": 76,
     "grade": "C",
     "attributes": {
@@ -2513,6 +2546,7 @@
     "role": "DM",
     "secondaryRole": "AM",
     "club": "广州恒大",
+    "heightCm": 181,
     "overall": 76,
     "grade": "C",
     "attributes": {
@@ -2589,6 +2623,7 @@
     "role": "LB",
     "secondaryRole": "LM",
     "club": "广州恒大",
+    "heightCm": 180,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -2665,6 +2700,7 @@
     "role": "GK",
     "secondaryRole": null,
     "club": "上海海港",
+    "heightCm": 191,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -2741,6 +2777,7 @@
     "role": "LB",
     "secondaryRole": "RB",
     "club": "广州恒大",
+    "heightCm": 180,
     "overall": 73,
     "grade": "C",
     "attributes": {
@@ -2817,6 +2854,7 @@
     "role": "LM",
     "secondaryRole": "AM",
     "club": "广州恒大",
+    "heightCm": 178,
     "overall": 74,
     "grade": "C",
     "attributes": {
@@ -2893,6 +2931,7 @@
     "role": "ST",
     "secondaryRole": "CB",
     "club": "北京国安",
+    "heightCm": 182,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -2969,6 +3008,7 @@
     "role": "AM",
     "secondaryRole": "LM",
     "club": "北京国安",
+    "heightCm": 180,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -3045,6 +3085,7 @@
     "role": "DM",
     "secondaryRole": null,
     "club": "北京国安",
+    "heightCm": 170,
     "overall": 74,
     "grade": "C",
     "attributes": {
@@ -3121,6 +3162,7 @@
     "role": "LB",
     "secondaryRole": "LM",
     "club": "广州富力",
+    "heightCm": 178,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -3197,6 +3239,7 @@
     "role": "ST",
     "secondaryRole": null,
     "club": "山东鲁能",
+    "heightCm": 188,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -3273,6 +3316,7 @@
     "role": "LW",
     "secondaryRole": "ST",
     "club": "广州恒大",
+    "heightCm": 176,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -3349,6 +3393,7 @@
     "role": "LW",
     "secondaryRole": "ST",
     "club": "广州恒大",
+    "heightCm": 184,
     "overall": 79,
     "grade": "C",
     "attributes": {
@@ -3425,6 +3470,7 @@
     "role": "RW",
     "secondaryRole": "RM",
     "club": "重庆力帆",
+    "heightCm": 175,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -3501,6 +3547,7 @@
     "role": "DM",
     "secondaryRole": "RB",
     "club": "北京国安",
+    "heightCm": 171,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -3577,6 +3624,7 @@
     "role": "DM",
     "secondaryRole": null,
     "club": "上海海港",
+    "heightCm": 183,
     "overall": 74,
     "grade": "C",
     "attributes": {
@@ -3653,6 +3701,7 @@
     "role": "CB",
     "secondaryRole": "RB",
     "club": "广州恒大",
+    "heightCm": 187,
     "overall": 72,
     "grade": "C",
     "attributes": {
@@ -3729,6 +3778,7 @@
     "role": "ST",
     "secondaryRole": null,
     "club": "北京国安",
+    "heightCm": 186,
     "overall": 76,
     "grade": "C",
     "attributes": {
@@ -3805,6 +3855,7 @@
     "role": "CB",
     "secondaryRole": null,
     "club": "上海申花",
+    "heightCm": 185,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -3881,6 +3932,7 @@
     "role": "AM",
     "secondaryRole": "ST",
     "club": "北京国安",
+    "heightCm": 181,
     "overall": 77,
     "grade": "C",
     "attributes": {
@@ -3957,6 +4009,7 @@
     "role": "LW",
     "secondaryRole": "AM",
     "club": "成都蓉城",
+    "heightCm": 178,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -4033,6 +4086,7 @@
     "role": "CB",
     "secondaryRole": "DM",
     "club": "上海申花",
+    "heightCm": 194,
     "overall": 75,
     "grade": "C",
     "attributes": {
@@ -4109,6 +4163,7 @@
     "role": "DM",
     "secondaryRole": "CB",
     "club": "河南队",
+    "heightCm": 186,
     "overall": 73,
     "grade": "C",
     "attributes": {
@@ -4185,6 +4240,7 @@
     "role": "DM",
     "secondaryRole": "LM",
     "club": "山东泰山",
+    "heightCm": 183,
     "overall": 73,
     "grade": "C",
     "attributes": {
@@ -4261,6 +4317,7 @@
     "role": "RM",
     "secondaryRole": "RW",
     "club": "山东泰山",
+    "heightCm": 174,
     "overall": 72,
     "grade": "C",
     "attributes": {
@@ -4337,6 +4394,7 @@
     "role": "LW",
     "secondaryRole": "ST",
     "club": "北京国安",
+    "heightCm": 181,
     "overall": 73,
     "grade": "C",
     "attributes": {
@@ -4413,6 +4471,7 @@
     "role": "RM",
     "secondaryRole": "AM",
     "club": "上海申花",
+    "heightCm": 179,
     "overall": 73,
     "grade": "C",
     "attributes": {
@@ -4489,6 +4548,7 @@
     "role": "RB",
     "secondaryRole": "LB",
     "club": "山东泰山",
+    "heightCm": 187,
     "overall": 74,
     "grade": "C",
     "attributes": {
@@ -4565,6 +4625,7 @@
     "role": "LB",
     "secondaryRole": "LM",
     "club": "山东泰山",
+    "heightCm": 184,
     "overall": 73,
     "grade": "C",
     "attributes": {
@@ -4641,6 +4702,7 @@
     "role": "GK",
     "secondaryRole": null,
     "club": "成都蓉城",
+    "heightCm": 188,
     "overall": 73,
     "grade": "C",
     "attributes": {
@@ -4717,6 +4779,7 @@
     "role": "LB",
     "secondaryRole": null,
     "club": "北京国安",
+    "heightCm": 183,
     "overall": 73,
     "grade": "C",
     "attributes": {
@@ -4793,6 +4856,7 @@
     "role": "AM",
     "secondaryRole": "DM",
     "club": "上海申花",
+    "heightCm": 185,
     "overall": 72,
     "grade": "C",
     "attributes": {
@@ -4869,6 +4933,7 @@
     "role": "LM",
     "secondaryRole": "AM",
     "club": "上海申花",
+    "heightCm": 180,
     "overall": 71,
     "grade": "C",
     "attributes": {
@@ -4945,6 +5010,7 @@
     "role": "RW",
     "secondaryRole": "RM",
     "club": "天津津门虎",
+    "heightCm": 181,
     "overall": 71,
     "grade": "C",
     "attributes": {
@@ -5021,6 +5087,7 @@
     "role": "AM",
     "secondaryRole": "RW",
     "club": "北京国安",
+    "heightCm": 183,
     "overall": 71,
     "grade": "C",
     "attributes": {
@@ -5097,6 +5164,7 @@
     "role": "AM",
     "secondaryRole": "LW",
     "club": "云南玉昆",
+    "heightCm": 183,
     "overall": 72,
     "grade": "C",
     "attributes": {
@@ -5173,6 +5241,7 @@
     "role": "GK",
     "secondaryRole": null,
     "club": "上海申花",
+    "heightCm": 192,
     "overall": 70,
     "grade": "C",
     "attributes": {
@@ -5249,6 +5318,7 @@
     "role": "LW",
     "secondaryRole": "ST",
     "club": "浙江队",
+    "heightCm": 183,
     "overall": 72,
     "grade": "C",
     "attributes": {
@@ -5325,6 +5395,7 @@
     "role": "AM",
     "secondaryRole": "LW",
     "club": "上海海港",
+    "heightCm": 174,
     "overall": 68,
     "grade": "C",
     "attributes": {
@@ -5401,6 +5472,7 @@
     "role": "LB",
     "secondaryRole": "RB",
     "club": "成都蓉城",
+    "heightCm": 173,
     "overall": 70,
     "grade": "C",
     "attributes": {
@@ -5477,6 +5549,7 @@
     "role": "ST",
     "secondaryRole": "RW",
     "club": "深圳新鹏城",
+    "heightCm": 188,
     "overall": 69,
     "grade": "C",
     "attributes": {
@@ -5553,6 +5626,7 @@
     "role": "ST",
     "secondaryRole": null,
     "club": "上海申花",
+    "heightCm": 184,
     "overall": 68,
     "grade": "C",
     "attributes": {
@@ -5629,6 +5703,7 @@
     "role": "DM",
     "secondaryRole": null,
     "club": "山东泰山",
+    "heightCm": 182,
     "overall": 68,
     "grade": "C",
     "attributes": {
@@ -5705,6 +5780,7 @@
     "role": "RM",
     "secondaryRole": "RW",
     "club": "大连英博",
+    "heightCm": 175,
     "overall": 67,
     "grade": "C",
     "attributes": {
@@ -5781,6 +5857,7 @@
     "role": "CB",
     "secondaryRole": null,
     "club": "上海海港",
+    "heightCm": 182,
     "overall": 69,
     "grade": "C",
     "attributes": {
@@ -5857,6 +5934,7 @@
     "role": "CB",
     "secondaryRole": null,
     "club": "浙江队",
+    "heightCm": 185,
     "overall": 69,
     "grade": "C",
     "attributes": {
@@ -5933,6 +6011,7 @@
     "role": "LB",
     "secondaryRole": "CB",
     "club": "浙江队",
+    "heightCm": 183,
     "overall": 67,
     "grade": "C",
     "attributes": {
@@ -6009,6 +6088,7 @@
     "role": "DM",
     "secondaryRole": null,
     "club": "青岛西海岸",
+    "heightCm": 175,
     "overall": 68,
     "grade": "C",
     "attributes": {
@@ -6085,6 +6165,7 @@
     "role": "GK",
     "secondaryRole": null,
     "club": "青岛西海岸",
+    "heightCm": 187,
     "overall": 69,
     "grade": "C",
     "attributes": {
@@ -6161,6 +6242,7 @@
     "role": "CB",
     "secondaryRole": "RB",
     "club": "山东泰山",
+    "heightCm": 185,
     "overall": 66,
     "grade": "C",
     "attributes": {
@@ -6237,6 +6319,7 @@
     "role": "CB",
     "secondaryRole": null,
     "club": "山东泰山",
+    "heightCm": 189,
     "overall": 67,
     "grade": "C",
     "attributes": {
@@ -6313,6 +6396,7 @@
     "role": "AM",
     "secondaryRole": "DM",
     "club": "山东泰山",
+    "heightCm": 180,
     "overall": 66,
     "grade": "C",
     "attributes": {
@@ -6389,6 +6473,7 @@
     "role": "ST",
     "secondaryRole": null,
     "club": "大连英博",
+    "heightCm": 188,
     "overall": 67,
     "grade": "C",
     "attributes": {
@@ -6465,6 +6550,7 @@
     "role": "RB",
     "secondaryRole": null,
     "club": "青岛西海岸",
+    "heightCm": 182,
     "overall": 67,
     "grade": "C",
     "attributes": {
@@ -6541,6 +6627,7 @@
     "role": "RW",
     "secondaryRole": "AM",
     "club": "成都蓉城",
+    "heightCm": 174,
     "overall": 64,
     "grade": "C",
     "attributes": {
@@ -6617,6 +6704,7 @@
     "role": "ST",
     "secondaryRole": "LW",
     "club": "梅州客家",
+    "heightCm": 180,
     "overall": 69,
     "grade": "C",
     "attributes": {
@@ -6693,6 +6781,7 @@
     "role": "CB",
     "secondaryRole": "LB",
     "club": "长春亚泰",
+    "heightCm": 184,
     "overall": 66,
     "grade": "C",
     "attributes": {
@@ -6769,6 +6858,7 @@
     "role": "ST",
     "secondaryRole": null,
     "club": "清华附中",
+    "heightCm": 194,
     "overall": 66,
     "grade": "C",
     "attributes": {
@@ -6845,6 +6935,7 @@
     "role": "CM",
     "secondaryRole": null,
     "club": "贝尔格莱德红星青训",
+    "heightCm": 175,
     "overall": 67,
     "grade": "C",
     "attributes": {
@@ -6921,6 +7012,7 @@
     "role": "ST",
     "secondaryRole": null,
     "club": "大连实德",
+    "heightCm": 180,
     "overall": 83,
     "grade": "B",
     "attributes": {
@@ -6997,6 +7089,7 @@
     "role": "DM",
     "secondaryRole": null,
     "club": "埃弗顿",
+    "heightCm": 183,
     "overall": 79,
     "grade": "C",
     "attributes": {
