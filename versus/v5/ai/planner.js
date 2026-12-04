@@ -8,7 +8,7 @@ import {updatePlay} from './play-director.js';
 import {playAssignment} from './plays/patterns.js';
 import {keeperTask} from './goalkeeper.js';
 import {arrivalSupport} from './arrival-support.js';
-import {finishingLane,shadowReceivingLane} from './finishing-lane.js';
+import {finishingLane,shadowReceivingLane,serviceClearance} from './finishing-lane.js';
 import phaseGeometry from '../tactics/weights/phase-shape.json' with {type:'json'};
 
 const offsets = [[0,0],[-4,0],[4,0],[0,-5],[0,5],[-4,-4],[-4,4],[4,-4],[4,4]];
@@ -73,6 +73,9 @@ function bestSupport(ctx, p, anchor, finish=0,shadow=false) {
   const {state, own, side, weights, field, onside, ball} = ctx;
   let best = -Infinity, targetX = anchor.x, targetY = anchor.y;
   const from = localPoint(p, side, state);
+  const feeding=state.ball.flight;
+  const origin=shadow && feeding?.kind==='pass' && feeding.side===side && feeding.to!==p.key
+    ? feeding.receivePoint??feeding.target : state.ball;
   for (const [dx,dy] of shadow?shadowOffsets:offsets) {
     const x = clamp(anchor.x + dx, 2, Math.min(100, onside - .5)), y = clamp(anchor.y + dy, 2, 66);
     const worldX = ctx.direction === 1 ? x : 105-x, worldY = ctx.direction === 1 ? y : 68-y;
@@ -92,10 +95,11 @@ function bestSupport(ctx, p, anchor, finish=0,shadow=false) {
       if(shadow) {
         // Prefer a pocket the runner and the delivery can reach before the
         // defence recovers. A longer diagonal gives the marker time to screen.
-        const serviceSeconds=Math.hypot(x-ball.x,y-ball.y)/13;
+        const serviceSeconds=Math.hypot(worldX-origin.x,worldY-origin.y)/13;
         const arrival=clamp(Math.max(d/5,serviceSeconds),.2,1);
         const future=shadowReceivingLane(ctx.opponents,ctx.direction,worldX,worldY,arrival);
-        shootingLane=.45*shootingLane+1.6*future-.65*clamp(serviceSeconds-.8,0,1.3);
+        const supply=serviceClearance(ctx.opponents,origin,worldX,worldY);
+        shootingLane=(.45*shootingLane+1.6*future)*(.4+.6*supply)-.65*clamp(serviceSeconds-.8,0,1.3);
       }
     }
     const value = control * .58 + freeTime*.42 + field.threat[side][cell] * weights.advance + field.openness[side][cell] * .65

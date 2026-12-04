@@ -1,0 +1,931 @@
+{
+  "selected": "run",
+  "trials": {
+    "run": {
+      "A": {
+        "reference": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+        "candidate": "37c69daaab479144298c9f83a72a46f33b144af53b9807ca3c2a7a3eb8a021dd",
+        "fixtures": 56,
+        "prefix": "p8-dev-A-",
+        "estimates": {
+          "clearPer90": {
+            "reference": 5.07562606101877,
+            "candidate": 6.63522137223037,
+            "difference": 1.5595953112115994,
+            "ci95": [
+              -0.7681952314028742,
+              4.248653170378317
+            ]
+          },
+          "blockedPullbackShare": {
+            "reference": 0.5294117647058824,
+            "candidate": 0.5,
+            "difference": -0.02941176470588236,
+            "ci95": [
+              -0.25252525252525254,
+              0.14
+            ]
+          },
+          "attempts": {
+            "reference": 1.3035714285714286,
+            "candidate": 1.3392857142857142,
+            "difference": 0.03571428571428559,
+            "ci95": [
+              -0.5357142857142857,
+              0.6785714285714284
+            ]
+          },
+          "onTarget": {
+            "reference": 0.42857142857142855,
+            "candidate": 0.625,
+            "difference": 0.19642857142857145,
+            "ci95": [
+              -0.0535714285714286,
+              0.4464285714285714
+            ]
+          },
+          "goals": {
+            "reference": 0.14285714285714285,
+            "candidate": 0.2857142857142857,
+            "difference": 0.14285714285714285,
+            "ci95": [
+              -0.01785714285714285,
+              0.2857142857142857
+            ]
+          },
+          "xgPerShot": {
+            "reference": 0.1962876712328767,
+            "candidate": 0.16356266666666666,
+            "difference": -0.032725004566210025,
+            "ci95": [
+              -0.07520094126506024,
+              0.010550264423076938
+            ]
+          },
+          "teamGoals": {
+            "reference": 1.6785714285714286,
+            "candidate": 1.9107142857142858,
+            "difference": 0.2321428571428572,
+            "ci95": [
+              -0.2857142857142858,
+              0.75
+            ]
+          },
+          "teamShots": {
+            "reference": 15.75,
+            "candidate": 16.482142857142858,
+            "difference": 0.7321428571428577,
+            "ci95": [
+              -0.19642857142857117,
+              1.9821428571428594
+            ]
+          }
+        },
+        "totals": {
+          "reference": {
+            "decisions": 2019,
+            "inRange": 774,
+            "selected": 340,
+            "controlled": 151,
+            "centralContact": 137,
+            "ready": 137,
+            "clear": 94,
+            "otherPass": 328,
+            "otherPassThenShot": 48,
+            "carry": 87,
+            "shoot": 19,
+            "allClear": 98,
+            "activeSeconds": 104263,
+            "pullbackBlocked": 18,
+            "pullbacks": 34,
+            "attempts": 73,
+            "onTarget": 24,
+            "goals": 8,
+            "xg": 14.329,
+            "teamGoals": 94,
+            "teamShots": 882
+          },
+          "candidate": {
+            "decisions": 1491,
+            "inRange": 585,
+            "selected": 287,
+            "controlled": 143,
+            "centralContact": 137,
+            "ready": 137,
+            "clear": 89,
+            "otherPass": 230,
+            "otherPassThenShot": 41,
+            "carry": 61,
+            "shoot": 7,
+            "allClear": 93,
+            "activeSeconds": 75687,
+            "pullbackBlocked": 19,
+            "pullbacks": 38,
+            "attempts": 75,
+            "onTarget": 35,
+            "goals": 16,
+            "xg": 12.2672,
+            "teamGoals": 107,
+            "teamShots": 923
+          }
+        }
+      },
+      "B": {
+        "reference": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+        "candidate": "37c69daaab479144298c9f83a72a46f33b144af53b9807ca3c2a7a3eb8a021dd",
+        "fixtures": 56,
+        "prefix": "p8-dev-B-",
+        "estimates": {
+          "clearPer90": {
+            "reference": 5.557428535940522,
+            "candidate": 5.747407481985416,
+            "difference": 0.18997894604489396,
+            "ci95": [
+              -1.9660073224189993,
+              2.221072467251184
+            ]
+          },
+          "blockedPullbackShare": {
+            "reference": 0.6,
+            "candidate": 0.5833333333333334,
+            "difference": -0.016666666666666607,
+            "ci95": [
+              -0.3076923076923077,
+              0.37386018237082064
+            ]
+          },
+          "attempts": {
+            "reference": 0.7678571428571429,
+            "candidate": 0.9285714285714286,
+            "difference": 0.1607142857142857,
+            "ci95": [
+              -0.21428571428571436,
+              0.5357142857142858
+            ]
+          },
+          "onTarget": {
+            "reference": 0.42857142857142855,
+            "candidate": 0.3392857142857143,
+            "difference": -0.08928571428571425,
+            "ci95": [
+              -0.26785714285714285,
+              0.07142857142857142
+            ]
+          },
+          "goals": {
+            "reference": 0.21428571428571427,
+            "candidate": 0.125,
+            "difference": -0.08928571428571427,
+            "ci95": [
+              -0.19642857142857142,
+              0.01785714285714285
+            ]
+          },
+          "xgPerShot": {
+            "reference": 0.20560232558139538,
+            "candidate": 0.1493538461538462,
+            "difference": -0.05624847942754918,
+            "ci95": [
+              -0.10334202266782913,
+              -0.018996590909090894
+            ]
+          },
+          "teamGoals": {
+            "reference": 1.1785714285714286,
+            "candidate": 1.1607142857142858,
+            "difference": -0.017857142857142794,
+            "ci95": [
+              -0.2321428571428571,
+              0.1785714285714286
+            ]
+          },
+          "teamShots": {
+            "reference": 10.660714285714286,
+            "candidate": 11.642857142857142,
+            "difference": 0.9821428571428559,
+            "ci95": [
+              0.08928571428571352,
+              1.875
+            ]
+          }
+        },
+        "totals": {
+          "reference": {
+            "decisions": 1188,
+            "inRange": 500,
+            "selected": 225,
+            "controlled": 93,
+            "centralContact": 80,
+            "ready": 80,
+            "clear": 54,
+            "otherPass": 219,
+            "otherPassThenShot": 27,
+            "carry": 46,
+            "shoot": 10,
+            "allClear": 58,
+            "activeSeconds": 56357,
+            "pullbackBlocked": 6,
+            "pullbacks": 10,
+            "attempts": 43,
+            "onTarget": 24,
+            "goals": 12,
+            "xg": 8.8409,
+            "teamGoals": 66,
+            "teamShots": 597
+          },
+          "candidate": {
+            "decisions": 1432,
+            "inRange": 595,
+            "selected": 280,
+            "controlled": 142,
+            "centralContact": 129,
+            "ready": 128,
+            "clear": 72,
+            "otherPass": 253,
+            "otherPassThenShot": 39,
+            "carry": 50,
+            "shoot": 12,
+            "allClear": 74,
+            "activeSeconds": 69527,
+            "pullbackBlocked": 21,
+            "pullbacks": 36,
+            "attempts": 52,
+            "onTarget": 19,
+            "goals": 7,
+            "xg": 7.7664,
+            "teamGoals": 65,
+            "teamShots": 652
+          }
+        }
+      }
+    },
+    "pass": {
+      "A": {
+        "reference": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+        "candidate": "6ac3fd46bb0e82b23e0a1f3aaff702f37c8044ebb8f5b10a3b4441927c0fa904",
+        "fixtures": 56,
+        "prefix": "p8-dev-A-",
+        "estimates": {
+          "clearPer90": {
+            "reference": 5.07562606101877,
+            "candidate": 4.598288414867799,
+            "difference": -0.4773376461509713,
+            "ci95": [
+              -1.4524301771793988,
+              0.67803403763476
+            ]
+          },
+          "blockedPullbackShare": {
+            "reference": 0.5294117647058824,
+            "candidate": 0.4583333333333333,
+            "difference": -0.07107843137254904,
+            "ci95": [
+              -0.2253193960511034,
+              0.09999999999999998
+            ]
+          },
+          "attempts": {
+            "reference": 1.3035714285714286,
+            "candidate": 1.0892857142857142,
+            "difference": -0.2142857142857144,
+            "ci95": [
+              -0.5714285714285714,
+              0.0714285714285714
+            ]
+          },
+          "onTarget": {
+            "reference": 0.42857142857142855,
+            "candidate": 0.32142857142857145,
+            "difference": -0.1071428571428571,
+            "ci95": [
+              -0.28571428571428575,
+              0.07142857142857145
+            ]
+          },
+          "goals": {
+            "reference": 0.14285714285714285,
+            "candidate": 0.19642857142857142,
+            "difference": 0.053571428571428575,
+            "ci95": [
+              -0.08928571428571427,
+              0.19642857142857142
+            ]
+          },
+          "xgPerShot": {
+            "reference": 0.1962876712328767,
+            "candidate": 0.1774590163934426,
+            "difference": -0.018828654839434078,
+            "ci95": [
+              -0.047186153846153794,
+              0.00873986486486486
+            ]
+          },
+          "teamGoals": {
+            "reference": 1.6785714285714286,
+            "candidate": 1.5714285714285714,
+            "difference": -0.1071428571428572,
+            "ci95": [
+              -0.4642857142857144,
+              0.1785714285714286
+            ]
+          },
+          "teamShots": {
+            "reference": 15.75,
+            "candidate": 15.5,
+            "difference": -0.25,
+            "ci95": [
+              -0.9642857142857117,
+              0.4107142857142847
+            ]
+          }
+        },
+        "totals": {
+          "reference": {
+            "decisions": 2019,
+            "inRange": 774,
+            "selected": 340,
+            "controlled": 151,
+            "centralContact": 137,
+            "ready": 137,
+            "clear": 94,
+            "otherPass": 328,
+            "otherPassThenShot": 48,
+            "carry": 87,
+            "shoot": 19,
+            "allClear": 98,
+            "activeSeconds": 104263,
+            "pullbackBlocked": 18,
+            "pullbacks": 34,
+            "attempts": 73,
+            "onTarget": 24,
+            "goals": 8,
+            "xg": 14.329,
+            "teamGoals": 94,
+            "teamShots": 882
+          },
+          "candidate": {
+            "decisions": 1585,
+            "inRange": 572,
+            "selected": 278,
+            "controlled": 122,
+            "centralContact": 113,
+            "ready": 113,
+            "clear": 76,
+            "otherPass": 225,
+            "otherPassThenShot": 33,
+            "carry": 49,
+            "shoot": 20,
+            "allClear": 80,
+            "activeSeconds": 93948,
+            "pullbackBlocked": 11,
+            "pullbacks": 24,
+            "attempts": 61,
+            "onTarget": 18,
+            "goals": 11,
+            "xg": 10.825,
+            "teamGoals": 88,
+            "teamShots": 868
+          }
+        }
+      },
+      "B": {
+        "reference": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+        "candidate": "6ac3fd46bb0e82b23e0a1f3aaff702f37c8044ebb8f5b10a3b4441927c0fa904",
+        "fixtures": 56,
+        "prefix": "p8-dev-B-",
+        "estimates": {
+          "clearPer90": {
+            "reference": 5.557428535940522,
+            "candidate": 5.841942986963812,
+            "difference": 0.2845144510232904,
+            "ci95": [
+              -0.9467156108280728,
+              1.5801283837746425
+            ]
+          },
+          "blockedPullbackShare": {
+            "reference": 0.6,
+            "candidate": 0.47619047619047616,
+            "difference": -0.12380952380952381,
+            "ci95": [
+              -0.5384615384615384,
+              0.20833333333333334
+            ]
+          },
+          "attempts": {
+            "reference": 0.7678571428571429,
+            "candidate": 0.7321428571428571,
+            "difference": -0.03571428571428581,
+            "ci95": [
+              -0.25,
+              0.2142857142857143
+            ]
+          },
+          "onTarget": {
+            "reference": 0.42857142857142855,
+            "candidate": 0.32142857142857145,
+            "difference": -0.1071428571428571,
+            "ci95": [
+              -0.30357142857142855,
+              0.0892857142857143
+            ]
+          },
+          "goals": {
+            "reference": 0.21428571428571427,
+            "candidate": 0.25,
+            "difference": 0.035714285714285726,
+            "ci95": [
+              -0.10714285714285712,
+              0.17857142857142858
+            ]
+          },
+          "xgPerShot": {
+            "reference": 0.20560232558139538,
+            "candidate": 0.19423414634146344,
+            "difference": -0.011368179239931941,
+            "ci95": [
+              -0.05601520325203252,
+              0.037190232558139524
+            ]
+          },
+          "teamGoals": {
+            "reference": 1.1785714285714286,
+            "candidate": 1.25,
+            "difference": 0.0714285714285714,
+            "ci95": [
+              -0.1607142857142858,
+              0.3392857142857143
+            ]
+          },
+          "teamShots": {
+            "reference": 10.660714285714286,
+            "candidate": 10.964285714285714,
+            "difference": 0.30357142857142705,
+            "ci95": [
+              -0.5178571428571423,
+              1.0892857142857135
+            ]
+          }
+        },
+        "totals": {
+          "reference": {
+            "decisions": 1188,
+            "inRange": 500,
+            "selected": 225,
+            "controlled": 93,
+            "centralContact": 80,
+            "ready": 80,
+            "clear": 54,
+            "otherPass": 219,
+            "otherPassThenShot": 27,
+            "carry": 46,
+            "shoot": 10,
+            "allClear": 58,
+            "activeSeconds": 56357,
+            "pullbackBlocked": 6,
+            "pullbacks": 10,
+            "attempts": 43,
+            "onTarget": 24,
+            "goals": 12,
+            "xg": 8.8409,
+            "teamGoals": 66,
+            "teamShots": 597
+          },
+          "candidate": {
+            "decisions": 1127,
+            "inRange": 475,
+            "selected": 229,
+            "controlled": 95,
+            "centralContact": 88,
+            "ready": 88,
+            "clear": 57,
+            "otherPass": 192,
+            "otherPassThenShot": 38,
+            "carry": 36,
+            "shoot": 18,
+            "allClear": 60,
+            "activeSeconds": 55461,
+            "pullbackBlocked": 10,
+            "pullbacks": 21,
+            "attempts": 41,
+            "onTarget": 18,
+            "goals": 14,
+            "xg": 7.9636,
+            "teamGoals": 70,
+            "teamShots": 614
+          }
+        }
+      }
+    },
+    "combined": {
+      "A": {
+        "reference": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+        "candidate": "3e5180b576651ce2ad5a7c5f865ddf87a3a838d5232bf1629e283ede1cf57ee4",
+        "fixtures": 56,
+        "prefix": "p8-dev-A-",
+        "estimates": {
+          "clearPer90": {
+            "reference": 5.07562606101877,
+            "candidate": 5.812372535690007,
+            "difference": 0.7367464746712367,
+            "ci95": [
+              -1.3863041081971108,
+              3.0563658323517138
+            ]
+          },
+          "blockedPullbackShare": {
+            "reference": 0.5294117647058824,
+            "candidate": 0.5833333333333334,
+            "difference": 0.05392156862745101,
+            "ci95": [
+              -0.17508417508417506,
+              0.29915966386554627
+            ]
+          },
+          "attempts": {
+            "reference": 1.3035714285714286,
+            "candidate": 1.4107142857142858,
+            "difference": 0.1071428571428572,
+            "ci95": [
+              -0.4464285714285714,
+              0.6428571428571428
+            ]
+          },
+          "onTarget": {
+            "reference": 0.42857142857142855,
+            "candidate": 0.6964285714285714,
+            "difference": 0.26785714285714285,
+            "ci95": [
+              0.017857142857142905,
+              0.5357142857142857
+            ]
+          },
+          "goals": {
+            "reference": 0.14285714285714285,
+            "candidate": 0.30357142857142855,
+            "difference": 0.1607142857142857,
+            "ci95": [
+              -0.017857142857142877,
+              0.39285714285714285
+            ]
+          },
+          "xgPerShot": {
+            "reference": 0.1962876712328767,
+            "candidate": 0.1691949367088608,
+            "difference": -0.027092734524015893,
+            "ci95": [
+              -0.06129911727616644,
+              0.002146326641345647
+            ]
+          },
+          "teamGoals": {
+            "reference": 1.6785714285714286,
+            "candidate": 2.107142857142857,
+            "difference": 0.4285714285714286,
+            "ci95": [
+              -0.0714285714285714,
+              0.9999999999999998
+            ]
+          },
+          "teamShots": {
+            "reference": 15.75,
+            "candidate": 16.375,
+            "difference": 0.625,
+            "ci95": [
+              -0.5,
+              1.8392857142857153
+            ]
+          }
+        },
+        "totals": {
+          "reference": {
+            "decisions": 2019,
+            "inRange": 774,
+            "selected": 340,
+            "controlled": 151,
+            "centralContact": 137,
+            "ready": 137,
+            "clear": 94,
+            "otherPass": 328,
+            "otherPassThenShot": 48,
+            "carry": 87,
+            "shoot": 19,
+            "allClear": 98,
+            "activeSeconds": 104263,
+            "pullbackBlocked": 18,
+            "pullbacks": 34,
+            "attempts": 73,
+            "onTarget": 24,
+            "goals": 8,
+            "xg": 14.329,
+            "teamGoals": 94,
+            "teamShots": 882
+          },
+          "candidate": {
+            "decisions": 1688,
+            "inRange": 650,
+            "selected": 346,
+            "controlled": 167,
+            "centralContact": 151,
+            "ready": 151,
+            "clear": 91,
+            "otherPass": 234,
+            "otherPassThenShot": 37,
+            "carry": 60,
+            "shoot": 10,
+            "allClear": 95,
+            "activeSeconds": 88260,
+            "pullbackBlocked": 21,
+            "pullbacks": 36,
+            "attempts": 79,
+            "onTarget": 39,
+            "goals": 17,
+            "xg": 13.3664,
+            "teamGoals": 118,
+            "teamShots": 917
+          }
+        }
+      },
+      "B": {
+        "reference": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+        "candidate": "3e5180b576651ce2ad5a7c5f865ddf87a3a838d5232bf1629e283ede1cf57ee4",
+        "fixtures": 56,
+        "prefix": "p8-dev-B-",
+        "estimates": {
+          "clearPer90": {
+            "reference": 5.557428535940522,
+            "candidate": 4.98803719070838,
+            "difference": -0.569391345232142,
+            "ci95": [
+              -2.808119584229103,
+              1.7476330419320445
+            ]
+          },
+          "blockedPullbackShare": {
+            "reference": 0.6,
+            "candidate": 0.6428571428571429,
+            "difference": 0.04285714285714293,
+            "ci95": [
+              -0.32142857142857145,
+              0.5
+            ]
+          },
+          "attempts": {
+            "reference": 0.7678571428571429,
+            "candidate": 0.8392857142857143,
+            "difference": 0.0714285714285714,
+            "ci95": [
+              -0.2857142857142858,
+              0.375
+            ]
+          },
+          "onTarget": {
+            "reference": 0.42857142857142855,
+            "candidate": 0.26785714285714285,
+            "difference": -0.1607142857142857,
+            "ci95": [
+              -0.3571428571428572,
+              0.0357142857142857
+            ]
+          },
+          "goals": {
+            "reference": 0.21428571428571427,
+            "candidate": 0.10714285714285714,
+            "difference": -0.10714285714285714,
+            "ci95": [
+              -0.23214285714285712,
+              -0.01785714285714285
+            ]
+          },
+          "xgPerShot": {
+            "reference": 0.20560232558139538,
+            "candidate": 0.17363191489361707,
+            "difference": -0.03197041068777831,
+            "ci95": [
+              -0.10859601851851855,
+              0.039063146853146935
+            ]
+          },
+          "teamGoals": {
+            "reference": 1.1785714285714286,
+            "candidate": 1.1071428571428572,
+            "difference": -0.0714285714285714,
+            "ci95": [
+              -0.3035714285714285,
+              0.1607142857142858
+            ]
+          },
+          "teamShots": {
+            "reference": 10.660714285714286,
+            "candidate": 10.678571428571429,
+            "difference": 0.01785714285714235,
+            "ci95": [
+              -0.875,
+              0.8392857142857135
+            ]
+          }
+        },
+        "totals": {
+          "reference": {
+            "decisions": 1188,
+            "inRange": 500,
+            "selected": 225,
+            "controlled": 93,
+            "centralContact": 80,
+            "ready": 80,
+            "clear": 54,
+            "otherPass": 219,
+            "otherPassThenShot": 27,
+            "carry": 46,
+            "shoot": 10,
+            "allClear": 58,
+            "activeSeconds": 56357,
+            "pullbackBlocked": 6,
+            "pullbacks": 10,
+            "attempts": 43,
+            "onTarget": 24,
+            "goals": 12,
+            "xg": 8.8409,
+            "teamGoals": 66,
+            "teamShots": 597
+          },
+          "candidate": {
+            "decisions": 1220,
+            "inRange": 495,
+            "selected": 234,
+            "controlled": 107,
+            "centralContact": 99,
+            "ready": 99,
+            "clear": 59,
+            "otherPass": 210,
+            "otherPassThenShot": 26,
+            "carry": 38,
+            "shoot": 13,
+            "allClear": 61,
+            "activeSeconds": 66038,
+            "pullbackBlocked": 18,
+            "pullbacks": 28,
+            "attempts": 47,
+            "onTarget": 15,
+            "goals": 6,
+            "xg": 8.1607,
+            "teamGoals": 62,
+            "teamShots": 598
+          }
+        }
+      }
+    }
+  },
+  "developmentPairs": {
+    "A": [
+      "ydl-team-1/ydl-team-3",
+      "ydl-team-1/ydl-team-4",
+      "ydl-team-1/ydl-team-6",
+      "ydl-team-1/ydl-team-7",
+      "ydl-team-2/ydl-team-3",
+      "ydl-team-2/ydl-team-6",
+      "ydl-team-3/ydl-team-6",
+      "ydl-team-3/ydl-team-7",
+      "ydl-team-4/ydl-team-7",
+      "ydl-team-5/ydl-team-6",
+      "ydl-team-5/ydl-team-7",
+      "ydl-team-5/ydl-team-8",
+      "ydl-team-6/ydl-team-8",
+      "ydl-team-7/ydl-team-8"
+    ],
+    "B": [
+      "ydl-team-10/ydl-team-11",
+      "ydl-team-10/ydl-team-12",
+      "ydl-team-10/ydl-team-13",
+      "ydl-team-10/ydl-team-15",
+      "ydl-team-10/ydl-team-9",
+      "ydl-team-11/ydl-team-12",
+      "ydl-team-11/ydl-team-14",
+      "ydl-team-11/ydl-team-15",
+      "ydl-team-11/ydl-team-16",
+      "ydl-team-12/ydl-team-13",
+      "ydl-team-12/ydl-team-16",
+      "ydl-team-13/ydl-team-9",
+      "ydl-team-14/ydl-team-9",
+      "ydl-team-16/ydl-team-9"
+    ]
+  },
+  "developmentInputs": {
+    "A": [
+      "16353dff3eb90f2c2402df2856831025657ae62321fce7923d6d56d225034c14",
+      "8ce2e5d0cb263544eb113695b173d091c7f58b0d5d15d5dfa7632bac97a1b67a",
+      "a29e9dde8d8d9e891d3f0532a588630a6804f0ecbf14a71b86acd95b5867a4c6",
+      "5ab96b08bddaaa6fba93153d2ea5e87c0bed8cd933ae29a6bd52820f2260c0a7",
+      "5803cd274ac8cd2861acf92d0390c3df2e80c02aec89d74d1335ca384577f8a3",
+      "442a7942135c73f6a1cd5ec238d8281925fab56cdcebaff73e1c5c4e7fc3bfe2",
+      "452170a30c70b157caec2e80fcd8e6398693e2dde1ed4f9195b0ce89eaf8f204",
+      "0132472f022e61b219f3ddb68cab7eb43972d906429246535f7249b35b0ed8bf",
+      "3e9107bf2c8371b5bab6d2f3a9764063feb393c04a0e0f5a37bd077cbd8bcc2a",
+      "9d76dbc87e88e6937e929a83172d818daad43d63ff8a8f3ba030683e3d0ee97f",
+      "6263c1578eb6c005d1ae2f4f95f729294b87907541495dd89c98315bc36fd98e",
+      "7d560ebf07fa64d1f7f5c37339d03182b6062f55ca83885214f1e0a7d904a36c",
+      "15118a69b0c1c97ad56dd62c579fc680e5181444fb5a4e541b6e70242dfa0e43",
+      "228d62c8052b1ef0be76ceafebcd488b36ac3aa16af941e914ca980461e80658",
+      "016d73c67c9a9ab81567fb05d867a2b5e953290736619f80e531e5775669fd22",
+      "5827749e572509f7c4890535dd7e82705f8d0c984e77680f5500c70541a28af4",
+      "1915f266a7aa8688e53a7d3c2be8eacd2672777001b6f034e9d4ed876794246f",
+      "fe7a5d26404ed0e0ee52a02a86bea975a5b4e3460ad19578efa5a9638e2640d4",
+      "330a65fd39711ec2b54c40ab1233431f0b974556a81900a524ef2ed75e83c656",
+      "1cda8cfb08352639f5405dd8c5b6a572bc9425c7dd2bf459bee6df29e5aac3d5",
+      "bdc2744ea84c722310c72dd57ef4b1c5752446b639085dfc5bff4a99955b3c41",
+      "9a37fa7180ccb9359d67185d49be43a8f31d554fdc00f814a4369f58000b9916",
+      "5efd3666d7b6f7d54c63ac13594c34885d1e6f76e8c4fc32dc7cdb559d4aae88",
+      "10e36e856a32b14003bf9dd09d4be3ccf237744a217334af3979168009c43624",
+      "b8767db60c2197dbd691a037d9e04df3303c4e1eca8d2021ff89567491d7855f",
+      "fe411ebedf36a13304ed8c7702f28c8c3efe35a66baf62544c20527c3efdca9b",
+      "8d09c5e76821c44085a64bd31b11dad07621f1881cd70ae503f0ff83161c88fc",
+      "72c6fe27f4100f7418eab0102345197870cffc928f96b47d3a5c7d8e301638a9",
+      "67402af4a282a3233a0a57ae6322d4a30fd32e431aa63e7dd5866a4f55895008",
+      "9dff906d6dd873c77aa090431b4a4fbd2c94e81f6b3d3e602b14fe01382dc825",
+      "b8c6b5baafd627597629e3744d4cad9685348096f912561685acfffd1d255b46",
+      "3dfcda2bc449d1105742df8e02b407e82f8733a59aabcfa657d452e4a1003f22",
+      "c20cf9b99cf3073057bfbafcbf4d98a35388c7be98e87db64abe87a7db9f93ea",
+      "82de54f4e305aa773a280a182845e06b80d8c2b50d7672a592bf3746ef40a2b7",
+      "9a36f59a4cd02381b5f1f483c67818697d0e2562131449bcc1612e1335f4e9e4",
+      "c5293b006720792784e020aec3e4ba04c7067faf364ce96903a10ea13b045752",
+      "3804e3e3c9451c46d6e2b912d5cb26d73e0118f6f9aa56b83313031031380e9a",
+      "71d188c2fb580572e88f5f1224ce992b6a161911d3209f506b4b353a4e555ac0",
+      "8a790969d1161cf131c3f0da4945af09d9ea3d51a89338f0867e1a8c4f201d28",
+      "6099f6206ac852a1a3011f67e7a9aae22e9e5a59b2209fef3dee41abe1009420",
+      "211c970f0f58251505feed0b7c7efd6877a9b10e5098e642e92e9ffcc1d92791",
+      "483098736ce0b960a4eb969b8c63e8309c19f126113087d66f871ea4051e10ce",
+      "8628e7014f39e72bf68e1ceba6ecc5cd8f92242bd45bbac4349b6b600b4a8569",
+      "7ef6f7d89ffb0b96b3b83cbaa7532ac48df1654f488ab8eecff87c4dc6f3020f",
+      "e954834fb8dcd2e192b50681bbbd280a3cb3cb7801527aaf583c75535d39e14f",
+      "d30b9b4e88c84e96c1fb3e1b2dd3fe95b1d7822f4828f79f84d021a5078c220f",
+      "fbdf9c4262645b0115f7a0df2fe9faa1d32d80359e2a1b564c0a85d62e64303e",
+      "1addedf4114cbe5984e484e79b6be5fe8a365c093d5b70126aec79f44975c420",
+      "604a98d72f241ea4edd1a6c75cd8f25fb7a900a19b28fe268245f90c367d2ca8",
+      "d5ae2fb26ce157b12d77dd994e413dd93dc74c559b8120ca9c082c1ac99a7ed9",
+      "a0cce9ad9433d677ab93764f56ee371d842edcf6a19fb4386aae1fb8e3a58324",
+      "98f66b8f424612ccc76faaaa9847690e1939adafe50c2030e18139511cca00d6",
+      "5c1330fd176be71d2e63c31971168029e874bf70489381af0f2fdfa773c3fdd2",
+      "4f30efd379b9633d1603d5ce3b342ee5654db1c3b7524404bb3453e0cf60bf3d",
+      "8c688c92a80e58e98cc6c3a9e1b3154e70ef1bb786038affadc6b947221ebffe",
+      "3a97fdf1d1a119935ecd0b4416ca9874b4467db0f45f77d2d96dd5b4513960ac"
+    ],
+    "B": [
+      "dac8f67830830e2b349493515ea245531fcc9afa1b25a0719931199677951744",
+      "7f447b40b27d9cbb05033ff2d159858ed51b8da64721149236f180ed46d468b8",
+      "8adee0a2cfbac0565adbd08f9cdad955e6fa5832c4cb25496025d06d68de2f0e",
+      "2478392acf1847e741ca689ac8cbb088720a493bf99484800cfd7b520a7749b3",
+      "f946ddbce9515913357a4e92723ede36dd3651410fb09a5573fee1cd08a354b5",
+      "9aade61aea05bb5bf0d11da7ee006f5cda89f5889f5b1ba4dd120e603388d58c",
+      "d1bb4d5bd5850905fb2ceb42e50d0831856c25a3731ff497d42cda8ae214da74",
+      "e26dcb386fad888184ca7bd0ecaa572f08e3e08e03a97491775e24900b814a25",
+      "208200a0fe308f7a5a63fa5ebc19b61ef760e513ca3768b5035f76d2c3bfcdec",
+      "63ad14c61920c76ca3af7286700a7f7ac778a60be8ad4fdb585cdc607a341187",
+      "bccb80777b76058e7bd034763105b1b710f8bef6e8ed1e64662ba66b3ef6300a",
+      "fc3cec83d9f6964feac137c68d332cc7987905091207ee12fb456de69dfb8857",
+      "cc9f1511dd991535e2ff477556b74e07ff3594496a847806f608d0d318a9e34b",
+      "45a9cecd501c66c9ad2e5b4aa36617b9664ffae5313239f4d48d53957a21436a",
+      "47461229228db1409a2592ccce2b16c5a90b81fc81299c1a7f4171f3cffdcc47",
+      "9a8164e48972badc45fba9cd6a3b22e233313ed8cca6023890d2154d6205628b",
+      "a80992e586a2c30f5095382c2ee1e1cae7abfcad83117d1f94483576bd27a402",
+      "9d505876d6c2bb1238636ee6d450d71fd275bca43314ce6c3af7b15b6d7f5e0c",
+      "f3536c7c2549693dc3c2e24f7fdcccccfde3913c1606b31035fb71385ebb3149",
+      "2b5d2660d01731f77a973bd1afa893020d3cba088f9e5e291b64a541301e94fa",
+      "71caa1893c9a89a1b902d6278301d6eb6d6fffc5220e9b1fa8738808dc7fcf71",
+      "1f61997dac08d79a0d6dc76593de9721f073bc90402161de0b43d4bad510a08c",
+      "40d9eb01d2a189b10a251db4823a1b8e0299c3f0788d863a08eadc47670897ff",
+      "a30676121a22a1096d32bdcba73e1b0bbf4ce7092fe17e297c16edfc18e3e454",
+      "8bf600fab71fecad893dac736bd5431d025f97a821e6d020deab64a6be310f86",
+      "b13b73380f2dcfa9b257a398137b9c4e953fdedd0e33971713ec79ecb7ce888f",
+      "69cd80105240e9d00441f00b7ac991050106b162e2ab60b11ceda49100ac1572",
+      "46aebfbd26038178f07806573505eff36232027dd725c98d6dfe0a659c3cc811",
+      "5d78a1708ca6e73f18612805a0ed486e1cc0b80563334f43c89fbaeab15930a8",
+      "8ed9b6d4e294e6ddd1988f4618346a806bf2736cf957487dfb8f19e3710a6e42",
+      "e35b7b73df9b3bb0ff8d5bdb35695ec162032fd4ed87e7cf12edbc2b5a21aabe",
+      "de80d9964ab3e55ef462cc50195fce7762cee6d21d64be865c0aaabcdaa57967",
+      "99503d52338646ad4d035e0949619bd197230212328fd958fd94e5744d17092a",
+      "4db5565e2599c39872f47b67927be09ed9d468da88d7a4f60e74e810a28d39a7",
+      "0dff20e4a02ccb4baa8747ff2cef472b03c5826e8e203a2d93b190889a3da716",
+      "5cc62acead32124cab57833029a2a2f68a0b7fdb49f25f715af9a49a45423124",
+      "3873b9d44b2f688339f7d5187d8a7a1ad95058891a600ecd32bedb8932d7719d",
+      "adfd7fb96f98c884d99ff2e38c97017ae4aa1020a638091f41233be24276f8b9",
+      "c5f27ad5c864eb66f7395cb5ad036d3f45b93e01ec374299a20bf9413f5f9aa2",
+      "db571e9f1b7e92308a710ae2a1a7245c745efa4012af03cde70632bc600e91c7",
+      "25be3d265834e3d3d1949f859c8215e18e606788c82a4fd2c29094dddfda28fa",
+      "c3980ae11e4a1afbc2fd22331b759096c77ef8a3d6ed11b37c160067954d649c",
+      "a5e46b43eacb5b77c090da72501f6121cad7dba70cd42f25f4d72ca95847a213",
+      "df23267d7010be74688869b0b8c9e4e911973eef7ed568ec116b96051c312a63",
+      "a93b9c442b5dafeb6c12e446a6dad82f49857ab7e247e322720320dc9bd3b3af",
+      "9dc8da66f74e160192064e2404d4c3de451792e838e33ecdbf25248a62ebf036",
+      "f50e94d19c13c7be434b913dbaaf9e6a171029d0b952638cbe5524f776947cb4",
+      "ea32c3dc97eab34b35a6480743a2f658b1eaeb8d253ed2eac3969625bade1ee7",
+      "3ffe27f70f80f4ad6f4a0f11f4dfe35142fd3e9fa03b895123b8e8cdc4176022",
+      "ceea5163d4d081c8dcadafe00a81d5138c2672e8efcdc3104649b466faf43100",
+      "0ac5f6dfd61983d8c6531615d9b864f782bcaffa0717c79e0aee16157e98ed2e",
+      "9881061ed5876a786a2b429460f593ce30aecfcf5e7a589dea34ae8829fc7c55",
+      "5898d19c571ac787341784b6d4761c5f5375fa3a6b08bb8995722206bd5a61c9",
+      "52e0f6ec2977b92a88c7e2c127bd7f98eabe24cb7817501b28b2d346d54adeb4",
+      "333f6e1fc8bced30265db915de8ec6f030aae8e7310efe232564da1ee92e5bf5",
+      "a7769b16fda3ebdcf1ffe867205177341947738a13d10eb62bab73a5cbebb3ff"
+    ]
+  }
+}

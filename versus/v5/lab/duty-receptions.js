@@ -13,6 +13,8 @@ import {openFriendlyKernel,sampleLeague} from './friendly.js';
 import {blockProfile,qualityReport,shotQuality} from './finishing-quality.js';
 import {validateModel} from '../reporting/shot-xg.js';
 
+import {serviceObserver,serviceReport,splitFixtures} from './service-study.js';
+
 function crossDivisionFixtures(teams,leagueFixtures) {
   const pairs=[];
   for (const [i,home] of teams.entries()) for (const away of teams.slice(i+1)) {
@@ -34,10 +36,11 @@ const finishers=['shadowStriker','insideForward'];
 
 // Read the original contest before takeControl() changes possession or a
 // restart moves players. The steering velocities are actual step displacement.
-function observeWindows(match,shotOpportunity,shadowAudit) {
+function observeWindows(match,shotOpportunity,shadowAudit,service) {
   const windows=new WeakMap(),state=match.state;
   let release=null;
   match.events.push=function(event) {
+    service?.record(event);
     const flight=state.ball.flight;
     if(shadowAudit && event.type==='pass') {
       release=null;
@@ -77,9 +80,10 @@ function observeWindows(match,shotOpportunity,shadowAudit) {
   };
   return windows;
 }
-function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit,model) {
+function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit,model,serviceAudit) {
   const match=kernel.api.createMatch(input,{recording:false}),state=match.state;
-  const windows=finishingAudit && observeWindows(match,kernel.shotOpportunity,shadowAudit);
+  const service=serviceAudit && serviceObserver(state,model,workerData.feedDirections);
+  const windows=finishingAudit && observeWindows(match,kernel.shotOpportunity,shadowAudit,service || null);
   const central={eligible:0,firstTime:0,blocked:0,kickAndEndpointBlocked:0,runIntoBlock:0,
     closedInFlight:0,screen:0,mark:0,clearSeconds:0,clear:0,blockedSeconds:0,earlyPasses:0,earlySeconds:0,
     earlyCentral:0,earlyShots:0,leadPasses:0,leadCentral:0,leadShots:0};
@@ -149,6 +153,9 @@ function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit,mod
       const facing=(Math.cos(heading)*(gx-at.x)+Math.sin(heading)*(34-at.y))/gap;
       if(window?.flightSeconds!==undefined && facing>=.15 && window.speed<=22 && window.geometry!=='narrow') {
         central.eligible++;
+        if(service && service.feeds.has(feed.id)) {
+          service.countFeed(feed.id,'ready');if(window.geometry==='clear') service.countFeed(feed.id,'clear');
+        }
         if(model) blockProfile(buckets,window,feed,at,dir,gap);
         if(e.firstTime) central.firstTime++;
         if(feed.decision?.candidates[0]?.spatial?.earlyReleaseSeconds>0) {
@@ -195,7 +202,7 @@ function observe(kernel,input,source,supportShape,finishingAudit,shadowAudit,mod
     assert.ok(central.firstTime<=central.clear && central.firstTime<=(duties.shadowStriker?.firstTime??0));
   }
   if(model) assert.equal(selectedShots.length,duties.shadowStriker?.firstTime??0);
-  return {all,duties,central,...(model?{quality:shotQuality(match.events,selectedShots,model),buckets}:{}),
+  return {all,duties,central,...(service?{service:service.counts,feedDirections:service.directions}:{}),...(model?{quality:shotQuality(match.events,selectedShots,model),buckets}:{}),
     shots:state.stats.reduce((sum,s)=>sum+s.shots,0),goals:state.score[0]+state.score[1]};
 }
 function removeDuty(input,duty) {
@@ -218,23 +225,28 @@ if (!isMainThread) {
   const kernel=await open(baseline,digest);
   const next=candidate && await open(candidate,candidateDigest);
   const {snapshot,schedule}=await sampleLeague(),leagueFixtures=schedule.flatMap(r=>r.fixtures);
-  const fixtures=crossDivision?crossDivisionFixtures(snapshot.teams,leagueFixtures):leagueFixtures.filter(f=>!division || f.division===division);
+  const scheduleSet=crossDivision?crossDivisionFixtures(snapshot.teams,leagueFixtures):leagueFixtures.filter(f=>!division || f.division===division);
+  const fixtures=workerData.split?splitFixtures(scheduleSet,workerData.split):scheduleSet;
+  if(workerData.split) assert.equal(fixtures.length,count);
   assert.ok(offset+count<=fixtures.length);
   for(let i=start;i<count*repeats;i+=stride) {
     const index=i+offset,f=fixtures[i%count+offset];
-    const {input}=compileRealMatch(snapshot,{...f,fixtureId:'duty-receptions-'+index,seed:prefix+index,duration:5400,competition:'league'});
-    const full=observe(kernel,input,input,supportShape,finishingAudit,shadowAudit,workerData.model),arms={};
-    if(next) arms.candidate=observe(next,input,input,supportShape,finishingAudit,shadowAudit,workerData.model);
+    const scheduleIndex=workerData.split?f.index+Math.floor(i/count)*scheduleSet.length:index;
+    const {input}=compileRealMatch(snapshot,{...f,fixtureId:'duty-receptions-'+scheduleIndex,seed:prefix+scheduleIndex,duration:5400,competition:'league'});
+    const full=observe(kernel,input,input,supportShape,finishingAudit,shadowAudit,workerData.model,workerData.split),arms={};
+    if(next) arms.candidate=observe(next,input,input,supportShape,finishingAudit,shadowAudit,workerData.model,workerData.split);
     else {
       const available=new Set(input.teams.flatMap(t=>t.players.flatMap(p=>Object.values(p.dutyPlans??{}))));
       for (const duty of selected) if(available.has(duty)) arms[duty]=observe(kernel,removeDuty(input,duty),input,supportShape,finishingAudit);
     }
-    parentPort.postMessage({index,full,arms,source:snapshot.fingerprint,home:f.homeId,away:f.awayId,
+    parentPort.postMessage({index,scheduleIndex,full,arms,source:snapshot.fingerprint,home:f.homeId,away:f.awayId,
       inputDigest:createHash('sha256').update(JSON.stringify(input)).digest('hex')});
   }
-} else {
+} else await main();
+
+async function main() {
   const {values}=parseArgs({options:{...Object.fromEntries(['baseline','digest','candidate','candidate-digest','duties','offset','fixtures','workers','seed-prefix','out','division','repeats'].map(k=>[k,{type:'string'}])),
-    'quality-model':{type:'string'},'shadow-audit':{type:'boolean'},'finishing-audit':{type:'boolean'},'support-shape':{type:'boolean',default:false},'cross-division':{type:'boolean',default:false}}});
+    split:{type:'string'},'feed-directions':{type:'boolean'},'quality-model':{type:'string'},'shadow-audit':{type:'boolean'},'finishing-audit':{type:'boolean'},'support-shape':{type:'boolean',default:false},'cross-division':{type:'boolean',default:false}}});
   const count=Number(values.fixtures??32),offset=Number(values.offset??0),stride=Number(values.workers??4);
   const selected=values.duties?values.duties.split(','):DUTIES;
   const crossDivision=values['cross-division'];
@@ -242,7 +254,10 @@ if (!isMainThread) {
   const model=modelFile && validateModel(modelFile.model??modelFile);
   const shadowAudit=Boolean(model || values['shadow-audit']),finishingAudit=shadowAudit || values['finishing-audit'],division=values.division;
   const repeats=Number(values.repeats??1);
-  const pairedLegs=crossDivision || (values.candidate && division && offset===0 && count===56);
+  const split=values.split;
+  if(values['feed-directions']) assert.ok(split);
+  if(split) assert.ok(model && ['development','holdout'].includes(split) && (division || crossDivision) && offset===0);
+  const pairedLegs=split || crossDivision || (values.candidate && division && offset===0 && count===56);
   assert.ok(Number.isSafeInteger(repeats) && repeats>=1 && (repeats===1 || pairedLegs));
   if(shadowAudit) assert.ok(values.candidate);
   if(model) assert.ok(pairedLegs);
@@ -255,13 +270,21 @@ if (!isMainThread) {
   try {
     await Promise.all(Array.from({length:Math.min(count,stride)},(_,start)=>new Promise((resolve,reject)=>{
       const w=new Worker(new URL(import.meta.url),{workerData:{start,stride,count,offset,prefix,selected,baseline:values.baseline,
-        digest:values.digest,candidate:values.candidate,candidateDigest:values['candidate-digest'],supportShape:values['support-shape'],crossDivision,division,finishingAudit,shadowAudit,repeats,model}});
+        digest:values.digest,candidate:values.candidate,candidateDigest:values['candidate-digest'],supportShape:values['support-shape'],crossDivision,division,finishingAudit,shadowAudit,repeats,model,split,feedDirections:values['feed-directions']}});
       workers.push(w);w.on('message',r=>rows.push(r));w.on('error',reject);w.on('exit',c=>c?reject(new Error('worker '+c)):resolve());
     })));
   } finally {await Promise.all(workers.map(w=>w.terminate()));}
   rows.sort((a,b)=>a.index-b.index);
   assert.deepEqual(rows.map(r=>r.index),Array.from({length:count*repeats},(_,i)=>offset+i));
   assert.equal(new Set(rows.map(r=>r.inputDigest)).size,count*repeats);
+  if(split) {
+    const result={reference:values.digest,candidate:values['candidate-digest'],prefix,split,division:division??'cross',
+      fixtures:rows.length,repeats,source:rows[0].source,modelId:model.modelId,...serviceReport(rows,repeats)};
+    if(values['feed-directions']) result.feedDirections=rows.map(r=>({index:r.index,reference:r.full.feedDirections,candidate:r.arms.candidate.feedDirections}));
+    await mkdir(path.dirname(values.out),{recursive:true});
+    await writeFile(values.out,JSON.stringify(result,null,2)+'\n');
+    return;
+  }
   const ratios={
     meanFacing:['goalFacingSum','closeContacts'],meanRun:['runMetres','intended'],meanForward:['forwardMetres','intended'],
     meanDepth:['supportDepth','supportSamples'],meanWidth:['supportWidth','supportSamples'],

@@ -1,6 +1,6 @@
 {
   "format": "yffm-v4-engine-bundle-1",
-  "engineVersion": "5.0.0-prototype.7",
+  "engineVersion": "5.0.0-prototype.8",
   "entry": "versus/v5/core/engine.js",
   "files": {
     "versus/public/bond-rules.js": "1e210861dcbc6c34fbe8093b26b96042d41cb71db80d31c352138f2296635a0c",
@@ -33,10 +33,10 @@
     "versus/v5/ai/carry.js": "7a7351598f017d3e8da8687212da131d333201bc5c42f974f19d51dc2b113b79",
     "versus/v5/ai/decide.js": "f9add648a2d93480a05cf528549f42f22052d900c40230f0ad95701cb1f2bfc9",
     "versus/v5/ai/decision-trace.js": "66497299ad4484f1407ba0035a2f52b846f2c5dc71f455975c402aca99f29df1",
-    "versus/v5/ai/finishing-lane.js": "d721d314d7e298cb50bf96157fe582fbf6482568d7b58cd975a3686dc5f0514b",
+    "versus/v5/ai/finishing-lane.js": "917e451ed76d9d828b9f3221f60443a51c9765e0106cd70148dc13f2092d0dca",
     "versus/v5/ai/goalkeeper.js": "dd299446f6b3127648d21d7cc1a3dd61a98714317ed57415c3218a4e4edb75a1",
     "versus/v5/ai/phase-machine.js": "8cb526572683d9bbc53fcb89c5ef1255fb9e64692b7b18f9a597ba9760e864e3",
-    "versus/v5/ai/planner.js": "d3b32792440950e82f03295be160f8e65f74d8dfe60c9eef9d4d041886bfaf32",
+    "versus/v5/ai/planner.js": "474387df8647b09409b8dd55ea40a89b1dd41f965fae8ffadc8c521b7d47cd54",
     "versus/v5/ai/play-director.js": "84897976c39e4427373e4bdd4abb3d5358e36a4449a1053011e70bdcd54479f5",
     "versus/v5/ai/plays/patterns.js": "def0c4b06cc31b4e3541af72233e9855b674acdf1fc31e089f10f965b831e917",
     "versus/v5/ai/receiver-preference.js": "2a7680cc26dd95c8cfbc2ffcd7dda3cbbbe4b4a92f5fb80ac1579c85f7fd2ade",
@@ -55,7 +55,7 @@
     "versus/v5/core/physics.js": "54d176cfd19cffcd183530631490f4deb0b6356fc0140d91752f439855592328",
     "versus/v5/core/possession.js": "033bf7a07a9cb945c7d23919df17f020a9cc79e59eae52ffd829553c5efdb178",
     "versus/v5/core/restarts.js": "534bf0956d03c52191b18e4b2e22db90213c4a8e7c5e54c692ff920bdd543aa3",
-    "versus/v5/core/world.js": "d3e27f2bb15cedfc7d5ee8ab4f537c40134f01d32e047c05d122b40171607d75",
+    "versus/v5/core/world.js": "a1fbdcd36030c34dd550ae4ab3a977e49f5ddb93e82ceb377ae31eb96fd2fd27",
     "versus/v5/plugins/availability.js": "63fcc205761e1a0aa9f4ff637269cad4141e5ec3737ebc419e332f0e111c6674",
     "versus/v5/plugins/commentary.js": "b8f8f9c9c8511e275898ee8217973220b7a25b787e5b0b94b64d3253335de34e",
     "versus/v5/plugins/registry.js": "a5dca6b632cf2c3cbb3518635ca8ebbc38fe27948c31d66e711eec9d0271f65d",
@@ -74,5 +74,5 @@
     "versus/v5/tactics/weights/presets.json": "0dcbb5a54cef19d36892566acc58c5449fd9464a526028a5d34ceb02c3d9038c",
     "versus/v5/tactics/weights/receivers.json": "ee16aad3feef82461866317cea77315442f76c3043bab107e83a84d47c252331"
   },
-  "sourceDigest": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e"
+  "sourceDigest": "37c69daaab479144298c9f83a72a46f33b144af53b9807ca3c2a7a3eb8a021dd"
 }

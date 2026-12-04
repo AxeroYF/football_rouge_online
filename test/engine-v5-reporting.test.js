@@ -5,12 +5,23 @@ import {estimateShotXg,MODEL_REVISION} from '../versus/v5/reporting/shot-xg.js';
 import {labeledShots} from '../versus/v5/lab/shot-samples.js';
 import {shotDecisions} from '../versus/v5/lab/roster-factors.js';
 import {shotQuality} from '../versus/v5/lab/finishing-quality.js';
+import {splitFixtures} from '../versus/v5/lab/service-study.js';
 import {createScenario} from '../versus/v5/lab/scenarios.js';
 import {advanceMatch} from '../versus/v5/core/engine.js';
 
 const shot={id:1,type:'shot',side:0,actor:'0:p10',time:3,position:{x:94,y:31},target:{x:105,y:35,z:.4},
   clock:{attackDirections:[1,-1]},shotContext:{modelRevision:32,keeperInReach:false,defenderInReach:false},
   opportunity:{keeperCoverage:.3,pressureDistance:3,blockers:[],factors:{quickFinish:.4}},execution:{skill:87}};
+
+test('service study splits complete opponent pairs independently of fixture ordering',()=>{
+  const fixtures=['ab','ac','ad','bc','bd','cd'].flatMap(([a,b])=>[{homeId:a,awayId:b},{homeId:b,awayId:a}]);
+  const pair=f=>[f.homeId,f.awayId].sort().join('/');
+  const dev=splitFixtures(fixtures,'development'),held=splitFixtures(fixtures,'holdout');
+  assert.equal(dev.length,6);assert.equal(held.length,6);
+  assert.ok(dev.every(f=>!held.some(h=>pair(h)===pair(f))));
+  assert.deepEqual(dev.map(pair).sort(),splitFixtures(fixtures.toReversed(),'development').map(pair).sort());
+  for(const f of [...dev,...held]) assert.equal(fixtures[f.index].homeId,f.homeId);
+});
 
 test('shot audit separates ordinary choices, first-time shots, headers, restarts and shootouts',()=>{
   const placed={...shot,decision:{considered:{shot:true}}};

@@ -1,5 +1,21 @@
 import {clamp} from '../../v4/world.js';
 
+// A good shooting angle is useful only if the incoming ground pass can
+// reach it. Project each defender to the time the pass crosses their path.
+export function serviceClearance(opponents,from,x,y) {
+  const dx=x-from.x,dy=y-from.y,squared=dx*dx+dy*dy;
+  if(squared<1) return 0;
+  const seconds=Math.sqrt(squared)/15;
+  let space=2.5;
+  for(const p of opponents) {
+    const u=((p.x-from.x)*dx+(p.y-from.y)*dy)/squared;
+    if(u<=0 || u>=1) continue;
+    const t=Math.min(.5,u*seconds);
+    space=Math.min(space,Math.hypot(p.x+p.vx*t-from.x-u*dx,p.y+p.vy*t-from.y-u*dy));
+  }
+  return clamp((space-.7)/1.8,0,1);
+}
+
 // A free receiving cell can still leave an outfielder in the shooting lane.
 // Use both the visible goal angle and the clearance past those outfielders.
 export function finishingLane(opponents,dir,x,y,lead=0,aimY=34) {

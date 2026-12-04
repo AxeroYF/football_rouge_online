@@ -9,7 +9,7 @@ import {steerPlayers} from '../versus/v5/ai/steering.js';
 import {localPoint, worldPoint, playerByKey} from '../versus/v4/world.js';
 import {actionCandidates} from '../versus/v5/ai/utility-scorer.js';
 import {decide} from '../versus/v5/ai/decide.js';
-import {finishingLane,shadowReceivingLane} from '../versus/v5/ai/finishing-lane.js';
+import {finishingLane,shadowReceivingLane,serviceClearance} from '../versus/v5/ai/finishing-lane.js';
 import {finishingPassSpeed,groundFlightSpeed} from '../versus/v5/core/pass-flight.js';
 import {release} from '../versus/v5/core/kicking.js';
 import {rankGroundOutlets} from '../versus/v5/ai/receiver-preference.js';
@@ -196,6 +196,21 @@ test('a moving marker can shut or uncover a shooting lane during the pass',()=>{
     marker.y=34;marker.vy=3;
     assert.equal(finishingLane([marker],dir,x,34),0);
     assert.ok(finishingLane([marker],dir,x,34,1)>.5);
+  }
+});
+
+test('a runner can move out of the incoming passing lane shadow on either half',()=>{
+  for(const dir of [-1,1]) {
+    const origin={x:dir===1?84:21,y:24},x=origin.x+10*dir,y=34;
+    const marker={x:origin.x+5*dir,y:29,vx:0,vy:0};
+    assert.equal(serviceClearance([marker],origin,x,y),0);
+    assert.ok(serviceClearance([marker],origin,x,y-5)>.5);
+    marker.y+=2;
+    const old=serviceClearance([marker],origin,x,y);
+    marker.vx=2*dir;marker.vy=-2;
+    assert.ok(serviceClearance([marker],origin,x,y)<old);
+    marker.x=x+10*dir;
+    assert.equal(serviceClearance([marker],origin,x,y),1);
   }
 });
 

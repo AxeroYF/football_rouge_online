@@ -1,0 +1,3337 @@
+{
+  "reference": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+  "candidate": "37c69daaab479144298c9f83a72a46f33b144af53b9807ca3c2a7a3eb8a021dd",
+  "prefix": "p8-locked-B-",
+  "split": "holdout",
+  "division": "B",
+  "fixtures": 28,
+  "repeats": 1,
+  "source": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+  "modelId": "d138b87c439a263ea141c0ac5c38fb6a7f28c36076daa584039bad75e0cfeaae",
+  "estimates": {
+    "clearPer90": {
+      "reference": 6.266278140230537,
+      "candidate": 6.382978723404255,
+      "difference": 0.11670058317371801,
+      "ci95": [
+        -3.119776341679472,
+        2.8912132166476274
+      ]
+    },
+    "blockedPullbackShare": {
+      "reference": 0.42105263157894735,
+      "candidate": 0.5,
+      "difference": 0.07894736842105265,
+      "ci95": [
+        -0.22222222222222227,
+        0.3798076923076923
+      ]
+    },
+    "attempts": {
+      "reference": 1.25,
+      "candidate": 1.2857142857142858,
+      "difference": 0.03571428571428581,
+      "ci95": [
+        -0.4642857142857143,
+        0.4642857142857144
+      ]
+    },
+    "onTarget": {
+      "reference": 0.39285714285714285,
+      "candidate": 0.39285714285714285,
+      "difference": 0,
+      "ci95": [
+        -0.46428571428571425,
+        0.3571428571428571
+      ]
+    },
+    "goals": {
+      "reference": 0.14285714285714285,
+      "candidate": 0.07142857142857142,
+      "difference": -0.07142857142857142,
+      "ci95": [
+        -0.25,
+        0.10714285714285714
+      ]
+    },
+    "xgPerShot": {
+      "reference": 0.15759428571428571,
+      "candidate": 0.15127777777777782,
+      "difference": -0.006316507936507898,
+      "ci95": [
+        -0.0755938159879336,
+        0.04343510101010101
+      ]
+    },
+    "teamGoals": {
+      "reference": 1.1785714285714286,
+      "candidate": 1.3571428571428572,
+      "difference": 0.1785714285714286,
+      "ci95": [
+        -0.0714285714285714,
+        0.3928571428571428
+      ]
+    },
+    "teamShots": {
+      "reference": 12.285714285714286,
+      "candidate": 12,
+      "difference": -0.2857142857142865,
+      "ci95": [
+        -1.8214285714285712,
+        1
+      ]
+    }
+  },
+  "data": [
+    {
+      "index": 0,
+      "scheduleIndex": 4,
+      "home": "ydl-team-15",
+      "away": "ydl-team-9",
+      "inputDigest": "29fcbcf88281290fc0f7665103c7725bfa43e0f4a8eae93a6838152817c03978",
+      "reference": {
+        "decisions": 83,
+        "present": 42,
+        "openFeet": 10,
+        "inRange": 46,
+        "selected": 16,
+        "controlled": 7,
+        "centralContact": 6,
+        "ready": 6,
+        "clear": 2,
+        "opponentTouch": 8,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 1,
+        "offside": 0,
+        "otherPass": 26,
+        "otherPassThenShot": 4,
+        "otherPassShotXg": 0.3969,
+        "carry": 4,
+        "shoot": 0,
+        "allClear": 3,
+        "activeSeconds": 3859,
+        "pullbackBlocked": 1,
+        "pullbacks": 2,
+        "attempts": 2,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.3629,
+        "teamGoals": 1,
+        "teamShots": 13
+      },
+      "candidate": {
+        "decisions": 1,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 335,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 2,
+        "teamShots": 13
+      }
+    },
+    {
+      "index": 1,
+      "scheduleIndex": 5,
+      "home": "ydl-team-14",
+      "away": "ydl-team-16",
+      "inputDigest": "31fd53b3dec636c2411d961ad8ddcd153ecec525861797cfad1e03914ddb0768",
+      "reference": {
+        "decisions": 60,
+        "present": 33,
+        "openFeet": 16,
+        "inRange": 33,
+        "selected": 15,
+        "controlled": 3,
+        "centralContact": 3,
+        "ready": 3,
+        "clear": 1,
+        "opponentTouch": 8,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 1,
+        "offside": 0,
+        "otherPass": 11,
+        "otherPassThenShot": 3,
+        "otherPassShotXg": 0.3476,
+        "carry": 6,
+        "shoot": 1,
+        "allClear": 1,
+        "activeSeconds": 2123,
+        "pullbackBlocked": 1,
+        "pullbacks": 1,
+        "attempts": 1,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.0907,
+        "teamGoals": 2,
+        "teamShots": 17
+      },
+      "candidate": {
+        "decisions": 55,
+        "present": 16,
+        "openFeet": 10,
+        "inRange": 20,
+        "selected": 12,
+        "controlled": 4,
+        "centralContact": 4,
+        "ready": 4,
+        "clear": 4,
+        "opponentTouch": 2,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 1,
+        "offside": 0,
+        "otherPass": 7,
+        "otherPassThenShot": 3,
+        "otherPassShotXg": 0.1891,
+        "carry": 0,
+        "shoot": 1,
+        "allClear": 5,
+        "activeSeconds": 2106,
+        "pullbackBlocked": 0,
+        "pullbacks": 3,
+        "attempts": 3,
+        "onTarget": 1,
+        "goals": 1,
+        "xg": 0.5056,
+        "teamGoals": 3,
+        "teamShots": 16
+      }
+    },
+    {
+      "index": 2,
+      "scheduleIndex": 9,
+      "home": "ydl-team-15",
+      "away": "ydl-team-13",
+      "inputDigest": "da2e2e5397bdc8f5be119ffea773c93225718ee22c17861e9dcdf7ec1c48e9c5",
+      "reference": {
+        "decisions": 72,
+        "present": 22,
+        "openFeet": 3,
+        "inRange": 28,
+        "selected": 13,
+        "controlled": 7,
+        "centralContact": 7,
+        "ready": 7,
+        "clear": 4,
+        "opponentTouch": 3,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 13,
+        "otherPassThenShot": 1,
+        "otherPassShotXg": 0.0331,
+        "carry": 1,
+        "shoot": 1,
+        "allClear": 4,
+        "activeSeconds": 3095,
+        "pullbackBlocked": 1,
+        "pullbacks": 3,
+        "attempts": 4,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.2658,
+        "teamGoals": 1,
+        "teamShots": 20
+      },
+      "candidate": {
+        "decisions": 56,
+        "present": 25,
+        "openFeet": 10,
+        "inRange": 27,
+        "selected": 11,
+        "controlled": 7,
+        "centralContact": 7,
+        "ready": 7,
+        "clear": 4,
+        "opponentTouch": 3,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 1,
+        "otherPass": 16,
+        "otherPassThenShot": 3,
+        "otherPassShotXg": 0.3516,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 4,
+        "activeSeconds": 2075,
+        "pullbackBlocked": 0,
+        "pullbacks": 1,
+        "attempts": 3,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.6308,
+        "teamGoals": 2,
+        "teamShots": 20
+      }
+    },
+    {
+      "index": 3,
+      "scheduleIndex": 13,
+      "home": "ydl-team-12",
+      "away": "ydl-team-14",
+      "inputDigest": "6f15f75e0446e33d0cd64650f54e70ea94b00d57b30e9dc1e42febb72f49c9c5",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 2
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 2
+      }
+    },
+    {
+      "index": 4,
+      "scheduleIndex": 15,
+      "home": "ydl-team-10",
+      "away": "ydl-team-16",
+      "inputDigest": "5208829d7ce733f5879cd295aa3e067d3fef4e4fa2e27e449345b5784c1617d3",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 12
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 12
+      }
+    },
+    {
+      "index": 5,
+      "scheduleIndex": 16,
+      "home": "ydl-team-9",
+      "away": "ydl-team-12",
+      "inputDigest": "e473a8c8dfd2fbc8148d44d83040db4827cc81d95f422573bfb9d5dee2765fda",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 8
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 8
+      }
+    },
+    {
+      "index": 6,
+      "scheduleIndex": 17,
+      "home": "ydl-team-13",
+      "away": "ydl-team-11",
+      "inputDigest": "bce1f51b1415b74972938649d81a5abaf3ab51032ecc81656178ad0635ca0c1f",
+      "reference": {
+        "decisions": 77,
+        "present": 24,
+        "openFeet": 6,
+        "inRange": 31,
+        "selected": 17,
+        "controlled": 6,
+        "centralContact": 6,
+        "ready": 6,
+        "clear": 6,
+        "opponentTouch": 8,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 1,
+        "offside": 0,
+        "otherPass": 12,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 1,
+        "shoot": 1,
+        "allClear": 7,
+        "activeSeconds": 3389,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 6,
+        "onTarget": 4,
+        "goals": 1,
+        "xg": 0.7050000000000001,
+        "teamGoals": 2,
+        "teamShots": 20
+      },
+      "candidate": {
+        "decisions": 60,
+        "present": 22,
+        "openFeet": 8,
+        "inRange": 25,
+        "selected": 12,
+        "controlled": 4,
+        "centralContact": 4,
+        "ready": 4,
+        "clear": 2,
+        "opponentTouch": 4,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 1,
+        "offside": 0,
+        "otherPass": 12,
+        "otherPassThenShot": 2,
+        "otherPassShotXg": 0.1684,
+        "carry": 1,
+        "shoot": 0,
+        "allClear": 2,
+        "activeSeconds": 3591,
+        "pullbackBlocked": 1,
+        "pullbacks": 1,
+        "attempts": 3,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.3237,
+        "teamGoals": 3,
+        "teamShots": 11
+      }
+    },
+    {
+      "index": 7,
+      "scheduleIndex": 18,
+      "home": "ydl-team-14",
+      "away": "ydl-team-10",
+      "inputDigest": "2f21f25ce1fbc4c97f8ef8aa108029aa2f658840545d31ba0e7f9c0ddac8f855",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 13
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 13
+      }
+    },
+    {
+      "index": 8,
+      "scheduleIndex": 19,
+      "home": "ydl-team-15",
+      "away": "ydl-team-16",
+      "inputDigest": "a302528fc9726ce2f37e2a738760155c2caf5402ec6881044e30e60e744cc14c",
+      "reference": {
+        "decisions": 30,
+        "present": 5,
+        "openFeet": 1,
+        "inRange": 5,
+        "selected": 1,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 1,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 4,
+        "otherPassThenShot": 1,
+        "otherPassShotXg": 0.0494,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 573,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 1,
+        "teamShots": 10
+      },
+      "candidate": {
+        "decisions": 17,
+        "present": 3,
+        "openFeet": 2,
+        "inRange": 6,
+        "selected": 5,
+        "controlled": 4,
+        "centralContact": 4,
+        "ready": 4,
+        "clear": 3,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 1,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 3,
+        "activeSeconds": 567,
+        "pullbackBlocked": 1,
+        "pullbacks": 1,
+        "attempts": 2,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.502,
+        "teamGoals": 1,
+        "teamShots": 12
+      }
+    },
+    {
+      "index": 9,
+      "scheduleIndex": 20,
+      "home": "ydl-team-11",
+      "away": "ydl-team-9",
+      "inputDigest": "d2fa74087f2b7cdea25492908425c1b0940f778856382175a759a14d00a73e9c",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 3
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 3
+      }
+    },
+    {
+      "index": 10,
+      "scheduleIndex": 22,
+      "home": "ydl-team-16",
+      "away": "ydl-team-13",
+      "inputDigest": "0daaa06060a38683ac127a4d5a94ff3780cb894bafaa85f37cbad2d681f0f349",
+      "reference": {
+        "decisions": 40,
+        "present": 15,
+        "openFeet": 8,
+        "inRange": 16,
+        "selected": 8,
+        "controlled": 5,
+        "centralContact": 5,
+        "ready": 5,
+        "clear": 3,
+        "opponentTouch": 3,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 6,
+        "otherPassThenShot": 2,
+        "otherPassShotXg": 0.15510000000000002,
+        "carry": 1,
+        "shoot": 1,
+        "allClear": 3,
+        "activeSeconds": 1762,
+        "pullbackBlocked": 1,
+        "pullbacks": 2,
+        "attempts": 3,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.2872,
+        "teamGoals": 1,
+        "teamShots": 14
+      },
+      "candidate": {
+        "decisions": 52,
+        "present": 14,
+        "openFeet": 6,
+        "inRange": 17,
+        "selected": 9,
+        "controlled": 4,
+        "centralContact": 4,
+        "ready": 4,
+        "clear": 3,
+        "opponentTouch": 4,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 8,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 3,
+        "activeSeconds": 1894,
+        "pullbackBlocked": 0,
+        "pullbacks": 1,
+        "attempts": 3,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.43920000000000003,
+        "teamGoals": 2,
+        "teamShots": 14
+      }
+    },
+    {
+      "index": 11,
+      "scheduleIndex": 23,
+      "home": "ydl-team-15",
+      "away": "ydl-team-14",
+      "inputDigest": "788be7d73ae44462d21bc366af5ef0a4e3d44426776f02a59b78b5daa9d64c41",
+      "reference": {
+        "decisions": 13,
+        "present": 5,
+        "openFeet": 1,
+        "inRange": 6,
+        "selected": 3,
+        "controlled": 2,
+        "centralContact": 1,
+        "ready": 1,
+        "clear": 1,
+        "opponentTouch": 1,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 2,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 1,
+        "shoot": 0,
+        "allClear": 1,
+        "activeSeconds": 315,
+        "pullbackBlocked": 0,
+        "pullbacks": 1,
+        "attempts": 1,
+        "onTarget": 1,
+        "goals": 1,
+        "xg": 0.5246,
+        "teamGoals": 2,
+        "teamShots": 7
+      },
+      "candidate": {
+        "decisions": 42,
+        "present": 9,
+        "openFeet": 3,
+        "inRange": 10,
+        "selected": 4,
+        "controlled": 2,
+        "centralContact": 2,
+        "ready": 2,
+        "clear": 1,
+        "opponentTouch": 2,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 4,
+        "otherPassThenShot": 1,
+        "otherPassShotXg": 0.0594,
+        "carry": 2,
+        "shoot": 0,
+        "allClear": 1,
+        "activeSeconds": 1871,
+        "pullbackBlocked": 0,
+        "pullbacks": 1,
+        "attempts": 1,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.0594,
+        "teamGoals": 4,
+        "teamShots": 9
+      }
+    },
+    {
+      "index": 12,
+      "scheduleIndex": 26,
+      "home": "ydl-team-12",
+      "away": "ydl-team-15",
+      "inputDigest": "ff6c7dcc7c2e40be258c56f87ed995a492d27fd4969f3f94a3d22f45bab338ae",
+      "reference": {
+        "decisions": 41,
+        "present": 8,
+        "openFeet": 2,
+        "inRange": 8,
+        "selected": 4,
+        "controlled": 1,
+        "centralContact": 1,
+        "ready": 1,
+        "clear": 1,
+        "opponentTouch": 3,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 3,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 1,
+        "shoot": 0,
+        "allClear": 1,
+        "activeSeconds": 3906,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 1,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.0806,
+        "teamGoals": 1,
+        "teamShots": 7
+      },
+      "candidate": {
+        "decisions": 85,
+        "present": 27,
+        "openFeet": 11,
+        "inRange": 31,
+        "selected": 18,
+        "controlled": 12,
+        "centralContact": 11,
+        "ready": 11,
+        "clear": 5,
+        "opponentTouch": 4,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 10,
+        "otherPassThenShot": 1,
+        "otherPassShotXg": 0.2058,
+        "carry": 3,
+        "shoot": 0,
+        "allClear": 5,
+        "activeSeconds": 3770,
+        "pullbackBlocked": 2,
+        "pullbacks": 3,
+        "attempts": 3,
+        "onTarget": 1,
+        "goals": 1,
+        "xg": 0.5419,
+        "teamGoals": 2,
+        "teamShots": 10
+      }
+    },
+    {
+      "index": 13,
+      "scheduleIndex": 27,
+      "home": "ydl-team-13",
+      "away": "ydl-team-14",
+      "inputDigest": "81291e5e66365916b24529fa07f9e88f355f1eb68ef9f97c08cd2d382e174370",
+      "reference": {
+        "decisions": 96,
+        "present": 39,
+        "openFeet": 20,
+        "inRange": 44,
+        "selected": 29,
+        "controlled": 10,
+        "centralContact": 9,
+        "ready": 9,
+        "clear": 7,
+        "opponentTouch": 12,
+        "teammateTouch": 4,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 13,
+        "otherPassThenShot": 4,
+        "otherPassShotXg": 0.7096,
+        "carry": 0,
+        "shoot": 2,
+        "allClear": 7,
+        "activeSeconds": 3183,
+        "pullbackBlocked": 1,
+        "pullbacks": 2,
+        "attempts": 4,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.9488000000000001,
+        "teamGoals": 2,
+        "teamShots": 29
+      },
+      "candidate": {
+        "decisions": 76,
+        "present": 30,
+        "openFeet": 16,
+        "inRange": 36,
+        "selected": 23,
+        "controlled": 14,
+        "centralContact": 13,
+        "ready": 13,
+        "clear": 9,
+        "opponentTouch": 4,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 1,
+        "offside": 0,
+        "otherPass": 9,
+        "otherPassThenShot": 2,
+        "otherPassShotXg": 0.0786,
+        "carry": 3,
+        "shoot": 1,
+        "allClear": 9,
+        "activeSeconds": 3759,
+        "pullbackBlocked": 3,
+        "pullbacks": 6,
+        "attempts": 6,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.9120000000000001,
+        "teamGoals": 1,
+        "teamShots": 21
+      }
+    },
+    {
+      "index": 14,
+      "scheduleIndex": 32,
+      "home": "ydl-team-9",
+      "away": "ydl-team-15",
+      "inputDigest": "4eaae4788f1373872499ffea17fc0031414ce4342f05e87f19431efa3232912d",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 1,
+        "teamShots": 6
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 1,
+        "teamShots": 6
+      }
+    },
+    {
+      "index": 15,
+      "scheduleIndex": 33,
+      "home": "ydl-team-16",
+      "away": "ydl-team-14",
+      "inputDigest": "66d721d66e05410aecbb651e99d49abb42e13d4e0921f50a1d78f21d962fca55",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 9
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 9
+      }
+    },
+    {
+      "index": 16,
+      "scheduleIndex": 37,
+      "home": "ydl-team-13",
+      "away": "ydl-team-15",
+      "inputDigest": "6ad0004b02207f34fb149e8381e916184b2b60717e6c49ccbcd43509fc6f57b2",
+      "reference": {
+        "decisions": 102,
+        "present": 41,
+        "openFeet": 17,
+        "inRange": 44,
+        "selected": 16,
+        "controlled": 7,
+        "centralContact": 7,
+        "ready": 7,
+        "clear": 4,
+        "opponentTouch": 6,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 24,
+        "otherPassThenShot": 2,
+        "otherPassShotXg": 0.2149,
+        "carry": 4,
+        "shoot": 0,
+        "allClear": 4,
+        "activeSeconds": 3581,
+        "pullbackBlocked": 1,
+        "pullbacks": 1,
+        "attempts": 3,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.5281,
+        "teamGoals": 5,
+        "teamShots": 23
+      },
+      "candidate": {
+        "decisions": 103,
+        "present": 39,
+        "openFeet": 14,
+        "inRange": 44,
+        "selected": 21,
+        "controlled": 10,
+        "centralContact": 9,
+        "ready": 9,
+        "clear": 5,
+        "opponentTouch": 7,
+        "teammateTouch": 2,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 22,
+        "otherPassThenShot": 3,
+        "otherPassShotXg": 0.43520000000000003,
+        "carry": 1,
+        "shoot": 0,
+        "allClear": 5,
+        "activeSeconds": 3717,
+        "pullbackBlocked": 1,
+        "pullbacks": 2,
+        "attempts": 4,
+        "onTarget": 3,
+        "goals": 0,
+        "xg": 0.6346,
+        "teamGoals": 5,
+        "teamShots": 32
+      }
+    },
+    {
+      "index": 17,
+      "scheduleIndex": 41,
+      "home": "ydl-team-14",
+      "away": "ydl-team-12",
+      "inputDigest": "60680313846514ef0de31d245ec4412f8dbc7f64cc3085592c4cd41d8e5e6e93",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 7
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 7
+      }
+    },
+    {
+      "index": 18,
+      "scheduleIndex": 43,
+      "home": "ydl-team-16",
+      "away": "ydl-team-10",
+      "inputDigest": "6c3d411ac2cf7d0ee4a39ebf2b12474c1a0c89b185e996c9ac6c9037f300bf44",
+      "reference": {
+        "decisions": 22,
+        "present": 6,
+        "openFeet": 2,
+        "inRange": 7,
+        "selected": 5,
+        "controlled": 4,
+        "centralContact": 4,
+        "ready": 4,
+        "clear": 2,
+        "opponentTouch": 0,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 2,
+        "otherPassThenShot": 2,
+        "otherPassShotXg": 0.324,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 2,
+        "activeSeconds": 1535,
+        "pullbackBlocked": 2,
+        "pullbacks": 3,
+        "attempts": 1,
+        "onTarget": 1,
+        "goals": 1,
+        "xg": 0.2516,
+        "teamGoals": 2,
+        "teamShots": 14
+      },
+      "candidate": {
+        "decisions": 19,
+        "present": 6,
+        "openFeet": 4,
+        "inRange": 8,
+        "selected": 5,
+        "controlled": 2,
+        "centralContact": 1,
+        "ready": 1,
+        "clear": 1,
+        "opponentTouch": 3,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 2,
+        "otherPassThenShot": 1,
+        "otherPassShotXg": 0.1136,
+        "carry": 1,
+        "shoot": 0,
+        "allClear": 1,
+        "activeSeconds": 2650,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 2,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.1865,
+        "teamGoals": 1,
+        "teamShots": 15
+      }
+    },
+    {
+      "index": 19,
+      "scheduleIndex": 44,
+      "home": "ydl-team-12",
+      "away": "ydl-team-9",
+      "inputDigest": "af803e3c07f9aeeedd9c495594049296995a2aa4e5772f8b4a368e5f8bfdad86",
+      "reference": {
+        "decisions": 75,
+        "present": 31,
+        "openFeet": 5,
+        "inRange": 34,
+        "selected": 8,
+        "controlled": 2,
+        "centralContact": 2,
+        "ready": 2,
+        "clear": 1,
+        "opponentTouch": 5,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 23,
+        "otherPassThenShot": 2,
+        "otherPassShotXg": 0.1983,
+        "carry": 3,
+        "shoot": 0,
+        "allClear": 1,
+        "activeSeconds": 3039,
+        "pullbackBlocked": 0,
+        "pullbacks": 1,
+        "attempts": 1,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.074,
+        "teamGoals": 1,
+        "teamShots": 6
+      },
+      "candidate": {
+        "decisions": 78,
+        "present": 29,
+        "openFeet": 8,
+        "inRange": 33,
+        "selected": 15,
+        "controlled": 2,
+        "centralContact": 1,
+        "ready": 1,
+        "clear": 1,
+        "opponentTouch": 11,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 14,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 3,
+        "shoot": 1,
+        "allClear": 1,
+        "activeSeconds": 3002,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 1,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.0546,
+        "teamGoals": 1,
+        "teamShots": 12
+      }
+    },
+    {
+      "index": 20,
+      "scheduleIndex": 45,
+      "home": "ydl-team-11",
+      "away": "ydl-team-13",
+      "inputDigest": "ea1a902103c25abc92c3c2463346a9dcb8204fe08146a7757b8c9feb5ef037da",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 11
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 11
+      }
+    },
+    {
+      "index": 21,
+      "scheduleIndex": 46,
+      "home": "ydl-team-10",
+      "away": "ydl-team-14",
+      "inputDigest": "4e05844e6c7a6cc3651810b087fbee1cb08011570ff77960e8c709e0f12236cd",
+      "reference": {
+        "decisions": 44,
+        "present": 14,
+        "openFeet": 5,
+        "inRange": 17,
+        "selected": 9,
+        "controlled": 4,
+        "centralContact": 4,
+        "ready": 4,
+        "clear": 3,
+        "opponentTouch": 2,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 6,
+        "otherPassThenShot": 1,
+        "otherPassShotXg": 0.0145,
+        "carry": 2,
+        "shoot": 0,
+        "allClear": 3,
+        "activeSeconds": 2321,
+        "pullbackBlocked": 0,
+        "pullbacks": 1,
+        "attempts": 3,
+        "onTarget": 1,
+        "goals": 1,
+        "xg": 0.4077,
+        "teamGoals": 3,
+        "teamShots": 18
+      },
+      "candidate": {
+        "decisions": 15,
+        "present": 3,
+        "openFeet": 0,
+        "inRange": 4,
+        "selected": 1,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 1,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 3,
+        "otherPassThenShot": 2,
+        "otherPassShotXg": 0.0453,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 2624,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 2,
+        "teamShots": 13
+      }
+    },
+    {
+      "index": 22,
+      "scheduleIndex": 47,
+      "home": "ydl-team-16",
+      "away": "ydl-team-15",
+      "inputDigest": "323a8aa3c3d4ff5ff55f57a771150d9621cbbafc3befc25aa60e84005b1bc4e3",
+      "reference": {
+        "decisions": 18,
+        "present": 4,
+        "openFeet": 0,
+        "inRange": 6,
+        "selected": 2,
+        "controlled": 1,
+        "centralContact": 1,
+        "ready": 1,
+        "clear": 1,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 4,
+        "otherPassThenShot": 1,
+        "otherPassShotXg": 0.0568,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 1,
+        "activeSeconds": 1045,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 1,
+        "teamShots": 7
+      },
+      "candidate": {
+        "decisions": 23,
+        "present": 2,
+        "openFeet": 0,
+        "inRange": 2,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 2,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 641,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 2,
+        "teamShots": 9
+      }
+    },
+    {
+      "index": 23,
+      "scheduleIndex": 48,
+      "home": "ydl-team-9",
+      "away": "ydl-team-11",
+      "inputDigest": "14182e7f9f66b0d9e684fb66cd5527ae7b0f0e78296d581e49c6bba345cdcdc0",
+      "reference": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 3
+      },
+      "candidate": {
+        "decisions": 0,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 0,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 0,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 0,
+        "teamShots": 3
+      }
+    },
+    {
+      "index": 24,
+      "scheduleIndex": 50,
+      "home": "ydl-team-13",
+      "away": "ydl-team-16",
+      "inputDigest": "e139f00c1f97717a45a70b349063cc724049297b0d7bed1abb2559592f60bd3f",
+      "reference": {
+        "decisions": 35,
+        "present": 13,
+        "openFeet": 8,
+        "inRange": 15,
+        "selected": 9,
+        "controlled": 6,
+        "centralContact": 6,
+        "ready": 6,
+        "clear": 4,
+        "opponentTouch": 2,
+        "teammateTouch": 1,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 4,
+        "otherPassThenShot": 1,
+        "otherPassShotXg": 0.243,
+        "carry": 1,
+        "shoot": 1,
+        "allClear": 4,
+        "activeSeconds": 1622,
+        "pullbackBlocked": 0,
+        "pullbacks": 1,
+        "attempts": 2,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.4178,
+        "teamGoals": 2,
+        "teamShots": 18
+      },
+      "candidate": {
+        "decisions": 31,
+        "present": 4,
+        "openFeet": 2,
+        "inRange": 7,
+        "selected": 6,
+        "controlled": 3,
+        "centralContact": 3,
+        "ready": 3,
+        "clear": 2,
+        "opponentTouch": 2,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 1,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 2,
+        "activeSeconds": 1214,
+        "pullbackBlocked": 1,
+        "pullbacks": 1,
+        "attempts": 2,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.323,
+        "teamGoals": 2,
+        "teamShots": 17
+      }
+    },
+    {
+      "index": 25,
+      "scheduleIndex": 51,
+      "home": "ydl-team-14",
+      "away": "ydl-team-15",
+      "inputDigest": "e6eff0bae0ee2399270be6333b4bc6bb3f667bfc6dffcf04430a63050154f82b",
+      "reference": {
+        "decisions": 49,
+        "present": 13,
+        "openFeet": 3,
+        "inRange": 15,
+        "selected": 7,
+        "controlled": 2,
+        "centralContact": 2,
+        "ready": 2,
+        "clear": 2,
+        "opponentTouch": 5,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 6,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 2,
+        "shoot": 0,
+        "allClear": 2,
+        "activeSeconds": 2960,
+        "pullbackBlocked": 0,
+        "pullbacks": 1,
+        "attempts": 2,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.491,
+        "teamGoals": 2,
+        "teamShots": 14
+      },
+      "candidate": {
+        "decisions": 55,
+        "present": 9,
+        "openFeet": 3,
+        "inRange": 13,
+        "selected": 7,
+        "controlled": 2,
+        "centralContact": 2,
+        "ready": 2,
+        "clear": 1,
+        "opponentTouch": 3,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 6,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 1,
+        "activeSeconds": 3007,
+        "pullbackBlocked": 1,
+        "pullbacks": 1,
+        "attempts": 1,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.0495,
+        "teamGoals": 1,
+        "teamShots": 7
+      }
+    },
+    {
+      "index": 26,
+      "scheduleIndex": 54,
+      "home": "ydl-team-15",
+      "away": "ydl-team-12",
+      "inputDigest": "112c2faf0d4266dee803492422631a1a0ecc51505177aa3d4fb3d210f126f2c2",
+      "reference": {
+        "decisions": 3,
+        "present": 2,
+        "openFeet": 0,
+        "inRange": 2,
+        "selected": 0,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 1,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 1,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 293,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 1,
+        "teamShots": 6
+      },
+      "candidate": {
+        "decisions": 8,
+        "present": 0,
+        "openFeet": 0,
+        "inRange": 1,
+        "selected": 1,
+        "controlled": 0,
+        "centralContact": 0,
+        "ready": 0,
+        "clear": 0,
+        "opponentTouch": 1,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 0,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 0,
+        "activeSeconds": 281,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 0,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0,
+        "teamGoals": 1,
+        "teamShots": 7
+      }
+    },
+    {
+      "index": 27,
+      "scheduleIndex": 55,
+      "home": "ydl-team-14",
+      "away": "ydl-team-13",
+      "inputDigest": "3a67647bdf56d3278832f998fc58f203fe1d5c72d177eab3b2093c1cb72e95df",
+      "reference": {
+        "decisions": 13,
+        "present": 5,
+        "openFeet": 2,
+        "inRange": 5,
+        "selected": 3,
+        "controlled": 1,
+        "centralContact": 1,
+        "ready": 1,
+        "clear": 1,
+        "opponentTouch": 1,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 1,
+        "offside": 0,
+        "otherPass": 2,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 0,
+        "shoot": 0,
+        "allClear": 1,
+        "activeSeconds": 178,
+        "pullbackBlocked": 0,
+        "pullbacks": 0,
+        "attempts": 1,
+        "onTarget": 0,
+        "goals": 0,
+        "xg": 0.08,
+        "teamGoals": 2,
+        "teamShots": 27
+      },
+      "candidate": {
+        "decisions": 10,
+        "present": 9,
+        "openFeet": 2,
+        "inRange": 9,
+        "selected": 7,
+        "controlled": 5,
+        "centralContact": 5,
+        "ready": 5,
+        "clear": 2,
+        "opponentTouch": 0,
+        "teammateTouch": 0,
+        "runnerMiscontrol": 0,
+        "offside": 0,
+        "otherPass": 1,
+        "otherPassThenShot": 0,
+        "otherPassShotXg": 0,
+        "carry": 1,
+        "shoot": 0,
+        "allClear": 2,
+        "activeSeconds": 120,
+        "pullbackBlocked": 1,
+        "pullbacks": 1,
+        "attempts": 2,
+        "onTarget": 1,
+        "goals": 0,
+        "xg": 0.2832,
+        "teamGoals": 2,
+        "teamShots": 24
+      }
+    }
+  ],
+  "feedDirections": [
+    {
+      "index": 0,
+      "reference": {
+        "pullback": {
+          "selected": 5,
+          "controlled": 3,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 9,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 1,
+      "reference": {
+        "pullback": {
+          "selected": 5,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 8,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 7,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 3
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 5,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        }
+      }
+    },
+    {
+      "index": 2,
+      "reference": {
+        "pullback": {
+          "selected": 6,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 2
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 5,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 2
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 3,
+          "controlled": 2,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 7,
+          "controlled": 5,
+          "centralContact": 5,
+          "ready": 5,
+          "clear": 3
+        }
+      }
+    },
+    {
+      "index": 3,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 4,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 5,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 6,
+      "reference": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 3,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 13,
+          "controlled": 5,
+          "centralContact": 5,
+          "ready": 5,
+          "clear": 5
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 3,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 7,
+          "controlled": 2,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 1
+        }
+      }
+    },
+    {
+      "index": 7,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 8,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 4,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 3
+        }
+      }
+    },
+    {
+      "index": 9,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 10,
+      "reference": {
+        "pullback": {
+          "selected": 3,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 2
+        },
+        "forward": {
+          "selected": 4,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 5,
+          "controlled": 2,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 1
+        }
+      }
+    },
+    {
+      "index": 11,
+      "reference": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 2,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 12,
+      "reference": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 2,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 5,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 3,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 10,
+          "controlled": 8,
+          "centralContact": 7,
+          "ready": 7,
+          "clear": 3
+        }
+      }
+    },
+    {
+      "index": 13,
+      "reference": {
+        "pullback": {
+          "selected": 8,
+          "controlled": 3,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 20,
+          "controlled": 7,
+          "centralContact": 7,
+          "ready": 7,
+          "clear": 6
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 7,
+          "controlled": 6,
+          "centralContact": 6,
+          "ready": 6,
+          "clear": 3
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 15,
+          "controlled": 8,
+          "centralContact": 7,
+          "ready": 7,
+          "clear": 6
+        }
+      }
+    },
+    {
+      "index": 14,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 15,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 16,
+      "reference": {
+        "pullback": {
+          "selected": 5,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 9,
+          "controlled": 5,
+          "centralContact": 5,
+          "ready": 5,
+          "clear": 3
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 7,
+          "controlled": 2,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 13,
+          "controlled": 8,
+          "centralContact": 7,
+          "ready": 7,
+          "clear": 4
+        }
+      }
+    },
+    {
+      "index": 17,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 18,
+      "reference": {
+        "pullback": {
+          "selected": 3,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 3,
+          "controlled": 2,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        }
+      }
+    },
+    {
+      "index": 19,
+      "reference": {
+        "pullback": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 5,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 4,
+          "controlled": 1,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 3,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 8,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 20,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 21,
+      "reference": {
+        "pullback": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 5,
+          "controlled": 2,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 2
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 22,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 23,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 24,
+      "reference": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 2,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 2
+        },
+        "squareOrDiagonal": {
+          "selected": 6,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 1
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 2,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 3,
+          "controlled": 2,
+          "centralContact": 2,
+          "ready": 2,
+          "clear": 2
+        }
+      }
+    },
+    {
+      "index": 25,
+      "reference": {
+        "pullback": {
+          "selected": 2,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 4,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 3,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 3,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        }
+      }
+    },
+    {
+      "index": 26,
+      "reference": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 0,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "squareOrDiagonal": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      }
+    },
+    {
+      "index": 27,
+      "reference": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 1,
+          "controlled": 0,
+          "centralContact": 0,
+          "ready": 0,
+          "clear": 0
+        }
+      },
+      "candidate": {
+        "pullback": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 0
+        },
+        "forward": {
+          "selected": 1,
+          "controlled": 1,
+          "centralContact": 1,
+          "ready": 1,
+          "clear": 1
+        },
+        "squareOrDiagonal": {
+          "selected": 5,
+          "controlled": 3,
+          "centralContact": 3,
+          "ready": 3,
+          "clear": 1
+        }
+      }
+    }
+  ]
+}
