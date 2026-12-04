@@ -3,12 +3,24 @@ import assert from 'node:assert/strict';
 import {createReserveMetrics,publicEvent,publicFrame} from '../versus/v5/reporting/match-metrics.js';
 import {estimateShotXg,MODEL_REVISION} from '../versus/v5/reporting/shot-xg.js';
 import {labeledShots} from '../versus/v5/lab/shot-samples.js';
+import {shotDecisions} from '../versus/v5/lab/roster-factors.js';
 import {createScenario} from '../versus/v5/lab/scenarios.js';
 import {advanceMatch} from '../versus/v5/core/engine.js';
 
 const shot={id:1,type:'shot',side:0,actor:'0:p10',time:3,position:{x:94,y:31},target:{x:105,y:35,z:.4},
   clock:{attackDirections:[1,-1]},shotContext:{modelRevision:32,keeperInReach:false,defenderInReach:false},
   opportunity:{keeperCoverage:.3,pressureDistance:3,blockers:[],factors:{quickFinish:.4}},execution:{skill:87}};
+
+test('shot audit separates ordinary choices, first-time shots, headers, restarts and shootouts',()=>{
+  const placed={...shot,decision:{considered:{shot:true}}};
+  const mirrored={...placed,side:1,position:{x:11,y:37}};
+  const events=[placed,{...mirrored,type:'pass'},{...placed,type:'carry'},
+    {...mirrored,type:'pass',restartType:'corner'}, {...mirrored,firstTime:true},
+    {...mirrored,bodyPart:'head'}, {...placed,restartType:'penalty'},shot,
+    {type:'shootoutStart'},placed];
+  assert.deepEqual(shotDecisions(events),{decisions:3,finalThirdDecisions:3,shotConsidered:3,
+    declinedPass:1,declinedCarry:1,settledShots:1,firstTimeShots:1,headers:1,restartShots:1,otherShots:1});
+});
 
 test('V5 xG uses pre-shot features, is symmetric after changing ends and survives public projection',()=>{
   const estimate=estimateShotXg(shot);

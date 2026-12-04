@@ -4,6 +4,34 @@ import {mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {runReserveSeason} from '../versus/v5/lab/season.js';
+import {sampleLeague} from '../versus/v5/lab/friendly.js';
+import {fixture} from '../versus/v5/lab/benchmark.js';
+import {compileRealMatch} from '../versus/v4-adapter/compile-match.js';
+import {coachingCells,rosterFactorInputs} from '../versus/v5/lab/roster-factors.js';
+
+test('coaching crossover holds club skills and slots fixed across its eight cells',async ()=>{
+  const {snapshot,fixtures}=await sampleLeague(),demo=fixture(0,5400,'coaching-test-');
+  const club=compileRealMatch(snapshot,{...fixtures[0],fixtureId:'coaching-test',seed:demo.seed,duration:5400,competition:'league'}).input;
+  const roster=rosterFactorInputs(demo,club),cells=rosterFactorInputs(demo,club,true);
+  assert.deepEqual(cells[0],roster[2]);
+  assert.deepEqual(cells.at(-1),roster[4]);
+  assert.equal(new Set(cells.map(input=>JSON.stringify(input))).size,8);
+  for (const [index,input] of cells.entries()) {
+    const factors=coachingCells[index];
+    assert.equal(input.passiveSubstitutions,false);
+    for (const [side,team] of input.teams.entries()) {
+      assert.equal(team.preset,factors.team?club.teams[side].preset:demo.teams[side].preset);
+      assert.equal(Object.hasOwn(team,'instructions'),factors.team);
+      for (const [slot,p] of team.players.entries()) {
+        const source=club.teams[side].players[slot];
+        for (const key of ['id','role','anchor','attributes','heightCm','fitness']) assert.deepEqual(p[key],source[key]);
+        assert.equal(Object.hasOwn(p,'anchorPlans'),factors.positions);
+        assert.equal(Object.hasOwn(p,'rolePlans'),factors.positions);
+        assert.equal(Object.hasOwn(p,'dutyPlans'),factors.duties);
+      }
+    }
+  }
+});
 
 test('a reserve season resumes whole rounds once, with divisional standings and locked inputs',async t=>{
   const out=await mkdtemp(path.join(tmpdir(),'yffm-v5-season-'));

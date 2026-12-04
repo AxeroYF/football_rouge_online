@@ -8,7 +8,29 @@ import {createBrain, planTeamMovement} from '../versus/v5/ai/planner.js';
 import {steerPlayers} from '../versus/v5/ai/steering.js';
 import {localPoint, worldPoint, playerByKey} from '../versus/v4/world.js';
 import {actionCandidates} from '../versus/v5/ai/utility-scorer.js';
+import {rankGroundOutlets} from '../versus/v5/ai/receiver-preference.js';
 import {createScenario} from '../versus/v5/lab/scenarios.js';
+
+test('receiver preference can change the outlet without changing the best ground pass versus a shot', () => {
+  const ground = (utility, receiverPreference) => ({type:'pass', utility, receiverPreference, spatial:{}});
+  for (const reverse of [false,true]) {
+    const original = ground(4.8,0), preferred = ground(4.6,2);
+    const shot = {type:'shot',utility:4.9}, through = {type:'pass',intent:'throughBall',utility:4.7};
+    const options = [original,preferred,shot,through];
+    rankGroundOutlets(reverse ? options.toReversed() : options);
+    assert.equal(preferred.utility,4.8);
+    assert.ok(original.utility < preferred.utility);
+    assert.ok(Math.abs(original.utility - 4.8 - original.spatial.receiverAdjustment) < 1e-12);
+    assert.ok(Math.abs(preferred.utility - 4.6 - preferred.spatial.receiverAdjustment) < 1e-12);
+    assert.equal(shot.utility,4.9);
+    assert.equal(through.utility,4.7);
+  }
+  const only = ground(2,3);
+  rankGroundOutlets([only]);
+  assert.equal(only.utility,2);
+  assert.equal(only.spatial.receiverAdjustment,0);
+  rankGroundOutlets([]);
+});
 
 function setup(home='balanced',away='balanced',period=1) {
   const match=createMatch(demoInput({duration:100,home,away}),{recording:false});

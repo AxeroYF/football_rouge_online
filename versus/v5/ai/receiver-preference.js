@@ -26,9 +26,17 @@ export function rankGroundOutlets(candidates) {
   let best=null;
   for (const c of candidates) if (Number.isFinite(c.receiverPreference) && (!best || c.utility>best.utility)) best=c;
   if (!best) return;
+  const originalPeak=best.utility;
+  let adjustedPeak=originalPeak;
   for (const c of candidates) if (Number.isFinite(c.receiverPreference)) {
     const adjustment=clamp((c.receiverPreference-best.receiverPreference)*.30,-.75,.75);
     c.utility+=adjustment;
     c.spatial.receiverAdjustment=adjustment;
+    adjustedPeak=Math.max(adjustedPeak,c.utility);
+  }
+  const uplift=adjustedPeak-originalPeak;
+  if (uplift>0) for (const c of candidates) if (Number.isFinite(c.receiverPreference)) {
+    c.utility-=uplift;
+    c.spatial.receiverAdjustment-=uplift;
   }
 }

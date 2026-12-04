@@ -4,14 +4,14 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {parseArgs} from 'node:util';
 import {sampleLeague,openFriendlyKernel,startFriendly} from './friendly.js';
+import {pairedEstimate} from './compare.js';
 
 const required=['v4-season','v5-season','friendlies','out'];
-const {values}=parseArgs({options:Object.fromEntries([...required,'bundle'].map(k=>[k,{type:'string'}]))});
+const {values}=parseArgs({options:Object.fromEntries([...required,'bundle','previous-v5-season','previous-friendlies'].map(k=>[k,{type:'string'}]))});
 if(required.some(k=>!values[k]))throw new Error('需要两份赛季目录、友谊赛报告和输出文件');
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const json=async file=>JSON.parse(await readFile(file,'utf8'));
-async function readSeason(engine) {
-  const directory=values[engine+'-season'];
+async function readSeason(engine,directory=values[engine+'-season']) {
   const read=name=>json(path.join(directory,name,'result.json'));
   const manifest=await read('manifest');
   assert.equal(manifest.engine,engine);
@@ -49,6 +49,34 @@ for(const r of rows) {
 const summary={format:'yffm-v5-club-validation-1',pairedInputDigest:hash(JSON.stringify(inputs(v5))),
   roster:'Fixed shipped club squads, two 8-team divisions and 14 rounds. No cross-round finance, transfers, injuries or fatigue settlement.',
   seasons:{patch35:v4.report,v5:v5.report},friendlies:{...friendlies,rawSha256:hash(raw),restoredByPhase,weather}};
+if (values['previous-v5-season']) {
+  const previous=await readSeason('v5',values['previous-v5-season']);
+  assert.deepEqual(inputs(previous),inputs(v5),'两个储备版本的比赛输入有差异');
+  const measures={};
+  for (const [label,key] of [['goals','score'],['shots','shots']]) {
+    measures[label]=pairedEstimate(previous.rounds.map((r,i)=>[r,v5.rounds[i]].map(m=>[m[key][0]+m[key][1],1])));
+  }
+  summary.reserveComparison={previous:previous.report.sourceDigest,candidate:v5.report.sourceDigest,matches:v5.rounds.length,measures};
+}
+if (values['previous-friendlies']) {
+  const previous=await json(values['previous-friendlies']);
+  for (const key of ['format','engine','seedPrefix','sourceFingerprint']) assert.equal(previous[key],friendlies[key]);
+  if (summary.reserveComparison) assert.equal(previous.sourceDigest,summary.reserveComparison.previous);
+  const byIndex=new Map(previous.rows.map(r=>[r.i,r]));
+  assert.equal(byIndex.size,previous.rows.length);
+  assert.equal(new Set(rows.map(r=>r.i)).size,rows.length);
+  const pairs=rows.map(current=>{
+    const prior=byIndex.get(current.i);
+    assert.ok(prior);
+    assert.match(current.inputDigest,/^[a-f0-9]{64}$/);
+    assert.equal(prior.inputDigest,current.inputDigest);
+    assert.ok([prior,current].every(r=>Number.isSafeInteger(r.shotAttempts) && r.shotAttempts>=0),'缺少逐场射门统计');
+    return [prior,current];
+  });
+  summary.friendlyComparison={previous:previous.sourceDigest,candidate:friendlies.sourceDigest,matches:pairs.length,
+    shots:pairedEstimate(pairs.map(pair=>pair.map(r=>[r.shotAttempts,1]))),
+    goals:pairedEstimate(pairs.map(pair=>pair.map(r=>[r.score[0]+r.score[1],1])))};
+}
 const abnormal=rows.filter(r=>r.abandoned);
 if(abnormal.length) {
   const {snapshot}=await sampleLeague(),ids=snapshot.teams.map(t=>t.id);

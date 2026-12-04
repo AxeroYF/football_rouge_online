@@ -72,7 +72,11 @@ function compareStyles(report) {
 }
 
 export function compare(reference,candidate) {
-  assert.equal(reference.engine,'v4'); assert.equal(candidate.engine,'v5');
+  assert.ok(['v4','v5'].includes(reference.engine)); assert.equal(candidate.engine,'v5');
+  if (reference.engine==='v5') {
+    assert.match(reference.sourceDigest,/^[a-f0-9]{64}$/);
+    assert.match(candidate.sourceDigest,/^[a-f0-9]{64}$/);
+  }
   assert.deepEqual(reference.scenario,candidate.scenario,'Fixtures differ');
   assert.equal(reference.metricVersion,candidate.metricVersion,'Metric version differs');
   assert.equal(reference.comparisonKernel,candidate.comparisonKernel,'Comparison kernel differs');
@@ -87,6 +91,7 @@ export function compare(reference,candidate) {
     summary.inPlayMinutes=estimate(a.map((r,i)=>[[r.inPlaySeconds/60,1],[b[i].inPlaySeconds/60,1]]));
   }
   return {format:'yffm-v5-paired-1',matches:a.length,scenario:candidate.scenario,
+    ...(reference.engine==='v5'?{referenceEngine:'v5'}:{}),
     versions:{reference:reference.sourceDigest??reference.comparisonKernel,candidate:candidate.sourceDigest},
     intervals:'paired fixture bootstrap, 1200 draws, percentile 95%; style contrasts resample complete 16-fixture blocks',
     summary,style:compareStyles(candidate),elapsedP95Ms:[reference.summary.p95SimulationMs,candidate.summary.p95SimulationMs],
@@ -99,9 +104,11 @@ const labels={goals:'进球 / 场',shots:'射门 / 场',passes:'传球 / 场',in
   highRegainShare:'前场夺回球权占比'};
 const show = x => Number(x.toFixed(4)).toString();
 export function markdown(report) {
-  const lines=['# Patch 35 与 V5 配对比赛', '',
+  const reference=report.referenceEngine==='v5'?'V5 '+report.versions.reference.slice(0,8):'Patch 35';
+  const candidate=report.referenceEngine==='v5'?'V5 '+report.versions.candidate.slice(0,8):'V5';
+  const lines=[`# ${reference} 与 ${candidate} 配对比赛`, '',
     '相同阵容、种子、战术和主客安排，共 '+report.matches+' 场。比赛时长 '+report.scenario.duration+' 秒。','',
-    '| 指标 | Patch 35 | V5 | 配对差值 | 95% 区间 |','| --- | ---: | ---: | ---: | ---: |'];
+    `| 指标 | ${reference} | ${candidate} | 配对差值 | 95% 区间 |`,'| --- | ---: | ---: | ---: | ---: |'];
   for (const [key,row] of Object.entries(report.summary)) if (row) {
     lines.push('| '+[labels[key],show(row.reference),show(row.candidate),show(row.difference),row.ci95.map(show).join(' 至 ')].join(' | ')+' |');
   }

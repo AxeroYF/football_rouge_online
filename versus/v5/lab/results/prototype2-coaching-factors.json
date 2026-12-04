@@ -1,0 +1,1425 @@
+{
+  "format": "yffm-v5-coaching-factors-1",
+  "fixtures": 32,
+  "matches": 512,
+  "seedPrefix": "reserve-coaching-3-",
+  "sourceFingerprint": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+  "engines": [
+    "1902217c41b12548becf2db031e11d47afb19de0493726cd016d5145cd014b77",
+    "4cf30cb98dd6e187cb8eddd6f1e74acaa23b6b2cb50e23df35a1cc7ca3091bdc"
+  ],
+  "design": "2x2x2 with club starting slots and skills, demo match rules, no substitutions or traits. Toggle team preset/instructions/score triggers and plans, individual role and anchor plans, and duty plans. Intervals resample matched fixtures.",
+  "cells": {
+    "none": {
+      "shots": {
+        "reference": 22.21875,
+        "candidate": 17.1875,
+        "difference": -5.03125,
+        "ci95": [
+          -8.65625,
+          -1.46875
+        ]
+      },
+      "goals": {
+        "reference": 1.84375,
+        "candidate": 3.1875,
+        "difference": 1.34375,
+        "ci95": [
+          0.3125,
+          2.3125
+        ]
+      },
+      "passes": {
+        "reference": 1042.875,
+        "candidate": 1385.65625,
+        "difference": 342.78125,
+        "ci95": [
+          307.625,
+          376.15625
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 64.98428589999999,
+        "candidate": 64.43665771875,
+        "difference": -0.5476281812499906,
+        "ci95": [
+          -2.0066815984374955,
+          0.8227923604166776
+        ]
+      },
+      "decisions": {
+        "reference": 1718.65625,
+        "candidate": 1516.90625,
+        "difference": -201.75,
+        "ci95": [
+          -273.3125,
+          -138.84375
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": 268.9375,
+        "candidate": 246.75,
+        "difference": -22.1875,
+        "ci95": [
+          -44.0625,
+          -0.875
+        ]
+      },
+      "shotConsidered": {
+        "reference": 193.4375,
+        "candidate": 168.0625,
+        "difference": -25.375,
+        "ci95": [
+          -44.125,
+          -7.375
+        ]
+      },
+      "declinedPass": {
+        "reference": 124.375,
+        "candidate": 138.375,
+        "difference": 14,
+        "ci95": [
+          0.09375,
+          26.65625
+        ]
+      },
+      "declinedCarry": {
+        "reference": 47.8125,
+        "candidate": 24.96875,
+        "difference": -22.84375,
+        "ci95": [
+          -29.25,
+          -16.8125
+        ]
+      },
+      "settledShots": {
+        "reference": 21.25,
+        "candidate": 4.71875,
+        "difference": -16.53125,
+        "ci95": [
+          -19.625,
+          -13.53125
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 0,
+        "candidate": 9.21875,
+        "difference": 9.21875,
+        "ci95": [
+          7.625,
+          10.875
+        ]
+      },
+      "headers": {
+        "reference": 0.28125,
+        "candidate": 2.71875,
+        "difference": 2.4375,
+        "ci95": [
+          1.8125,
+          3.1875
+        ]
+      },
+      "restartShots": {
+        "reference": 0.6875,
+        "candidate": 0.53125,
+        "difference": -0.15625,
+        "ci95": [
+          -0.59375,
+          0.25
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "team": {
+      "shots": {
+        "reference": 27.5625,
+        "candidate": 17.90625,
+        "difference": -9.65625,
+        "ci95": [
+          -11.9375,
+          -7.09375
+        ]
+      },
+      "goals": {
+        "reference": 2.125,
+        "candidate": 2.59375,
+        "difference": 0.46875,
+        "ci95": [
+          -0.25,
+          1.125
+        ]
+      },
+      "passes": {
+        "reference": 1145.5625,
+        "candidate": 1438.84375,
+        "difference": 293.28125,
+        "ci95": [
+          263.09375,
+          325.125
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 70.76768350104167,
+        "candidate": 67.46589811249999,
+        "difference": -3.3017853885416883,
+        "ci95": [
+          -5.041748536458343,
+          -1.4624903984374953
+        ]
+      },
+      "decisions": {
+        "reference": 1907.46875,
+        "candidate": 1584.34375,
+        "difference": -323.125,
+        "ci95": [
+          -372.53125,
+          -270.15625
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": 268.6875,
+        "candidate": 234.78125,
+        "difference": -33.90625,
+        "ci95": [
+          -58,
+          -10.625
+        ]
+      },
+      "shotConsidered": {
+        "reference": 206.9375,
+        "candidate": 157.5625,
+        "difference": -49.375,
+        "ci95": [
+          -68.09375,
+          -31.46875
+        ]
+      },
+      "declinedPass": {
+        "reference": 135.75,
+        "candidate": 128.65625,
+        "difference": -7.09375,
+        "ci95": [
+          -21.40625,
+          6.78125
+        ]
+      },
+      "declinedCarry": {
+        "reference": 44.8125,
+        "candidate": 23.3125,
+        "difference": -21.5,
+        "ci95": [
+          -26.875,
+          -16.40625
+        ]
+      },
+      "settledShots": {
+        "reference": 26.375,
+        "candidate": 5.59375,
+        "difference": -20.78125,
+        "ci95": [
+          -23.28125,
+          -18.34375
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 0,
+        "candidate": 8.25,
+        "difference": 8.25,
+        "ci95": [
+          6.25,
+          10.34375
+        ]
+      },
+      "headers": {
+        "reference": 0.46875,
+        "candidate": 3.75,
+        "difference": 3.28125,
+        "ci95": [
+          2.6875,
+          3.84375
+        ]
+      },
+      "restartShots": {
+        "reference": 0.71875,
+        "candidate": 0.3125,
+        "difference": -0.40625,
+        "ci95": [
+          -0.75,
+          -0.09375
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "positions": {
+      "shots": {
+        "reference": 22.09375,
+        "candidate": 17.875,
+        "difference": -4.21875,
+        "ci95": [
+          -8.03125,
+          -0.53125
+        ]
+      },
+      "goals": {
+        "reference": 1.65625,
+        "candidate": 2.65625,
+        "difference": 1,
+        "ci95": [
+          0.3125,
+          1.75
+        ]
+      },
+      "passes": {
+        "reference": 1034.375,
+        "candidate": 1389.59375,
+        "difference": 355.21875,
+        "ci95": [
+          314,
+          393.71875
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 63.922771507812485,
+        "candidate": 64.609875040625,
+        "difference": 0.6871035328125146,
+        "ci95": [
+          -1.0458425770832989,
+          2.4368466817708523
+        ]
+      },
+      "decisions": {
+        "reference": 1687.59375,
+        "candidate": 1524.6875,
+        "difference": -162.90625,
+        "ci95": [
+          -235.4375,
+          -95.4375
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": 255.96875,
+        "candidate": 242.125,
+        "difference": -13.84375,
+        "ci95": [
+          -35.5625,
+          5.9375
+        ]
+      },
+      "shotConsidered": {
+        "reference": 185.375,
+        "candidate": 165.40625,
+        "difference": -19.96875,
+        "ci95": [
+          -40.28125,
+          -1.3125
+        ]
+      },
+      "declinedPass": {
+        "reference": 118.125,
+        "candidate": 136.09375,
+        "difference": 17.96875,
+        "ci95": [
+          5.21875,
+          29.4375
+        ]
+      },
+      "declinedCarry": {
+        "reference": 46.1875,
+        "candidate": 24.28125,
+        "difference": -21.90625,
+        "ci95": [
+          -29.28125,
+          -15.46875
+        ]
+      },
+      "settledShots": {
+        "reference": 21.0625,
+        "candidate": 5.03125,
+        "difference": -16.03125,
+        "ci95": [
+          -19.09375,
+          -12.84375
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 0,
+        "candidate": 9.71875,
+        "difference": 9.71875,
+        "ci95": [
+          8.25,
+          11.28125
+        ]
+      },
+      "headers": {
+        "reference": 0.4375,
+        "candidate": 2.875,
+        "difference": 2.4375,
+        "ci95": [
+          1.71875,
+          3.1875
+        ]
+      },
+      "restartShots": {
+        "reference": 0.59375,
+        "candidate": 0.25,
+        "difference": -0.34375,
+        "ci95": [
+          -0.6875,
+          -0.03125
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "duties": {
+      "shots": {
+        "reference": 24.75,
+        "candidate": 13.0625,
+        "difference": -11.6875,
+        "ci95": [
+          -15.59375,
+          -7.875
+        ]
+      },
+      "goals": {
+        "reference": 2.09375,
+        "candidate": 1.625,
+        "difference": -0.46875,
+        "ci95": [
+          -1.125,
+          0.1875
+        ]
+      },
+      "passes": {
+        "reference": 993.5,
+        "candidate": 1418.34375,
+        "difference": 424.84375,
+        "ci95": [
+          393.46875,
+          456.625
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 65.40645790520836,
+        "candidate": 68.56736921041666,
+        "difference": 3.1609113052083018,
+        "ci95": [
+          1.6136188020833373,
+          4.747208226562478
+        ]
+      },
+      "decisions": {
+        "reference": 1686.84375,
+        "candidate": 1632.15625,
+        "difference": -54.6875,
+        "ci95": [
+          -106.875,
+          -4.875
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": 284.625,
+        "candidate": 227.03125,
+        "difference": -57.59375,
+        "ci95": [
+          -87.03125,
+          -26.96875
+        ]
+      },
+      "shotConsidered": {
+        "reference": 180.9375,
+        "candidate": 156.4375,
+        "difference": -24.5,
+        "ci95": [
+          -45.6875,
+          -2.75
+        ]
+      },
+      "declinedPass": {
+        "reference": 101.21875,
+        "candidate": 124,
+        "difference": 22.78125,
+        "ci95": [
+          8.34375,
+          37.875
+        ]
+      },
+      "declinedCarry": {
+        "reference": 55.96875,
+        "candidate": 27,
+        "difference": -28.96875,
+        "ci95": [
+          -36.875,
+          -21.53125
+        ]
+      },
+      "settledShots": {
+        "reference": 23.75,
+        "candidate": 5.4375,
+        "difference": -18.3125,
+        "ci95": [
+          -22.1875,
+          -14.5625
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 0,
+        "candidate": 4.96875,
+        "difference": 4.96875,
+        "ci95": [
+          4.03125,
+          5.96875
+        ]
+      },
+      "headers": {
+        "reference": 0.28125,
+        "candidate": 2.03125,
+        "difference": 1.75,
+        "ci95": [
+          1.25,
+          2.28125
+        ]
+      },
+      "restartShots": {
+        "reference": 0.71875,
+        "candidate": 0.625,
+        "difference": -0.09375,
+        "ci95": [
+          -0.5,
+          0.28125
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "teamPositions": {
+      "shots": {
+        "reference": 26.625,
+        "candidate": 17.8125,
+        "difference": -8.8125,
+        "ci95": [
+          -11.625,
+          -6.0625
+        ]
+      },
+      "goals": {
+        "reference": 2.1875,
+        "candidate": 2.5,
+        "difference": 0.3125,
+        "ci95": [
+          -0.46875,
+          1.09375
+        ]
+      },
+      "passes": {
+        "reference": 1133.34375,
+        "candidate": 1442.5,
+        "difference": 309.15625,
+        "ci95": [
+          274.34375,
+          344.96875
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 69.64170459635416,
+        "candidate": 67.64472475052082,
+        "difference": -1.9969798458333372,
+        "ci95": [
+          -3.8600524953124875,
+          -0.10691823593751337
+        ]
+      },
+      "decisions": {
+        "reference": 1876.9375,
+        "candidate": 1585.78125,
+        "difference": -291.15625,
+        "ci95": [
+          -340.59375,
+          -239.65625
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": 267.34375,
+        "candidate": 236.40625,
+        "difference": -30.9375,
+        "ci95": [
+          -57.53125,
+          -5.96875
+        ]
+      },
+      "shotConsidered": {
+        "reference": 204.71875,
+        "candidate": 162.8125,
+        "difference": -41.90625,
+        "ci95": [
+          -62.71875,
+          -21.78125
+        ]
+      },
+      "declinedPass": {
+        "reference": 133,
+        "candidate": 133.0625,
+        "difference": 0.0625,
+        "ci95": [
+          -15.34375,
+          14.75
+        ]
+      },
+      "declinedCarry": {
+        "reference": 46.59375,
+        "candidate": 24.375,
+        "difference": -22.21875,
+        "ci95": [
+          -29.03125,
+          -15.5
+        ]
+      },
+      "settledShots": {
+        "reference": 25.125,
+        "candidate": 5.375,
+        "difference": -19.75,
+        "ci95": [
+          -22.5625,
+          -17.03125
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 0,
+        "candidate": 8.5625,
+        "difference": 8.5625,
+        "ci95": [
+          6.5,
+          10.53125
+        ]
+      },
+      "headers": {
+        "reference": 0.53125,
+        "candidate": 3.53125,
+        "difference": 3,
+        "ci95": [
+          2.3125,
+          3.65625
+        ]
+      },
+      "restartShots": {
+        "reference": 0.96875,
+        "candidate": 0.34375,
+        "difference": -0.625,
+        "ci95": [
+          -1.03125,
+          -0.25
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "teamDuties": {
+      "shots": {
+        "reference": 28.15625,
+        "candidate": 12.5625,
+        "difference": -15.59375,
+        "ci95": [
+          -20.46875,
+          -11.25
+        ]
+      },
+      "goals": {
+        "reference": 2.40625,
+        "candidate": 1.1875,
+        "difference": -1.21875,
+        "ci95": [
+          -1.9375,
+          -0.5
+        ]
+      },
+      "passes": {
+        "reference": 1087.0625,
+        "candidate": 1462.9375,
+        "difference": 375.875,
+        "ci95": [
+          340.5625,
+          412.84375
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 68.69395546979167,
+        "candidate": 69.5766128192708,
+        "difference": 0.8826573494791319,
+        "ci95": [
+          -0.9655273416666716,
+          2.6857753942708342
+        ]
+      },
+      "decisions": {
+        "reference": 1777.78125,
+        "candidate": 1647.25,
+        "difference": -130.53125,
+        "ci95": [
+          -187.9375,
+          -78.46875
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": 340.40625,
+        "candidate": 227.75,
+        "difference": -112.65625,
+        "ci95": [
+          -141.25,
+          -87.40625
+        ]
+      },
+      "shotConsidered": {
+        "reference": 213.40625,
+        "candidate": 155.1875,
+        "difference": -58.21875,
+        "ci95": [
+          -79.8125,
+          -38.34375
+        ]
+      },
+      "declinedPass": {
+        "reference": 130.25,
+        "candidate": 126.90625,
+        "difference": -3.34375,
+        "ci95": [
+          -18.625,
+          11.53125
+        ]
+      },
+      "declinedCarry": {
+        "reference": 56.5625,
+        "candidate": 23.46875,
+        "difference": -33.09375,
+        "ci95": [
+          -40.34375,
+          -25.8125
+        ]
+      },
+      "settledShots": {
+        "reference": 26.59375,
+        "candidate": 4.8125,
+        "difference": -21.78125,
+        "ci95": [
+          -26,
+          -17.71875
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 0,
+        "candidate": 5.28125,
+        "difference": 5.28125,
+        "ci95": [
+          3.84375,
+          6.75
+        ]
+      },
+      "headers": {
+        "reference": 0.875,
+        "candidate": 2.1875,
+        "difference": 1.3125,
+        "ci95": [
+          0.65625,
+          2.03125
+        ]
+      },
+      "restartShots": {
+        "reference": 0.6875,
+        "candidate": 0.28125,
+        "difference": -0.40625,
+        "ci95": [
+          -0.78125,
+          0
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "positionsDuties": {
+      "shots": {
+        "reference": 25.4375,
+        "candidate": 13.5625,
+        "difference": -11.875,
+        "ci95": [
+          -15.34375,
+          -8.4375
+        ]
+      },
+      "goals": {
+        "reference": 2.15625,
+        "candidate": 1.625,
+        "difference": -0.53125,
+        "ci95": [
+          -1.09375,
+          0.0625
+        ]
+      },
+      "passes": {
+        "reference": 984.09375,
+        "candidate": 1418.125,
+        "difference": 434.03125,
+        "ci95": [
+          406.21875,
+          463.125
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 65.22638518854167,
+        "candidate": 68.22686036927084,
+        "difference": 3.0004751807291683,
+        "ci95": [
+          1.3555378192708218,
+          4.701985264583314
+        ]
+      },
+      "decisions": {
+        "reference": 1688.1875,
+        "candidate": 1626.21875,
+        "difference": -61.96875,
+        "ci95": [
+          -126.125,
+          -2.21875
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": 280.21875,
+        "candidate": 224.15625,
+        "difference": -56.0625,
+        "ci95": [
+          -88.59375,
+          -23.5
+        ]
+      },
+      "shotConsidered": {
+        "reference": 181.625,
+        "candidate": 158.15625,
+        "difference": -23.46875,
+        "ci95": [
+          -46.4375,
+          -0.5625
+        ]
+      },
+      "declinedPass": {
+        "reference": 99.53125,
+        "candidate": 126.46875,
+        "difference": 26.9375,
+        "ci95": [
+          10.21875,
+          42.84375
+        ]
+      },
+      "declinedCarry": {
+        "reference": 57.59375,
+        "candidate": 26.625,
+        "difference": -30.96875,
+        "ci95": [
+          -39.21875,
+          -22.875
+        ]
+      },
+      "settledShots": {
+        "reference": 24.5,
+        "candidate": 5.0625,
+        "difference": -19.4375,
+        "ci95": [
+          -22.84375,
+          -16.1875
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 0,
+        "candidate": 5.78125,
+        "difference": 5.78125,
+        "ci95": [
+          4.5,
+          7.15625
+        ]
+      },
+      "headers": {
+        "reference": 0.3125,
+        "candidate": 2.09375,
+        "difference": 1.78125,
+        "ci95": [
+          1.1875,
+          2.40625
+        ]
+      },
+      "restartShots": {
+        "reference": 0.625,
+        "candidate": 0.625,
+        "difference": 0,
+        "ci95": [
+          -0.28125,
+          0.28125
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "all": {
+      "shots": {
+        "reference": 26.09375,
+        "candidate": 11.78125,
+        "difference": -14.3125,
+        "ci95": [
+          -18.71875,
+          -10.15625
+        ]
+      },
+      "goals": {
+        "reference": 1.6875,
+        "candidate": 1.03125,
+        "difference": -0.65625,
+        "ci95": [
+          -1.28125,
+          -0.09375
+        ]
+      },
+      "passes": {
+        "reference": 1084.78125,
+        "candidate": 1460.65625,
+        "difference": 375.875,
+        "ci95": [
+          341.6875,
+          410.15625
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 68.8984108734375,
+        "candidate": 69.87511275156248,
+        "difference": 0.9767018781249845,
+        "ci95": [
+          -0.7528331557291352,
+          2.758621815624977
+        ]
+      },
+      "decisions": {
+        "reference": 1767.40625,
+        "candidate": 1653.40625,
+        "difference": -114,
+        "ci95": [
+          -169.4375,
+          -59.15625
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": 327.71875,
+        "candidate": 212.625,
+        "difference": -115.09375,
+        "ci95": [
+          -141.96875,
+          -91.28125
+        ]
+      },
+      "shotConsidered": {
+        "reference": 201.8125,
+        "candidate": 146.125,
+        "difference": -55.6875,
+        "ci95": [
+          -73.875,
+          -38.25
+        ]
+      },
+      "declinedPass": {
+        "reference": 122.21875,
+        "candidate": 118.875,
+        "difference": -3.34375,
+        "ci95": [
+          -15.1875,
+          8.0625
+        ]
+      },
+      "declinedCarry": {
+        "reference": 54.46875,
+        "candidate": 22.59375,
+        "difference": -31.875,
+        "ci95": [
+          -39.625,
+          -24.53125
+        ]
+      },
+      "settledShots": {
+        "reference": 25.125,
+        "candidate": 4.65625,
+        "difference": -20.46875,
+        "ci95": [
+          -24.3125,
+          -16.5625
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 0,
+        "candidate": 4.71875,
+        "difference": 4.71875,
+        "ci95": [
+          3.375,
+          6.0625
+        ]
+      },
+      "headers": {
+        "reference": 0.53125,
+        "candidate": 2.25,
+        "difference": 1.71875,
+        "ci95": [
+          1,
+          2.4375
+        ]
+      },
+      "restartShots": {
+        "reference": 0.4375,
+        "candidate": 0.15625,
+        "difference": -0.28125,
+        "ci95": [
+          -0.5625,
+          0
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "changeInEngineDifference": {
+    "team": {
+      "shots": {
+        "reference": -8.203125,
+        "candidate": -12.09375,
+        "difference": -3.890625,
+        "ci95": [
+          -7.046875,
+          -0.7890625
+        ]
+      },
+      "goals": {
+        "reference": 0.3359375,
+        "candidate": -0.2734375,
+        "difference": -0.609375,
+        "ci95": [
+          -1.171875,
+          -0.0390625
+        ]
+      },
+      "passes": {
+        "reference": 389.21875,
+        "candidate": 338.546875,
+        "difference": -50.671875,
+        "ci95": [
+          -78.203125,
+          -22.5625
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 1.575215459375,
+        "candidate": -0.8598515016927071,
+        "difference": -2.435066961067707,
+        "ci95": [
+          -3.931478462630207,
+          -0.8693502401041656
+        ]
+      },
+      "decisions": {
+        "reference": -120.328125,
+        "candidate": -214.703125,
+        "difference": -94.375,
+        "ci95": [
+          -158.1953125,
+          -20.6640625
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": -37.421875,
+        "candidate": -73.1484375,
+        "difference": -35.7265625,
+        "ci95": [
+          -58.09375,
+          -12.0625
+        ]
+      },
+      "shotConsidered": {
+        "reference": -23.328125,
+        "candidate": -51.296875,
+        "difference": -27.96875,
+        "ci95": [
+          -44.5859375,
+          -9.625
+        ]
+      },
+      "declinedPass": {
+        "reference": 20.421875,
+        "candidate": -3.4296875,
+        "difference": -23.8515625,
+        "ci95": [
+          -34.390625,
+          -12.609375
+        ]
+      },
+      "declinedCarry": {
+        "reference": -26.171875,
+        "candidate": -27.171875,
+        "difference": -1,
+        "ci95": [
+          -7.65625,
+          5.78125
+        ]
+      },
+      "settledShots": {
+        "reference": -17.578125,
+        "candidate": -20.6953125,
+        "difference": -3.1171875,
+        "ci95": [
+          -6.203125,
+          0.0390625
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 7.421875,
+        "candidate": 6.703125,
+        "difference": -0.71875,
+        "ci95": [
+          -2.3515625,
+          0.765625
+        ]
+      },
+      "headers": {
+        "reference": 2.1015625,
+        "candidate": 2.328125,
+        "difference": 0.2265625,
+        "ci95": [
+          -0.4140625,
+          0.84375
+        ]
+      },
+      "restartShots": {
+        "reference": -0.1484375,
+        "candidate": -0.4296875,
+        "difference": -0.28125,
+        "ci95": [
+          -0.578125,
+          0
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "positions": {
+      "shots": {
+        "reference": -10.4921875,
+        "candidate": -9.8046875,
+        "difference": 0.6875,
+        "ci95": [
+          -0.765625,
+          2.109375
+        ]
+      },
+      "goals": {
+        "reference": 0.03125,
+        "candidate": 0.03125,
+        "difference": 0,
+        "ci95": [
+          -0.328125,
+          0.3359375
+        ]
+      },
+      "passes": {
+        "reference": 359.1953125,
+        "candidate": 368.5703125,
+        "difference": 9.375,
+        "ci95": [
+          -4.6171875,
+          22.9765625
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": 0.04853877122395833,
+        "candidate": 0.6668251864583343,
+        "difference": 0.618286415234376,
+        "ci95": [
+          -0.15969654466145605,
+          1.3634183993489617
+        ]
+      },
+      "decisions": {
+        "reference": -177.5234375,
+        "candidate": -157.5078125,
+        "difference": 20.015625,
+        "ci95": [
+          -1.265625,
+          40.2265625
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": -56.5859375,
+        "candidate": -53.984375,
+        "difference": 2.6015625,
+        "ci95": [
+          -6.6484375,
+          11.4921875
+        ]
+      },
+      "shotConsidered": {
+        "reference": -39.3671875,
+        "candidate": -35.2578125,
+        "difference": 4.109375,
+        "ci95": [
+          -3.4375,
+          11.1640625
+        ]
+      },
+      "declinedPass": {
+        "reference": 6.5859375,
+        "candidate": 10.40625,
+        "difference": 3.8203125,
+        "ci95": [
+          -1.765625,
+          8.96875
+        ]
+      },
+      "declinedCarry": {
+        "reference": -26.6015625,
+        "candidate": -26.7421875,
+        "difference": -0.140625,
+        "ci95": [
+          -2.7265625,
+          2.3515625
+        ]
+      },
+      "settledShots": {
+        "reference": -19.3515625,
+        "candidate": -18.921875,
+        "difference": 0.4296875,
+        "ci95": [
+          -0.625,
+          1.484375
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 6.9296875,
+        "candidate": 7.1953125,
+        "difference": 0.265625,
+        "ci95": [
+          -0.25,
+          0.796875
+        ]
+      },
+      "headers": {
+        "reference": 2.1953125,
+        "candidate": 2.234375,
+        "difference": 0.0390625,
+        "ci95": [
+          -0.3671875,
+          0.4375
+        ]
+      },
+      "restartShots": {
+        "reference": -0.265625,
+        "candidate": -0.3125,
+        "difference": -0.046875,
+        "ci95": [
+          -0.2421875,
+          0.1328125
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    },
+    "duties": {
+      "shots": {
+        "reference": -6.9296875,
+        "candidate": -13.3671875,
+        "difference": -6.4375,
+        "ci95": [
+          -9.9140625,
+          -3.28125
+        ]
+      },
+      "goals": {
+        "reference": 0.78125,
+        "candidate": -0.71875,
+        "difference": -1.5,
+        "ci95": [
+          -2.0703125,
+          -0.9296875
+        ]
+      },
+      "passes": {
+        "reference": 325.109375,
+        "candidate": 402.65625,
+        "difference": 77.546875,
+        "ci95": [
+          48.6875,
+          105.53125
+        ]
+      },
+      "inPlayMinutes": {
+        "reference": -1.2898224707031236,
+        "candidate": 2.005186428385416,
+        "difference": 3.2950088990885398,
+        "ci95": [
+          1.5626295070312475,
+          4.877822386328123
+        ]
+      },
+      "decisions": {
+        "reference": -244.734375,
+        "candidate": -90.296875,
+        "difference": 154.4375,
+        "ci95": [
+          111.3984375,
+          196.9296875
+        ]
+      },
+      "finalThirdDecisions": {
+        "reference": -25.21875,
+        "candidate": -85.3515625,
+        "difference": -60.1328125,
+        "ci95": [
+          -85.4140625,
+          -33.8046875
+        ]
+      },
+      "shotConsidered": {
+        "reference": -34.15625,
+        "candidate": -40.46875,
+        "difference": -6.3125,
+        "ci95": [
+          -26.3359375,
+          14.4375
+        ]
+      },
+      "declinedPass": {
+        "reference": 6.234375,
+        "candidate": 10.7578125,
+        "difference": 4.5234375,
+        "ci95": [
+          -10.734375,
+          19.515625
+        ]
+      },
+      "declinedCarry": {
+        "reference": -22.1171875,
+        "candidate": -31.2265625,
+        "difference": -9.109375,
+        "ci95": [
+          -14.5859375,
+          -3.1328125
+        ]
+      },
+      "settledShots": {
+        "reference": -18.2734375,
+        "candidate": -20,
+        "difference": -1.7265625,
+        "ci95": [
+          -4.90625,
+          1.0703125
+        ]
+      },
+      "firstTimeShots": {
+        "reference": 8.9375,
+        "candidate": 5.1875,
+        "difference": -3.75,
+        "ci95": [
+          -4.7421875,
+          -2.6640625
+        ]
+      },
+      "headers": {
+        "reference": 2.7890625,
+        "candidate": 1.640625,
+        "difference": -1.1484375,
+        "ci95": [
+          -1.6953125,
+          -0.609375
+        ]
+      },
+      "restartShots": {
+        "reference": -0.3828125,
+        "candidate": -0.1953125,
+        "difference": 0.1875,
+        "ci95": [
+          -0.1484375,
+          0.515625
+        ]
+      },
+      "otherShots": {
+        "reference": 0,
+        "candidate": 0,
+        "difference": 0,
+        "ci95": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "rowsDigest": "d93d126edc1f807dda5835fe0f27122f3efbf3d140686d4fea68a745f1d4025d"
+}
