@@ -32,9 +32,13 @@ export function controlPlan(state, p, time) {
     pressureDistance:round(nearest), target};
 }
 
+export function touchReady(state,p) {
+  return p.control && !p.control.keeperHands && state.time>=p.control.at+clamp(.74-(p.attributes.firstTouch-75)*.012,.45,.95);
+}
+
 export function readyToDecide(state,p) {
   if (state.time >= p.nextDecision) return true;
-  if (!p.control || p.control.keeperHands || state.time < p.control.at + clamp(.74-(p.attributes.firstTouch-75)*.012,.45,.95)) return false;
+  if (!touchReady(state,p)) return false;
   return state.players.some(q => {
     if (!q.active || q.side===p.side) return false;
     const x=q.x-p.x, y=q.y-p.y, gap=Math.hypot(x,y);

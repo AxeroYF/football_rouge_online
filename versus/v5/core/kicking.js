@@ -8,7 +8,7 @@ import {keeperPassSkill, groundPassSpeed} from '../../v4/goalkeeper.js';
 import {keeperContactRadius} from '../../v4/ball-control.js';
 import {activePlayers, offsideSnapshot, inPenaltyArea} from '../../v4/rules.js';
 import {emit} from './events.js';
-import {groundFlightSpeed} from './pass-flight.js';
+import {finishingPassSpeed,groundFlightSpeed} from './pass-flight.js';
 
 // Pre-kick context for the report. No outcome, random draw or simulated trajectory is used.
 export function shotContext(state,shooter,point,time){
@@ -69,6 +69,7 @@ export function release(match,player,choice,candidates,restartType=null,touch=nu
   const d=distance(carrier,target),toKeeper=!special&&choice.trajectory!=='loft'&&playerByKey(s,choice.to)?.role==='GK';
   const measuredGround=choice.type==='pass' && choice.to && choice.trajectory!=='loft' && !special;
   const speed=special==='superWorldie'?37:choice.type==='shot'?24+skill*.06:
+    choice.intent==='leadToFinish' && measuredGround?finishingPassSpeed(skill,d,playerByKey(s,choice.to).attributes.firstTouch):
     measuredGround?groundFlightSpeed(skill,d,carrier.role==='GK',toKeeper):groundPassSpeed(skill,d,toKeeper);
   let travel=choice.trajectory==='loft'?Math.max(1.3,d/speed):Math.max(.02,d/speed);
   const loft=choice.trajectory==='loft'&&!special;
@@ -84,7 +85,7 @@ export function release(match,player,choice,candidates,restartType=null,touch=nu
   const landing=loft?2*vertical.vz/9.81:travel;
   const landingTarget=loft?{x:carrier.x+(target.x-carrier.x)*landing/travel,y:carrier.y+(target.y-carrier.y)*landing/travel}:target;
   const flight={kind:choice.type,side:carrier.side,from:carrier.key,to:choice.to??null,
-    ...(['targetBall','cross','throughBall'].includes(choice.intent)?{intent:choice.intent}:{}),
+    ...(['targetBall','cross','throughBall','leadToFinish'].includes(choice.intent)?{intent:choice.intent}:{}),
     start:{x:carrier.x,y:carrier.y},target:landingTarget,receivePoint:target,startedAt:at,endsAt:at+landing,trajectory:choice.trajectory??'ground',restartType,decisionId:s.nextEventId,...(special?{special}:{}),...(guaranteedKeeper?{guaranteedKeeper:guaranteedKeeper.key}:{})};
   if(choice.type==='pass'&&carrier.role==='GK'&&dutyFor(s,carrier)==='ballPlayingGoalkeeper'){
     s.lastKeeperRelease??=[null,null];

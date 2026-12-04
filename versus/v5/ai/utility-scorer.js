@@ -11,7 +11,7 @@ import {weightsFor} from '../tactics/compiler.js';
 import {carryPath} from './carry.js';
 import {finishingLane} from './finishing-lane.js';
 import {receiverPreference,rankGroundOutlets} from './receiver-preference.js';
-import {groundFlightSpeed} from '../core/pass-flight.js';
+import {finishingPassSpeed,groundFlightSpeed} from '../core/pass-flight.js';
 import flightModel from '../tactics/weights/ground-flight.json' with {type:'json'};
 import receiverModel from '../tactics/weights/receivers.json' with {type:'json'};
 
@@ -33,9 +33,10 @@ function pursuitSeconds(p,dx,dy,gap,reach) {
 
 // Solve |receiver + velocity*t - passer| = ballSpeed*t. A capped lead
 // prevents extrapolating a current sprint through the touchline.
-function receivingPoint(carrier, receiver, range) {
+function receivingPoint(carrier, receiver, range,firm=false) {
   const skill = carrier.role === 'GK' ? keeperPassSkill(carrier.attributes, range) : carrier.attributes.passing;
-  const speed = groundFlightSpeed(skill, range, carrier.role==='GK', receiver.role === 'GK');
+  const speed = firm?finishingPassSpeed(skill,range,receiver.attributes.firstTouch):
+    groundFlightSpeed(skill, range, carrier.role==='GK', receiver.role === 'GK');
   const dot = (receiver.x - carrier.x) * receiver.vx + (receiver.y - carrier.y) * receiver.vy;
   const speedGap = speed ** 2 - receiver.vx ** 2 - receiver.vy ** 2;
   const denominator = Math.sqrt(Math.max(0, dot * dot + speedGap * range * range)) - dot;
@@ -71,6 +72,28 @@ function groundLane(defenders, carrier, target, travel) {
     earliest = Math.min(earliest, (gap < footReach ? 0 : reaction + reach) - t);
   }
   return {margin:earliest, blocked, departure};
+}
+
+// A ball played just off the marker's shoulder must arrive late enough for
+// the runner, but before the defender can cover both ball and shooting line.
+function shadowLeadPoint(carrier,receiver,defenders,dir,feet) {
+  const gx=dir===1?105:0;
+  if(Math.hypot(gx-feet.x,34-feet.y)>24 || distance(carrier,receiver)>38) return null;
+  let best=null,bestValue=0;
+  for(const [forward,across] of [[0,0],[2,0],[1,-2.5],[1,2.5],[-1,-2],[-1,2]]) {
+    const x=feet.x+dir*forward,y=feet.y+across;
+    if(x<1 || x>104 || y<1 || y>67 || Math.hypot(gx-x,34-y)>19) continue;
+    const target={x,y},gap=distance(carrier,target);
+    const travel=gap/finishingPassSpeed(carrier.attributes.passing,gap,receiver.attributes.firstTouch);
+    const run=pursuitSeconds(receiver,x-receiver.x,y-receiver.y,distance(receiver,target),.72);
+    if(run>travel+.05) continue;
+    const lane=groundLane(defenders,carrier,target,travel);
+    if(lane.blocked || lane.margin<-.35) continue;
+    const opening=finishingLane(defenders,dir,x,y,Math.min(1,travel));
+    const value=opening*clamp((lane.margin+.35)/.7,0,1)*clamp((travel-run+.2)/.45,0,1);
+    if(value>bestValue) {bestValue=value;best={x,y,lead:travel,shadowLead:true};}
+  }
+  return best;
 }
 
 function throughOption(state,carrier,receiver,defenders,line,skill,utility,field,play) {
@@ -150,71 +173,84 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
   for (const receiver of teammates) {
     const range = distance(carrier, receiver);
     if (range < 1.5 || range > 76 || offside.includes(receiver.key)) continue;
-    const point = receivingPoint(carrier, receiver, range);
-    const target = {x:point.x, y:point.y};
-    const local = localPoint(target, side, state), dx = local.x - origin.x;
-    const cell = cellAt(target.x, target.y), control = side === 0 ? field.control[cell] : 1 - field.control[cell];
-    const open = field.openness[side][cell], receiverSpace = closestDistance(defenders, target);
-    const spatial={control,openness:open,threat:field.threat[side][cell],receiverSpaceMetres:receiverSpace};
-    const advance = clamp(dx / 21, -1, 1.5);
-    const gain = field.threat[side][cell] - currentValue;
-    const switchSide = Math.abs(local.y - origin.y) > 25 && pressure < 6;
-    const cutback = origin.x > 78 && Math.abs(origin.y - 34) > 12 && local.x > 76 && Math.abs(local.y - 34) < 11 && dx < 3;
-    const intent = cutback ? 'cutback' : switchSide ? 'switch' : dx < -3 ? 'layoff' : dx <= 3 ? 'square' : 'forward';
-    const tacticalBias = passIntentBonus(tactics, carrier, receiver, local, origin, pressure, duty);
-    const passSkill = carrier.role === 'GK' ? keeperPassSkill(carrier.attributes,range) : carrier.attributes.passing;
-    const flightRange=distance(carrier,target);
-    const travel = flightRange / groundFlightSpeed(passSkill,flightRange,carrier.role==='GK',receiver.role === 'GK');
-    const {margin,blocked,departure} = groundLane(defenders,carrier,target,travel);
-    const sequence = play?.nextPass?.[0] === carrier.key && play.nextPass[1] === receiver.key ? .72 : 0;
-    let utility = .88 + .58 * control + open * .65 + .10 * Math.min(receiverSpace, 9)
-      + advance * weights.advance * .68 + gain * 1.7 + tacticalBias + sequence - Math.max(0, range - 21) * .034;
-    utility += (cutback ? .85 : 0) + (switchSide ? .36 : 0) + (pressure < 3.5 ? .4 : 0);
-    utility += urgency * clamp(dx/9,-.4,.55);
-    if (local.x > 78 && Math.abs(local.y-34) < 16 && (dx>0 || cutback)) {
-      const window = clamp((local.x-76)/16,0,1) * clamp((receiverSpace-1)/4,0,1);
-      utility += .95 * window * clamp(margin+.35,0,1);
-    }
-    if (local.x < 18 && dx < -1) {
-      const projectedY = local.y - (local.y - origin.y) * local.x / dx;
-      utility -= 2.6 * clamp((6 - Math.abs(projectedY - 34)) / 4, 0, 1);
-    }
-    const visibleRange=(switchSide?57:48)+(carrier.attributes.vision-75)*.12;
-    if (!blocked && range <= visibleRange) {
-      // Extra seconds after the receiver can already settle the ball have
-      // diminishing value. Otherwise a free centre-back outbids every exit.
-      const safety=margin<0?Math.max(-1.6,margin)*2.6/weights.risk:1.1*margin/(.45+margin);
-      let finish=0;
-      if (!restartType && origin.x>65 && Math.hypot(105-local.x,34-local.y)<=19) {
-        const duty=dutyFor(state,receiver);
-        if (duty==='shadowStriker' || duty==='insideForward') {
-          const facing=Math.cos(receiver.facing-Math.atan2(goal.y-target.y,goal.x-target.x));
-          finish=finishingLane(defenders,attackDirection,target.x,target.y)*clamp((facing-.15)/.55,0,1)
-            *clamp((margin+.12)/.5,0,1)*clamp((receiverSpace-1)/2,0,1);
-        }
+    const feet=receivingPoint(carrier,receiver,range);
+    const lead=!restartType && origin.x>65 && carrier.role!=='GK' && dutyFor(state,receiver)==='shadowStriker' &&
+      shadowLeadPoint(carrier,receiver,defenders,attackDirection,receivingPoint(carrier,receiver,range,true));
+    for(const point of lead?[feet,lead]:[feet]) {
+      const target = {x:point.x, y:point.y};
+      const local = localPoint(target, side, state), dx = local.x - origin.x;
+      const cell = cellAt(target.x, target.y), control = side === 0 ? field.control[cell] : 1 - field.control[cell];
+      const open = field.openness[side][cell], receiverSpace = closestDistance(defenders, target);
+      const spatial={control,openness:open,threat:field.threat[side][cell],receiverSpaceMetres:receiverSpace};
+      const advance = clamp(dx / 21, -1, 1.5);
+      const gain = field.threat[side][cell] - currentValue;
+      const switchSide = Math.abs(local.y - origin.y) > 25 && pressure < 6;
+      const cutback = origin.x > 78 && Math.abs(origin.y - 34) > 12 && local.x > 76 && Math.abs(local.y - 34) < 11 && dx < 3;
+      const intent = point.shadowLead ? 'leadToFinish' : cutback ? 'cutback' : switchSide ? 'switch' : dx < -3 ? 'layoff' : dx <= 3 ? 'square' : 'forward';
+      const tacticalBias = passIntentBonus(tactics, carrier, receiver, local, origin, pressure, duty);
+      const passSkill = carrier.role === 'GK' ? keeperPassSkill(carrier.attributes,range) : carrier.attributes.passing;
+      const flightRange=distance(carrier,target);
+      const travel = point.shadowLead?point.lead:flightRange / groundFlightSpeed(passSkill,flightRange,carrier.role==='GK',receiver.role === 'GK');
+      const {margin,blocked,departure} = groundLane(defenders,carrier,target,travel);
+      const sequence = play?.nextPass?.[0] === carrier.key && play.nextPass[1] === receiver.key ? .72 : 0;
+      let utility = .88 + .58 * control + open * .65 + .10 * Math.min(receiverSpace, 9)
+        + advance * weights.advance * .68 + gain * 1.7 + tacticalBias + sequence - Math.max(0, range - 21) * .034;
+      utility += (cutback ? .85 : 0) + (switchSide ? .36 : 0) + (pressure < 3.5 ? .4 : 0);
+      utility += urgency * clamp(dx/9,-.4,.55);
+      if (local.x > 78 && Math.abs(local.y-34) < 16 && (dx>0 || cutback)) {
+        const window = clamp((local.x-76)/16,0,1) * clamp((receiverSpace-1)/4,0,1);
+        utility += .95 * window * clamp(margin+.35,0,1);
       }
-      candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety+finish, spatial:{...spatial,...(finish?{finishingWindow:finish}:{})}, tacticalBias, margin, leadSeconds:point.lead,
-        receiverPreference:receiverPreference(carrier,receiver,defenders,range,attackDirection,origin.x),
-        intent, onside:true, reason:'比较接球点控场、传球阴影、推进收益和接应职责'});
+      if (local.x < 18 && dx < -1) {
+        const projectedY = local.y - (local.y - origin.y) * local.x / dx;
+        utility -= 2.6 * clamp((6 - Math.abs(projectedY - 34)) / 4, 0, 1);
+      }
+      const visibleRange=(switchSide?57:48)+(carrier.attributes.vision-75)*.12;
+      if (!blocked && range <= visibleRange) {
+        // Extra seconds after the receiver can already settle the ball have
+        // diminishing value. Otherwise a free centre-back outbids every exit.
+        const safety=margin<0?Math.max(-1.6,margin)*2.6/weights.risk:1.1*margin/(.45+margin);
+        let finish=0;
+        let shadowDelivery=0;
+        if (!restartType && origin.x>65 && Math.hypot(105-local.x,34-local.y)<=19) {
+          const duty=dutyFor(state,receiver);
+          if (duty==='shadowStriker' || duty==='insideForward') {
+            const facing=Math.cos(receiver.facing-Math.atan2(goal.y-target.y,goal.x-target.x));
+            if(duty==='shadowStriker') {
+              const arrivalLane=finishingLane(defenders,attackDirection,target.x,target.y,Math.min(1,travel));
+              shadowDelivery=arrivalLane*clamp((facing+.1)/.65,0,1)*clamp((margin+.4)/.7,0,1)*clamp((receiverSpace-.7)/1.7,0,1);
+              finish=3*shadowDelivery;
+            } else {
+              finish=finishingLane(defenders,attackDirection,target.x,target.y)*clamp((facing-.15)/.55,0,1)
+                *clamp((margin+.12)/.5,0,1)*clamp((receiverSpace-1)/2,0,1);
+            }
+          }
+        }
+        candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety+finish,
+          spatial:{...spatial,...(finish?{finishingWindow:finish}:{}),...(shadowDelivery?{shadowDelivery}:{})}, tacticalBias, margin, leadSeconds:point.lead,
+          receiverPreference:receiverPreference(carrier,receiver,defenders,range,attackDirection,origin.x),
+          intent, onside:true, reason:'比较接球点控场、传球阴影、推进收益和接应职责'});
+      }
+      if (point.shadowLead) continue;
+      if (!restartType) {
+        const through=throughOption(state,carrier,receiver,defenders,line,passSkill,utility,field,play);
+        if (through) candidates.push(through);
+      }
+      const cross = origin.x > 61 && Math.abs(origin.y - 34) > 12 && local.x > 77 && Math.abs(local.y - 34) < 15;
+      const playingKeeper = carrier.role === 'GK' && duty === 'ballPlayingGoalkeeper';
+      const targetBall = allowTargetBall && origin.x < 67 && range > 24 && (direct || tactics.buildUpOutlet === 'target' || carrier.role === 'GK' && pressure < 5)
+        && (receiver.role === 'ST' || dutyFor(state, receiver) === 'targetForward');
+      if (!cross && !targetBall) continue;
+      const airTravel=Math.max(1.3,flightRange/groundPassSpeed(passSkill,flightRange,false));
+      const matchup = aerialMatchup(state,defenders,receiver,target,airTravel);
+      const crossingBias = tactics.crossing === 'increase' ? .6 : tactics.crossing === 'reduce' ? -.8 : 0;
+      const loftUtility = utility + (1 - open) * 1.3 - .8 - matchup.cost
+        + (cross ? crossingBias-1.5*departure : .28 * weights.advance) + (playingKeeper && direct ? 1.3 : 0)
+        + (carrier.role === 'GK' && pressure < 3 ? .9 : 0);
+      candidates.push({type:'pass', to:receiver.key, target, utility:loftUtility, trajectory:'loft',
+        matchup, spatial:{...spatial,crossDeparturePressure:cross?departure:0}, leadSeconds:point.lead, intent:cross ? 'cross' : 'targetBall', onside:true,
+        reason:cross ? '地面传球受阻时比较传中落点、接应空间和头球能力' : '比较越过压迫线的高球与地面出球'});
     }
-    if (!restartType) {
-      const through=throughOption(state,carrier,receiver,defenders,line,passSkill,utility,field,play);
-      if (through) candidates.push(through);
-    }
-    const cross = origin.x > 61 && Math.abs(origin.y - 34) > 12 && local.x > 77 && Math.abs(local.y - 34) < 15;
-    const playingKeeper = carrier.role === 'GK' && duty === 'ballPlayingGoalkeeper';
-    const targetBall = allowTargetBall && origin.x < 67 && range > 24 && (direct || tactics.buildUpOutlet === 'target' || carrier.role === 'GK' && pressure < 5)
-      && (receiver.role === 'ST' || dutyFor(state, receiver) === 'targetForward');
-    if (!cross && !targetBall) continue;
-    const airTravel=Math.max(1.3,flightRange/groundPassSpeed(passSkill,flightRange,false));
-    const matchup = aerialMatchup(state,defenders,receiver,target,airTravel);
-    const crossingBias = tactics.crossing === 'increase' ? .6 : tactics.crossing === 'reduce' ? -.8 : 0;
-    const loftUtility = utility + (1 - open) * 1.3 - .8 - matchup.cost
-      + (cross ? crossingBias-1.5*departure : .28 * weights.advance) + (playingKeeper && direct ? 1.3 : 0)
-      + (carrier.role === 'GK' && pressure < 3 ? .9 : 0);
-    candidates.push({type:'pass', to:receiver.key, target, utility:loftUtility, trajectory:'loft',
-      matchup, spatial:{...spatial,crossDeparturePressure:cross?departure:0}, leadSeconds:point.lead, intent:cross ? 'cross' : 'targetBall', onside:true,
-      reason:cross ? '地面传球受阻时比较传中落点、接应空间和头球能力' : '比较越过压迫线的高球与地面出球'});
   }
   if (!restartType) rankGroundOutlets(candidates);
   if (carrier.role==='GK' && !candidates.some(c=>c.type==='pass')) {

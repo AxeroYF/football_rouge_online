@@ -8,6 +8,10 @@ import {createBrain, planTeamMovement} from '../versus/v5/ai/planner.js';
 import {steerPlayers} from '../versus/v5/ai/steering.js';
 import {localPoint, worldPoint, playerByKey} from '../versus/v4/world.js';
 import {actionCandidates} from '../versus/v5/ai/utility-scorer.js';
+import {decide} from '../versus/v5/ai/decide.js';
+import {finishingLane} from '../versus/v5/ai/finishing-lane.js';
+import {finishingPassSpeed,groundFlightSpeed} from '../versus/v5/core/pass-flight.js';
+import {release} from '../versus/v5/core/kicking.js';
 import {rankGroundOutlets} from '../versus/v5/ai/receiver-preference.js';
 import {createScenario} from '../versus/v5/lab/scenarios.js';
 
@@ -148,7 +152,8 @@ test('ground service rewards a visible finish only when the runner can face the 
   for(const p of state.players) if(p.side===1) Object.assign(p,{x:99,y:p.anchor.y});
   Object.assign(carrier,{x:83,y:57});Object.assign(runner,{x:90,y:39,facing:0,dutyPlans:{normal:'insideForward'}});
   held(carrier.key);
-  const pass=()=>actionCandidates(state,carrier).find(o=>o.to===runner.key && Number.isFinite(o.receiverPreference));
+  const passes=()=>actionCandidates(state,carrier).filter(o=>o.to===runner.key && Number.isFinite(o.receiverPreference));
+  const pass=()=>passes().find(o=>o.intent!=='leadToFinish');
   assert.ok(pass().spatial.finishingWindow>0);
   runner.facing=Math.PI;
   assert.equal(pass().spatial.finishingWindow,undefined);
@@ -158,6 +163,68 @@ test('ground service rewards a visible finish only when the runner can face the 
   const marker=state.players.find(p=>p.side===1 && p.role==='CB');
   Object.assign(marker,{x:97.5,y:36.5});
   assert.equal(pass().spatial.finishingWindow,undefined);
+  const lead=passes().find(o=>o.intent==='leadToFinish');
+  assert.ok(lead.spatial.shadowDelivery>0);
+  assert.notDeepEqual(lead.target,pass().target);
+});
+
+test('a moving marker can shut or uncover a shooting lane during the pass',()=>{
+  for(const dir of [-1,1]) {
+    const x=dir===1?91:14;
+    const marker={role:'CB',x:x+dir*6,y:37,vx:0,vy:-3};
+    assert.ok(finishingLane([marker],dir,x,34)>.5);
+    assert.equal(finishingLane([marker],dir,x,34,1),0);
+    marker.y=34;marker.vy=3;
+    assert.equal(finishingLane([marker],dir,x,34),0);
+    assert.ok(finishingLane([marker],dir,x,34,1)>.5);
+  }
+});
+
+function shadowService() {
+  const {state,match,held}=setup();
+  const carrier=playerByKey(state,'0:p2'),runner=state.players.find(p=>p.side===0 && p.role==='RW');
+  for(const p of state.players) if(p.side===1) Object.assign(p,{x:100,y:5});
+  Object.assign(carrier,{x:83,y:53});Object.assign(runner,{x:93,y:38,facing:0,dutyPlans:{normal:'shadowStriker'}});
+  held(carrier.key);
+  return {state,match,carrier,runner};
+}
+
+test('an early shadow-striker delivery requires a playable first touch and an available runner',()=>{
+  const {state,match,carrier,runner}=shadowService();
+  carrier.nextDecision=2;carrier.control={at:0,until:2};
+  const draws=state.random.decision.draws;
+  state.time=.2;decide(match);
+  assert.equal(state.ball.holder,carrier.key);
+  state.time=1;runner.dutyPlans.normal='bylineWinger';decide(match);
+  assert.equal(state.random.decision.draws,draws);
+  assert.equal(carrier.nextDecision,2);
+  runner.dutyPlans.normal='shadowStriker';decide(match);
+  assert.equal(state.ball.flight.to,runner.key);
+  assert.equal(match.events.at(-1).decision.candidates[0].spatial.earlyReleaseSeconds,1);
+});
+
+test('a carrier can release to the runner after taking a stride with the ball',()=>{
+  const {state,match,carrier,runner}=shadowService();
+  carrier.nextDecision=1.2;state.ball.carryTarget={x:85,y:52};
+  state.time=.2;decide(match);
+  assert.equal(state.ball.holder,carrier.key);
+  state.time=.8;decide(match);
+  assert.equal(state.ball.flight.to,runner.key);
+  assert.equal(match.events.at(-1).decision.candidates[0].spatial.earlyReleaseSeconds,.4);
+});
+
+test('a grounded lead pass reaches its chosen pocket on the planned pace curve',()=>{
+  const {state,match,carrier,runner}=shadowService();
+  const options=actionCandidates(state,carrier);
+  const lead=options.find(o=>o.to===runner.key && o.intent==='leadToFinish');
+  const plannedDistance=Math.hypot(lead.target.x-carrier.x,lead.target.y-carrier.y);
+  assert.ok(Math.abs(lead.leadSeconds-plannedDistance/finishingPassSpeed(carrier.attributes.passing,plannedDistance,runner.attributes.firstTouch))<1e-9);
+  const kick=release(match,carrier,lead,options),flight=state.ball.flight;
+  const range=Math.hypot(flight.target.x-carrier.x,flight.target.y-carrier.y);
+  const speed=range/(flight.endsAt-flight.startedAt);
+  assert.ok(Math.abs(speed-finishingPassSpeed(kick.execution.skill,range,runner.attributes.firstTouch))<1e-6);
+  assert.ok(speed>groundFlightSpeed(kick.execution.skill,range,false,false) && speed<=19.5);
+  assert.deepEqual(state.ball.flight.receivePoint,flight.target);
 });
 
 test('all seven team phases use attacking direction, a transition window and hysteresis',()=>{

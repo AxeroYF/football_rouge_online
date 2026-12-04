@@ -12,6 +12,7 @@ import {finishingLane} from './finishing-lane.js';
 import phaseGeometry from '../tactics/weights/phase-shape.json' with {type:'json'};
 
 const offsets = [[0,0],[-4,0],[4,0],[0,-5],[0,5],[-4,-4],[-4,4],[4,-4],[4,4]];
+const shadowOffsets=[...offsets,[0,-9],[0,9],[4,-8],[4,8]];
 const layer = {CB:0, LB:2, RB:2, DM:7, CM:13, LW:17, RW:17, ST:23};
 const backLine = new Set(['CB','LB','RB']);
 
@@ -68,11 +69,11 @@ function context(state, side, owner, teams, field) {
 
 const task = (type, x, y, reason, partners = []) => ({type, target:{x,y}, reason, partners});
 
-function bestSupport(ctx, p, anchor, finish=0) {
+function bestSupport(ctx, p, anchor, finish=0,shadow=false) {
   const {state, own, side, weights, field, onside, ball} = ctx;
   let best = -Infinity, targetX = anchor.x, targetY = anchor.y;
   const from = localPoint(p, side, state);
-  for (const [dx,dy] of offsets) {
+  for (const [dx,dy] of shadow?shadowOffsets:offsets) {
     const x = clamp(anchor.x + dx, 2, Math.min(100, onside - .5)), y = clamp(anchor.y + dy, 2, 66);
     const worldX = ctx.direction === 1 ? x : 105-x, worldY = ctx.direction === 1 ? y : 68-y;
     const cell = cellAt(worldX, worldY);
@@ -85,10 +86,22 @@ function bestSupport(ctx, p, anchor, finish=0) {
     }
     const d = Math.hypot(from.x-x, from.y-y);
     const freeTime = Math.min(1.8,Math.sqrt(field.arrivals[1-side][cell]));
+    let shootingLane=0;
+    if(finish) {
+      shootingLane=finishingLane(ctx.opponents,ctx.direction,worldX,worldY);
+      if(shadow) {
+        // Prefer a pocket the runner and the delivery can reach before the
+        // defence recovers. A longer diagonal gives the marker time to screen.
+        const serviceSeconds=Math.hypot(x-ball.x,y-ball.y)/13;
+        const arrival=clamp(Math.max(d/5,serviceSeconds),.2,1);
+        const future=finishingLane(ctx.opponents,ctx.direction,worldX,worldY,arrival);
+        shootingLane=.45*shootingLane+1.6*future-.65*clamp(serviceSeconds-.8,0,1.3);
+      }
+    }
     const value = control * .58 + freeTime*.42 + field.threat[side][cell] * weights.advance + field.openness[side][cell] * .65
       + Math.sqrt(closestSquared) * .045 - d * (.012 + (100-p.fitness)*.00018)
       - (Math.abs(dx)+Math.abs(dy))*.022 - Math.max(0, 5-Math.hypot(x-ball.x,y-ball.y))*.13
-      + (finish ? finish*finishingLane(ctx.opponents,ctx.direction,worldX,worldY) : 0);
+      + finish*shootingLane;
     if (value > best) {best=value; targetX=x; targetY=y;}
   }
   return {x:targetX, y:targetY};
@@ -136,14 +149,14 @@ function attackShape(ctx, p) {
     }
     if (service && (duty==='shadowStriker' || (p.anchor.y-34)*(service.y-34)<0 || Math.abs(service.y-34)<9)) {
       finish=clamp((service.x-63)/17,0,1);
-      const depth=duty==='shadowStriker'?clamp(service.x+10,87,92):clamp(service.x+13,89,96);
+      const depth=duty==='shadowStriker'?clamp(service.x+15,89,96)-clamp((service.x-91)/6,0,1)*4:clamp(service.x+13,89,96);
       const flank=Math.abs(service.y-34)<3?Math.sign(p.anchor.y-34):Math.sign(service.y-34);
       const lane=duty==='shadowStriker'?34+flank*5:34+Math.sign(p.anchor.y-34)*6;
       base.target.x+=Math.max(0,Math.min(depth,ctx.onside-.5)-base.target.x)*finish;
       base.target.y+=(lane-base.target.y)*finish;
     }
   }
-  base.target = bestSupport(ctx, p, base.target,finish);
+  base.target = bestSupport(ctx, p, base.target,finish,duty==='shadowStriker' && finish>0);
   return base;
 }
 

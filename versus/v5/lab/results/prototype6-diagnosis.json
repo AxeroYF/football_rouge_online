@@ -1,0 +1,2155 @@
+{
+  "reference": "2baf11cc4fc80301f78b766b744eb56b9e6bf8bd45989dbc104ad539e0b52354",
+  "candidate": "3e6a003e75fb0345652aaa77b0741332372b210fc3fc0d8080ed3915bb485e75",
+  "prefix": "p6-dev-A-dec04-",
+  "offset": 0,
+  "fixtures": 56,
+  "matches": 112,
+  "source": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+  "design": "Same unmodified club fixture on both kernels.",
+  "fixtureSet": "A",
+  "bootstrapUnit": "home/away pair",
+  "primary": "shadowStriker first-time foot shots per match",
+  "repeats": 1,
+  "central": {
+    "reference": {
+      "eligible": 65,
+      "firstTime": 34,
+      "blocked": 25,
+      "kickAndEndpointBlocked": 8,
+      "runIntoBlock": 2,
+      "closedInFlight": 15,
+      "clearSeconds": 39.19336299999975,
+      "clear": 40,
+      "blockedSeconds": 23.184095000002742
+    },
+    "candidate": {
+      "eligible": 77,
+      "firstTime": 35,
+      "blocked": 25,
+      "kickAndEndpointBlocked": 6,
+      "runIntoBlock": 0,
+      "closedInFlight": 19,
+      "clearSeconds": 45.533550000000275,
+      "clear": 52,
+      "blockedSeconds": 24.345330999999476
+    }
+  },
+  "observations": [
+    {
+      "index": 0,
+      "home": "ydl-team-1",
+      "away": "ydl-team-8",
+      "inputDigest": "39b04737f2a7f813d91f3a35ff92fbf07f5b38f22087472b2f8d9d84f7fca78f",
+      "reference": 1,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        8,
+        9
+      ],
+      "goals": [
+        1,
+        2
+      ]
+    },
+    {
+      "index": 1,
+      "home": "ydl-team-2",
+      "away": "ydl-team-7",
+      "inputDigest": "a8cdf8c6c90b06739fdfb30a3d2fc536090d724fe54f79c41c11945dd40660a9",
+      "reference": 10,
+      "candidate": 16,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          3,
+          5
+        ]
+      },
+      "shots": [
+        12,
+        25
+      ],
+      "goals": [
+        2,
+        3
+      ]
+    },
+    {
+      "index": 2,
+      "home": "ydl-team-3",
+      "away": "ydl-team-6",
+      "inputDigest": "e410a0520d7d8b02994b94d96a6fd9f4faca582e71d295d04d51b04298397c62",
+      "reference": 11,
+      "candidate": 7,
+      "duties": {
+        "shadowStriker": [
+          3,
+          0
+        ],
+        "insideForward": [
+          2,
+          0
+        ]
+      },
+      "shots": [
+        22,
+        15
+      ],
+      "goals": [
+        3,
+        2
+      ]
+    },
+    {
+      "index": 3,
+      "home": "ydl-team-4",
+      "away": "ydl-team-5",
+      "inputDigest": "96f1fbb2185e6123186398e0803b80ea59d1b0b3ea3d0af0e45da885e0b65e9c",
+      "reference": 6,
+      "candidate": 6,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        13,
+        13
+      ],
+      "goals": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 4,
+      "home": "ydl-team-7",
+      "away": "ydl-team-1",
+      "inputDigest": "fa6fb56659c89f24aafe41168bd8ed364b0463bb48dbf593033228fa97335bd4",
+      "reference": 8,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          3,
+          2
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        18,
+        15
+      ],
+      "goals": [
+        3,
+        2
+      ]
+    },
+    {
+      "index": 5,
+      "home": "ydl-team-6",
+      "away": "ydl-team-8",
+      "inputDigest": "1bf8eca49f80fc9fdcd3cde654a79fe2665d71211337ae96f9b789ce30ae54b2",
+      "reference": 10,
+      "candidate": 5,
+      "duties": {
+        "shadowStriker": [
+          2,
+          0
+        ],
+        "insideForward": [
+          1,
+          0
+        ]
+      },
+      "shots": [
+        14,
+        11
+      ],
+      "goals": [
+        4,
+        0
+      ]
+    },
+    {
+      "index": 6,
+      "home": "ydl-team-5",
+      "away": "ydl-team-2",
+      "inputDigest": "9d3d2ee0f347b3196f8bcf9f2d442a7a699d584be859ae44c92a6b4c2d8458a0",
+      "reference": 6,
+      "candidate": 8,
+      "duties": {
+        "shadowStriker": [
+          2,
+          0
+        ],
+        "insideForward": [
+          2,
+          5
+        ]
+      },
+      "shots": [
+        15,
+        19
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 7,
+      "home": "ydl-team-4",
+      "away": "ydl-team-3",
+      "inputDigest": "f7f9ecb21774ce4ae7ef0a3e0a34e8feff83b9b1354e5015b5383624ed1260f5",
+      "reference": 8,
+      "candidate": 8,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        18,
+        18
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 8,
+      "home": "ydl-team-1",
+      "away": "ydl-team-6",
+      "inputDigest": "8732b297a96668a298ae791093aca48f3b4851684498f647876f0659915dd445",
+      "reference": 4,
+      "candidate": 7,
+      "duties": {
+        "shadowStriker": [
+          1,
+          0
+        ],
+        "insideForward": [
+          0,
+          2
+        ]
+      },
+      "shots": [
+        15,
+        18
+      ],
+      "goals": [
+        1,
+        0
+      ]
+    },
+    {
+      "index": 9,
+      "home": "ydl-team-7",
+      "away": "ydl-team-5",
+      "inputDigest": "5fcad401724f3ca316939484b8a578aae7370c79041daeb65dff3b454a3ef563",
+      "reference": 2,
+      "candidate": 2,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        8,
+        8
+      ],
+      "goals": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 10,
+      "home": "ydl-team-8",
+      "away": "ydl-team-4",
+      "inputDigest": "e6876463d860610d6bb4fdb174f048b85665f231272ec2be061baa64c715a615",
+      "reference": 8,
+      "candidate": 5,
+      "duties": {
+        "shadowStriker": [
+          1,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        16,
+        18
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 11,
+      "home": "ydl-team-2",
+      "away": "ydl-team-3",
+      "inputDigest": "bef0103ce644ca585d4e609c8ce3d43ddeaaec8ae0f5542415f39340054535ee",
+      "reference": 10,
+      "candidate": 27,
+      "duties": {
+        "shadowStriker": [
+          2,
+          4
+        ],
+        "insideForward": [
+          0,
+          3
+        ]
+      },
+      "shots": [
+        28,
+        52
+      ],
+      "goals": [
+        4,
+        4
+      ]
+    },
+    {
+      "index": 12,
+      "home": "ydl-team-5",
+      "away": "ydl-team-1",
+      "inputDigest": "b4e0caa8d258b7c059ec033380321ba5ffedbb2bf9f774a8e84b5205b3e8c132",
+      "reference": 6,
+      "candidate": 4,
+      "duties": {
+        "shadowStriker": [
+          0,
+          3
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        15,
+        20
+      ],
+      "goals": [
+        3,
+        2
+      ]
+    },
+    {
+      "index": 13,
+      "home": "ydl-team-4",
+      "away": "ydl-team-6",
+      "inputDigest": "8eb24b90bfb8546b7831016cea3109a0d694b3830e5a743d65855b373bac1cb7",
+      "reference": 8,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          1,
+          0
+        ],
+        "insideForward": [
+          0,
+          1
+        ]
+      },
+      "shots": [
+        14,
+        10
+      ],
+      "goals": [
+        4,
+        1
+      ]
+    },
+    {
+      "index": 14,
+      "home": "ydl-team-3",
+      "away": "ydl-team-7",
+      "inputDigest": "2dc187b34c188ed593ef972d483cefe4b79e968e66c7cc8da39689ea58613761",
+      "reference": 12,
+      "candidate": 13,
+      "duties": {
+        "shadowStriker": [
+          1,
+          1
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        30,
+        30
+      ],
+      "goals": [
+        1,
+        3
+      ]
+    },
+    {
+      "index": 15,
+      "home": "ydl-team-2",
+      "away": "ydl-team-8",
+      "inputDigest": "89ff0428fbb1bbd38ef8e996c19501d9084dcde583ee3b535b4c7e3b070d2679",
+      "reference": 9,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          3,
+          0
+        ],
+        "insideForward": [
+          1,
+          2
+        ]
+      },
+      "shots": [
+        13,
+        6
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 16,
+      "home": "ydl-team-1",
+      "away": "ydl-team-4",
+      "inputDigest": "4523c7926a7e0b4223d6faec8f8f82e955714a938c9760e208c7006807d9efca",
+      "reference": 7,
+      "candidate": 6,
+      "duties": {
+        "shadowStriker": [
+          1,
+          2
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        20,
+        19
+      ],
+      "goals": [
+        2,
+        2
+      ]
+    },
+    {
+      "index": 17,
+      "home": "ydl-team-5",
+      "away": "ydl-team-3",
+      "inputDigest": "20838788a192e724b40fd1e3a8dacc056c24f3239c6d9374a1c6baff1dd26f4a",
+      "reference": 6,
+      "candidate": 4,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        20,
+        13
+      ],
+      "goals": [
+        5,
+        3
+      ]
+    },
+    {
+      "index": 18,
+      "home": "ydl-team-6",
+      "away": "ydl-team-2",
+      "inputDigest": "07763a8711897748aebae0178c28ba86139ff163bb469ff924f163f068bb9197",
+      "reference": 10,
+      "candidate": 12,
+      "duties": {
+        "shadowStriker": [
+          0,
+          1
+        ],
+        "insideForward": [
+          5,
+          7
+        ]
+      },
+      "shots": [
+        14,
+        15
+      ],
+      "goals": [
+        0,
+        1
+      ]
+    },
+    {
+      "index": 19,
+      "home": "ydl-team-7",
+      "away": "ydl-team-8",
+      "inputDigest": "a8e51c2b406d93303b64106a3bd2f05ff27518eb7fe9649393ab064927c59161",
+      "reference": 5,
+      "candidate": 5,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        11,
+        13
+      ],
+      "goals": [
+        1,
+        2
+      ]
+    },
+    {
+      "index": 20,
+      "home": "ydl-team-3",
+      "away": "ydl-team-1",
+      "inputDigest": "a62ab2c53f3d545b515d51d48485e19ebd104eb798597ada09904e3b14bfd550",
+      "reference": 2,
+      "candidate": 2,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        13,
+        14
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 21,
+      "home": "ydl-team-2",
+      "away": "ydl-team-4",
+      "inputDigest": "33d2631b8fa8c45faaf1b3ce2695401ac36ae2e50172b881b72d4ff5e84fd5cb",
+      "reference": 8,
+      "candidate": 18,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          3,
+          5
+        ]
+      },
+      "shots": [
+        12,
+        27
+      ],
+      "goals": [
+        3,
+        4
+      ]
+    },
+    {
+      "index": 22,
+      "home": "ydl-team-8",
+      "away": "ydl-team-5",
+      "inputDigest": "f0fe15e0dec76fc1cf4bb9862d84cb16b7202c203bfc495c69e97a8d5d817f3a",
+      "reference": 2,
+      "candidate": 0,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        7,
+        8
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 23,
+      "home": "ydl-team-7",
+      "away": "ydl-team-6",
+      "inputDigest": "f6aecb7847c7d61ba4bb056696debee1347d00d7993d2a64ad8488d5cc42f705",
+      "reference": 7,
+      "candidate": 6,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          1,
+          2
+        ]
+      },
+      "shots": [
+        18,
+        12
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 24,
+      "home": "ydl-team-1",
+      "away": "ydl-team-2",
+      "inputDigest": "4edd048bc83c272356111f7e8c07cc2fa6f1c672fe2159e22569688a094d8e0a",
+      "reference": 8,
+      "candidate": 6,
+      "duties": {
+        "shadowStriker": [
+          3,
+          1
+        ],
+        "insideForward": [
+          2,
+          2
+        ]
+      },
+      "shots": [
+        12,
+        16
+      ],
+      "goals": [
+        1,
+        2
+      ]
+    },
+    {
+      "index": 25,
+      "home": "ydl-team-3",
+      "away": "ydl-team-8",
+      "inputDigest": "c483bd7f5455da2fb44975840b95ece57bbc8bb1b92a0ec2eac47ec0965eb9f6",
+      "reference": 6,
+      "candidate": 7,
+      "duties": {
+        "shadowStriker": [
+          0,
+          2
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        20,
+        19
+      ],
+      "goals": [
+        4,
+        2
+      ]
+    },
+    {
+      "index": 26,
+      "home": "ydl-team-4",
+      "away": "ydl-team-7",
+      "inputDigest": "19b6e1d1466d2a2f67f73911316f9bf5c83adf6e62afe59c0dcd68067268a549",
+      "reference": 3,
+      "candidate": 6,
+      "duties": {
+        "shadowStriker": [
+          0,
+          1
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        8,
+        12
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 27,
+      "home": "ydl-team-5",
+      "away": "ydl-team-6",
+      "inputDigest": "2f5784490585b5d5b1a8a21d7bd102126b8135be30702e4a39ca5fbaa22052aa",
+      "reference": 8,
+      "candidate": 4,
+      "duties": {
+        "shadowStriker": [
+          1,
+          0
+        ],
+        "insideForward": [
+          2,
+          0
+        ]
+      },
+      "shots": [
+        16,
+        12
+      ],
+      "goals": [
+        2,
+        1
+      ]
+    },
+    {
+      "index": 28,
+      "home": "ydl-team-8",
+      "away": "ydl-team-1",
+      "inputDigest": "cac8d811ba1ea9c6889ff50b454afb06edbfc1d6617d7e32667c397ba51adf23",
+      "reference": 5,
+      "candidate": 5,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        7,
+        7
+      ],
+      "goals": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 29,
+      "home": "ydl-team-7",
+      "away": "ydl-team-2",
+      "inputDigest": "f32918364b91e23451785432e504fbf0c3fb8be19528e9844f64eb5d4d7d605a",
+      "reference": 8,
+      "candidate": 7,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          1,
+          3
+        ]
+      },
+      "shots": [
+        10,
+        10
+      ],
+      "goals": [
+        2,
+        1
+      ]
+    },
+    {
+      "index": 30,
+      "home": "ydl-team-6",
+      "away": "ydl-team-3",
+      "inputDigest": "17ce8d28f13bd5a6077358ce6c206b36f958bdb0acd9c593b79a1fd375d41a02",
+      "reference": 13,
+      "candidate": 18,
+      "duties": {
+        "shadowStriker": [
+          0,
+          1
+        ],
+        "insideForward": [
+          1,
+          2
+        ]
+      },
+      "shots": [
+        33,
+        30
+      ],
+      "goals": [
+        0,
+        3
+      ]
+    },
+    {
+      "index": 31,
+      "home": "ydl-team-5",
+      "away": "ydl-team-4",
+      "inputDigest": "ea72486c9c0ed7e1747b5c928f8c1a5767b89c03cc6da0bfbf8270d5d952c162",
+      "reference": 9,
+      "candidate": 5,
+      "duties": {
+        "shadowStriker": [
+          0,
+          3
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        14,
+        7
+      ],
+      "goals": [
+        2,
+        1
+      ]
+    },
+    {
+      "index": 32,
+      "home": "ydl-team-1",
+      "away": "ydl-team-7",
+      "inputDigest": "c1f1b49ce24886dbd1c2fea60cae1211bf8b7ac0f0eca35624e93ded87c30764",
+      "reference": 3,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        19,
+        19
+      ],
+      "goals": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 33,
+      "home": "ydl-team-8",
+      "away": "ydl-team-6",
+      "inputDigest": "f061e716717ba7c563fedd63c73e5aa553170565b7794c95856aaf1be88daf25",
+      "reference": 7,
+      "candidate": 8,
+      "duties": {
+        "shadowStriker": [
+          1,
+          1
+        ],
+        "insideForward": [
+          1,
+          1
+        ]
+      },
+      "shots": [
+        11,
+        11
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 34,
+      "home": "ydl-team-2",
+      "away": "ydl-team-5",
+      "inputDigest": "c735ba4b4efb31bf570d275ee7ccc262dea34add593187811049de091198acdc",
+      "reference": 6,
+      "candidate": 9,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          2
+        ]
+      },
+      "shots": [
+        7,
+        15
+      ],
+      "goals": [
+        2,
+        3
+      ]
+    },
+    {
+      "index": 35,
+      "home": "ydl-team-3",
+      "away": "ydl-team-4",
+      "inputDigest": "5482d93f73536b73b1663a47e0dc9547fa40536a45987c98adb9ab096469dbb6",
+      "reference": 12,
+      "candidate": 15,
+      "duties": {
+        "shadowStriker": [
+          3,
+          4
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        24,
+        28
+      ],
+      "goals": [
+        4,
+        7
+      ]
+    },
+    {
+      "index": 36,
+      "home": "ydl-team-6",
+      "away": "ydl-team-1",
+      "inputDigest": "21d6d6fd252fa433f533664a179c22fd2223e79213464375961d28114bb3ab06",
+      "reference": 3,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          2
+        ]
+      },
+      "shots": [
+        10,
+        9
+      ],
+      "goals": [
+        4,
+        0
+      ]
+    },
+    {
+      "index": 37,
+      "home": "ydl-team-5",
+      "away": "ydl-team-7",
+      "inputDigest": "5233a47952872c159c88dc56ea52243817bf86afb37d28733e4a54d4065fb291",
+      "reference": 4,
+      "candidate": 7,
+      "duties": {
+        "shadowStriker": [
+          0,
+          1
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        10,
+        17
+      ],
+      "goals": [
+        4,
+        4
+      ]
+    },
+    {
+      "index": 38,
+      "home": "ydl-team-4",
+      "away": "ydl-team-8",
+      "inputDigest": "81ba34c9309f464ed0fb99bee0d2e0c7216d94e9b68beaa810114b1464f263b7",
+      "reference": 13,
+      "candidate": 16,
+      "duties": {
+        "shadowStriker": [
+          1,
+          4
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        18,
+        23
+      ],
+      "goals": [
+        3,
+        3
+      ]
+    },
+    {
+      "index": 39,
+      "home": "ydl-team-3",
+      "away": "ydl-team-2",
+      "inputDigest": "85e425190a7a51041714c67b1085f7e64d09e02b32db7d050c7ec6e691621713",
+      "reference": 14,
+      "candidate": 16,
+      "duties": {
+        "shadowStriker": [
+          2,
+          0
+        ],
+        "insideForward": [
+          1,
+          0
+        ]
+      },
+      "shots": [
+        29,
+        36
+      ],
+      "goals": [
+        4,
+        3
+      ]
+    },
+    {
+      "index": 40,
+      "home": "ydl-team-1",
+      "away": "ydl-team-5",
+      "inputDigest": "7471b7afa7479cf988ac9cf760de4dbf4ee8d7744be680c5af4a56c93c9aa807",
+      "reference": 2,
+      "candidate": 2,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        9,
+        9
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 41,
+      "home": "ydl-team-6",
+      "away": "ydl-team-4",
+      "inputDigest": "a0db1186d692503e8f09e07615f10308b7ca1384b6ec3bf2de5f4025d0fc9b85",
+      "reference": 11,
+      "candidate": 6,
+      "duties": {
+        "shadowStriker": [
+          1,
+          0
+        ],
+        "insideForward": [
+          1,
+          2
+        ]
+      },
+      "shots": [
+        21,
+        18
+      ],
+      "goals": [
+        3,
+        2
+      ]
+    },
+    {
+      "index": 42,
+      "home": "ydl-team-7",
+      "away": "ydl-team-3",
+      "inputDigest": "0cb70ca818a58e88699d6517da808baf1679e38c355fc08578b79a4fbbaa7d14",
+      "reference": 10,
+      "candidate": 12,
+      "duties": {
+        "shadowStriker": [
+          2,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        25,
+        23
+      ],
+      "goals": [
+        3,
+        2
+      ]
+    },
+    {
+      "index": 43,
+      "home": "ydl-team-8",
+      "away": "ydl-team-2",
+      "inputDigest": "5e262b5e81304616b0d8055a304d3686be3470cc22f126af8914185474e33c3b",
+      "reference": 10,
+      "candidate": 6,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          4,
+          3
+        ]
+      },
+      "shots": [
+        18,
+        11
+      ],
+      "goals": [
+        2,
+        0
+      ]
+    },
+    {
+      "index": 44,
+      "home": "ydl-team-4",
+      "away": "ydl-team-1",
+      "inputDigest": "67b0cc37362b130bd14e9f460e95d6c12607533bc222d887c0d7a0943b577893",
+      "reference": 3,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        12,
+        12
+      ],
+      "goals": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 45,
+      "home": "ydl-team-3",
+      "away": "ydl-team-5",
+      "inputDigest": "600042072a731baa21c858aedaad53cea406d6bd394e25e09b302b0185b2fb09",
+      "reference": 2,
+      "candidate": 2,
+      "duties": {
+        "shadowStriker": [
+          1,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        11,
+        12
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 46,
+      "home": "ydl-team-2",
+      "away": "ydl-team-6",
+      "inputDigest": "55ae9c09b06b734a16dc11b874ba238374a1672c3c6fab7097f1a9330f3ee6b8",
+      "reference": 11,
+      "candidate": 15,
+      "duties": {
+        "shadowStriker": [
+          0,
+          4
+        ],
+        "insideForward": [
+          2,
+          9
+        ]
+      },
+      "shots": [
+        18,
+        21
+      ],
+      "goals": [
+        0,
+        1
+      ]
+    },
+    {
+      "index": 47,
+      "home": "ydl-team-8",
+      "away": "ydl-team-7",
+      "inputDigest": "3fec6885cd77cee33f8f1f5ac887d80e4ef91228f1d8de04adccc037d9e87b33",
+      "reference": 3,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          0,
+          1
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        8,
+        8
+      ],
+      "goals": [
+        2,
+        1
+      ]
+    },
+    {
+      "index": 48,
+      "home": "ydl-team-1",
+      "away": "ydl-team-3",
+      "inputDigest": "073f1d0584d97106d372efe10110c0dc058ecc305509a6f64209fe5f7f05bd1f",
+      "reference": 1,
+      "candidate": 4,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        12,
+        19
+      ],
+      "goals": [
+        2,
+        3
+      ]
+    },
+    {
+      "index": 49,
+      "home": "ydl-team-4",
+      "away": "ydl-team-2",
+      "inputDigest": "cf8bd00bb8a69117e7321df0c117743e8c9766454f6f3a7ba2677e6f5993cc15",
+      "reference": 8,
+      "candidate": 5,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          1,
+          1
+        ]
+      },
+      "shots": [
+        10,
+        15
+      ],
+      "goals": [
+        2,
+        2
+      ]
+    },
+    {
+      "index": 50,
+      "home": "ydl-team-5",
+      "away": "ydl-team-8",
+      "inputDigest": "03c694a2210ea1cf47604fb8ef3dd274b10505bf907d83c1c6da536fd987c3eb",
+      "reference": 2,
+      "candidate": 2,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        6,
+        6
+      ],
+      "goals": [
+        0,
+        0
+      ]
+    },
+    {
+      "index": 51,
+      "home": "ydl-team-6",
+      "away": "ydl-team-7",
+      "inputDigest": "44e364221840227adbf268fbf832accdb8c5b2d3e93ecb8d2216f47412880ef0",
+      "reference": 8,
+      "candidate": 10,
+      "duties": {
+        "shadowStriker": [
+          1,
+          0
+        ],
+        "insideForward": [
+          2,
+          1
+        ]
+      },
+      "shots": [
+        16,
+        19
+      ],
+      "goals": [
+        1,
+        2
+      ]
+    },
+    {
+      "index": 52,
+      "home": "ydl-team-2",
+      "away": "ydl-team-1",
+      "inputDigest": "d9b4b39c952c496e6270b803cd1394086f8abb400fa0aefe46d1aa9ba63b03b0",
+      "reference": 3,
+      "candidate": 3,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          1,
+          0
+        ]
+      },
+      "shots": [
+        11,
+        14
+      ],
+      "goals": [
+        3,
+        3
+      ]
+    },
+    {
+      "index": 53,
+      "home": "ydl-team-8",
+      "away": "ydl-team-3",
+      "inputDigest": "43892bb77d7804c051ff13670d5dbfc4875216dfb6dddba184cc87ba1f35163f",
+      "reference": 6,
+      "candidate": 2,
+      "duties": {
+        "shadowStriker": [
+          2,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        21,
+        12
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 54,
+      "home": "ydl-team-7",
+      "away": "ydl-team-4",
+      "inputDigest": "b857f97e14008273485b7c706535afd7f5d1c74b691ea4b3ebe564bbee1dee9f",
+      "reference": 2,
+      "candidate": 2,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          0,
+          0
+        ]
+      },
+      "shots": [
+        9,
+        10
+      ],
+      "goals": [
+        1,
+        1
+      ]
+    },
+    {
+      "index": 55,
+      "home": "ydl-team-6",
+      "away": "ydl-team-5",
+      "inputDigest": "b442ca5369dc00630dd94a9e8a739546718eb30c482efae352e57b2afb81d40b",
+      "reference": 7,
+      "candidate": 7,
+      "duties": {
+        "shadowStriker": [
+          0,
+          0
+        ],
+        "insideForward": [
+          2,
+          2
+        ]
+      },
+      "shots": [
+        13,
+        11
+      ],
+      "goals": [
+        0,
+        1
+      ]
+    }
+  ],
+  "summary": {
+    "candidate": {
+      "fixtures": 56,
+      "all": {
+        "passesToRange": {
+          "reference": 47.357142857142854,
+          "candidate": 47.80357142857143,
+          "difference": 0.4464285714285765,
+          "ci95": [
+            -2.5892857142857153,
+            3.4285714285714235
+          ]
+        },
+        "closeContacts": {
+          "reference": 23.785714285714285,
+          "candidate": 24.446428571428573,
+          "difference": 0.6607142857142883,
+          "ci95": [
+            -1.5714285714285694,
+            2.696428571428573
+          ]
+        },
+        "closed": {
+          "reference": 1.3928571428571428,
+          "candidate": 1.4107142857142858,
+          "difference": 0.017857142857143016,
+          "ci95": [
+            -0.4285714285714286,
+            0.4285714285714284
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 22.392857142857142,
+          "candidate": 23.035714285714285,
+          "difference": 0.6428571428571423,
+          "ci95": [
+            -1.5357142857142883,
+            2.6428571428571423
+          ]
+        },
+        "firstTime": {
+          "reference": 6.732142857142857,
+          "candidate": 7,
+          "difference": 0.26785714285714324,
+          "ci95": [
+            -0.7142857142857144,
+            1.2678571428571432
+          ]
+        },
+        "intended": {
+          "reference": 22.660714285714285,
+          "candidate": 23.642857142857142,
+          "difference": 0.9821428571428577,
+          "ci95": [
+            -1.1607142857142847,
+            2.982142857142854
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.573381838444267,
+          "candidate": 0.5725594134110006,
+          "difference": -0.0008224250332664607,
+          "ci95": [
+            -0.023819307043628668,
+            0.02061243334375762
+          ]
+        },
+        "meanRun": {
+          "reference": 5.2605465264708,
+          "candidate": 5.21821327675569,
+          "difference": -0.0423332497151101,
+          "ci95": [
+            -0.25045367402821395,
+            0.14321477141829853
+          ]
+        },
+        "meanForward": {
+          "reference": 3.0448453546898286,
+          "candidate": 2.921893390481314,
+          "difference": -0.12295196420851484,
+          "ci95": [
+            -0.3955253328207742,
+            0.14950330471742967
+          ]
+        },
+        "meanDepth": {
+          "reference": 63.20850998931079,
+          "candidate": 63.31213188748554,
+          "difference": 0.10362189817475098,
+          "ci95": [
+            -0.20398300384434975,
+            0.3795157559965432
+          ]
+        },
+        "meanWidth": {
+          "reference": 11.806589793340232,
+          "candidate": 11.762553268429077,
+          "difference": -0.04403652491115473,
+          "ci95": [
+            -0.13717346946297226,
+            0.036373726979945786
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.2795211257303657,
+          "candidate": 0.2744882389437499,
+          "difference": -0.005032886786615787,
+          "ci95": [
+            -0.014043388613019903,
+            0.0033772746798126363
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.07882886003685793,
+          "candidate": 0.07969507011590377,
+          "difference": 0.0008662100790458316,
+          "ci95": [
+            -0.0024910425959398658,
+            0.0039526036991237995
+          ]
+        },
+        "closedShare": {
+          "reference": 0.05855855855855856,
+          "candidate": 0.0577063550036523,
+          "difference": -0.0008522035549062557,
+          "ci95": [
+            -0.018661117756512496,
+            0.01621928347011671
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.283033033033033,
+          "candidate": 0.28634039444850257,
+          "difference": 0.0033073614154695563,
+          "ci95": [
+            -0.03018510474837613,
+            0.033225689054328766
+          ]
+        },
+        "suppliedClose": {
+          "reference": 23.785714285714285,
+          "candidate": 24.446428571428573,
+          "difference": 0.6607142857142883,
+          "ci95": [
+            -1.5714285714285694,
+            2.696428571428573
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 6.732142857142857,
+          "candidate": 7,
+          "difference": 0.26785714285714324,
+          "ci95": [
+            -0.7142857142857144,
+            1.2678571428571432
+          ]
+        },
+        "narrow": {
+          "reference": 3.0357142857142856,
+          "candidate": 2.5357142857142856,
+          "difference": -0.5,
+          "ci95": [
+            -1.0535714285714288,
+            0.017857142857142794
+          ]
+        },
+        "blocked": {
+          "reference": 8.339285714285714,
+          "candidate": 8.946428571428571,
+          "difference": 0.6071428571428577,
+          "ci95": [
+            -0.23214285714285587,
+            1.4821428571428577
+          ]
+        },
+        "clear": {
+          "reference": 11.017857142857142,
+          "candidate": 11.553571428571429,
+          "difference": 0.5357142857142865,
+          "ci95": [
+            -0.8571428571428577,
+            1.875
+          ]
+        },
+        "otherAction": {
+          "reference": 4.285714285714286,
+          "candidate": 4.553571428571429,
+          "difference": 0.26785714285714324,
+          "ci95": [
+            -0.39285714285714324,
+            0.9107142857142856
+          ]
+        },
+        "activePlayerSeconds": {
+          "reference": 82114.83928571429,
+          "candidate": 83033.80357142857,
+          "difference": 918.9642857142753,
+          "ci95": [
+            -72.71428571428987,
+            1949.2142857142899
+          ]
+        },
+        "firstTimePer90Active": {
+          "reference": 0.4427162221201101,
+          "candidate": 0.45523628178110764,
+          "difference": 0.012520059660997562,
+          "ci95": [
+            -0.052425708576273655,
+            0.07591147595859321
+          ]
+        }
+      },
+      "shadowStriker": {
+        "passesToRange": {
+          "reference": 2.9285714285714284,
+          "candidate": 3.017857142857143,
+          "difference": 0.08928571428571441,
+          "ci95": [
+            -1.0357142857142856,
+            1.2321428571428572
+          ]
+        },
+        "closeContacts": {
+          "reference": 1.5535714285714286,
+          "candidate": 1.6607142857142858,
+          "difference": 0.1071428571428572,
+          "ci95": [
+            -0.5535714285714286,
+            0.8392857142857142
+          ]
+        },
+        "closed": {
+          "reference": 0.03571428571428571,
+          "candidate": 0.017857142857142856,
+          "difference": -0.017857142857142856,
+          "ci95": [
+            -0.07142857142857142,
+            0.03571428571428571
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 1.5178571428571428,
+          "candidate": 1.6428571428571428,
+          "difference": 0.125,
+          "ci95": [
+            -0.5357142857142856,
+            0.8392857142857144
+          ]
+        },
+        "firstTime": {
+          "reference": 0.6785714285714286,
+          "candidate": 0.6428571428571429,
+          "difference": -0.0357142857142857,
+          "ci95": [
+            -0.3928571428571428,
+            0.3035714285714286
+          ]
+        },
+        "intended": {
+          "reference": 1.4107142857142858,
+          "candidate": 1.5714285714285714,
+          "difference": 0.1607142857142856,
+          "ci95": [
+            -0.4464285714285714,
+            0.8035714285714286
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.6112943745325128,
+          "candidate": 0.5969940677931705,
+          "difference": -0.014300306739342239,
+          "ci95": [
+            -0.10071095377093986,
+            0.06084095413774415
+          ]
+        },
+        "meanRun": {
+          "reference": 4.884068177125704,
+          "candidate": 4.252708911378765,
+          "difference": -0.6313592657469398,
+          "ci95": [
+            -1.290972705129334,
+            0.07462139752880059
+          ]
+        },
+        "meanForward": {
+          "reference": 2.3744553541536964,
+          "candidate": 2.139699559138675,
+          "difference": -0.2347557950150212,
+          "ci95": [
+            -1.1029025218167379,
+            0.495808742496165
+          ]
+        },
+        "meanDepth": {
+          "reference": 80.50371935937541,
+          "candidate": 81.6738205607556,
+          "difference": 1.1701012013801915,
+          "ci95": [
+            -0.3184746271573857,
+            2.5328316376447475
+          ]
+        },
+        "meanWidth": {
+          "reference": 5.370403032335989,
+          "candidate": 5.193093912689599,
+          "difference": -0.17730911964638985,
+          "ci95": [
+            -0.5660851382926877,
+            0.15175882017351494
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.550341420841389,
+          "candidate": 0.5278292881711479,
+          "difference": -0.022512132670241103,
+          "ci95": [
+            -0.06536327708404338,
+            0.020491539406895076
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.33474396953025815,
+          "candidate": 0.3698805460750853,
+          "difference": 0.03513657654482716,
+          "ci95": [
+            -0.013807931199235568,
+            0.08139530677907864
+          ]
+        },
+        "closedShare": {
+          "reference": 0.022988505747126436,
+          "candidate": 0.010752688172043012,
+          "difference": -0.012235817575083425,
+          "ci95": [
+            -0.05434782608695652,
+            0.025834658187599367
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.4367816091954023,
+          "candidate": 0.3870967741935484,
+          "difference": -0.049684835001853944,
+          "ci95": [
+            -0.1904953145917001,
+            0.08212778782399038
+          ]
+        },
+        "suppliedClose": {
+          "reference": 1.2142857142857142,
+          "candidate": 0.8928571428571429,
+          "difference": -0.3214285714285713,
+          "ci95": [
+            -0.8928571428571429,
+            0.1964285714285714
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 0.35714285714285715,
+          "candidate": 0.3392857142857143,
+          "difference": -0.01785714285714285,
+          "ci95": [
+            -0.2678571428571429,
+            0.2142857142857143
+          ]
+        },
+        "narrow": {
+          "reference": 0.14285714285714285,
+          "candidate": 0.14285714285714285,
+          "difference": 0,
+          "ci95": [
+            -0.125,
+            0.12500000000000003
+          ]
+        },
+        "blocked": {
+          "reference": 0.5535714285714286,
+          "candidate": 0.5535714285714286,
+          "difference": 0,
+          "ci95": [
+            -0.2678571428571428,
+            0.2857142857142857
+          ]
+        },
+        "clear": {
+          "reference": 0.8214285714285714,
+          "candidate": 0.9464285714285714,
+          "difference": 0.125,
+          "ci95": [
+            -0.3035714285714286,
+            0.5535714285714286
+          ]
+        },
+        "otherAction": {
+          "reference": 0.14285714285714285,
+          "candidate": 0.30357142857142855,
+          "difference": 0.1607142857142857,
+          "ci95": [
+            -0.035714285714285726,
+            0.3571428571428571
+          ]
+        },
+        "activePlayerSeconds": {
+          "reference": 1879.2142857142858,
+          "candidate": 1675.857142857143,
+          "difference": -203.3571428571429,
+          "ci95": [
+            -753.2321428571431,
+            292.5
+          ]
+        },
+        "firstTimePer90Active": {
+          "reference": 1.9499030749933484,
+          "candidate": 2.0714346603017644,
+          "difference": 0.12153158530841601,
+          "ci95": [
+            -0.8705121610236883,
+            1.130527129358338
+          ]
+        }
+      },
+      "insideForward": {
+        "passesToRange": {
+          "reference": 3.3035714285714284,
+          "candidate": 3.7857142857142856,
+          "difference": 0.4821428571428572,
+          "ci95": [
+            -0.3035714285714284,
+            1.375
+          ]
+        },
+        "closeContacts": {
+          "reference": 2.2857142857142856,
+          "candidate": 2.4642857142857144,
+          "difference": 0.17857142857142883,
+          "ci95": [
+            -0.35714285714285676,
+            0.7678571428571428
+          ]
+        },
+        "closed": {
+          "reference": 0,
+          "candidate": 0.017857142857142856,
+          "difference": 0.017857142857142856,
+          "ci95": [
+            0,
+            0.05357142857142857
+          ]
+        },
+        "fast": {
+          "reference": 0,
+          "candidate": 0,
+          "difference": 0,
+          "ci95": [
+            0,
+            0
+          ]
+        },
+        "ready": {
+          "reference": 2.2857142857142856,
+          "candidate": 2.4464285714285716,
+          "difference": 0.16071428571428603,
+          "ci95": [
+            -0.375,
+            0.75
+          ]
+        },
+        "firstTime": {
+          "reference": 0.6964285714285714,
+          "candidate": 1.1071428571428572,
+          "difference": 0.4107142857142858,
+          "ci95": [
+            0.0535714285714286,
+            0.875
+          ]
+        },
+        "intended": {
+          "reference": 2.232142857142857,
+          "candidate": 2.4107142857142856,
+          "difference": 0.17857142857142838,
+          "ci95": [
+            -0.4107142857142858,
+            0.8035714285714284
+          ]
+        },
+        "meanFacing": {
+          "reference": 0.7108245361945698,
+          "candidate": 0.669627285496109,
+          "difference": -0.04119725069846081,
+          "ci95": [
+            -0.09150537811464232,
+            0.03348191574288795
+          ]
+        },
+        "meanRun": {
+          "reference": 5.257958349955731,
+          "candidate": 5.199406467328274,
+          "difference": -0.05855188262745781,
+          "ci95": [
+            -0.7843023973468934,
+            0.5057395967850757
+          ]
+        },
+        "meanForward": {
+          "reference": 3.7952580520127466,
+          "candidate": 3.2010682974616773,
+          "difference": -0.5941897545510693,
+          "ci95": [
+            -1.4064624782712158,
+            0.009090070228268576
+          ]
+        },
+        "meanDepth": {
+          "reference": 83.55739060726897,
+          "candidate": 83.01294452498762,
+          "difference": -0.5444460822813539,
+          "ci95": [
+            -1.2034466781756379,
+            0.032366172390140946
+          ]
+        },
+        "meanWidth": {
+          "reference": 11.79049981334374,
+          "candidate": 11.472568076280705,
+          "difference": -0.31793173706303435,
+          "ci95": [
+            -0.9943454588801455,
+            0.31879768858986246
+          ]
+        },
+        "preKickFacing": {
+          "reference": 0.5080630535559466,
+          "candidate": 0.46651916469833177,
+          "difference": -0.04154388885761484,
+          "ci95": [
+            -0.06670340710124001,
+            -0.01636870164866444
+          ]
+        },
+        "inRangeShare": {
+          "reference": 0.2929133858267717,
+          "candidate": 0.2838196286472148,
+          "difference": -0.00909375717955685,
+          "ci95": [
+            -0.03929518233413998,
+            0.0203818717842581
+          ]
+        },
+        "closedShare": {
+          "reference": 0,
+          "candidate": 0.007246376811594203,
+          "difference": 0.007246376811594203,
+          "ci95": [
+            0,
+            0.029850746268656716
+          ]
+        },
+        "firstTimeShare": {
+          "reference": 0.3046875,
+          "candidate": 0.4492753623188406,
+          "difference": 0.14458786231884058,
+          "ci95": [
+            0.05882352941176466,
+            0.22315882874889087
+          ]
+        },
+        "suppliedClose": {
+          "reference": 2.642857142857143,
+          "candidate": 2.392857142857143,
+          "difference": -0.25,
+          "ci95": [
+            -0.964285714285714,
+            0.4107142857142858
+          ]
+        },
+        "suppliedFirstTime": {
+          "reference": 1,
+          "candidate": 0.8571428571428571,
+          "difference": -0.1428571428571429,
+          "ci95": [
+            -0.4821428571428572,
+            0.2142857142857142
+          ]
+        },
+        "narrow": {
+          "reference": 0.7678571428571429,
+          "candidate": 0.5178571428571429,
+          "difference": -0.25,
+          "ci95": [
+            -0.5,
+            -0.0357142857142857
+          ]
+        },
+        "blocked": {
+          "reference": 0.32142857142857145,
+          "candidate": 0.42857142857142855,
+          "difference": 0.1071428571428571,
+          "ci95": [
+            -0.1071428571428572,
+            0.3571428571428572
+          ]
+        },
+        "clear": {
+          "reference": 1.1964285714285714,
+          "candidate": 1.5,
+          "difference": 0.3035714285714286,
+          "ci95": [
+            -0.125,
+            0.857142857142857
+          ]
+        },
+        "otherAction": {
+          "reference": 0.5,
+          "candidate": 0.39285714285714285,
+          "difference": -0.10714285714285715,
+          "ci95": [
+            -0.2678571428571429,
+            0.017857142857142856
+          ]
+        },
+        "activePlayerSeconds": {
+          "reference": 4192,
+          "candidate": 4266.357142857143,
+          "difference": 74.35714285714312,
+          "ci95": [
+            -8.428571428571558,
+            155.78571428571468
+          ]
+        },
+        "firstTimePer90Active": {
+          "reference": 0.8971169574700109,
+          "candidate": 1.4013293375077434,
+          "difference": 0.5042123800377325,
+          "ci95": [
+            0.05713830329874403,
+            0.9172841063721967
+          ]
+        }
+      }
+    }
+  }
+}

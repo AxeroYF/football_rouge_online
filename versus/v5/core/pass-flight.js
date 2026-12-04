@@ -11,3 +11,9 @@ export function groundFlightSpeed(skill, distance, fromKeeper, toKeeper) {
   const average=values[upper-1]+fraction*(values[upper]-values[upper-1]);
   return average*clamp(1+(skill-75)*.001,.94,1.04);
 }
+
+export function finishingPassSpeed(skill,distance,firstTouch) {
+  const regular=groundFlightSpeed(skill,distance,false,false);
+  const weight=clamp((distance-4)/10,0,1)*clamp((skill+firstTouch-100)/85,0,1);
+  return Math.min(19.5,regular*(1+.4*weight));
+}

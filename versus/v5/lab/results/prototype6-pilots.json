@@ -1,0 +1,344 @@
+{
+  "division": "A",
+  "prefix": "p6-dev-A-dec04-",
+  "source": "8febb89ae1b745f57797120162687a173a25c1de2fd7633bfea15ac25a03ce7e",
+  "reference": "3e6a003e75fb0345652aaa77b0741332372b210fc3fc0d8080ed3915bb485e75",
+  "selected": "pocket",
+  "variants": {
+    "movement": {
+      "digest": "7bcce5cbdb61f56693e14fd1e872ee5c819bce302d1173c400ac863faafe4cf7",
+      "reportSha256": "fdc2570c5f8bd9390e10de520b48906b0c176bbd3f38401915b72b3a2c3f0dbb",
+      "fixtures": 56,
+      "firstTime": {
+        "reference": 0.6428571428571429,
+        "candidate": 0.5535714285714286,
+        "difference": -0.0892857142857143,
+        "ci95": [
+          -0.375,
+          0.24999999999999994
+        ]
+      },
+      "per90Active": {
+        "reference": 2.0714346603017644,
+        "candidate": 2.0143192347030863,
+        "difference": -0.057115425598678105,
+        "ci95": [
+          -0.9316139242080066,
+          0.886545789764118
+        ]
+      },
+      "countsBySeedSet": [
+        [
+          36,
+          31
+        ]
+      ],
+      "central": {
+        "reference": {
+          "eligible": 77,
+          "firstTime": 35,
+          "blocked": 25,
+          "kickAndEndpointBlocked": 6,
+          "runIntoBlock": 0,
+          "closedInFlight": 19,
+          "clearSeconds": 45.533550000000275,
+          "clear": 52,
+          "blockedSeconds": 24.345330999999476
+        },
+        "candidate": {
+          "eligible": 59,
+          "firstTime": 28,
+          "blocked": 24,
+          "kickAndEndpointBlocked": 4,
+          "runIntoBlock": 4,
+          "closedInFlight": 16,
+          "clearSeconds": 30.087999999999056,
+          "clear": 35,
+          "blockedSeconds": 20.541689000003316
+        }
+      }
+    },
+    "delivery": {
+      "digest": "90015c4582ef14ee8c0c5c1c11c7e61829963e76ca9a16432c1b89e1ef5af0de",
+      "reportSha256": "bd34137acb00ecd09a6d6116b4c5f93173992b3e16168613fda30f09e5dddcd5",
+      "fixtures": 56,
+      "firstTime": {
+        "reference": 0.6428571428571429,
+        "candidate": 0.5892857142857143,
+        "difference": -0.0535714285714286,
+        "ci95": [
+          -0.3214285714285714,
+          0.26785714285714285
+        ]
+      },
+      "per90Active": {
+        "reference": 2.0714346603017644,
+        "candidate": 2.172243554580362,
+        "difference": 0.10080889427859763,
+        "ci95": [
+          -0.7247310834950453,
+          1.0225230615944785
+        ]
+      },
+      "countsBySeedSet": [
+        [
+          36,
+          33
+        ]
+      ],
+      "central": {
+        "reference": {
+          "eligible": 77,
+          "firstTime": 35,
+          "blocked": 25,
+          "kickAndEndpointBlocked": 6,
+          "runIntoBlock": 0,
+          "closedInFlight": 19,
+          "clearSeconds": 45.533550000000275,
+          "clear": 52,
+          "blockedSeconds": 24.345330999999476,
+          "earlyPasses": 0,
+          "earlySeconds": 0,
+          "earlyCentral": 0,
+          "earlyShots": 0
+        },
+        "candidate": {
+          "eligible": 70,
+          "firstTime": 30,
+          "blocked": 28,
+          "kickAndEndpointBlocked": 6,
+          "runIntoBlock": 5,
+          "closedInFlight": 17,
+          "clearSeconds": 36.739937999999256,
+          "clear": 42,
+          "blockedSeconds": 23.74604500000305,
+          "earlyPasses": 4,
+          "earlySeconds": 1.166799,
+          "earlyCentral": 2,
+          "earlyShots": 0
+        }
+      }
+    },
+    "lead": {
+      "digest": "bc03c7385ceee99e85bee903a97df6ee9e4e9dbdc94f5ea518ed1df5889d56c4",
+      "reportSha256": "23a8b37e1d0e07c022eb043f285448f6a2175e011fe934ce0104b02d156d4d6c",
+      "fixtures": 56,
+      "firstTime": {
+        "reference": 0.6428571428571429,
+        "candidate": 0.8035714285714286,
+        "difference": 0.1607142857142857,
+        "ci95": [
+          -0.1071428571428572,
+          0.4464285714285715
+        ]
+      },
+      "per90Active": {
+        "reference": 2.0714346603017644,
+        "candidate": 2.81448707999861,
+        "difference": 0.7430524196968458,
+        "ci95": [
+          -0.24778487146900474,
+          1.8826296272516356
+        ]
+      },
+      "countsBySeedSet": [
+        [
+          36,
+          45
+        ]
+      ],
+      "central": {
+        "reference": {
+          "eligible": 77,
+          "firstTime": 35,
+          "blocked": 25,
+          "kickAndEndpointBlocked": 6,
+          "runIntoBlock": 0,
+          "closedInFlight": 19,
+          "screen": 12,
+          "mark": 13,
+          "clearSeconds": 45.533550000000275,
+          "clear": 52,
+          "blockedSeconds": 24.345330999999476,
+          "earlyPasses": 0,
+          "earlySeconds": 0,
+          "earlyCentral": 0,
+          "earlyShots": 0,
+          "leadPasses": 0,
+          "leadCentral": 0,
+          "leadShots": 0
+        },
+        "candidate": {
+          "eligible": 87,
+          "firstTime": 44,
+          "blocked": 32,
+          "kickAndEndpointBlocked": 5,
+          "runIntoBlock": 2,
+          "closedInFlight": 25,
+          "screen": 10,
+          "mark": 20,
+          "clearSeconds": 52.12696900000151,
+          "clear": 55,
+          "blockedSeconds": 31.243832000003977,
+          "earlyPasses": 23,
+          "earlySeconds": 14.810957999999998,
+          "earlyCentral": 8,
+          "earlyShots": 4,
+          "leadPasses": 156,
+          "leadCentral": 59,
+          "leadShots": 34
+        }
+      }
+    },
+    "firm": {
+      "digest": "8cd4c13320cabd39e1431ce56c07e4ee0d8aebe41b69927cd210286927285a0d",
+      "reportSha256": "2094136d6adc4b4e1db100f8f083d0b20eb3f08fb9c2c9ca231eab501ba896f1",
+      "fixtures": 112,
+      "firstTime": {
+        "reference": 0.5714285714285714,
+        "candidate": 1.2053571428571428,
+        "difference": 0.6339285714285714,
+        "ci95": [
+          0.4107142857142857,
+          0.8571428571428571
+        ]
+      },
+      "per90Active": {
+        "reference": 1.790812757468197,
+        "candidate": 4.1689064769595,
+        "difference": 2.378093719491303,
+        "ci95": [
+          1.6464769112278042,
+          3.161839806563821
+        ]
+      },
+      "countsBySeedSet": [
+        [
+          36,
+          52
+        ],
+        [
+          28,
+          83
+        ]
+      ],
+      "central": {
+        "reference": {
+          "eligible": 142,
+          "firstTime": 61,
+          "blocked": 55,
+          "kickAndEndpointBlocked": 16,
+          "runIntoBlock": 3,
+          "closedInFlight": 36,
+          "screen": 25,
+          "mark": 30,
+          "clearSeconds": 76.71635900000433,
+          "clear": 87,
+          "blockedSeconds": 54.30308899999892,
+          "earlyPasses": 0,
+          "earlySeconds": 0,
+          "earlyCentral": 0,
+          "earlyShots": 0,
+          "leadPasses": 0,
+          "leadCentral": 0,
+          "leadShots": 0
+        },
+        "candidate": {
+          "eligible": 252,
+          "firstTime": 130,
+          "blocked": 85,
+          "kickAndEndpointBlocked": 8,
+          "runIntoBlock": 8,
+          "closedInFlight": 69,
+          "screen": 28,
+          "mark": 48,
+          "clearSeconds": 153.5498270000046,
+          "clear": 167,
+          "blockedSeconds": 82.01066799999876,
+          "earlyPasses": 104,
+          "earlySeconds": 88.02795800000004,
+          "earlyCentral": 50,
+          "earlyShots": 31,
+          "leadPasses": 467,
+          "leadCentral": 205,
+          "leadShots": 109
+        }
+      }
+    },
+    "pocket": {
+      "digest": "a06e919939fba5c9d12741a1aebe3d74aa8c5e0fb28b98caf191bd6f2b05cbe3",
+      "reportSha256": "e330bc2130dd8467fce851492dc8253445a1d241ec818ad0bcd32caaf63194bb",
+      "fixtures": 112,
+      "firstTime": {
+        "reference": 0.5714285714285714,
+        "candidate": 1.3392857142857142,
+        "difference": 0.7678571428571428,
+        "ci95": [
+          0.4464285714285714,
+          1.1428571428571428
+        ]
+      },
+      "per90Active": {
+        "reference": 1.790812757468197,
+        "candidate": 4.449131595425634,
+        "difference": 2.6583188379574367,
+        "ci95": [
+          1.5995507744653854,
+          3.8990710122674095
+        ]
+      },
+      "countsBySeedSet": [
+        [
+          36,
+          58
+        ],
+        [
+          28,
+          92
+        ]
+      ],
+      "central": {
+        "reference": {
+          "eligible": 142,
+          "firstTime": 61,
+          "blocked": 55,
+          "kickAndEndpointBlocked": 16,
+          "runIntoBlock": 3,
+          "closedInFlight": 36,
+          "screen": 25,
+          "mark": 30,
+          "clearSeconds": 76.71635900000433,
+          "clear": 87,
+          "blockedSeconds": 54.30308899999892,
+          "earlyPasses": 0,
+          "earlySeconds": 0,
+          "earlyCentral": 0,
+          "earlyShots": 0,
+          "leadPasses": 0,
+          "leadCentral": 0,
+          "leadShots": 0
+        },
+        "candidate": {
+          "eligible": 269,
+          "firstTime": 148,
+          "blocked": 75,
+          "kickAndEndpointBlocked": 9,
+          "runIntoBlock": 5,
+          "closedInFlight": 61,
+          "screen": 32,
+          "mark": 33,
+          "clearSeconds": 177.90024199999732,
+          "clear": 194,
+          "blockedSeconds": 67.20345899999916,
+          "earlyPasses": 133,
+          "earlySeconds": 104.01098500000002,
+          "earlyCentral": 66,
+          "earlyShots": 40,
+          "leadPasses": 523,
+          "leadCentral": 221,
+          "leadShots": 121
+        }
+      }
+    }
+  }
+}
