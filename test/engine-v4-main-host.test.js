@@ -10,6 +10,26 @@ import {createMatch,advanceMatch} from '../versus/v4/engine.js';
 import {demoInput} from '../versus/v4/fixtures.js';
 import {startLocalServer} from './helpers/local-server.js';
 
+test('public replay decoder and its imports load through production tunnel paths without a preview host',async t=>{
+  const server=await startLocalServer();
+  t.after(server.stop);
+  const original=server.url+'/v4-preview/v4-stream/codec.js';
+  const response=await fetch(original);
+  assert.equal(response.status,200);
+  assert.equal(new URL(response.url).pathname,'/versus/replay-codec/codec.js');
+  const source=await response.text();
+  const imports=[...source.matchAll(/from ['"]([^'"]+)['"]/g)];
+  assert.ok(imports.length);
+  for(const [,specifier] of imports){
+    const url=new URL(specifier,response.url);
+    assert.ok(url.pathname.startsWith('/versus/'));
+    const dependency=await fetch(url);
+    assert.equal(dependency.status,200);
+    assert.match(dependency.headers.get('content-type'),/javascript/);
+  }
+  assert.equal((await fetch(server.url+'/versus/replay-codec/archive.js')).status,404);
+});
+
 test('formal server entry selects V4 for the league and cup',async t=>{
   const server=await startLocalServer({v4Schedule:'default'});
   t.after(server.stop);

@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 // An exact allowlist exposes only the presentation client, never the engine,
 // archives, producer, input snapshots or host configuration.
 const files=new Map([
+  ...['codec.js','shot-xg.js'].map(name=>[`/versus/replay-codec/${name}`,[`../v4-stream/${name}`,'text/javascript; charset=utf-8']]),
   ['/v4-preview/',['./public/index.html','text/html; charset=utf-8']],
   ['/v4-preview/app.js',['./public/app.js','text/javascript; charset=utf-8']],
   ['/v4-preview/style.css',['./public/style.css','text/css; charset=utf-8']],

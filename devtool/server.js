@@ -340,8 +340,15 @@ const server = http.createServer(async (request, response) => {
     recordRuntimeMetric(`http.${request.method}.${route}`, performance.now() - requestStartedAt, { error:response.statusCode >= 400 });
   });
   try {
-    // Historical replays also decode frames when the live host is offline.
-    if (url.pathname === "/v4-preview/v4-stream/codec.js") return await handlePreviewAssets(request, response);
+    // The public tunnel admits the old decoder URL, but not its sibling imports.
+    // Redirect the module itself so browsers resolve its dependencies under /versus/.
+    if (url.pathname === "/v4-preview/v4-stream/codec.js" && ["GET", "HEAD"].includes(request.method)) {
+      response.writeHead(307, {location:"/versus/replay-codec/codec.js", "cache-control":"no-store"});
+      return response.end();
+    }
+    if (url.pathname.startsWith("/versus/replay-codec/") || url.pathname === "/v4-preview/v4-stream/codec.js") {
+      if (await handlePreviewAssets(request, response)) return;
+    }
     if (scheduledHost && await scheduledHost.handle(request, response)) return;
     if (v4StreamHost.enabled && await v4StreamHost.handle(request, response)) return;
     if (handleVersusStream(request, response, url)) {
