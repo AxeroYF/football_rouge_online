@@ -149,6 +149,26 @@ test('second-line finishing runs offer separate lanes, onside, in either attacki
   }
 });
 
+test('the carrier rechecks the first lane and the second runner’s arrival before offering a lead pass',()=>{
+  const {state,held}=setup();
+  const carrier=playerByKey(state,'0:p2');
+  const first=state.players.find(p=>p.side===0 && p.role==='ST');
+  const runner=state.players.find(p=>p.side===0 && p.role==='RW');
+  const marker=state.players.find(p=>p.side===1 && p.role==='CB');
+  for(const p of state.players) if(p.side===1) Object.assign(p,{x:101,y:p.anchor.y});
+  Object.assign(carrier,{x:83,y:20});Object.assign(first,{x:97,y:33});
+  Object.assign(marker,{x:90,y:26.5});Object.assign(runner,{x:90,y:39,facing:0});
+  runner.task={type:'support',target:{x:90,y:40},secondOutlet:{carrier:carrier.key,first:first.key}};
+  held(carrier.key);
+  const options=()=>actionCandidates(state,carrier).filter(o=>o.to===runner.key);
+  assert.ok(options().some(o=>o.intent==='secondOutlet' && o.spatial.secondOutletValue>0));
+  runner.task.target={x:70,y:60};
+  assert.ok(!options().some(o=>o.intent==='secondOutlet'));
+  runner.task.target={x:90,y:40};marker.y=8;
+  assert.ok(options().length>0);
+  assert.ok(options().every(o=>o.intent!=='secondOutlet' && !o.spatial?.secondOutletValue));
+});
+
 test('ground service rewards a visible finish only when the runner can face the goal',()=>{
   const {state,held}=setup();
   const carrier=playerByKey(state,'0:p2'),runner=state.players.find(p=>p.side===0 && p.role==='RW');

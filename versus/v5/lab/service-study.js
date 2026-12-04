@@ -8,8 +8,8 @@ import {pairedEstimate} from './compare.js';
 
 const pair=f=>[f.homeId,f.awayId].sort().join('/');
 // Preserve the original fixture index so old seeds can be replayed exactly.
-export function splitFixtures(fixtures,split) {
-  const ranked=[...new Set(fixtures.map(pair))].map(key=>[key,createHash('sha256').update('p8/'+key).digest('hex')])
+export function splitFixtures(fixtures,split,namespace='p8') {
+  const ranked=[...new Set(fixtures.map(pair))].map(key=>[key,createHash('sha256').update(namespace+'/'+key).digest('hex')])
     .sort((a,b)=>a[1].localeCompare(b[1]));
   const chosen=new Set(ranked.filter((_,i)=>i%2===Number(split==='holdout')).map(([key])=>key));
   return fixtures.map((f,index)=>({...f,index})).filter(f=>chosen.has(pair(f)));

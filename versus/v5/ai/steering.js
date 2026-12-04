@@ -12,8 +12,9 @@ const angleDelta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 const finishingDuties=new Set(['advancedForward','insideForward','shadowStriker']);
 
 function finishingHeading(state,p,type,goalX) {
-  if (!finishingDuties.has(dutyFor(state,p)) || Math.hypot(goalX-p.x,34-p.y)>19) return null;
   const ball=state.ball;
+  const second=p.task?.secondOutlet || (ball.flight?.secondOutlet && ball.flight.to===p.key);
+  if ((!second && !finishingDuties.has(dutyFor(state,p))) || Math.hypot(goalX-p.x,34-p.y)>19) return null;
   const expecting=type==='receive' && ball.flight?.kind==='pass' && ball.flight.to===p.key;
   const showing=attackingRuns.has(type) && ball.mode==='held' && ball.holder!==p.key && state.lastOwner===p.side &&
     Math.hypot(ball.x-p.x,ball.y-p.y)<=25;

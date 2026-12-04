@@ -9,7 +9,7 @@ import {cellAt} from '../spatial/grid.js';
 import {readPitch} from '../spatial/awareness.js';
 import {weightsFor} from '../tactics/compiler.js';
 import {carryPath} from './carry.js';
-import {finishingLane,shadowReceivingLane} from './finishing-lane.js';
+import {finishingLane,shadowReceivingLane,serviceClearance} from './finishing-lane.js';
 import {receiverPreference,rankGroundOutlets} from './receiver-preference.js';
 import {finishingPassSpeed,groundFlightSpeed} from '../core/pass-flight.js';
 import flightModel from '../tactics/weights/ground-flight.json' with {type:'json'};
@@ -176,7 +176,17 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
     const feet=receivingPoint(carrier,receiver,range);
     const lead=!restartType && origin.x>65 && carrier.role!=='GK' && dutyFor(state,receiver)==='shadowStriker' &&
       shadowLeadPoint(carrier,receiver,defenders,attackDirection,receivingPoint(carrier,receiver,range,true));
-    for(const point of lead?[feet,lead]:[feet]) {
+    const points=lead?[feet,lead]:[feet];
+    const assignment=receiver.task?.secondOutlet;
+    const first=!restartType && assignment?.carrier===carrier.key && teammates.find(p=>p.key===assignment.first);
+    const secondary=first && serviceClearance(defenders,carrier,first.x,first.y)<.28;
+    if(secondary && distance(feet,receiver.task.target)>.65) {
+      const target=receiver.task.target,range=distance(carrier,target);
+      const travel=range/groundFlightSpeed(carrier.attributes.passing,range,false,false);
+      const run=pursuitSeconds(receiver,target.x-receiver.x,target.y-receiver.y,distance(receiver,target),.72);
+      if(run<=travel) points.push({...target,lead:travel,secondRun:true});
+    }
+    for(const point of points) {
       const target = {x:point.x, y:point.y};
       const local = localPoint(target, side, state), dx = local.x - origin.x;
       const cell = cellAt(target.x, target.y), control = side === 0 ? field.control[cell] : 1 - field.control[cell];
@@ -186,7 +196,7 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
       const gain = field.threat[side][cell] - currentValue;
       const switchSide = Math.abs(local.y - origin.y) > 25 && pressure < 6;
       const cutback = origin.x > 78 && Math.abs(origin.y - 34) > 12 && local.x > 76 && Math.abs(local.y - 34) < 11 && dx < 3;
-      const intent = point.shadowLead ? 'leadToFinish' : cutback ? 'cutback' : switchSide ? 'switch' : dx < -3 ? 'layoff' : dx <= 3 ? 'square' : 'forward';
+      const intent = point.secondRun ? 'secondOutlet' : point.shadowLead ? 'leadToFinish' : cutback ? 'cutback' : switchSide ? 'switch' : dx < -3 ? 'layoff' : dx <= 3 ? 'square' : 'forward';
       const tacticalBias = passIntentBonus(tactics, carrier, receiver, local, origin, pressure, duty);
       const passSkill = carrier.role === 'GK' ? keeperPassSkill(carrier.attributes,range) : carrier.attributes.passing;
       const flightRange=distance(carrier,target);
@@ -226,12 +236,20 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
             }
           }
         }
-        candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety+finish,
+        let secondValue=0;
+        if(secondary && margin>-.12) {
+          const opening=finishingLane(defenders,attackDirection,target.x,target.y,Math.min(.65,travel));
+          const facing=Math.cos(receiver.facing-Math.atan2(goal.y-target.y,goal.x-target.x));
+          secondValue=serviceClearance(defenders,carrier,target.x,target.y)*clamp((margin+.12)/.6,0,1)
+            *clamp((receiverSpace-.8)/2,0,1)*(.55+1.65*opening*clamp((facing+.35)/.95,0,1));
+          spatial.secondOutletValue=secondValue;
+        }
+        candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety+finish+secondValue,
           spatial:{...spatial,...(finish?{finishingWindow:finish}:{}),...(shadowDelivery?{shadowDelivery}:{})}, tacticalBias, margin, leadSeconds:point.lead,
           receiverPreference:receiverPreference(carrier,receiver,defenders,range,attackDirection,origin.x),
-          intent, onside:true, reason:'比较接球点控场、传球阴影、推进收益和接应职责'});
+          intent, onside:true, reason:secondValue>0?'首选球路受阻，比较第二接应点的到达时间和射门线路':'比较接球点控场、传球阴影、推进收益和接应职责'});
       }
-      if (point.shadowLead) continue;
+      if (point.shadowLead || point.secondRun) continue;
       if (!restartType) {
         const through=throughOption(state,carrier,receiver,defenders,line,passSkill,utility,field,play);
         if (through) candidates.push(through);

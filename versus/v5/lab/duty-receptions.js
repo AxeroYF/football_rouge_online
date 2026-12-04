@@ -15,6 +15,8 @@ import {validateModel} from '../reporting/shot-xg.js';
 
 import {serviceObserver,serviceReport,splitFixtures} from './service-study.js';
 
+import {measureThirds,thirdReport} from './third-entries.js';
+
 function crossDivisionFixtures(teams,leagueFixtures) {
   const pairs=[];
   for (const [i,home] of teams.entries()) for (const away of teams.slice(i+1)) {
@@ -226,15 +228,17 @@ if (!isMainThread) {
   const next=candidate && await open(candidate,candidateDigest);
   const {snapshot,schedule}=await sampleLeague(),leagueFixtures=schedule.flatMap(r=>r.fixtures);
   const scheduleSet=crossDivision?crossDivisionFixtures(snapshot.teams,leagueFixtures):leagueFixtures.filter(f=>!division || f.division===division);
-  const fixtures=workerData.split?splitFixtures(scheduleSet,workerData.split):scheduleSet;
+  const fixtures=workerData.split?splitFixtures(scheduleSet,workerData.split,workerData.thirdEntries?'p9':'p8'):scheduleSet;
   if(workerData.split) assert.equal(fixtures.length,count);
   assert.ok(offset+count<=fixtures.length);
   for(let i=start;i<count*repeats;i+=stride) {
     const index=i+offset,f=fixtures[i%count+offset];
     const scheduleIndex=workerData.split?f.index+Math.floor(i/count)*scheduleSet.length:index;
     const {input}=compileRealMatch(snapshot,{...f,fixtureId:'duty-receptions-'+scheduleIndex,seed:prefix+scheduleIndex,duration:5400,competition:'league'});
-    const full=observe(kernel,input,input,supportShape,finishingAudit,shadowAudit,workerData.model,workerData.split),arms={};
-    if(next) arms.candidate=observe(next,input,input,supportShape,finishingAudit,shadowAudit,workerData.model,workerData.split);
+    const measure=k=>workerData.thirdEntries?measureThirds(k,input,workerData.model):
+      observe(k,input,input,supportShape,finishingAudit,shadowAudit,workerData.model,workerData.split);
+    const full=measure(kernel),arms={};
+    if(next) arms.candidate=measure(next);
     else {
       const available=new Set(input.teams.flatMap(t=>t.players.flatMap(p=>Object.values(p.dutyPlans??{}))));
       for (const duty of selected) if(available.has(duty)) arms[duty]=observe(kernel,removeDuty(input,duty),input,supportShape,finishingAudit);
@@ -246,7 +250,7 @@ if (!isMainThread) {
 
 async function main() {
   const {values}=parseArgs({options:{...Object.fromEntries(['baseline','digest','candidate','candidate-digest','duties','offset','fixtures','workers','seed-prefix','out','division','repeats'].map(k=>[k,{type:'string'}])),
-    split:{type:'string'},'feed-directions':{type:'boolean'},'quality-model':{type:'string'},'shadow-audit':{type:'boolean'},'finishing-audit':{type:'boolean'},'support-shape':{type:'boolean',default:false},'cross-division':{type:'boolean',default:false}}});
+    split:{type:'string'},'third-entries':{type:'boolean'},'feed-directions':{type:'boolean'},'quality-model':{type:'string'},'shadow-audit':{type:'boolean'},'finishing-audit':{type:'boolean'},'support-shape':{type:'boolean',default:false},'cross-division':{type:'boolean',default:false}}});
   const count=Number(values.fixtures??32),offset=Number(values.offset??0),stride=Number(values.workers??4);
   const selected=values.duties?values.duties.split(','):DUTIES;
   const crossDivision=values['cross-division'];
@@ -255,6 +259,7 @@ async function main() {
   const shadowAudit=Boolean(model || values['shadow-audit']),finishingAudit=shadowAudit || values['finishing-audit'],division=values.division;
   const repeats=Number(values.repeats??1);
   const split=values.split;
+  if(values['third-entries']) assert.ok(split && !values['feed-directions']);
   if(values['feed-directions']) assert.ok(split);
   if(split) assert.ok(model && ['development','holdout'].includes(split) && (division || crossDivision) && offset===0);
   const pairedLegs=split || crossDivision || (values.candidate && division && offset===0 && count===56);
@@ -270,7 +275,7 @@ async function main() {
   try {
     await Promise.all(Array.from({length:Math.min(count,stride)},(_,start)=>new Promise((resolve,reject)=>{
       const w=new Worker(new URL(import.meta.url),{workerData:{start,stride,count,offset,prefix,selected,baseline:values.baseline,
-        digest:values.digest,candidate:values.candidate,candidateDigest:values['candidate-digest'],supportShape:values['support-shape'],crossDivision,division,finishingAudit,shadowAudit,repeats,model,split,feedDirections:values['feed-directions']}});
+        digest:values.digest,candidate:values.candidate,candidateDigest:values['candidate-digest'],supportShape:values['support-shape'],crossDivision,division,finishingAudit,shadowAudit,repeats,model,split,thirdEntries:values['third-entries'],feedDirections:values['feed-directions']}});
       workers.push(w);w.on('message',r=>rows.push(r));w.on('error',reject);w.on('exit',c=>c?reject(new Error('worker '+c)):resolve());
     })));
   } finally {await Promise.all(workers.map(w=>w.terminate()));}
@@ -279,7 +284,7 @@ async function main() {
   assert.equal(new Set(rows.map(r=>r.inputDigest)).size,count*repeats);
   if(split) {
     const result={reference:values.digest,candidate:values['candidate-digest'],prefix,split,division:division??'cross',
-      fixtures:rows.length,repeats,source:rows[0].source,modelId:model.modelId,...serviceReport(rows,repeats)};
+      fixtures:rows.length,repeats,source:rows[0].source,modelId:model.modelId,...(values['third-entries']?thirdReport(rows,repeats):serviceReport(rows,repeats))};
     if(values['feed-directions']) result.feedDirections=rows.map(r=>({index:r.index,reference:r.full.feedDirections,candidate:r.arms.candidate.feedDirections}));
     await mkdir(path.dirname(values.out),{recursive:true});
     await writeFile(values.out,JSON.stringify(result,null,2)+'\n');

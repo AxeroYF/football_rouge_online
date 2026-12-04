@@ -1,0 +1,132 @@
+{
+  "reference": "7fc821427553fb5b1ba328ccc7e65935eb22b9d3fe5a109139b92655dbda268e",
+  "candidate": "12b932eb29834c9a14e2c7be494028f4e019b22eb23ac25cc069ce3dc59ce40c",
+  "modelId": "d138b87c439a263ea141c0ac5c38fb6a7f28c36076daa584039bad75e0cfeaae",
+  "fixtures": 360,
+  "cohorts": [
+    "A",
+    "B",
+    "cross"
+  ],
+  "totals": {
+    "reference": {
+      "entries": 37894,
+      "shots": 4720,
+      "boxShots": 4411,
+      "xg": 487.2882,
+      "boxXg": 460.0661,
+      "blockedDecisions": 25579,
+      "otherGround": 13662,
+      "otherControlled": 6573,
+      "plannedSecond": 0,
+      "plannedControlled": 0,
+      "afterOtherBoxShots": 946,
+      "afterOtherXg": 114.1532,
+      "goals": 615,
+      "advancedEntries": 22156,
+      "advancedBoxShots": 2126,
+      "advancedXg": 222.5424
+    },
+    "candidate": {
+      "entries": 37640,
+      "shots": 4710,
+      "boxShots": 4410,
+      "xg": 491.2519,
+      "boxXg": 466.0514,
+      "blockedDecisions": 26081,
+      "otherGround": 14597,
+      "otherControlled": 7020,
+      "plannedSecond": 2113,
+      "plannedControlled": 1380,
+      "afterOtherBoxShots": 1044,
+      "afterOtherXg": 127.987,
+      "goals": 583,
+      "advancedEntries": 21810,
+      "advancedBoxShots": 2097,
+      "advancedXg": 214.0104
+    }
+  },
+  "estimates": {
+    "boxShotsPer100": {
+      "reference": 11.640365229323903,
+      "candidate": 11.71625929861849,
+      "difference": 0.07589406929458775,
+      "ci95": [
+        -0.40873544257949135,
+        0.5596240347764958
+      ]
+    },
+    "xgPer100": {
+      "reference": 1.2859244207526257,
+      "candidate": 1.3051325717321998,
+      "difference": 0.019208150979574068,
+      "ci95": [
+        -0.04495966695318132,
+        0.08018040770295487
+      ]
+    },
+    "advancedBoxShotsPer100": {
+      "reference": 9.595594872720708,
+      "candidate": 9.614855570839065,
+      "difference": 0.019260698118356956,
+      "ci95": [
+        -0.7129639375049202,
+        0.7036604612681092
+      ]
+    },
+    "advancedXgPer100": {
+      "reference": 1.0044340133598124,
+      "candidate": 0.9812489683631362,
+      "difference": -0.023185044996676174,
+      "ci95": [
+        -0.1060691852276292,
+        0.054149621763376454
+      ]
+    },
+    "boxXgPer100": {
+      "reference": 1.2140869266902412,
+      "candidate": 1.2381811902231667,
+      "difference": 0.02409426353292554,
+      "ci95": [
+        -0.03966399828984546,
+        0.08456344085695733
+      ]
+    },
+    "entriesPerMatch": {
+      "reference": 105.2611111111111,
+      "candidate": 104.55555555555556,
+      "difference": -0.7055555555555486,
+      "ci95": [
+        -2.2833333333333456,
+        0.9194444444444372
+      ]
+    },
+    "boxShotsPerMatch": {
+      "reference": 12.252777777777778,
+      "candidate": 12.25,
+      "difference": -0.002777777777778212,
+      "ci95": [
+        -0.5611111111111118,
+        0.5361111111111114
+      ]
+    },
+    "xgPerMatch": {
+      "reference": 1.3535783333333333,
+      "candidate": 1.364588611111111,
+      "difference": 0.011010277777777633,
+      "ci95": [
+        -0.06173888888888901,
+        0.08007388888888878
+      ]
+    },
+    "goalsPerMatch": {
+      "reference": 1.7083333333333333,
+      "candidate": 1.6194444444444445,
+      "difference": -0.0888888888888888,
+      "ci95": [
+        -0.3138888888888889,
+        0.09999999999999987
+      ]
+    }
+  }
+}

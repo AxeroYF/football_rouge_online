@@ -94,7 +94,8 @@ export function release(match,player,choice,candidates,restartType=null,touch=nu
   const landing=loft?2*vertical.vz/9.81:travel;
   const landingTarget=loft?{x:carrier.x+(target.x-carrier.x)*landing/travel,y:carrier.y+(target.y-carrier.y)*landing/travel}:target;
   const flight={kind:choice.type,side:carrier.side,from:carrier.key,to:choice.to??null,
-    ...(['targetBall','cross','throughBall','leadToFinish'].includes(choice.intent)?{intent:choice.intent}:{}),
+    ...(['targetBall','cross','throughBall','leadToFinish','secondOutlet'].includes(choice.intent)?{intent:choice.intent}:{}),
+    ...(choice.spatial?.secondOutletValue>0?{secondOutlet:true}:{}),
     start:{x:carrier.x,y:carrier.y},target:landingTarget,receivePoint:target,startedAt:at,endsAt:at+landing,trajectory:choice.trajectory??'ground',restartType,decisionId:s.nextEventId,...(special?{special}:{}),...(guaranteedKeeper?{guaranteedKeeper:guaranteedKeeper.key}:{})};
   if(choice.type==='pass'&&carrier.role==='GK'&&dutyFor(s,carrier)==='ballPlayingGoalkeeper'){
     s.lastKeeperRelease??=[null,null];
