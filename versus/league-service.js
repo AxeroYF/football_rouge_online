@@ -1,3 +1,4 @@
+import {pricePredictionMarkets, pricingVersion} from './odds/pricing.js';
 import {quote as modelQuote, modelId, modelVersion} from './odds/model.js';
 import {PredictionProbe} from './odds/probe.js';
 import {teamFeatures} from './odds/team_features.mjs';
@@ -336,7 +337,6 @@ const publicLeagueMatch = (match, now, viewerIndex = null, revealAllStrategies =
 const MATCH_PREDICTION_LOCK_LEAD_MS = 2 * 60 * 1000;
 const MATCH_PREDICTION_MARGIN = 0.1;
 const MATCH_PREDICTION_MAX_PAYOUT_RATE = 12;
-const MATCH_PREDICTION_PRICING_VERSION = 10;
 const MATCH_PREDICTION_MAX_STAKE_BY_CATEGORY = Object.freeze({ goals:5000, halfFull:5000 });
 const MATCH_PREDICTION_OPTIONS = Object.freeze({
   winDrawLoss:Object.freeze(["home","draw","away"]),
@@ -355,18 +355,6 @@ const MATCH_PREDICTION_CARD_PAYOUT_GUARDS = Object.freeze({
   "3":Object.freeze({ multiplier:.72, minimum:4.1, maximum:4.8 }),
   "4+":Object.freeze({ multiplier:.37, minimum:2.4, maximum:2.7 }),
 });
-const MATCH_PREDICTION_MIN_PUBLISHED_RATE = 1.02;
-const MATCH_PREDICTION_LOW_ODDS_DISCOUNT = .93;
-const MATCH_PREDICTION_HIGH_ODDS_DISCOUNT = .77;
-const MATCH_PREDICTION_CONFUSION_RANGE = .04;
-// V2 results exposed a repeatable edge on the result selection helped by a
-// non-zero handicap. Charge that selection an additional line-specific risk
-// discount while leaving zero-ball markets and the other selections unchanged.
-const MATCH_PREDICTION_DIRECTED_RESULT_DISCOUNT = Object.freeze({ 1:.77, 2:.62 });
-// Cap the return of the entire 1X2 board instead of judging each displayed
-// number independently. A 72% board turns the former 1.88 / 2.58 / 3.10
-// example into roughly 1.68 / 2.31 / 2.77 while preserving its probability shape.
-const MATCH_PREDICTION_MAX_MARKET_RTP = Object.freeze({ result:.72, winDrawLoss:.72, goals:.80, halfFull:.80, cards:.80 });
 export const S4_BOND_CATALOG = Object.freeze(createS4BondCatalog(REAL_PLAYERS));
 const INITIAL_WALLET_BALANCE = S4_ECONOMY.initialWalletBalance;
 const CLUB_SPONSOR_OFFER_CHANCE = .22;
@@ -1088,16 +1076,6 @@ function leagueBoardPositions(players) {
     { x:22, y:19 }, { x:50, y:19 }, { x:78, y:19 },
   ];
   return Object.fromEntries(players.slice(0, 11).map((player, index) => [player.id, slots[index]]));
-}
-
-function seededUnitInterval(seed) {
-  let state = 2166136261;
-  for (const character of String(seed)) {
-    state ^= character.charCodeAt(0);
-    state = Math.imul(state, 16777619) >>> 0;
-  }
-  state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-  return state / 4294967296;
 }
 
 function playerRoleFit(player, assignedRole) {
@@ -6642,25 +6620,6 @@ export class YellowDogsLeagueService {
     }));
   }
 
-  predictionPayoutRatesFromProbabilities(probabilities, options, maximumRate = MATCH_PREDICTION_MAX_PAYOUT_RATE) {
-    return Object.fromEntries(options.map((option) => {
-      const probability = Math.max(Number.EPSILON, Number(probabilities?.[option]) || 0);
-      const rate = Math.max(1.05, Math.min(maximumRate, (1 - MATCH_PREDICTION_MARGIN) / probability));
-      return [option, Number(rate.toFixed(3))];
-    }));
-  }
-
-  predictionHalfFullPayoutRates(probabilities) {
-    return Object.fromEntries(MATCH_PREDICTION_OPTIONS.halfFull.map((selection) => {
-      const probability = Math.max(Number.EPSILON, Number(probabilities?.[selection]) || 0);
-      const fairRate = (1 - MATCH_PREDICTION_MARGIN) / probability;
-      // Soft-compress rare paths without making different probabilities collide
-      // at a fixed ceiling. Prices remain strictly ordered as probability changes.
-      const rate = fairRate <= 7 ? fairRate : 7 + 1.35 * Math.log1p(fairRate - 7);
-      return [selection, Number(Math.max(1.05, rate).toFixed(3))];
-    }));
-  }
-
   predictionHalfFullPricingProbabilities(counts, samples) {
     const fullTimeOptions = MATCH_PREDICTION_OPTIONS.result;
     const halfTimeOptions = MATCH_PREDICTION_OPTIONS.result;
@@ -6707,72 +6666,12 @@ export class YellowDogsLeagueService {
     }));
   }
 
-  predictionPublishedPayoutRate(rateValue, marketId, category, selection, directedDiscount = 1) {
-    const rate = Math.max(1.05, Number(rateValue) || 1.05);
-    const highOddsWeight = Math.min(1, Math.max(0, (rate - 1) / 6));
-    let discount = MATCH_PREDICTION_LOW_ODDS_DISCOUNT
-      + (MATCH_PREDICTION_HIGH_ODDS_DISCOUNT - MATCH_PREDICTION_LOW_ODDS_DISCOUNT) * highOddsWeight;
-    if (category === "halfFull" && rate > 7) {
-      // Keep long prices ordered by their underlying probability, but charge an
-      // increasingly larger risk discount instead of flattening them at a cap.
-      discount *= Math.max(.65, 1 - (rate - 7) * .03);
-    }
-    const confusion = 1 + (seededUnitInterval(`${marketId}:${category}:${selection}:published-rate-v${MATCH_PREDICTION_PRICING_VERSION}`) * 2 - 1) * MATCH_PREDICTION_CONFUSION_RANGE;
-    const resultRiskDiscount = Number.isFinite(Number(directedDiscount))
-      ? Math.max(0, Math.min(1, Number(directedDiscount)))
-      : 1;
-    return Number(Math.max(MATCH_PREDICTION_MIN_PUBLISHED_RATE, rate * discount * resultRiskDiscount * confusion).toFixed(2));
-  }
-
   predictionMarketRtp(rates) {
     const inverseTotal = Object.values(rates ?? {}).reduce((sum, rateValue) => {
       const rate = Number(rateValue);
       return Number.isFinite(rate) && rate > 0 ? sum + 1 / rate : sum;
     }, 0);
     return inverseTotal > 0 ? 1 / inverseTotal : 0;
-  }
-
-  predictionCapMarketRtp(rates, targetRtp) {
-    const target = Number(targetRtp);
-    if (!Number.isFinite(target) || target <= 0 || this.predictionMarketRtp(rates) <= target) return rates;
-    let lowerScale = 0;
-    let upperScale = 1;
-    const scaledRates = (scale) => Object.fromEntries(Object.entries(rates).map(([selection, rateValue]) => [
-      selection,
-      Number(Math.max(MATCH_PREDICTION_MIN_PUBLISHED_RATE, Number(rateValue) * scale).toFixed(2)),
-    ]));
-    for (let index = 0; index < 32; index += 1) {
-      const scale = (lowerScale + upperScale) / 2;
-      if (this.predictionMarketRtp(scaledRates(scale)) <= target) lowerScale = scale;
-      else upperScale = scale;
-    }
-    let result = scaledRates(lowerScale);
-    // Two-decimal display rounding can cross the cap by a fraction. Prefer
-    // trimming the longest price first, which also reinforces the high-odds cut.
-    while (this.predictionMarketRtp(result) > target + 1e-9) {
-      const selection = Object.entries(result).sort((left, right) => right[1] - left[1])[0]?.[0];
-      if (!selection || result[selection] <= MATCH_PREDICTION_MIN_PUBLISHED_RATE) break;
-      result = { ...result, [selection]:Number(Math.max(MATCH_PREDICTION_MIN_PUBLISHED_RATE, result[selection] - .01).toFixed(2)) };
-    }
-    return result;
-  }
-
-  predictionPublishedPayoutRates(payoutRates, marketId, resultHandicap = 0) {
-    const handicap = Number(resultHandicap);
-    const directedResultSelection = handicap > 0 ? "home" : handicap < 0 ? "away" : null;
-    const directedResultDiscount = MATCH_PREDICTION_DIRECTED_RESULT_DISCOUNT[Math.min(2, Math.abs(handicap))] ?? 1;
-    return Object.fromEntries(Object.entries(payoutRates).map(([category, rates]) => {
-      const published = Object.fromEntries(Object.entries(rates).map(([selection, rate]) => [selection,
-        this.predictionPublishedPayoutRate(
-          rate,
-          marketId,
-          category,
-          selection,
-          category === "result" && selection === directedResultSelection ? directedResultDiscount : 1,
-        ),
-      ]));
-      return [category, this.predictionCapMarketRtp(published, MATCH_PREDICTION_MAX_MARKET_RTP[category])];
-    }));
   }
 
   predictFixture(entry) {
@@ -6804,11 +6703,8 @@ export class YellowDogsLeagueService {
     const pending = this.state.matchPredictions.markets[entry.id];
     if (pending.status !== "preparing") return pending;
     const {line,modelProbe} = prediction ?? this.predictFixture(entry);
-    const rawPayoutRates = Object.fromEntries(Object.entries(modelProbe.probabilities).map(([category,p]) =>
-      [category,category === "halfFull" ? this.predictionHalfFullPayoutRates(p) : this.predictionPayoutRatesFromProbabilities(p,Object.keys(p))]));
     const market = {...pending,status:"open",generatedAt:modelProbe.at,resultHandicap:line,modelProbe,
-      pricingVersion:MATCH_PREDICTION_PRICING_VERSION,rawPayoutRates,
-      payoutRates:this.predictionPublishedPayoutRates(rawPayoutRates,entry.id,line)};
+      pricingVersion,...pricePredictionMarkets(modelProbe.probabilities)};
     this.state.matchPredictions.markets[entry.id] = market;
     return market;
   }
