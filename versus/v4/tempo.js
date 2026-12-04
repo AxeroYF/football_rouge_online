@@ -70,6 +70,29 @@ export function updateProgress(state){
   const x=coordinates(state).localPoint(holder,holder.side).x,old=state.progress;
   if(!old||old.side!==holder.side||old.restartSerial!==state.restartSerial)state.progress={side:holder.side,maxX:x,at:state.time,restartSerial:state.restartSerial};
   else if(x>old.maxX+3){old.maxX=x;old.at=state.time;}
+  if(state.legacyDeepBuildUp)return;
+  const progress=state.progress;
+  if(x>15){
+    if(progress.deepBuildUp)delete progress.deepBuildUp;
+    return;
+  }
+  const run=progress.deepBuildUp??={since:state.time,receptions:0,lastPassAt:null};
+  // Count a completed pass once, even if the receiver holds it for many ticks.
+  const pass=state.lastPass;
+  if(pass?.side===holder.side && pass.to===holder.key && pass.at>=run.since && pass.at!==run.lastPassAt){
+    run.receptions++;
+    run.lastPassAt=pass.at;
+  }
+}
+// Retreating from midfield starts a new wait. A just-completed backpass on
+// its own should never change how the next receiver builds from the back.
+export function deepBuildUpBonus(state,side,pressureDistance,tactics){
+  const progress=state.progress;
+  const run=progress?.deepBuildUp;
+  if(state.legacyDeepBuildUp || progress?.side!==side || !run || run.receptions<8 ||
+     tactics.clockManagement==='slow' || pressureDistance<=7)return 0;
+  const secondsWithoutProgress=state.time-Math.max(progress.at,run.since);
+  return clamp((secondsWithoutProgress-20)/30,0,1)*clamp((pressureDistance-7)/3,0,1);
 }
 export function progressUrgency(state,side){
   const p=state.progress;if(!p||p.side!==side)return 0;

@@ -185,6 +185,9 @@ export function advanceLiveV4Match(tracked,now=Date.now(),options={}){
   }
   if(state.legacyCrossCover||state.version==='4.0.0-prototype.34'){
     state.legacyCrossApproach=true;
+  }
+  if(state.legacyCrossApproach||state.version==='4.0.0-prototype.35'){
+    state.legacyDeepBuildUp=true;
     match.engineVersion=reportVersion;
     state.version=VERSION;
   }

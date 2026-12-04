@@ -7,10 +7,41 @@ import {planCoordination} from '../versus/v4/coordination.js';
 import {planTasks,actionCandidates,movePlayers} from '../versus/v4/tasks.js';
 import {playerByKey,coordinates} from '../versus/v4/world.js';
 import {sampleReplay,eventsAt} from '../versus/v4/replay.js';
-import {updateProgress,progressUrgency,controlPlan} from '../versus/v4/tempo.js';
+import {updateProgress,progressUrgency,deepBuildUpBonus,controlPlan} from '../versus/v4/tempo.js';
 import {explainEvent} from '../versus/v4/explanation.js';
 
 const input=()=>demoInput({duration:60,home:'balanced',away:'balanced'});
+test('deep buildup rewards only sustained, unpressured possession and respects the attacking direction',()=>{
+  const state=createMatch(input()).state,carrier=held(state,'1:p7',98,34);
+  const normal={clockManagement:'normal'};
+  const bonus=(gap=10,tactics=normal)=>deepBuildUpBonus(state,1,gap,tactics);
+  updateProgress(state);
+  state.time=60;assert.equal(bonus(),0,'holding the ball alone is not a passing loop');
+  state.restartSerial++;updateProgress(state);
+  for(let at=61;at<=68;at++){
+    state.time=at;
+    state.lastPass={side:1,to:carrier.key,at};
+    updateProgress(state);updateProgress(state);
+    assert.equal(state.progress.deepBuildUp.receptions,at-60);
+  }
+  state.time=79;assert.equal(bonus(),0);
+  state.time=110;assert.equal(bonus(),1);
+  assert.equal(bonus(6),0);assert.equal(bonus(8.5),.5);
+  assert.equal(bonus(12,{clockManagement:'slow'}),0);
+  carrier.x=92;updateProgress(state);assert.equal(bonus(),0);
+  state.time=120;carrier.x=72;updateProgress(state);assert.equal(bonus(),0);
+  carrier.x=99;updateProgress(state);assert.equal(bonus(),0);
+  state.time=180;assert.equal(bonus(),0,'retreating into the area needs a new sequence of passes');
+  for(let at=181;at<=188;at++){
+    state.time=at;state.lastPass={side:1,to:carrier.key,at};updateProgress(state);
+    if(at<188)assert.equal(bonus(),0);
+  }
+  assert.equal(bonus(),1);
+  state.time=200;state.legacyDeepBuildUp=true;assert.equal(bonus(),0);
+  state.legacyDeepBuildUp=false;
+  state.restartSerial++;updateProgress(state);assert.equal(bonus(),0);
+});
+
 test('score plans require both score gap and time, and new formation targets do not teleport players',()=>{
   const config=demoInput({duration:5400});config.teams[0].scorePlans={leading:{press:.2}};
   config.teams[0].scoreTriggers={leading:{goalDifference:2,afterMinute:60}};

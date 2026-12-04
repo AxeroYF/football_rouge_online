@@ -24,7 +24,7 @@ export function createMatchMetrics(saved,engineVersion){
   const state=saved?structuredClone(saved):{version:1,cursor:0,time:0,side:null,shootout:false,stats:[fresh(),fresh()],events:[],pending:[null,null]};
   if(['4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28','4.0.0-prototype.29','4.0.0-prototype.30','4.0.0-prototype.31'].includes(engineVersion))state.trackShotFlight=true;
   if(['4.0.0-prototype.10','4.0.0-prototype.11','4.0.0-prototype.12','4.0.0-prototype.13','4.0.0-prototype.14','4.0.0-prototype.15','4.0.0-prototype.16','4.0.0-prototype.17','4.0.0-prototype.18','4.0.0-prototype.19','4.0.0-prototype.20','4.0.0-prototype.21','4.0.0-prototype.22','4.0.0-prototype.23','4.0.0-prototype.24','4.0.0-prototype.25','4.0.0-prototype.26','4.0.0-prototype.27','4.0.0-prototype.28','4.0.0-prototype.29','4.0.0-prototype.30','4.0.0-prototype.31'].includes(engineVersion))state.calibratedXg=true;
-  if(['4.0.0-prototype.32','4.0.0-prototype.33','4.0.0-prototype.34','4.0.0-prototype.35'].includes(engineVersion)){
+  if(['4.0.0-prototype.32','4.0.0-prototype.33','4.0.0-prototype.34','4.0.0-prototype.35','4.0.0-prototype.36'].includes(engineVersion)){
     state.balanceXg=true;
     state.calibratedXg=true;
     state.trackShotFlight=true;

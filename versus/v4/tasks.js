@@ -5,7 +5,7 @@ import {aerialReach,verticalAt} from './aerial.js';
 import {shotOpportunity} from './opportunity.js';
 import {effectiveTactics,highPressEffort,tacticalMode,usesLongBallPlan} from './tactical-plan.js';
 import {keeperPassSkill,distributionStyle,groundPassSpeed} from './goalkeeper.js';
-import {progressUrgency,stationaryCarryTime} from './tempo.js';
+import {deepBuildUpBonus,progressUrgency,stationaryCarryTime} from './tempo.js';
 import {dutyFor,roleTask,passIntentBonus,shotIntentBonus} from './execution.js';
 export const TASK_LABELS = Object.freeze({keeper:'守门保护',press:'上抢',screen:'封线保护',mark:'跟防',recover:'回撤',
   support:'回接',width:'拉开',run:'前插',overlap:'套上',hold:'留守',carry:'持球推进',receive:'接球',chase:'争夺自由球',
@@ -584,6 +584,7 @@ export function actionCandidates(state,carrier,{allowTargetBall=true,goalKick=fa
   const opponents=activePlayers(state).filter(p=>p.side!==carrier.side),goal=worldPoint({x:105,y:34},carrier.side);
   const nearest=Math.min(...opponents.map(p=>distance(p,carrier)));
   const urgency=progressUrgency(state,carrier.side);
+  const buildUp=deepBuildUpBonus(state,carrier.side,nearest,tactics);
   const defense=1-carrier.side;
   const brokenPress=state.phase==='playing'&&!state.restart&&state.coordination?.[defense]?.recoverers?.length
     ?highPressEffort(state,effectiveTactics(state,defense)):0;
@@ -592,8 +593,8 @@ export function actionCandidates(state,carrier,{allowTargetBall=true,goalKick=fa
   const style=distributionStyle(state,carrier.side,tactics);
   const keeperLong=playingKeeper&&(style==='direct'||nearest<4);
   const lookLong=allowTargetBall&&!state.legacyTargetBalls&&local.x<=65&&!(local.x>60&&Math.abs(local.y-34)>12);
-  const candidates=[{type:'carry',utility:carrier.role==='GK'?-5:1.2+Math.min(10,nearest)*.29*clamp((102-local.x)/12,.1,1)+urgency*clamp((nearest-3)/5,0,1),progressUrgency:urgency,
-    reason:urgency>.1?'本轮控球尚未向前推进，有空间时争取推进；靠近底线降低继续带球收益':'比较可用推进空间，接近底线时继续带球的收益下降'}];
+  const candidates=[{type:'carry',utility:carrier.role==='GK'?-5:1.2+Math.min(10,nearest)*.29*clamp((102-local.x)/12,.1,1)+(urgency+buildUp)*clamp((nearest-3)/5,0,1),progressUrgency:urgency+buildUp,
+    reason:buildUp>0?'后场长时间未推进，面前无人逼抢，考虑带球向前':urgency>.1?'本轮控球尚未向前推进，有空间时争取推进；靠近底线降低继续带球收益':'比较可用推进空间，接近底线时继续带球的收益下降'}];
   const stalled=stationaryCarryTime(state,carrier);
   if(stalled>2.4){
     candidates[0].utility-=clamp(stalled-2.4,0,3);
@@ -684,7 +685,8 @@ export function actionCandidates(state,carrier,{allowTargetBall=true,goalKick=fa
       ?brokenPress*clamp((delta-4)/13,0,1)*clamp((open-2)/5,0,1)*clamp((margin+.2)/.8,0,1):0;
     const shortProgress=!state.legacyOpenPlay&&tactics.chanceCreation==='patient'&&!blockedNow&&d<26&&delta>3&&margin>.2
       ?clamp((open-3)/5,0,1)*clamp(delta/10,0,1):0;
-    const utility=1.15+shortProgress+breakaway+distributionBias-ownGoalRisk+delta*(.018+tactics.directness*.012)+Math.min(open,10)*.115+clamp(margin,-2,2)*1.1+counterBonus+switchBonus+cutbackBonus+recycle+urgency*clamp(delta/10,0,1)
+    const safeBuildUp=!blockedNow && margin>.25 && d<35 ? buildUp*clamp(delta/10,0,1) : 0;
+    const utility=1.15+shortProgress+breakaway+distributionBias-ownGoalRisk+delta*(.018+tactics.directness*.012)+Math.min(open,10)*.115+clamp(margin,-2,2)*1.1+counterBonus+switchBonus+cutbackBonus+recycle+urgency*clamp(delta/10,0,1)+safeBuildUp
       -(offside.candidates.includes(receiver.key)?5:0)
       +tacticalBias+(receiver.task?.type==='overlap'?.25:0)-(d>32?.3:0)-blockedNow*.8-closingRisk;
     const intent=cutbackBonus>0?'cutback':switchBonus>0?'switch':delta< -3?'layoff':Math.abs(delta)<=3?'square':'forward';
