@@ -1,0 +1,88 @@
+{
+  "development": "Division A only; fixtures 0 through 27 common to all five variants. Variant e also ran the return legs.",
+  "prefix": "p5-development-a-",
+  "reference": "2baf11cc4fc80301f78b766b744eb56b9e6bf8bd45989dbc104ad539e0b52354",
+  "selected": "e",
+  "variants": {
+    "a": {
+      "change": "wing delivery only",
+      "digest": "f3e29e7d129efc8edf17501fd24d380637ec565ace89ba207e907d8a339bb0eb",
+      "reportSha256": "18a0ae71ed4a0166ce84ca101434a92f0330e5892924382cb6a3a22a31af100b",
+      "fixtures": 28,
+      "first28": {
+        "shadowStriker": [
+          16,
+          13
+        ],
+        "insideForward": [
+          14,
+          24
+        ]
+      }
+    },
+    "b": {
+      "change": "open shooting lane in support search",
+      "digest": "c8fcb38b70c2043f44aa87734a8be4a44709eab56828697c6e33ada62fdddfd1",
+      "reportSha256": "f45eebeb1f8558466f6aa4f0fcdf6e7640c65e0b26ed50123e0358d4da0362ec",
+      "fixtures": 28,
+      "first28": {
+        "shadowStriker": [
+          16,
+          16
+        ],
+        "insideForward": [
+          14,
+          19
+        ]
+      }
+    },
+    "c": {
+      "change": "add a safe ground pass towards the open lane",
+      "digest": "b0035a1d0b82ab3440498eae111b7a7fd5b1da9dd6fca0341de235372b0a664e",
+      "reportSha256": "0ce0a2595d2a24b66a29b14b2e6078408d2c0dac3d30211785bed6b7e38a22c5",
+      "fixtures": 28,
+      "first28": {
+        "shadowStriker": [
+          16,
+          19
+        ],
+        "insideForward": [
+          14,
+          28
+        ]
+      }
+    },
+    "d": {
+      "change": "also trial a closing-marker bonus on the shot decision",
+      "digest": "35c772ae176d2ca6f11ee873f5219f07343e2cfa9755ac29d78705e3dbb6f14a",
+      "reportSha256": "c7da95bc0623a3c9f4f94cf4c8767a47b95420db16d1a1cefdad12550a7af1c1",
+      "fixtures": 28,
+      "first28": {
+        "shadowStriker": [
+          16,
+          18
+        ],
+        "insideForward": [
+          14,
+          32
+        ]
+      }
+    },
+    "e": {
+      "change": "anticipate service to a teammate, support a cutback, keep original shot decision",
+      "digest": "3e6a003e75fb0345652aaa77b0741332372b210fc3fc0d8080ed3915bb485e75",
+      "reportSha256": "3822afa226e0e813d17af49e5b4b775e5abb7d3ce3e9feaa56c503909fde7217",
+      "fixtures": 56,
+      "first28": {
+        "shadowStriker": [
+          16,
+          16
+        ],
+        "insideForward": [
+          14,
+          27
+        ]
+      }
+    }
+  }
+}

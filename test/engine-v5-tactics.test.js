@@ -108,6 +108,58 @@ test('an advanced forward can get ahead of early wide service and stay behind a 
   }
 });
 
+test('second-line finishing runs offer separate lanes, onside, in either attacking direction',()=>{
+  function target(duty,side,period,ballY,line,inFlight=false) {
+    const {state,held}=setup('balanced','balanced',period);
+    const world=(x,y)=>worldPoint({x,y},side,state);
+    const carrier=playerByKey(state,side+':p2');
+    const runner=state.players.find(p=>p.side===side && p.role===(duty==='shadowStriker'?'CM':'RW'));
+    for(const p of state.players) {
+      if(p.side!==side) Object.assign(p,world(line,p.anchor.y));
+      state.brain.cooldown[p.key]=state.tick+8;
+    }
+    Object.assign(carrier,world(83,ballY));
+    Object.assign(runner,world(90,39),{dutyPlans:{normal:duty}});
+    held(carrier.key);
+    if(inFlight) {
+      const from=playerByKey(state,side+':p3'),to=world(83,ballY);
+      state.ball={...world(68,ballY),mode:'flight',holder:null,vx:0,vy:0,z:0,
+        flight:{kind:'pass',side,from:from.key,to:carrier.key,trajectory:'ground',receivePoint:to,target:to,
+          endsAt:state.time+2,decisionId:1}};
+    }
+    planTeamMovement(state);
+    return localPoint(runner.task.target,side,state);
+  }
+  for(const side of [0,1]) for(const period of [1,2]) {
+    const second=target('shadowStriker',side,period,9,99);
+    const far=target('insideForward',side,period,9,99);
+    const near=target('insideForward',side,period,57,99);
+    assert.ok(second.x>=87 && second.y<34);
+    const onTheWay=target('shadowStriker',side,period,9,99,true);
+    assert.ok(onTheWay.x>=87 && onTheWay.y<34);
+    assert.ok(far.x>=89 && far.y>34 && far.y<near.y && far.x>near.x);
+    for(const duty of ['shadowStriker','insideForward']) assert.ok(target(duty,side,period,9,86).x<=85.5);
+  }
+});
+
+test('ground service rewards a visible finish only when the runner can face the goal',()=>{
+  const {state,held}=setup();
+  const carrier=playerByKey(state,'0:p2'),runner=state.players.find(p=>p.side===0 && p.role==='RW');
+  for(const p of state.players) if(p.side===1) Object.assign(p,{x:99,y:p.anchor.y});
+  Object.assign(carrier,{x:83,y:57});Object.assign(runner,{x:90,y:39,facing:0,dutyPlans:{normal:'insideForward'}});
+  held(carrier.key);
+  const pass=()=>actionCandidates(state,carrier).find(o=>o.to===runner.key && Number.isFinite(o.receiverPreference));
+  assert.ok(pass().spatial.finishingWindow>0);
+  runner.facing=Math.PI;
+  assert.equal(pass().spatial.finishingWindow,undefined);
+  runner.facing=0;runner.dutyPlans.normal='bylineWinger';
+  assert.equal(pass().spatial.finishingWindow,undefined);
+  runner.dutyPlans.normal='shadowStriker';
+  const marker=state.players.find(p=>p.side===1 && p.role==='CB');
+  Object.assign(marker,{x:97.5,y:36.5});
+  assert.equal(pass().spatial.finishingWindow,undefined);
+});
+
 test('all seven team phases use attacking direction, a transition window and hysteresis',()=>{
   for(const period of [1,2]){
     const {state,put,held}=setup('balanced','press',period);

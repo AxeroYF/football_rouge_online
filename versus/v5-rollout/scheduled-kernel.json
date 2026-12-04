@@ -1,6 +1,6 @@
 {
   "format": "yffm-v4-engine-bundle-1",
-  "engineVersion": "5.0.0-prototype.4",
+  "engineVersion": "5.0.0-prototype.5",
   "entry": "versus/v5/core/engine.js",
   "files": {
     "versus/public/bond-rules.js": "1e210861dcbc6c34fbe8093b26b96042d41cb71db80d31c352138f2296635a0c",
@@ -33,15 +33,16 @@
     "versus/v5/ai/carry.js": "7a7351598f017d3e8da8687212da131d333201bc5c42f974f19d51dc2b113b79",
     "versus/v5/ai/decide.js": "6900552ef3c4afb3d64d9a585b055ecb0bb93f46153c1549ed0e16b7dc6d128d",
     "versus/v5/ai/decision-trace.js": "66497299ad4484f1407ba0035a2f52b846f2c5dc71f455975c402aca99f29df1",
+    "versus/v5/ai/finishing-lane.js": "c155b28e71baf702a59269f0fdd462d7d503b9c78a64faeb1d5f07f93f3a84b2",
     "versus/v5/ai/goalkeeper.js": "dd299446f6b3127648d21d7cc1a3dd61a98714317ed57415c3218a4e4edb75a1",
     "versus/v5/ai/phase-machine.js": "8cb526572683d9bbc53fcb89c5ef1255fb9e64692b7b18f9a597ba9760e864e3",
-    "versus/v5/ai/planner.js": "3699985bdbeb2cb9b788af3e312d71b913a0c7b63b8c5eb568c916dd0ddcd1b6",
+    "versus/v5/ai/planner.js": "d9ee1b2e421aaade918769143b29a86aeee9fe61b3c913290ebd4e9575a30fa5",
     "versus/v5/ai/play-director.js": "84897976c39e4427373e4bdd4abb3d5358e36a4449a1053011e70bdcd54479f5",
     "versus/v5/ai/plays/patterns.js": "def0c4b06cc31b4e3541af72233e9855b674acdf1fc31e089f10f965b831e917",
     "versus/v5/ai/receiver-preference.js": "2a7680cc26dd95c8cfbc2ffcd7dda3cbbbe4b4a92f5fb80ac1579c85f7fd2ade",
     "versus/v5/ai/steering.js": "53233771e5f6502d520750a3ed8b4ee93a4d29a870a96c82e08a8d4373d786ba",
     "versus/v5/ai/tempo.js": "81c9baced6c0ebb1c6ba14442df4057cbb4b925df23852685184ed87788bf11a",
-    "versus/v5/ai/utility-scorer.js": "397817614fc976dfde9ff6e69d704ba9bb377f3dc6ead8789830489abe70af09",
+    "versus/v5/ai/utility-scorer.js": "17be8004ec935fcd7a0e2458e83584c6891dc6b14632cab228a96925bc101097",
     "versus/v5/core/challenges.js": "8e4f686d60819d709cfc3e42dc66a09641604a9eb194dbe6157e0b6bd3a5b972",
     "versus/v5/core/checkpoint.js": "17666673cc4eadc7123bade057cbce7060b8f0001d8c8233d77d34eb9459db42",
     "versus/v5/core/discipline.js": "91b03d4bee29df20b1b37528795fcff1afc1cf9f2747cd1f13a8a60752fdd91c",
@@ -54,7 +55,7 @@
     "versus/v5/core/physics.js": "54d176cfd19cffcd183530631490f4deb0b6356fc0140d91752f439855592328",
     "versus/v5/core/possession.js": "033bf7a07a9cb945c7d23919df17f020a9cc79e59eae52ffd829553c5efdb178",
     "versus/v5/core/restarts.js": "534bf0956d03c52191b18e4b2e22db90213c4a8e7c5e54c692ff920bdd543aa3",
-    "versus/v5/core/world.js": "4b53d6281b579e70ac10e6720f66dc593bb1a6ecd34b46c68b19fb46ff08e5d3",
+    "versus/v5/core/world.js": "5c3b4134f8e46df97bb9f4da6f8238c260c8d599dfc81f08f9052acf95551bad",
     "versus/v5/plugins/availability.js": "63fcc205761e1a0aa9f4ff637269cad4141e5ec3737ebc419e332f0e111c6674",
     "versus/v5/plugins/commentary.js": "b8f8f9c9c8511e275898ee8217973220b7a25b787e5b0b94b64d3253335de34e",
     "versus/v5/plugins/registry.js": "a5dca6b632cf2c3cbb3518635ca8ebbc38fe27948c31d66e711eec9d0271f65d",
@@ -73,5 +74,5 @@
     "versus/v5/tactics/weights/presets.json": "0dcbb5a54cef19d36892566acc58c5449fd9464a526028a5d34ceb02c3d9038c",
     "versus/v5/tactics/weights/receivers.json": "ee16aad3feef82461866317cea77315442f76c3043bab107e83a84d47c252331"
   },
-  "sourceDigest": "2baf11cc4fc80301f78b766b744eb56b9e6bf8bd45989dbc104ad539e0b52354"
+  "sourceDigest": "3e6a003e75fb0345652aaa77b0741332372b210fc3fc0d8080ed3915bb485e75"
 }

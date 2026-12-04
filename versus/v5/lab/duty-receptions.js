@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {isMainThread,parentPort,Worker,workerData} from 'node:worker_threads';
 import {compileRealMatch} from '../../v4-adapter/compile-match.js';
 import {DUTIES} from '../../v4/execution.js';
-import {direction} from '../../v4/world.js';
+import {STEP,direction} from '../../v4/world.js';
 import {pairedEstimate} from './compare.js';
 import {openFriendlyKernel,sampleLeague} from './friendly.js';
 
@@ -23,11 +24,39 @@ function crossDivisionFixtures(teams,leagueFixtures) {
 
 function blank() {
   return {passesToRange:0,closeContacts:0,closed:0,fast:0,ready:0,firstTime:0,
+    narrow:0,blocked:0,otherAction:0,clear:0,activePlayerSeconds:0,
     intended:0,runMetres:0,forwardMetres:0,goalFacingSum:0,
     supportSamples:0,supportDepth:0,supportWidth:0,supportFacing:0,supportInRange:0,suppliedClose:0,suppliedFirstTime:0};
 }
-function observe(kernel,input,source,supportShape) {
+const finishers=['shadowStriker','insideForward'];
+
+// Read the original contest before takeControl() changes possession or a
+// restart moves players. The steering velocities are actual step displacement.
+function observeWindows(match,shotOpportunity) {
+  const windows=new WeakMap(),state=match.state;
+  match.events.push=function(event) {
+    const flight=state.ball.flight;
+    if(event.outcome==='controlled' && flight?.kind==='pass' && event.side===flight.side &&
+        event.contact?.point.z<=.65 && event.decisionId===flight.decisionId) {
+      const gx=direction(event.side,state)===1?105:0,point=event.contact.point;
+      if(Math.hypot(gx-point.x,34-point.y)<=19) {
+        const remaining=state.time+STEP-event.time;
+        const players=state.players.map(p=>({...p,x:p.x-p.vx*remaining,y:p.y-p.vy*remaining}));
+        const shooter=players.find(p=>p.key===event.actor);
+        Object.assign(shooter,event.contact.playerPoint);
+        const world={...state,players,ball:{...state.ball,mode:'held',holder:shooter.key,flight:null}};
+        const {evidence}=shotOpportunity(world,shooter);
+        windows.set(event,{geometry:evidence.angleDegrees<18?'narrow':evidence.blockers.length?'blocked':'clear',
+          heading:shooter.facing,speed:Math.hypot(state.ball.vx-shooter.vx,state.ball.vy-shooter.vy)});
+      }
+    }
+    return Array.prototype.push.call(this,event);
+  };
+  return windows;
+}
+function observe(kernel,input,source,supportShape,finishingAudit) {
   const match=kernel.api.createMatch(input,{recording:false}),state=match.state;
+  const windows=finishingAudit && observeWindows(match,kernel.shotOpportunity);
   const players=new Map(state.players.map(p=>[p.key,p])),plans=new Map();
   for (const [side,t] of source.teams.entries()) for (const p of [...t.players,...t.bench]) plans.set(side+':'+p.id,p.dutyPlans);
   const duties={},all=blank(),passes=new Map();
@@ -38,6 +67,11 @@ function observe(kernel,input,source,supportShape) {
   }
   let cursor=0;
   while(state.phase!=='finished') {
+    if(finishingAudit && state.phase==='playing' && state.tick%5===0) {
+      for(const p of state.players) if(p.active && p.role!=='GK') {
+        for(const g of groups(p.key,state.activePlans[p.side])) g.activePlayerSeconds+=5*STEP;
+      }
+    }
     // Sample before release while a teammate still possesses the ball in the
     // attacking third. Include players who never receive a pass.
     const carrier=supportShape && state.tick%5===0 && state.phase==='playing' && players.get(state.ball.holder);
@@ -75,12 +109,22 @@ function observe(kernel,input,source,supportShape) {
       }
       // Physics takes the interpolated position and the steering heading
       // committed for this tick. A one-tick reader sees that same heading.
-      const facing=(Math.cos(p.facing)*(gx-at.x)+Math.sin(p.facing)*(34-at.y))/gap;
+      const window=windows && windows.get(e);
+      if(windows) assert.ok(window);
+      const heading=window?window.heading:p.facing;
+      const facing=(Math.cos(heading)*(gx-at.x)+Math.sin(heading)*(34-at.y))/gap;
       for (const g of groups(e.actor,e.plan)) {
         g.closeContacts++;g.goalFacingSum+=facing;
         if (facing<.15) g.closed++;
-        else if (e.control.relativeSpeed>22) g.fast++;
-        else g.ready++;
+        else if ((window?window.speed:e.control.relativeSpeed)>22) g.fast++;
+        else {
+          g.ready++;
+          if(windows) {
+            assert.ok(!e.firstTime || window.geometry==='clear');
+            g[window.geometry]++;
+            if(window.geometry==='clear' && !e.firstTime) g.otherAction++;
+          }
+        }
         if(e.firstTime) g.firstTime++;
         if (feed.to===e.actor && feed.receiverAtKick) {
           const dx=e.contact.playerPoint.x-feed.receiverAtKick.x,dy=e.contact.playerPoint.y-feed.receiverAtKick.y;
@@ -89,8 +133,12 @@ function observe(kernel,input,source,supportShape) {
       }
     }
   }
-  assert.equal(all.firstTime,match.events.filter(e=>e.type==='shot' && e.firstTime).length);
-  return {all,duties};
+  assert.equal(all.firstTime,match.events.filter(e=>e.type==='shot' && e.firstTime && e.bodyPart==='foot').length);
+  if(windows) for(const g of [all,...Object.values(duties)]) {
+    assert.equal(g.ready,g.narrow+g.blocked+g.clear);
+    assert.equal(g.clear,g.otherAction+g.firstTime);
+  }
+  return {all,duties,shots:state.stats.reduce((sum,s)=>sum+s.shots,0),goals:state.score[0]+state.score[1]};
 }
 function removeDuty(input,duty) {
   const out=structuredClone(input);
@@ -100,30 +148,41 @@ function removeDuty(input,duty) {
   return out;
 }
 if (!isMainThread) {
-  const {start,stride,count,offset,prefix,baseline,digest,candidate,candidateDigest,selected,supportShape,crossDivision}=workerData;
-  const kernel=await openFriendlyKernel('v5',{bundle:baseline,digest});
-  const next=candidate && await openFriendlyKernel('v5',{bundle:candidate,digest:candidateDigest});
+  const {start,stride,count,offset,prefix,baseline,digest,candidate,candidateDigest,selected,supportShape,crossDivision,division,finishingAudit}=workerData;
+  async function open(bundle,digest) {
+    const kernel=await openFriendlyKernel('v5',{bundle,digest});
+    if(finishingAudit) {
+      const source=pathToFileURL(path.resolve(bundle,'versus/v4/opportunity.js'));
+      kernel.shotOpportunity=(await import(source.href)).shotOpportunity;
+    }
+    return kernel;
+  }
+  const kernel=await open(baseline,digest);
+  const next=candidate && await open(candidate,candidateDigest);
   const {snapshot,schedule}=await sampleLeague(),leagueFixtures=schedule.flatMap(r=>r.fixtures);
-  const fixtures=crossDivision?crossDivisionFixtures(snapshot.teams,leagueFixtures):leagueFixtures;
+  const fixtures=crossDivision?crossDivisionFixtures(snapshot.teams,leagueFixtures):leagueFixtures.filter(f=>!division || f.division===division);
   assert.ok(offset+count<=fixtures.length);
   for(let i=start;i<count;i+=stride) {
     const index=i+offset,f=fixtures[index];
     const {input}=compileRealMatch(snapshot,{...f,fixtureId:'duty-receptions-'+index,seed:prefix+index,duration:5400,competition:'league'});
-    const full=observe(kernel,input,input,supportShape),arms={};
-    if(next) arms.candidate=observe(next,input,input,supportShape);
+    const full=observe(kernel,input,input,supportShape,finishingAudit),arms={};
+    if(next) arms.candidate=observe(next,input,input,supportShape,finishingAudit);
     else {
       const available=new Set(input.teams.flatMap(t=>t.players.flatMap(p=>Object.values(p.dutyPlans??{}))));
-      for (const duty of selected) if(available.has(duty)) arms[duty]=observe(kernel,removeDuty(input,duty),input,supportShape);
+      for (const duty of selected) if(available.has(duty)) arms[duty]=observe(kernel,removeDuty(input,duty),input,supportShape,finishingAudit);
     }
     parentPort.postMessage({index,full,arms,source:snapshot.fingerprint,home:f.homeId,away:f.awayId,
       inputDigest:createHash('sha256').update(JSON.stringify(input)).digest('hex')});
   }
 } else {
-  const {values}=parseArgs({options:{...Object.fromEntries(['baseline','digest','candidate','candidate-digest','duties','offset','fixtures','workers','seed-prefix','out'].map(k=>[k,{type:'string'}])),
-    'support-shape':{type:'boolean',default:false},'cross-division':{type:'boolean',default:false}}});
+  const {values}=parseArgs({options:{...Object.fromEntries(['baseline','digest','candidate','candidate-digest','duties','offset','fixtures','workers','seed-prefix','out','division'].map(k=>[k,{type:'string'}])),
+    'finishing-audit':{type:'boolean'},'support-shape':{type:'boolean',default:false},'cross-division':{type:'boolean',default:false}}});
   const count=Number(values.fixtures??32),offset=Number(values.offset??0),stride=Number(values.workers??4);
   const selected=values.duties?values.duties.split(','):DUTIES;
   const crossDivision=values['cross-division'];
+  const finishingAudit=values['finishing-audit'],division=values.division;
+  const pairedLegs=crossDivision || (values.candidate && division && offset===0 && count===56);
+  assert.ok(!division || (!crossDivision && ['A','B'].includes(division)));
   assert.ok(Number.isInteger(count)&&count>1&&Number.isInteger(offset)&&offset>=0);
   if(crossDivision) assert.ok(values.candidate && count%2===0 && offset%2===0,'Use complete home/away pairs');
   assert.ok(Number.isInteger(stride)&&stride>0&&stride<=16&&selected.every(d=>DUTIES.includes(d)));
@@ -132,7 +191,7 @@ if (!isMainThread) {
   try {
     await Promise.all(Array.from({length:Math.min(count,stride)},(_,start)=>new Promise((resolve,reject)=>{
       const w=new Worker(new URL(import.meta.url),{workerData:{start,stride,count,offset,prefix,selected,baseline:values.baseline,
-        digest:values.digest,candidate:values.candidate,candidateDigest:values['candidate-digest'],supportShape:values['support-shape'],crossDivision}});
+        digest:values.digest,candidate:values.candidate,candidateDigest:values['candidate-digest'],supportShape:values['support-shape'],crossDivision,division,finishingAudit}});
       workers.push(w);w.on('message',r=>rows.push(r));w.on('error',reject);w.on('exit',c=>c?reject(new Error('worker '+c)):resolve());
     })));
   } finally {await Promise.all(workers.map(w=>w.terminate()));}
@@ -145,25 +204,32 @@ if (!isMainThread) {
     preKickFacing:['supportFacing','supportSamples'],inRangeShare:['supportInRange','supportSamples'],
     closedShare:['closed','closeContacts'],firstTimeShare:['firstTime','closeContacts'],
   };
-  const measured=(r,k)=>ratios[k]?ratios[k].map(field=>r[field]):[r[k],1];
+  const measured=(r,k)=>k==='firstTimePer90Active'?[r.firstTime*5400,r.activePlayerSeconds]:
+    ratios[k]?ratios[k].map(field=>r[field]):[r[k],1];
   const fields=['passesToRange','closeContacts','closed','fast','ready','firstTime','intended','meanFacing','meanRun','meanForward'];
   if(values['support-shape']) fields.push('meanDepth','meanWidth','preKickFacing','inRangeShare','closedShare','firstTimeShare','suppliedClose','suppliedFirstTime');
+  if(finishingAudit) fields.push('narrow','blocked','clear','otherAction','activePlayerSeconds','firstTimePer90Active');
   const summary={};
   for (const arm of new Set(rows.flatMap(r=>Object.keys(r.arms)))) {
     const cases=rows.filter(r=>r.arms[arm]);
-    const groups=values.candidate?['all',...new Set(cases.flatMap(r=>[...Object.keys(r.full.duties),...Object.keys(r.arms[arm].duties)]))]:['all',arm];
+    const opponents=Map.groupBy(cases.map((r,i)=>({r,i})),({r})=>[r.home,r.away].sort().join('/'));
+    if(pairedLegs) for(const legs of opponents.values()) {
+      assert.equal(legs.length,2);
+      assert.equal(legs[0].r.home,legs[1].r.away);
+      assert.equal(legs[1].r.home,legs[0].r.away);
+    }
+    const groups=values.candidate?['all',...(finishingAudit?finishers:new Set(cases.flatMap(r=>[...Object.keys(r.full.duties),...Object.keys(r.arms[arm].duties)])))]:['all',arm];
     const item=summary[arm]={fixtures:cases.length};
     for (const g of groups) item[g]=Object.fromEntries(fields.map(k=>{
       const samples=cases.map(r=>{
         const pair=values.candidate?[r.full,r.arms[arm]]:[r.arms[arm],r.full];
         return pair.map(s=>measured(g==='all'?s.all:s.duties[g]??blank(),k));
       });
-      if(!crossDivision) return [k,pairedEstimate(samples)];
+      if(!pairedLegs) return [k,pairedEstimate(samples)];
       // Treat the two legs against the same opponent as one bootstrap unit.
       const blocks=[];
-      for(let i=0;i<cases.length;i+=2) {
-        assert.equal(cases[i].home,cases[i+1].away);assert.equal(cases[i].away,cases[i+1].home);
-        blocks.push(samples[i].map(([n,d],j)=>[n+samples[i+1][j][0],d+samples[i+1][j][1]]));
+      for(const [{i:first},{i:second}] of opponents.values()) {
+        blocks.push(samples[first].map(([n,d],j)=>[n+samples[second][j][0],d+samples[second][j][1]]));
       }
       return [k,pairedEstimate(blocks)];
     }));
@@ -172,9 +238,11 @@ if (!isMainThread) {
   await writeFile(values.out,JSON.stringify({reference:values.digest,candidate:values['candidate-digest'],prefix,offset,fixtures:count,
     matches:rows.reduce((n,r)=>n+1+Object.keys(r.arms).length,0),source:rows[0].source,
     design:values.candidate?'Same unmodified club fixture on both kernels.':'Enabled minus disabled, restricted to fixtures listing that duty; other duties, team plans, lineups and seed fixed. Individual 95% fixture bootstrap intervals.',
-    ...(values.candidate?{fixtureSet:crossDivision?'cross-division':'league schedule',
-      bootstrapUnit:crossDivision?'home/away pair':'fixture',primary:'firstTime per match for both teams combined',
+    ...(values.candidate?{fixtureSet:crossDivision?'cross-division':division??'league schedule',
+      bootstrapUnit:pairedLegs?'home/away pair':'fixture',primary:finishingAudit?'firstTime per match separately for shadowStriker and insideForward':'firstTime per match for both teams combined',
       observations:rows.map(({index,home,away,inputDigest,full,arms})=>({index,home,away,inputDigest,
-        reference:full.all.firstTime,candidate:arms.candidate.all.firstTime}))}:{}),
+        reference:full.all.firstTime,candidate:arms.candidate.all.firstTime,
+        ...(finishingAudit?{duties:Object.fromEntries(finishers.map(d=>[d,[full.duties[d]?.firstTime??0,arms.candidate.duties[d]?.firstTime??0]])),
+          shots:[full.shots,arms.candidate.shots],goals:[full.goals,arms.candidate.goals]}:{})}))}:{}),
     summary},null,2)+'\n');
 }

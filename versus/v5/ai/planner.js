@@ -8,6 +8,7 @@ import {updatePlay} from './play-director.js';
 import {playAssignment} from './plays/patterns.js';
 import {keeperTask} from './goalkeeper.js';
 import {arrivalSupport} from './arrival-support.js';
+import {finishingLane} from './finishing-lane.js';
 import phaseGeometry from '../tactics/weights/phase-shape.json' with {type:'json'};
 
 const offsets = [[0,0],[-4,0],[4,0],[0,-5],[0,5],[-4,-4],[-4,4],[4,-4],[4,4]];
@@ -67,7 +68,7 @@ function context(state, side, owner, teams, field) {
 
 const task = (type, x, y, reason, partners = []) => ({type, target:{x,y}, reason, partners});
 
-function bestSupport(ctx, p, anchor) {
+function bestSupport(ctx, p, anchor, finish=0) {
   const {state, own, side, weights, field, onside, ball} = ctx;
   let best = -Infinity, targetX = anchor.x, targetY = anchor.y;
   const from = localPoint(p, side, state);
@@ -86,7 +87,8 @@ function bestSupport(ctx, p, anchor) {
     const freeTime = Math.min(1.8,Math.sqrt(field.arrivals[1-side][cell]));
     const value = control * .58 + freeTime*.42 + field.threat[side][cell] * weights.advance + field.openness[side][cell] * .65
       + Math.sqrt(closestSquared) * .045 - d * (.012 + (100-p.fitness)*.00018)
-      - (Math.abs(dx)+Math.abs(dy))*.022 - Math.max(0, 5-Math.hypot(x-ball.x,y-ball.y))*.13;
+      - (Math.abs(dx)+Math.abs(dy))*.022 - Math.max(0, 5-Math.hypot(x-ball.x,y-ball.y))*.13
+      + (finish ? finish*finishingLane(ctx.opponents,ctx.direction,worldX,worldY) : 0);
     if (value > best) {best=value; targetX=x; targetY=y;}
   }
   return {x:targetX, y:targetY};
@@ -112,14 +114,36 @@ function attackShape(ctx, p) {
   }
   const type = holds ? 'hold' : ['LW','RW'].includes(p.role) ? 'width' : p.role === 'ST' ? 'run' : 'support';
   const base = roleTask(ctx.state, p, task(type, x, y, '按职责、球的位置和全队进攻阶段形成接应角度'), ball, true);
-  if (ctx.carrier?.side===ctx.side && dutyFor(ctx.state,p)==='advancedForward' && ball.x>75 && Math.abs(ball.y-34)>12) {
+  const duty=dutyFor(ctx.state,p);
+  if (ctx.carrier?.side===ctx.side && duty==='advancedForward' && ball.x>75 && Math.abs(ball.y-34)>12) {
     // A wide pass can be delivered before the carrier reaches the byline.
     // Stretch the last line until the delivery turns into a cutback.
     const targetDepth=Math.min(ball.x+10,94,ctx.onside-.5);
     const earlyService=clamp((92-ball.x)/7,0,1);
     base.target.x+=Math.max(0,targetDepth-base.target.x)*earlyService;
   }
-  base.target = bestSupport(ctx, p, base.target);
+  let finish=0;
+  if ((duty==='shadowStriker' || duty==='insideForward') && base.type!=='hold') {
+    // Arrive behind the first striker or cut in from the far side. A winger
+    // on the carrier's flank still offers width for the short combination.
+    let service=ctx.carrier?.side===ctx.side?ball:null;
+    const flight=ctx.state.ball.flight;
+    if(!service && duty==='shadowStriker' && flight?.side===ctx.side && flight.kind==='pass' &&
+        flight.to && flight.to!==p.key && !flight.restartType && flight.trajectory==='ground') {
+      // Keep the second runner moving while the ground pass is on its way to
+      // a teammate. Explicit receiving and coordinated play tasks take priority.
+      service=localPoint(flight.receivePoint??flight.target,ctx.side,ctx.state);
+    }
+    if (service && (duty==='shadowStriker' || (p.anchor.y-34)*(service.y-34)<0 || Math.abs(service.y-34)<9)) {
+      finish=clamp((service.x-63)/17,0,1);
+      const depth=duty==='shadowStriker'?clamp(service.x+10,87,92):clamp(service.x+13,89,96);
+      const flank=Math.abs(service.y-34)<3?Math.sign(p.anchor.y-34):Math.sign(service.y-34);
+      const lane=duty==='shadowStriker'?34+flank*5:34+Math.sign(p.anchor.y-34)*6;
+      base.target.x+=Math.max(0,Math.min(depth,ctx.onside-.5)-base.target.x)*finish;
+      base.target.y+=(lane-base.target.y)*finish;
+    }
+  }
+  base.target = bestSupport(ctx, p, base.target,finish);
   return base;
 }
 

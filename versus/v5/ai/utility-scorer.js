@@ -9,6 +9,7 @@ import {cellAt} from '../spatial/grid.js';
 import {readPitch} from '../spatial/awareness.js';
 import {weightsFor} from '../tactics/compiler.js';
 import {carryPath} from './carry.js';
+import {finishingLane} from './finishing-lane.js';
 import {receiverPreference,rankGroundOutlets} from './receiver-preference.js';
 import {groundFlightSpeed} from '../core/pass-flight.js';
 import flightModel from '../tactics/weights/ground-flight.json' with {type:'json'};
@@ -183,7 +184,16 @@ export function actionCandidates(state, carrier, {field=readPitch(state), allowT
       // Extra seconds after the receiver can already settle the ball have
       // diminishing value. Otherwise a free centre-back outbids every exit.
       const safety=margin<0?Math.max(-1.6,margin)*2.6/weights.risk:1.1*margin/(.45+margin);
-      candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety, spatial:{...spatial}, tacticalBias, margin, leadSeconds:point.lead,
+      let finish=0;
+      if (!restartType && origin.x>65 && Math.hypot(105-local.x,34-local.y)<=19) {
+        const duty=dutyFor(state,receiver);
+        if (duty==='shadowStriker' || duty==='insideForward') {
+          const facing=Math.cos(receiver.facing-Math.atan2(goal.y-target.y,goal.x-target.x));
+          finish=finishingLane(defenders,attackDirection,target.x,target.y)*clamp((facing-.15)/.55,0,1)
+            *clamp((margin+.12)/.5,0,1)*clamp((receiverSpace-1)/2,0,1);
+        }
+      }
+      candidates.push({type:'pass', to:receiver.key, target, utility:utility+safety+finish, spatial:{...spatial,...(finish?{finishingWindow:finish}:{})}, tacticalBias, margin, leadSeconds:point.lead,
         receiverPreference:receiverPreference(carrier,receiver,defenders,range,attackDirection,origin.x),
         intent, onside:true, reason:'比较接球点控场、传球阴影、推进收益和接应职责'});
     }
