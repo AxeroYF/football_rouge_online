@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
+import {mkdtemp,rm,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {gzipSync} from 'node:zlib';
+import {readGoalFile} from '../versus/v4-host/settled-tactical-review.js';
 import {planReplayMotion,poseAt,turn} from '../versus/public/replay-3d/motion.js';
 import {publicEvent} from '../versus/v4-stream/codec.js';
 import {replayMotionEvent,makeSpatialReplay} from '../versus/public/replay-spatial.js';
@@ -18,6 +23,50 @@ const end={type:'goal',actor:shot.actor,time:3.9,position:{x:105,y:36,z:1.3}};
 const clip={kind:'goal',frames,pass,shot,end,head:true,squad};
 const raw=readFileSync(new URL('../versus/public/replay-3d/assets/clips.glb',import.meta.url));
 const animations=new Set(JSON.parse(raw.toString('utf8',20,20+raw.readUInt32LE(12))).animations.map(a=>a.name));
+
+test('a pass into either net keeps its recorded release, direction and uninterrupted possession',()=>{
+  const source=frames.map(f=>({...f,players:squad.map((p,i)=>({...p,pose:f.p[i]}))}));
+  const kick={id:1,time:2,side:0,actor:squad[0].key,type:'pass',position:{x:8,y:34},direction:1};
+  const goal={...kick,id:3,time:3,type:'goal',ownGoal:true,sourceShotId:1,position:{x:0,y:34}};
+  const clip={eventId:'v4-3'};
+  const replay=makeSpatialReplay(clip,source,[kick,goal]);
+  assert.equal(replay.shot.type,'pass');assert.equal(replay.shot.target.x,0);
+  assert.ok(planReplayMotion(replay).byActor.get(kick.actor).some(e=>e.name.startsWith('pass/')));
+  const direct={...goal,ownGoal:false,sourceShotId:undefined};
+  assert.ok(makeSpatialReplay(clip,source,[kick,{...kick,id:2,type:'loose'},direct]));
+  assert.equal(makeSpatialReplay(clip,source,[kick,{...kick,id:2,type:'interception'},direct]),null);
+});
+
+test('penalty woodwork must belong to this kick and precede the next release',()=>{
+  const source=frames.map(f=>({...f,players:squad.map((p,i)=>({...p,pose:f.p[i]}))}));
+  const shot={id:4,time:2,type:'shot',actor:squad[0].key,side:0,restartType:'penalty',position:{x:94,y:34}};
+  const post={...shot,id:6,time:2.4,type:'woodwork',position:{x:105,y:37.7,z:0}};
+  source.splice(3,0,{...source[2],t:post.time,b:[105,37.7,0]});
+  source[4]={...source[4],b:[101,40,0]};
+  const clip={eventId:'v4-4'};
+  assert.equal(makeSpatialReplay(clip,source,[shot,post]).end.type,'woodwork');
+  assert.equal(makeSpatialReplay(clip,source,[shot,post]).frames.at(-1).t,3);
+  assert.equal(makeSpatialReplay(clip,source,[shot,{...post,actor:squad[1].key}]),null);
+  assert.equal(makeSpatialReplay(clip,source,[shot,{...shot,id:5,type:'pass'},post]),null);
+});
+
+test('the compacted replay supplement only restores an existing matching clip',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'v4-recovered-replay-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const file=join(root,'goal-clips.json.gz');
+  const fixtureId='v4-cup-1d52a9f7962c07a74900cde5a9c84382-2';
+  const inputFingerprint='85be5715a22640c0d5c6791d789d5463cf0d4fc746ecb4c59d99b54c297c5cf8';
+  const clip={eventId:'v4-7626',replayTime:6518.4,type:'penaltyKick',frames:[{},{}]};
+  async function read(fingerprint,clips){
+    const ref={fixtureId,inputFingerprint:fingerprint};
+    await writeFile(file,gzipSync(JSON.stringify({version:1,...ref,clips})));
+    return readGoalFile(file,ref);
+  }
+  assert.equal((await read(inputFingerprint,[clip]))[0].spatial.end.type,'woodwork');
+  assert.equal((await read('different input',[clip]))[0].spatial,undefined);
+  assert.equal((await read(inputFingerprint,[{...clip,replayTime:123}]))[0].spatial,undefined);
+  assert.deepEqual(await read(inputFingerprint,[]),[]);
+});
 
 test('feet follow distance travelled between two stationary packet velocities',()=>{
   const base={t:0,x:0,y:0,facing:0,vx:0,vy:0,speed:0,phase:0,present:true};

@@ -23,7 +23,7 @@ export function planReplayBall(q,motion,radius){
     return {x:p.x+lead*Math.cos(face)-lateral*Math.sin(face),y:p.y+lead*Math.sin(face)+lateral*Math.cos(face)};
   }
   for(const k of keys.values())Object.assign(k,carry(k.owner,k.t));
-  for(const e of q.control??[]){
+  for(const e of [...(q.control??[]),...(q.deflections??[])]){
     if(!e.position)continue;
     const {x,y,z}=e.position;
     const a=q.frames.findLast(f=>f.t<=e.time)??q.frames[0],b=q.frames.find(f=>f.t>=e.time)??q.frames.at(-1);

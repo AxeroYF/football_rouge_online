@@ -5,7 +5,7 @@ import {showCardArtSettings, toggleCardArtDownload} from './card-art-download.js
 import {createClubHistoryController} from "./club-history.js";
 import {spectatorCardPlayer} from './spirit-form.js';
 import {loadHomeLayout,saveHomeLayout,mountHomeSurface,maybeOpenSeasonRecapModal,openSeasonRecapModal} from './club-home-modular.js';
-import {clubHomeMarkup,clubHomeStatsMarkup,recentClubMatches} from './club-home.js?v=7a80d130edd0';
+import {clubHomeMarkup,clubHomeStatsMarkup,recentClubMatches} from './club-home.js?v=e91a1bb01408';
 import {estimateLineupMatchWage,canAffordCoins,coinBalanceMarkup} from './club-finance-rules.js';
 import {clubNavMarkup,clubMobileNavMarkup,clubSubnavMarkup} from './club-navigation.js?v=584ee25d47e9';
 import {clubDetailMarkup,bindClubDetailTabs} from './club-detail.js';
@@ -39,7 +39,7 @@ import { applyTacticsCardDisplay } from "./tactics-card-display.js?v=0782f10e230
 import { broadcastCommentaryRows, broadcastDataMarkup } from "./broadcast-data.js";
 import {isReplayEvent,replayClipDetails} from "./goal-event.js";
 import { historyTimelineEvents } from "./history-timeline.js";
-import { createBroadcastKeyPlays,keyPlayEntries,broadcastMinuteLabel,scoringTeamLabel } from "./broadcast-key-plays.js?v=9dec01b44c95";
+import { createBroadcastKeyPlays,keyPlayEntries,broadcastMinuteLabel,scoringTeamLabel } from "./broadcast-key-plays.js?v=1f9d0a3c2cca";
 import { createBroadcastHighlights, broadcastTacticalSummary, broadcastRenderFingerprint } from "./broadcast-presentation.js";
 import { principlePlanMarkup, createTacticalWorkspaceLayoutController, arrangeTacticalBoardToolbar } from "./tactics-interface.js";
 import { isPrinciplesPlan, compilePrincipleDimensions, tacticalPrincipleFields, changeTacticalPrinciple, applyPrinciplePreset, MENTALITY_VALUES } from "./tactical-principles.js";
@@ -215,7 +215,7 @@ let spectatorPollingFailures = 0;
 let spectatorJoinPending = false;
 let lastBroadcastRenderFingerprint = null;
 const broadcastHighlights = createBroadcastHighlights();
-const loadV4Clip=async(replay,clip,signal)=>{const {loadV4KeyClip}=await import('./v4-key-clip.js?v=b36f45627e94');return loadV4KeyClip(replay,clip,leagueIdentity(),signal);};
+const loadV4Clip=async(replay,clip,signal)=>{const {loadV4KeyClip}=await import('./v4-key-clip.js?v=c36ed0d0de8b');return loadV4KeyClip(replay,clip,leagueIdentity(),signal);};
 const renderReplayCard = player => {
   const card = spectatorCardPlayer(player);
   return card.grade ? s4PlayerCardMarkup(card, {interactive:false, upgradeLevel:card.upgradeLevel}) : "";

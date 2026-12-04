@@ -4,10 +4,10 @@ import {GLTFLoader} from './vendor/examples/jsm/loaders/GLTFLoader.js';
 import {clone} from './vendor/examples/jsm/utils/SkeletonUtils.js';
 import {sculpt,kitTexture,doubleStride,isHalfStride} from './model.js';
 
-import {planReplayMotion,smooth,turn} from './motion.js?v=d066811c9f10';
+import {planReplayMotion,smooth,turn} from './motion.js?v=6508e4b8e322';
 import {kicks,applyContact,calibrateContact,measureApproach,contactPhase,replayLegs,keeperPalms} from './contact-ik.js?v=05c47af958a0';
 
-import {planReplayBall} from './ball-motion.js?v=91f8c4820cba';
+import {planReplayBall} from './ball-motion.js?v=715e9b8c6059';
 
 const assetUrl=name=>new URL('./assets/'+name+'.glb',import.meta.url);
 async function load(name,signal){
@@ -126,7 +126,9 @@ const byKey=k=>q.squad.find(s=>s.key===k)?.name||'';
 const hud=document.createElement('div');
 hud.className='replay-3d-caption';
 const names=document.createElement('b'),angle=document.createElement('span');
-names.textContent=isCard?byKey(q.end.actor)+' 红牌':[q.pass && byKey(q.pass.actor)+(q.pass.loft?' 长传':' 传球'),byKey(q.shot.actor)+(q.kind==='penalty'?' 点球':q.head?' 头球':' 射门'),isSave && byKey(q.end.actor)+' 扑救'].filter(Boolean).join('　→　');
+names.textContent=isCard?byKey(q.end.actor)+' 红牌':[q.pass && byKey(q.pass.actor)+(q.pass.loft?' 长传':' 传球'),
+ byKey(q.shot.actor)+(q.kind==='penalty'?' 点球':q.shot.type==='pass'?' 传球':q.head?' 头球':' 射门'),
+ q.end.ownGoal&&byKey(q.end.actor)+' 乌龙',q.end.type==='woodwork'&&'击中门框',isSave && byKey(q.end.actor)+' 扑救'].filter(Boolean).join('　→　');
 const cardMarker=isCard?box(0,2.7,0,.28,.40,.055,0xec293e):null;
 if(cardMarker){const p=point(q.end.position.x,q.end.position.y,2.65);cardMarker.position.copy(p);}
 hud.append(names,angle);host.append(hud);

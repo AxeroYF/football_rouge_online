@@ -41,7 +41,7 @@ export function createBroadcastSummary(input, stadium){
         const earlier=supersededPenalty(goals,event);
         if(earlier){goals.splice(goals.indexOf(earlier),1);building.delete(earlier);}
         const clip={eventId:'v4-'+event.id,...replayClipDetails(event),replayTime:event.time,frames:[],
-          ...(!event.ownGoal?{spatialSource:true}:{})};
+          spatialSource:true};
         appendGoalFrames(clip,recent);
         goals.push(clip);building.add(clip);
       }

@@ -381,6 +381,8 @@ export function planReplayMotion(q){
       const reaction=cue(end.victim,end.time+.06,name,.25);
       reaction.mirror=!behind&&impact<0;
     }
+  }else if(shot.type==='pass'){
+    passPair({...shot,target:end.position},null);
   }else{
     const dir=bearing(shot.position,end.position);
     if(penalty){
@@ -453,7 +455,7 @@ export function planReplayMotion(q){
       if(!reached)cue(challenger.key,shot.time+.04,'interfere/walk/000_stretch',.5,shot.position);
     }
   }
-  if(['goal','shootoutGoal'].includes(end.type)){
+  if(!end.ownGoal && ['goal','shootoutGoal'].includes(end.type)){
     const scorer=pose(shot.actor,end.time);
     const team=q.squad.filter(s=>s.side===shotSide&&s.key!==shot.actor&&s.role!=='GK')
       .map(s=>({key:s.key,p:pose(s.key,end.time)})).filter(s=>s.p&&scorer&&distance(s.p,scorer)<20)

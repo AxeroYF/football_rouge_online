@@ -4,9 +4,24 @@ import {openArchive} from '../v4-stream/archive.js';
 import {gunzipSync} from 'node:zlib';
 import {createMatchMetrics} from './match-metrics.js';
 
+// These compacted fixtures predate support for woodwork and goals from passes
+// or deflections. Their public geometry was recovered with the original pin.
+let recoveredReplays;
+async function restoreArchivedSpatialClip(data) {
+  if (!data.clips.some(c=>!c.spatial && c.frames?.length>=2)) return;
+  recoveredReplays ??= fs.readFile(new URL('./recovered-replays-1204.json.gz',import.meta.url))
+    .then(bytes=>JSON.parse(gunzipSync(bytes)))
+    .catch(error=>{recoveredReplays=undefined;throw error;});
+  const entry=(await recoveredReplays)[data.fixtureId];
+  if(!entry || entry.inputFingerprint!==data.inputFingerprint) return;
+  const clip=data.clips.find(c=>c.eventId===entry.eventId && c.replayTime===entry.replayTime && c.frames?.length>=2);
+  if(clip && !clip.spatial) clip.spatial=structuredClone(entry.spatial);
+}
+
 export async function readGoalFile(file,ref) {
   const data=JSON.parse(gunzipSync(await fs.readFile(file),{maxOutputLength:64*1024*1024}));
   if(data.version!==1||data.fixtureId!==ref.fixtureId||data.inputFingerprint!==ref.inputFingerprint||!Array.isArray(data.clips))throw new Error('进球录像与比赛不匹配');
+  await restoreArchivedSpatialClip(data);
   return data.clips.filter(clip=>clip.type!=='save' && clip.type!=='parry');
 }
 

@@ -1,7 +1,7 @@
 // Only these visible presentation fields can cross from a private match into a replay.
 export const REPLAY_LOOKBACK = 20;
 const possessionEvents=new Set(['carry','pass','receive','shot','restart','kickoff','tackle','interception','miscontrol','stoppage','out']);
-const motionEvents = new Set([...possessionEvents,'goal','save','parry','redCard','keeperCommitment','shootoutShot','shootoutResult','shootoutGoal','shootoutMiss']);
+const motionEvents = new Set([...possessionEvents,'goal','save','parry','woodwork','deflection','loose','secondBall','redCard','keeperCommitment','shootoutShot','shootoutResult','shootoutGoal','shootoutMiss']);
 const cm = value => Math.round(value * 100) / 100;
 export function replayMotionEvent(event) {
   if (!motionEvents.has(event.type)) return null;
@@ -38,13 +38,22 @@ export function replayMotionFrame(frame) {
 export function makeSpatialReplay(clip, frameWindow, eventWindow) {
   const id = String(clip.eventId).replace(/^v4-/, '');
   const anchor = eventWindow.find(e=>String(e.id)===id);
-  if (!anchor || anchor.ownGoal) return null;
+  if (!anchor) return null;
   const card = anchor.type==='redCard', shootout = anchor.type==='shootoutResult';
   let shot, end=anchor;
   if (card) shot=anchor;
   else if (shootout) shot=eventWindow.findLast(e=>e.type==='shootoutShot' && e.actor===anchor.actor && e.id<anchor.id);
   else if (anchor.type==='shot' && anchor.restartType==='penalty') shot=anchor;
-  else if (anchor.type==='goal') shot=eventWindow.find(e=>e.id===anchor.sourceShotId && e.type==='shot');
+  else if (anchor.type==='goal') {
+    if(anchor.sourceShotId!=null){
+      shot=eventWindow.find(e=>e.id===anchor.sourceShotId && e.id<anchor.id && ['shot','pass'].includes(e.type));
+    }else{
+      // A pass can cross the line without a shot ID. Require an uninterrupted
+      // release by the credited player. A loose-ball notification isn't a touch.
+      const last=eventWindow.findLast(e=>e.id<anchor.id && e.type!=='loose');
+      if(last?.type==='pass' && last.actor===anchor.actor && last.side===anchor.side)shot=last;
+    }
+  }
   if (!shot?.position || !shot.actor) return null;
   const penalty=shootout || shot.restartType==='penalty';
   if (penalty && anchor.type!=='goal') {
@@ -52,6 +61,7 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
     const nextKick=following.find(e=>['shot','pass','shootoutShot','restart'].includes(e.type));
     end=following.find(e=>(!nextKick||e.id<nextKick.id) && e.position && (
       (['save','parry','goal'].includes(e.type) && e.sourceShotId===shot.id) ||
+      (e.type==='woodwork' && e.actor===shot.actor && e.side===shot.side) ||
       ['out','shootoutGoal','shootoutMiss'].includes(e.type)));
     if (!end) return null;
   }
@@ -66,7 +76,17 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
     ['restart','kickoff','stoppage','out','goal'].includes(e.type) ||
     (e.side!==shot.side && ['receive','pass','tackle','interception','shot','save'].includes(e.type))));
   const from = card ? anchor.time-5 : penalty ? shot.time-2.5 : Math.max(shot.time-16, boundary?.time ?? 0);
-  const unique = new Map(frameWindow.filter(f=>f.t>=from && f.t<=end.time+1).map(f=>[f.t,f]));
+  let through=end.time+1;
+  if(end.type==='woodwork'){
+    // The first periodic frame after impact can be slightly over a second away.
+    // Only follow the loose ball up to a measured rebound, before another touch.
+    const rebound=frameWindow.find(f=>f.t>end.time && f.t<=end.time+1.5);
+    const nextTouch=eventWindow.find(e=>e.id>end.id && e.type!=='loose');
+    through=rebound && rebound.h==null && (!nextTouch || rebound.t<nextTouch.time) &&
+      Math.hypot(rebound.b[0]-end.position.x,rebound.b[1]-end.position.y)<=32*(rebound.t-end.time)+.25
+      ? rebound.t : end.time;
+  }
+  const unique = new Map(frameWindow.filter(f=>f.t>=from && f.t<=through).map(f=>[f.t,f]));
   const source = [...unique.values()].sort((a,b)=>a.t-b.t);
   if (source.length<2 || source[0].t>shot.time || source.at(-1).t<end.time) return null;
   const identities = new Map();
@@ -77,11 +97,11 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
     const poses = new Map(players.map(p=>[p.key,p.pose]));
     return {...f,p:squad.map(p=>poses.get(p.key) ?? null)};
   });
-  const direction = penalty ? (shot.position.x>52.5?1:-1) : shot.direction ?? (end.position.x>=52.5 ? 1 : -1);
+  const direction = end.type==='goal' ? (end.position.x>=52.5?1:-1) : penalty ? (shot.position.x>52.5?1:-1) : shot.direction ?? (end.position.x>=52.5 ? 1 : -1);
   const highPass = pass && (head || frames.some(f=>f.t>pass.time && f.t<shot.time && f.b[2]>1.2));
   const buildup=[];
   if (!penalty && !card) {
-    const touches=eventWindow.filter(e=>e.time>=source[0].t && e.id<shot.id && e.side===shot.side && e.position);
+    const touches=eventWindow.filter(e=>e.time>=source[0].t && e.id<shot.id && e.side===shot.side && e.position && !['loose','woodwork','deflection','secondBall'].includes(e.type));
     for(let i=0;i<touches.length-1;i++){
       const kick=touches[i],arrival=touches[i+1];
       if(kick.type==='pass' && (arrival.type==='receive'||arrival.type==='pass'&&arrival.bodyPart==='head') &&
@@ -92,6 +112,7 @@ export function makeSpatialReplay(clip, frameWindow, eventWindow) {
   const commitment=penalty && eventWindow.findLast(e=>e.type==='keeperCommitment' && e.side!==shot.side &&
     e.time<=shot.time && e.time>=shot.time-2 && [-1,0,1].includes(e.sign));
   return {version:1,kind:card?'red':penalty?'penalty':'goal',buildup,squad,frames,end,shot:{...shot,target:{x:direction===1?105:0,y:end.position.y}},head,
+    ...(end.ownGoal&&{deflections:eventWindow.filter(e=>e.id>shot.id && e.id<end.id && ['deflection','miscontrol'].includes(e.type) && e.position)}),
     ...(!penalty&&{control:eventWindow.filter(e=>e.time>=source[0].t&&e.time<=shot.time&&possessionEvents.has(e.type))
       .map(({time,type,actor,position,technique,opponent,gap})=>({time,type,actor,...(type!=='carry'&&position&&{position}),
         ...(type==='tackle'&&opponent&&{opponent,gap}),
