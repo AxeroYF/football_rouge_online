@@ -243,6 +243,7 @@ export class LeagueShardStore {
     this.manifestPath = path.join(this.root, "manifest.json");
     this.revisionsPath = path.join(this.root, "revisions");
     this.manifest = null;
+    this.committedManifestJson = null;
     this.matchReportPaths = new Map();
     this.archivePaths = new Map();
     this.seasonFinalReportPaths = new Map();
@@ -282,9 +283,11 @@ export class LeagueShardStore {
     let lastError = null;
     for (const candidate of candidates) {
       try {
-        const manifest = readJson(candidate);
+        const serialized = readFileSync(candidate, "utf8");
+        const manifest = JSON.parse(serialized);
         const state = this.loadManifest(manifest);
         this.manifest = manifest;
+        this.committedManifestJson = serialized;
         return state;
       } catch (error) {
         lastError = error;
@@ -479,8 +482,12 @@ export class LeagueShardStore {
       stateVersion:Number(state.version ?? 2),
       shards:this.finalizeRevisionRefs(shards, temporaryRevisionPath, revisionPath),
     };
-    atomicWriteJson(this.manifestPath, manifest);
+    // Archive indices may contain optional undefined fields. Keep the exact
+    // published JSON for conflict checks, updating it only after atomic rename.
+    const serializedManifest = JSON.stringify(manifest);
+    atomicWriteSerialized(this.manifestPath, serializedManifest);
     this.manifest = manifest;
+    this.committedManifestJson = serializedManifest;
     for (const cached of [...this.ownerCardSnapshots.values(), ...this.mapSnapshots.values()]) cached.reference = this.finalizeRevisionRefs(cached.reference, temporaryRevisionPath, revisionPath);
     if (scopes.has("matches") || !previous.shards?.matches) this.deferPersistedMatches(state.matches, this.matchReportPaths);
     if (scopes.has("seasonFinal") || !previous.shards?.seasonFinal) this.deferPersistedMatches(state.seasonFinalTournament?.matches, this.seasonFinalReportPaths);

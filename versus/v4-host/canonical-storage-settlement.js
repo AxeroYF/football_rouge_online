@@ -103,9 +103,12 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
     return current;
   }
   const incremental=scheduled&&sharded;
+  function sameManifestJson(left,right){
+    return left===right || isDeepStrictEqual(JSON.parse(left),JSON.parse(right));
+  }
   function assertShardRevision(){
     const store=service.shardStore;
-    if(!isDeepStrictEqual(JSON.parse(fs.readFileSync(store.manifestPath,'utf8')),store.manifest)){
+    if(!sameManifestJson(fs.readFileSync(store.manifestPath,'utf8'),store.committedManifestJson)){
       throw new Error('原存储与内存状态不同，分片版本已改变');
     }
     // Preserve the strict conflict and pending inbox-read rules for unsaved work.
@@ -117,7 +120,7 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
   }
   if(incremental)assertShardRevision();else assertCurrent();
   function commit(next,identity,phase,draft=null){
-    const before=draft?service.shardStore.manifest:assertCurrent();
+    const before=draft?service.shardStore.committedManifestJson:assertCurrent();
     const apply=draft?.changes();
     for(let attempt=0;;attempt++){
       if(draft)assertShardRevision();
@@ -136,7 +139,7 @@ async function openStorageSettlement({root,service,createService,now=Date.now,so
         const disk=load();adopt(disk);
         const committed=phase==='season-boundary'?disk.state[seasonBoundaryField]?.receipts?.[identity.fixtureId]:phase==='cup-start'?disk.state[scheduledCupField]?.events?.[identity.fixtureId]:phase==='cup-finish'?disk.state[scheduledCupField]?.events?.[identity.fixtureId]?.receipt:phase==='round-start'?disk.state[scheduledLeagueField]?.rounds?.[identity.fixtureId]:phase==='round-finish'?disk.state[scheduledLeagueField]?.rounds?.[identity.fixtureId]?.receipt:phase==='pin'?disk.state[field]?.pins?.[identity.fixtureId]:disk.state[field]?.receipts?.[identity.fixtureId];
         if(committed?.identityDigest===identity.identityDigest)return {recoveredCommit:true};
-        if(draft?!isDeepStrictEqual(disk.backend.manifest,before):digest(disk.state)!==digest(before.state))throw new Error('原存储提交状态不确定，已重新载入磁盘，禁止继续结算',{cause:error});
+        if(draft?!sameManifestJson(disk.backend.committedManifestJson,before):digest(disk.state)!==digest(before.state))throw new Error('原存储提交状态不确定，已重新载入磁盘，禁止继续结算',{cause:error});
         if(attempt<4&&['EPERM','EACCES','EBUSY'].includes(error.code)){
           // Retry only after proving the previous durable state is unchanged.
           // This synchronous critical section cannot interleave business writes.

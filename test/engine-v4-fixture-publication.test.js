@@ -23,14 +23,24 @@ test('a committed league fixture survives process death and publishes while its 
   const now = () => time, createService = options => new YellowDogsLeagueService(options);
   const options = {statePath, backupDir:null, now, rng:() => .5};
   let service = createService(options);
+  // A fresh daily archive has no replayRevision or replaysTrimmed field yet.
+  service.state.archives.push({season:{id:'previous'}, archivedAt:time-86400000, standings:[], matches:[]});
   service.save({forceFull:true, skipDailyBackup:true});
   const sourceCatalog = {catalog:REAL_PLAYERS, traitCatalog:[], bondCatalog:S4_BOND_CATALOG};
   const bridge = () => openScheduledStorageSettlement({root, service, createService, now, sourceCatalog});
   const pin = JSON.parse(await fs.readFile(new URL('../versus/v4-rollout/scheduled-kernel.json', import.meta.url)));
   const bundleDirectory = path.join(directory, 'engine');
   await createEngineBundle(bundleDirectory, {...pin, sourceRoot:process.cwd()});
+  const save = service.save.bind(service);
+  let attempts = 0;
+  service.save = opts => {
+    if (++attempts === 1) throw Object.assign(new Error('simulated busy manifest'), {code:'EBUSY'});
+    return save(opts);
+  };
   const round = await (await bridge()).beginRound({seasonId:service.state.season.id, roundNumber:1,
     duration:60, releaseRate:32, enginePin:{engineVersion:pin.engineVersion, sourceDigest:pin.sourceDigest}});
+  assert.equal(attempts, 2);
+  service.save = save;
   const task = round.tasks[0], id = task.fixture.id, homeId = task.envelope.input.teams[0].id;
   const job = path.join(root, 'league-queue-' + round.key, 'jobs', id);
   await fs.mkdir(path.dirname(job), {recursive:true});
