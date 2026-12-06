@@ -1,18 +1,34 @@
-const $ = (s) => document.querySelector(s);
+import {watchInvites} from './invite-ui.js';
+import { sfx } from './sfx.js';
+
+// One game controller per mounted page. Standalone and league share all room logic.
+export function mountGame(root=document, reconnect) {
+const embedded = root !== document;
+const body = embedded ? root.querySelector('body') : document.body;
+const base = new URL('./', import.meta.url).pathname;
+const lifecycle = new AbortController();
+const {signal} = lifecycle;
+const intervals=[], timers=new Set();
+const every=(fn,ms)=>intervals.push(setInterval(fn,ms));
+const later=(fn,ms)=>{
+  if(signal.aborted)return;
+  const id=setTimeout(()=>{timers.delete(id);fn()},ms);
+  timers.add(id);return id;
+};
+const cancel=id=>{timers.delete(id);clearTimeout(id)};
+let stopInvites;
+const $ = (s) => root.querySelector(s);
 const panel = $('#panel');
 const out = $('#status-bar');
 const backdrop = $('#entry-backdrop');
 const arenaBackdrop = $('#arena-backdrop');
 const kickoffBanner = $('#kickoff-banner');
-import {watchInvites} from './invite-ui.js';
-import { sfx } from './sfx.js';
-const embedded = window.self !== window.top;
 const ss = embedded ? new Proxy({}, {
   get: (_,k)=>sessionStorage[k.replace(/^ct/,'ctEmbed')],
-  set: (_,k,v)=>{sessionStorage[k.replace(/^ct/,'ctEmbed')]=v;return true},
-  deleteProperty: (_,k)=>{delete sessionStorage[k.replace(/^ct/,'ctEmbed')];return true}
+  set: (_,k,v)=>{if(signal.aborted)return true;sessionStorage[k.replace(/^ct/,'ctEmbed')]=v;return true},
+  deleteProperty: (_,k)=>{if(signal.aborted)return true;delete sessionStorage[k.replace(/^ct/,'ctEmbed')];return true}
 }) : sessionStorage;
-const media=url=>url?.startsWith('/')?'.'+url:url;
+const media=url=>url?.startsWith('/')?base+url.slice(1):url;
 let activity=false;
 function dailyText(d){
   return d ? '今日 '+d.played+' 场 · '+d.wins+' 胜 '+d.losses+' 负 '+d.draws+' 平 · 已获 '+d.coins+' 金币 / '+d.packs+' 个礼包'+(d.queued?' · '+d.queued+' 笔建队后到账':'') : '';
@@ -76,6 +92,7 @@ let sseConnected = false;
 let lastFallbackPoll = 0;
 let pendingRoomCode = (() => {
   try {
+    if (embedded) return '';
     const raw = new URLSearchParams(location.search).get('room') || '';
     const cleaned = raw.trim().toUpperCase();
     return /^[A-F0-9]{6}$/.test(cleaned) ? cleaned : '';
@@ -91,7 +108,7 @@ let typingTimer = null;
 
 function clearRoomQuery() {
   try {
-    if (location.search.includes('room=')) {
+    if (!embedded && location.search.includes('room=')) {
       history.replaceState(null, '', location.pathname);
     }
   } catch {}
@@ -106,8 +123,8 @@ async function copyTextWithFeedback(text, btn, doneLabel, fallbackLabel) {
     if (btn) {
       btn.textContent = doneLabel;
       btn.classList.add('is-copied');
-      clearTimeout(btn._copyTimer);
-      btn._copyTimer = setTimeout(() => {
+      cancel(btn._copyTimer);
+      btn._copyTimer = later(() => {
         btn.textContent = btn.dataset.origLabel || original;
         btn.classList.remove('is-copied');
       }, 2000);
@@ -123,7 +140,7 @@ function syncThemeButton() {
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   btn.textContent = isLight ? '夜间' : '日间';
   btn.setAttribute('aria-label', isLight ? '切换到夜间主题' : '切换到日间主题');
-  const meta = document.querySelector('meta[name="theme-color"]');
+  const meta = root.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', isLight ? '#EEF3F8' : '#0B0F17');
 }
 
@@ -164,11 +181,11 @@ if (soundBtn) {
 const unlockAudioOnce = () => {
   sfx.unlock();
 };
-window.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true });
-window.addEventListener('keydown', unlockAudioOnce, { once: true, passive: true });
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true, passive: true, signal });
+window.addEventListener('keydown', unlockAudioOnce, { once: true, passive: true, signal });
 
 async function api(action, extra = {}) {
-  const res = await fetch('./api', {
+  const res = await fetch(base+'api', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
@@ -179,9 +196,10 @@ async function api(action, extra = {}) {
       round: state?.round,
       ...extra
     }),
-    signal: AbortSignal.timeout(9000)
+    signal: AbortSignal.any([signal, AbortSignal.timeout(9000)])
   });
   const data = await res.json();
+  signal.throwIfAborted();
   if (!res.ok) {
     const errObj = Error(data.error || '请求失败');
     errObj.status = res.status;
@@ -206,10 +224,10 @@ function closeRoomStream() {
 
 function openRoomStream(roomCode) {
   closeRoomStream();
-  if (!roomCode || !session || typeof EventSource === 'undefined') return;
+  if (signal.aborted || !roomCode || !session || typeof EventSource === 'undefined') return;
   const g = gen;
   const streamUrl =
-    './events?code=' +
+    base+'events?code=' +
     encodeURIComponent(roomCode) +
     '&session=' +
     encodeURIComponent(session);
@@ -266,11 +284,11 @@ function openRoomStream(roomCode) {
   };
 }
 
-window.addEventListener('pagehide', closeRoomStream);
+window.addEventListener('pagehide', closeRoomStream, {signal});
 
 function clearTypingTimer() {
   if (typingTimer) {
-    clearTimeout(typingTimer);
+    cancel(typingTimer);
     typingTimer = null;
   }
 }
@@ -356,19 +374,19 @@ function renderShieldCard(card, { size = 'reveal', idAttr = '' } = {}) {
   </svg>`;
 
   const portraitHtml = hasPortrait
-    ? `<span class="shield-card-portrait"><img class="s4-player-card-profile" src="./art/${encodeURIComponent(card.id)}" alt="${size === 'reveal' ? esc(nameText) : ''}" loading="${loading}" decoding="async" draggable="false" /></span>`
+    ? `<span class="shield-card-portrait"><img class="s4-player-card-profile" src="${base}art/${encodeURIComponent(card.id)}" alt="${size === 'reveal' ? esc(nameText) : ''}" loading="${loading}" decoding="async" draggable="false" /></span>`
     : '';
 
   return `
     <div ${idAttr ? `id="${idAttr}"` : ''} class="yffm-shield-card grade-${theme} size-${size}${hasPortrait ? ' has-player-profile' : ''}" style="${cropStyle}">
       <span class="shield-card-surface"${chinaSeries ? ' data-card-series="china"' : ''}>
-        <img class="shield-card-layer shield-card-background" src="./frame/${theme}-background" alt="" aria-hidden="true" loading="${loading}" decoding="async" />
+        <img class="shield-card-layer shield-card-background" src="${base}frame/${theme}-background" alt="" aria-hidden="true" loading="${loading}" decoding="async" />
         <span class="shield-card-emblem" aria-hidden="true">${esc(grade)}</span>
-        <img class="shield-card-layer shield-card-plate" src="./frame/${theme}-plate" alt="" aria-hidden="true" loading="${loading}" decoding="async" />
+        <img class="shield-card-layer shield-card-plate" src="${base}frame/${theme}-plate" alt="" aria-hidden="true" loading="${loading}" decoding="async" />
         ${informationSvg}
         ${identity('flag', card.flag, card.nationality)}
         ${identity('club', card.clubBadge, card.club)}
-        <img class="shield-card-layer shield-card-rim" src="./frame/${theme}-frame" alt="" aria-hidden="true" loading="${loading}" decoding="async" />
+        <img class="shield-card-layer shield-card-rim" src="${base}frame/${theme}-frame" alt="" aria-hidden="true" loading="${loading}" decoding="async" />
         ${portraitHtml}
         <span class="shield-card-sheen" aria-hidden="true"></span>
       </span>
@@ -430,10 +448,10 @@ function mountCardWall() {
 
 function setHeader(nextPage, chapter, title, desc = '', roomPhase = '') {
   page = nextPage;
-  document.body.classList.remove('page-login', 'page-lobby', 'page-room', 'page-error', 'phase-waiting', 'phase-play', 'phase-reveal', 'phase-done');
-  document.body.classList.add('page-' + nextPage);
-  if (roomPhase) document.body.classList.add('phase-' + roomPhase);
-  if (roomPhase !== 'play') document.body.classList.remove('is-urgent-arena');
+  body.classList.remove('page-login', 'page-lobby', 'page-room', 'page-error', 'phase-waiting', 'phase-play', 'phase-reveal', 'phase-done');
+  body.classList.add('page-' + nextPage);
+  if (roomPhase) body.classList.add('phase-' + roomPhase);
+  if (roomPhase !== 'play') body.classList.remove('is-urgent-arena');
 
   $('#chapter').textContent = chapter;
   $('#title').textContent = title;
@@ -485,11 +503,18 @@ function stageClass(step) {
 }
 
 function showLogin() {
+  if (embedded) {
+    closeRoomStream();
+    setHeader('error', '', '连接已过期');
+    panel.innerHTML='<button class="primary" id="retry">重新连接</button>';
+    bind('#retry', reconnect);
+    return;
+  }
   gen++;
   code = '';
   session = '';
   viewKey = '';
-  window.scrollTo?.({ top: 0, behavior: 'instant' });
+  if (!embedded) window.scrollTo?.({ top: 0, behavior: 'instant' });
   friendsState.loaded = false;
   friendsState.loading = false;
   friendsState.items = [];
@@ -559,7 +584,7 @@ function showLobby() {
   code = '';
   viewKey = '';
   delete ss.ctRoom;
-  window.scrollTo?.({ top: 0, behavior: 'instant' });
+  if (!embedded) window.scrollTo?.({ top: 0, behavior: 'instant' });
   setHeader('lobby', '', '你好，' + user.name);
 
   const showClub = user.clubName && user.clubName !== user.name;
@@ -646,7 +671,7 @@ function showLobby() {
             <span>5 轮</span>
             <span>80s</span>
           </div>
-          <button ${embedded?"hidden":""} id="switch" class="quiet" type="button">切换账号</button>
+          ${embedded ? '' : '<button id="switch" class="quiet" type="button">切换账号</button>'}
         </div>
       </div>
 
@@ -769,7 +794,7 @@ function showLobby() {
 function enterRoom(snap) {
   gen++;
   ss.ctRoom = code = snap.code;
-  window.scrollTo?.({ top: 0, behavior: 'instant' });
+  if (!embedded) window.scrollTo?.({ top: 0, behavior: 'instant' });
   viewKey = '';
   captionSig = '';
   lastRoundKey = '';
@@ -961,7 +986,7 @@ function renderSteps(steps) {
       const safeName = esc(v.name);
       const safeStage = esc(fullStageLabel(v));
       const badgeHtml = v.badge
-        ? `<img src="./badge/${encodeURIComponent(v.badge)}" alt="${safeName}" loading="eager" />`
+        ? `<img src="${base}badge/${encodeURIComponent(v.badge)}" alt="${safeName}" loading="eager" />`
         : `<span class="crest-fallback">${safeName}</span>`;
       const arrow = i < steps.length - 1 ? '<span class="step-arrow" aria-hidden="true">›</span>' : '';
       return `
@@ -997,9 +1022,9 @@ function renderSteps(steps) {
   });
 }
 
-document.addEventListener('click', () => {
-  document.querySelectorAll('.step.is-tip-open').forEach((el) => el.classList.remove('is-tip-open'));
-});
+root.addEventListener('click', () => {
+  root.querySelectorAll('.step.is-tip-open').forEach((el) => el.classList.remove('is-tip-open'));
+}, {signal});
 
 function renderLogLines(s) {
   const logEl = $('#log');
@@ -1725,7 +1750,7 @@ function renderRoom(s) {
     }
     if ($('#copy-link')) {
       bind('#copy-link', () => {
-        const inviteUrl = location.origin + location.pathname + '?room=' + encodeURIComponent(code);
+        const inviteUrl = location.origin + base + '?room=' + encodeURIComponent(code);
         return copyTextWithFeedback(inviteUrl, $('#copy-link'), '链接已复制 ✓', '请手动复制 ' + inviteUrl);
       });
     }
@@ -1761,7 +1786,7 @@ function renderRoom(s) {
         ime = true;
       };
       input.oncompositionend = () => {
-        setTimeout(() => {
+        later(() => {
           ime = false;
         }, 40);
       };
@@ -1782,7 +1807,7 @@ function renderRoom(s) {
         if (elapsed >= 400) {
           pushTyping(true);
         } else {
-          typingTimer = setTimeout(() => {
+          typingTimer = later(() => {
             typingTimer = null;
             if ($('#answer') === input && input.value.trim()) {
               pushTyping(true);
@@ -1837,14 +1862,14 @@ function renderRoom(s) {
   }
 }
 
-setInterval(() => {
+every(() => {
   if (page !== 'room' || !clockAnchor || !state) return;
   if (!['play', 'reveal'].includes(clockAnchor.phase)) return;
   const elapsed = Date.now() - clockAnchor.at;
   const remaining = Math.max(0, clockAnchor.remaining - elapsed);
   const clock = formatClock(clockAnchor.phase, remaining);
 
-  document.body.classList.toggle('is-urgent-arena', !!clock.urgent);
+  body.classList.toggle('is-urgent-arena', !!clock.urgent);
 
   const clockEl = $('#live-clock');
   if (clockEl) {
@@ -1873,7 +1898,7 @@ setInterval(() => {
 }, 100);
 
 // Fallback sync when SSE is unavailable or reconnecting
-setInterval(() => {
+every(() => {
   if (page !== 'room' || pending || sseConnected) return;
   const now = Date.now();
   if (now - lastFallbackPoll < 1200) return;
@@ -1893,7 +1918,7 @@ document.addEventListener('visibilitychange', () => {
     openRoomStream(code);
     if (!pending) send('poll').catch(() => {});
   }
-});
+}, {signal});
 
 async function boot() {
   try {
@@ -1941,9 +1966,23 @@ async function boot() {
   }
 }
 
-await boot();
-watchInvites({identity:()=>activity&&session, request:api,
+void boot().then(()=>{
+if(signal.aborted)return;
+stopInvites=watchInvites({identity:()=>activity&&session, request:api,
   onInvite:()=>sfx.invite(),
   stats:d=>{if(user)user.daily=d;const el=$('#mini-daily');if(el)el.textContent=dailyText(d)},
   accepted:async ({code})=>enterRoom(await api('poll',{code}))
 });
+
+});
+return () => {
+  gen++;
+  lifecycle.abort();
+  stopInvites?.();
+  closeRoomStream();
+  intervals.forEach(clearInterval);
+  timers.forEach(clearTimeout);
+};
+}
+
+if (document.querySelector('script[src="./client.js"]')?.src === import.meta.url) mountGame();

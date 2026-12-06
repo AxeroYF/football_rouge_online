@@ -5,13 +5,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const s=await fixture();let browser;
-const out='../../outputs/career-quiz/b23';
+const out=process.env.B27_OUTPUT||'../../outputs/career-quiz/b27';
 try{
  await fs.mkdir(out,{recursive:true});
  browser=await chromium.launch({channel:'msedge'});
  const a=await browser.newPage({viewport:{width:390,height:850}}),g=await browser.newPage({viewport:{width:1280,height:860}});
  const [host,guest]=s.users;
- const failures=[];
+ const failures=[]; for(const p of [g,a])p.on('pageerror',e=>{failures.push(e.message);console.log('pageerror',e.message)});
  for(const p of [a,g]){p.setDefaultTimeout(7500);p.on('response',r=>{if(r.url().includes('/mini-game/')&&r.status()>=400)failures.push(r.url().split('?')[0])})}
  await a.goto(s.url+'/mini-game/');await a.fill('#nick',host.name);await a.fill('#pw',host.password);await a.click('#enter');
  await a.waitForSelector('#mini-daily');await a.click('#create');const invite=a.locator('[data-invite-id]').first();await invite.waitFor();
@@ -38,21 +38,54 @@ try{
  assert.equal(await toast.locator('.inviter-profile [aria-hidden=true]').textContent(),'北看');
  assert.equal(await toast.locator('.inviter-profile span').textContent(),host.name);
  await toast.getByText('接受').click();
- const frame=g.frameLocator('iframe[title*="猜球员"]');await frame.locator('#ready').waitFor();
+ const frame=g.locator('.league-page-content yffm-guess-player');await frame.locator('#ready').waitFor();
  assert.equal(await frame.locator('#login').count(),0);
  assert.deepEqual(await frame.locator('.code-tile').allTextContents(),await a.locator('.code-tile').allTextContents());
  await g.screenshot({path:path.join(out,'room.png')});
  console.log('accepted');
- await g.getByText('← 返回 YFFM').click();
- if(await g.getByText('知道了',{exact:true}).isVisible())await g.getByText('知道了',{exact:true}).click();
- await g.getByRole('button',{name:/开始执教/}).click();
+ const nav=g.locator('.league-nav [data-mini-game]');
+ assert.equal(await nav.getAttribute('aria-current'),'page');
+ assert.equal(await g.locator('dialog[open],iframe[title*="猜球员"]').count(),0);
+ assert.equal(await frame.locator('#theme-toggle').count(),0);
+ assert.ok(await a.locator('#theme-toggle').isVisible());
+ const ready=await frame.locator('#ready').elementHandle();
+ const before=await g.evaluate(()=>document.documentElement.dataset.leagueTheme);
+ for(const theme of [before==='dark'?'light':'dark',before]){
+   await g.locator('[data-league-theme-toggle]').first().click();
+   await g.waitForFunction(t=>document.querySelector('yffm-guess-player')?.shadowRoot.querySelector('html')?.dataset.theme===t,theme);
+   assert.ok(await ready.evaluate(el=>el.isConnected));
+   await g.screenshot({path:path.join(out,'room-'+theme+'.png')});
+ }
+ await g.locator('.league-nav [data-league-tab="overview"]').click();
+ assert.equal(await frame.count(),0);
  await g.waitForSelector('[data-mini-game]',{state:'attached'});
  assert.match(await g.locator('.league-nav [data-mini-game]').innerText(),/限时活动/);
  await g.screenshot({path:path.join(out,'navigation.png')});
  if(await g.locator('[data-sidebar-open]').isVisible())await g.locator('[data-sidebar-open]').click();
  await g.locator('.league-nav [data-mini-game]').click();
  await frame.locator('#ready').waitFor();
- await frame.locator('#back').click();await frame.locator('#create').click();
+ assert.deepEqual(await frame.locator('.code-tile').allTextContents(),await a.locator('.code-tile').allTextContents());
+ await g.reload();await frame.locator('#ready').waitFor();
+ assert.deepEqual(await frame.locator('.code-tile').allTextContents(),await a.locator('.code-tile').allTextContents());
+ await frame.locator('#back').click();await frame.locator('#create').waitFor();
+ assert.equal(await frame.locator('#switch').count(),0);
+ await g.evaluate(()=>localStorage.setItem('ctTheme','light'));
+ const codeInput=frame.locator('#panel input').first();
+ await codeInput.fill('ABCD');
+ const colors=[];
+ for(let i=0;i<2;i++){
+   await g.locator('[data-league-theme-toggle]').first().click();
+   assert.equal(await codeInput.inputValue(),'ABCD');
+   colors.push(await frame.evaluate(e=>getComputedStyle(e.shadowRoot.querySelector('body')).getPropertyValue('--ink')));
+   assert.equal(await g.evaluate(()=>localStorage.getItem('ctTheme')),'light');
+ }
+ assert.notEqual(colors[0],colors[1]);
+ await codeInput.fill('');
+ await g.screenshot({path:path.join(out,'lobby.png')});
+ await g.setViewportSize({width:390,height:844});
+ const boxMobile=await frame.boundingBox();assert(boxMobile.width<=390 && boxMobile.x>=0);
+ await g.screenshot({path:path.join(out,'mobile.png'),fullPage:true});
+ await frame.locator('#create').click();
  await frame.locator('[data-invite-id]').first().click();
  const popup=a.locator('[aria-label="猜球员邀请"]');
  await a.setViewportSize({width:320,height:740});

@@ -354,7 +354,7 @@ const LEAGUE_AI_BATCH_UI_ENABLED = false;
 let leaguePackOpeningEffects = null;
 let leaguePackOpeningContext = null;
 let leaguePackChoicePending = false;
-const LEAGUE_TAB_LABELS = Object.freeze({ overview:"俱乐部主场", cup:"冠军杯", seasonFinal:"赛季总决赛", predictions:"比赛预测", schedule:"联赛日程", squad:"阵容战术", coach:"主教练", inbox:"收件箱", backpack:"背包收藏", cards:"球员卡管理", enhancement:"球员强化", "x-growth":"巨星之路", players:"球员信息", television:"YFFM电视台", stats:"数据榜单", club:"俱乐部", "club-history":"俱乐部数据", shop:"商店", market:"交易市场", loan:"租借市场" });
+const LEAGUE_TAB_LABELS = Object.freeze({ "guess-player":"猜球员", overview:"俱乐部主场", cup:"冠军杯", seasonFinal:"赛季总决赛", predictions:"比赛预测", schedule:"联赛日程", squad:"阵容战术", coach:"主教练", inbox:"收件箱", backpack:"背包收藏", cards:"球员卡管理", enhancement:"球员强化", "x-growth":"巨星之路", players:"球员信息", television:"YFFM电视台", stats:"数据榜单", club:"俱乐部", "club-history":"俱乐部数据", shop:"商店", market:"交易市场", loan:"租借市场" });
 
 function comparePlayerGrade(left, right) {
   return (PLAYER_GRADE_ORDER[left.player?.grade] ?? 99) - (PLAYER_GRADE_ORDER[right.player?.grade] ?? 99);
@@ -426,7 +426,7 @@ function storeLeagueView() {
 
 function restoreLeagueView(value) {
   pendingClubWelcome = value.pendingClubWelcome ?? null;
-  const validTabs = new Set(["overview", "cup", "predictions", "schedule", "squad", "coach", "inbox", "backpack", "cards", "enhancement", "x-growth", "players", "television", "stats", "club", "club-history", "shop", "market"]);
+  const validTabs = new Set(["guess-player", "overview", "cup", "predictions", "schedule", "squad", "coach", "inbox", "backpack", "cards", "enhancement", "x-growth", "players", "television", "stats", "club", "club-history", "shop", "market"]);
   leagueTab = value.leagueTab === "honorRoom" ? "club" : validTabs.has(value.leagueTab) ? value.leagueTab : "overview";
   leagueClubPage = value.leagueTab === "honorRoom" || value.leagueClubPage === "honorRoom" ? "honorRoom" : "construction";
   leagueCupPage = value.leagueCupPage === "knockout" ? "knockout" : "league";
@@ -7822,7 +7822,10 @@ function renderLeague() {
   stopLeagueReviewDotReplay();
   updateChrome();
   batchRevealController.mount(null);
-  if (league.draft) {
+  if (leagueTab === 'guess-player' && (league.draft || !league.ownTeam)) {
+    if (!app.querySelector('yffm-guess-player')) app.innerHTML = '<button type="button" class="button secondary" data-league-tab="overview">继续建队</button><yffm-guess-player></yffm-guess-player>';
+  }
+  else if (league.draft) {
     app.innerHTML = leagueDraftMarkup();
     batchRevealController.mount(app.querySelector(".batch-draft"));
   }
@@ -7839,11 +7842,13 @@ function renderLeague() {
     }
   }
   else {
-    const content = leagueTab === "club-history" ? '<div data-club-history-page></div>' : leagueTab === "cup" ? leagueCupOverviewMarkup() : leagueTab === "seasonFinal" ? seasonFinalTournamentMarkup() : leagueTab === "predictions" ? leaguePredictionsMarkup() : leagueTab === "schedule" ? leagueScheduleMarkup() : leagueTab === "squad" ? leagueSquadMarkup() : leagueTab === "coach" ? leagueCoachMarkup() : leagueTab === "inbox" ? leagueInboxMarkup() : leagueTab === "backpack" ? leagueBackpackMarkup() : leagueTab === "cards" ? `<div class="league-backpack">${leagueBackpackCardSectionMarkup()}</div>` : leagueTab === "enhancement" ? leagueEnhancementMarkup() : leagueTab === "x-growth" ? leagueXGrowthMarkup() : leagueTab === "television" ? broadcastListMarkup(true) : leagueTab === "stats" ? leagueStatsMarkup() : leagueTab === "players" ? leaguePlayerInfoMarkup() : leagueTab === "club" ? leagueClubMarkup() : leagueTab === "market" ? leagueMarketMarkup() : leagueTab === "loan" ? leagueLoanMarketMarkup() : leagueTab === "shop" ? leagueShopMarkup() : leagueOverviewMarkup();
+    const content = leagueTab === "guess-player" ? '<yffm-guess-player></yffm-guess-player>' : leagueTab === "club-history" ? '<div data-club-history-page></div>' : leagueTab === "cup" ? leagueCupOverviewMarkup() : leagueTab === "seasonFinal" ? seasonFinalTournamentMarkup() : leagueTab === "predictions" ? leaguePredictionsMarkup() : leagueTab === "schedule" ? leagueScheduleMarkup() : leagueTab === "squad" ? leagueSquadMarkup() : leagueTab === "coach" ? leagueCoachMarkup() : leagueTab === "inbox" ? leagueInboxMarkup() : leagueTab === "backpack" ? leagueBackpackMarkup() : leagueTab === "cards" ? `<div class="league-backpack">${leagueBackpackCardSectionMarkup()}</div>` : leagueTab === "enhancement" ? leagueEnhancementMarkup() : leagueTab === "x-growth" ? leagueXGrowthMarkup() : leagueTab === "television" ? broadcastListMarkup(true) : leagueTab === "stats" ? leagueStatsMarkup() : leagueTab === "players" ? leaguePlayerInfoMarkup() : leagueTab === "club" ? leagueClubMarkup() : leagueTab === "market" ? leagueMarketMarkup() : leagueTab === "loan" ? leagueLoanMarketMarkup() : leagueTab === "shop" ? leagueShopMarkup() : leagueOverviewMarkup();
     const pageContent = app.querySelector(":scope > .league-shell > .league-main-layout > .yffm-workspace > .league-page-content");
     const unchangedSquad = pageContent && renderedLeagueTab === leagueTab && leagueTab === "squad"
       && htmlChildrenMatch(pageContent, content);
-    if (leagueTab === 'club-history' && pageContent?.querySelector('[data-club-history-page]')) {
+    if (leagueTab === 'guess-player' && pageContent?.querySelector('yffm-guess-player')) {
+      // Keep active room, focus and input through background league refresh.
+    } else if (leagueTab === 'club-history' && pageContent?.querySelector('[data-club-history-page]')) {
       // The history controller owns the filters and open career dialog.
     } else if (unchangedSquad) {
       // Keep the existing drag bindings when the requested squad HTML is identical.
@@ -7940,10 +7945,10 @@ function closeLeagueDialog() {
 
 var seasonRecapTimer;
 function scheduleSeasonRecap() {
-  if (seasonRecapTimer || !league?.homeHighlights?.recap) return;
+  if (leagueTab === "guess-player" || seasonRecapTimer || !league?.homeHighlights?.recap) return;
   seasonRecapTimer = setTimeout(() => {
     seasonRecapTimer = null;
-    if (!leagueMode || !league?.homeHighlights?.recap || !league.ownTeam || league.ownTeam.ownerId !== account?.profile?.id || !app.querySelector('.league-shell')) return;
+    if (leagueTab === "guess-player" || !leagueMode || !league?.homeHighlights?.recap || !league.ownTeam || league.ownTeam.ownerId !== account?.profile?.id || !app.querySelector('.league-shell')) return;
     if (document.hidden || homeEditor || league.shop?.offer || league.s4Packs?.offer || document.querySelector('dialog[open], #league-dialog-overlay')) return scheduleSeasonRecap();
     maybeOpenSeasonRecapModal(league, {
       openLeagueDialog, closeLeagueDialog,
@@ -11360,5 +11365,22 @@ setInterval(() => {
   else if (leagueTab === "club" && leagueClubPage === "honorRoom") void refreshLeagueSilently({honorsOnly:true});
 }, 3_000);
 
+async function showGuessPlayer() {
+  if (!account) return;
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  closeLeagueDialog();
+  const nav = app.querySelector('.league-nav [data-league-tab="guess-player"]');
+  if (leagueMode && nav) nav.click();
+  else {
+    leagueTab = 'guess-player';
+    leagueMobileNavOpen = false;
+    await openLeague();
+  }
+}
+document.querySelector('#mini-activity-entry')?.addEventListener('click',showGuessPlayer);
 const miniInviteModule = '/mini-game/invite-ui.js';
-import(miniInviteModule).then(({installMain})=>installMain(()=>account,showToast,()=>{if(league)refreshLeagueSilently().catch(()=>{})})).catch(()=>{});
+import(miniInviteModule).then(({installMain})=>installMain(()=>account,showGuessPlayer,()=>{if(leagueMode && league)refreshLeagueSilently().catch(()=>{})})).catch(()=>{
+  if(!customElements.get('yffm-guess-player'))customElements.define('yffm-guess-player',class extends HTMLElement{
+    connectedCallback(){this.textContent='活动加载失败，请刷新页面重试。'}
+  });
+});

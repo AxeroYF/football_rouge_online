@@ -81,8 +81,8 @@ export function watchInvites({identity,request,accepted,stats=()=>{},onInvite=()
   poll();return ()=>{stopped=true;clearTimeout(timer);clear()};
 }
 
-export function installMain(getAccount,notify,refresh=()=>{}){
-  let dialog,owner,opening=false;
+export function installMain(getAccount,navigate,refresh=()=>{}){
+  let template;
   const id=()=>getAccount()?.profile?.id;
   async function request(action,data={}){
     const account=getAccount();
@@ -92,29 +92,75 @@ export function installMain(getAccount,notify,refresh=()=>{}){
     if(account.profile.id!==id())throw Error('账号已切换');
     return body;
   }
-  function open(reply){
-    if(dialog)return;
-    owner=id();
-    if(sessionStorage.ctEmbedOwner!==owner)delete sessionStorage.ctEmbedRoom;
-    sessionStorage.ctEmbedSession=reply.session;sessionStorage.ctEmbedOwner=owner;
+
+  const page=()=>document.querySelector('yffm-guess-player');
+  const url=file=>new URL(file,import.meta.url).href;
+  function remember(reply){
+    if(sessionStorage.ctEmbedOwner!==id())delete sessionStorage.ctEmbedRoom;
+    sessionStorage.ctEmbedOwner=id();
+    sessionStorage.ctEmbedSession=reply.session;
     if(reply.code)sessionStorage.ctEmbedRoom=reply.code;
-    dialog=document.createElement('dialog');dialog.setAttribute('aria-label','猜球员');
-    dialog.style.cssText='width:min(1200px,100vw);height:96dvh;max-width:100vw;max-height:100dvh;border:1px solid rgba(148,163,184,0.22);padding:0;background:#0B0F17;color:#F8FAFC;border-radius:14px;margin:auto;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.65)';
-    const bar=document.createElement('div');
-    bar.style.cssText='height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;background:#111827;border-bottom:1px solid rgba(148,163,184,0.18)';
-    const back=document.createElement('button');back.textContent='← 返回 YFFM';back.type='button';
-    back.style.cssText='height:32px;padding:0 12px;border-radius:6px;border:1px solid rgba(148,163,184,0.28);background:#1E293B;color:#F8FAFC;font:600 13px/1 Inter,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer';
-    back.onclick=()=>dialog.close();
-    const badge=document.createElement('span');badge.textContent='猜球员 · 限时活动';
-    badge.style.cssText='font:700 12px/1 Inter,"PingFang SC","Microsoft YaHei",sans-serif;color:#10B981;padding:4px 10px;border-radius:999px;border:1px solid rgba(16,185,129,0.4);background:rgba(16,185,129,0.14)';
-    bar.append(back,badge);
-    const frame=document.createElement('iframe');frame.title='猜球员 · 限时活动';frame.src='/mini-game/';frame.style.cssText='display:block;border:0;width:100%;height:calc(100% - 46px)';
-    dialog.append(bar,frame);document.body.append(dialog);dialog.onclose=()=>{dialog.remove();dialog=null;delete sessionStorage.ctEmbedSession;if(id()===owner)refresh()};dialog.showModal();
   }
-  document.addEventListener('click',async e=>{
-    if(!e.target.closest?.('[data-mini-game]')||opening||dialog)return;
-    opening=true;
-    try{open(await request('open'))}catch(e){notify(e.message)}finally{opening=false}
-  });
-  watchInvites({identity:()=>{if(dialog&&id()!==owner)dialog.close();return !dialog&&id()},request,accepted:open});
+  function loadTemplate(){
+    return template ??= fetch(url('./'),{signal:AbortSignal.timeout(9000)}).then(async res=>{
+      if(!res.ok) throw Error('活动页面加载失败');
+      const parsed=new DOMParser().parseFromString(await res.text(),'text/html');
+      const body=parsed.body;
+      if(!body.querySelector('#panel')) throw Error('活动页面不完整');
+      body.querySelectorAll('script, #theme-toggle, .brand-mark, .brand-text').forEach(el=>el.remove());
+      body.querySelector('.brand').textContent='猜球员';
+      return body;
+    }).catch(e=>{template=null;throw e});
+  }
+  class GuessPlayerPage extends HTMLElement {
+    constructor(){super();this.attachShadow({mode:'open'})}
+    connectedCallback(){this.start()}
+    async start(reply){
+      this.dispose?.();this.dispose=null;
+      this.observer?.disconnect();
+      const owner=this.owner=id(), run=this.run=Symbol();
+      const current=()=>this.isConnected && this.run===run && owner && id()===owner;
+      const root=this.shadowRoot;
+      root.textContent='正在读取猜球员…';
+      try {
+        const [auth,body,{mountGame}]=await Promise.all([reply||request('open'),loadTemplate(),import('./client.js')]);
+        if(!current())return;
+        const html=document.createElement('html');
+        const syncTheme=()=>{html.dataset.theme=document.documentElement.dataset.leagueTheme==='light'?'light':'dark'};
+        this.observer=new MutationObserver(syncTheme);
+        this.observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-league-theme']});
+        syncTheme();
+        html.append(document.importNode(body,true));
+        const css=document.createElement('link');
+        css.rel='stylesheet';css.href=url('./style.css');
+        const loaded=new Promise((resolve,reject)=>{
+          css.onload=resolve;css.onerror=()=>reject(Error('活动样式加载失败'));
+        });
+        root.replaceChildren(css);
+        await loaded;
+        if(!current())return;
+        remember(auth);
+        root.append(html);
+        this.dispose=mountGame(root,()=>this.start());
+      } catch(e) {
+        if(!current())return;
+        const retry=document.createElement('button');retry.textContent='重试';retry.onclick=()=>this.start();
+        root.replaceChildren('活动加载失败。'+e.message+' ',retry);
+      }
+    }
+    disconnectedCallback(){
+      this.run=null;
+      this.observer?.disconnect();
+      this.dispose?.();this.dispose=null;
+      this.shadowRoot.replaceChildren();
+      if(sessionStorage.ctEmbedOwner===this.owner)delete sessionStorage.ctEmbedSession;
+      if(id()===this.owner)queueMicrotask(()=>{if(id()===this.owner&&!page())refresh()});
+    }
+  }
+  customElements.define('yffm-guess-player',GuessPlayerPage);
+  watchInvites({identity:()=>!page()?.dispose && id(),request,accepted:async reply=>{
+    remember(reply);
+    if(page())await page().start(reply);
+    else await navigate();
+  }});
 }
