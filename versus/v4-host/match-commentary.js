@@ -247,7 +247,10 @@ export function createMatchCommentary(saved) {
       const area = depth == null ? '' : depth >= 70 ? '进攻三区' : depth < 35 ? '后场' : '中场';
       const lane = Number.isFinite(y) ? (y < 18 || y > 50 ? '边路' : '中路') : '';
       const actor = e.actor && !['pass','carry'].includes(e.type) ? findPlayer(teams, side, e.actor) : null;
-      const actorName = actor?.name ?? team;
+      const keeperAction = ['save','parry','keeperSpill'].includes(e.type);
+      const actorName = keeperAction && actor?.spiritForm
+        ? `${actor.name}（请神：${actor.spiritForm.name} +4）`
+        : actor?.name ?? team;
 
       if (Array.isArray(e.score) && e.score.length===2) state.lastScore=e.score;
 
@@ -274,9 +277,10 @@ export function createMatchCommentary(saved) {
       // 3. Polish dramatic & core events
       if (e.type === 'spiritPossession' && actor?.spiritForm) {
         const legend=actor.spiritForm.name;
+        const carrier=team+(teams[side].bench?.some(p=>p.id===actor.id) ? '替补席上的' : '的 ')+actorName;
         text=pick([
-          `开局开挂！${team}的 ${actorName}本场成功「请神」，摇来传奇【${legend} +4】代打出战！`,
-          `法力无边！${team}的 ${actorName}请神降临化身【${legend} +4】体验卡，对面防线开始冒冷汗了！`,
+          `开局开挂！${carrier}本场成功「请神」，摇来传奇【${legend} +4】代打出战！`,
+          `法力无边！${carrier}请神降临化身【${legend} +4】体验卡，对面防线开始冒冷汗了！`,
         ],e.id);
         importance='major';level='critical';
       } else if (['bondActive','captainBoost','tactical'].includes(e.type)) {

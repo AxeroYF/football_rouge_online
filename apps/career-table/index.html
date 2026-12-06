@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0B0F17" />
+  <title>猜球员 · YFFM1</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./favicon.png" />
+  <link rel="stylesheet" href="./style.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ctTheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', saved === 'light' ? '#EEF3F8' : '#0B0F17');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div id="entry-backdrop" class="entry-backdrop" aria-hidden="true" hidden></div>
+
+  <div id="arena-backdrop" class="arena-backdrop" aria-hidden="true" hidden>
+    <div class="stadium-photo"></div>
+    <div class="pitch-pattern"></div>
+    <div class="stadium-floodlights"></div>
+    <div class="urgent-vignette"></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><img src="./logo" alt="YFFM1" width="32" height="32" /></span>
+      <div class="brand-text">
+        <b>YFFM1 <em>/</em> 猜球员</b>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <small id="mode" class="mode-pill">连接中…</small>
+      <button type="button" id="sound-toggle" class="theme-toggle sound-toggle" aria-label="开关游戏音效" aria-pressed="true">音效</button>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="切换明暗主题">日间</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <div id="kickoff-banner" class="kickoff-banner" aria-hidden="true"></div>
+
+    <header class="phase-head" id="phase-head">
+      <p class="eyebrow" id="chapter"></p>
+      <h1 id="title">连接中…</h1>
+      <p class="phase-desc" id="desc"></p>
+    </header>
+
+    <section id="match" class="match-shell" hidden>
+      <div id="caption" class="scoreboard-wrap"></div>
+    </section>
+
+    <div id="arena" class="arena-stack">
+      <section id="clue" class="clue-panel" hidden>
+        <header class="clue-head">
+          <div class="clue-badges">
+            <h2 id="kind">生涯轨迹</h2>
+            <span id="hint-pill" class="hint-pill" hidden></span>
+            <span id="timed-clues" class="timed-clues" aria-live="polite"></span>
+          </div>
+          <span id="step-count" class="step-count yffm-num"></span>
+        </header>
+        <div id="route" class="route-timeline"></div>
+      </section>
+
+      <section id="panel" class="stage-panel"></section>
+    </div>
+
+    <output id="status-bar" class="status-bar" role="status" aria-live="polite"></output>
+  </main>
+
+  <script type="module" src="./client.js"></script>
+</body>
+</html>

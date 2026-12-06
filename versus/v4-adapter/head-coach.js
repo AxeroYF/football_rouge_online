@@ -1,7 +1,9 @@
 import { HEAD_COACH_BY_ID } from "../public/coach-catalog.js";
+import { matchAbility } from "../v4/world.js";
 
 const dimensions = ["lineHeight", "press", "compactness", "tempo", "directness", "counterAttack", "width"];
-const averageOverall = team => team.players.reduce((sum, player) => sum + player.overall, 0) / Math.max(1, team.players.length);
+
+const averageOverall = team => team.players.reduce((sum, player) => sum + matchAbility(player.overall), 0) / Math.max(1, team.players.length);
 
 // All inputs are match copies. The locked input carries the values used by
 // the worker, substitutions, replay and settlement, even after a contract ends.

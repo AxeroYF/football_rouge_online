@@ -13,7 +13,7 @@ import {dependencyHashes} from '../scripts/v4-source-hashes.mjs';
 import {VERSION} from '../versus/v4/world.js';
 
 const createService=options=>new YellowDogsLeagueService(options),sourceCatalog={catalog:REAL_PLAYERS,traitCatalog:[],bondCatalog:S4_BOND_CATALOG};
-for(const storage of ['json','shards'])test(`${storage}: all seven cup events bind real fixtures, advance the bracket and preserve reopen receipts`,async()=>{
+for(const storage of ['json','shards'])test(`${storage}: all ten cup events bind real fixtures, advance the bracket and preserve reopen receipts`,async()=>{
   const root=await fs.mkdtemp(path.join(os.tmpdir(),'v4-cup-life-')),bundleDirectory=path.join(root,'engine');
   await fs.writeFile(path.join(root,'v4-local-storage.json'),JSON.stringify({format:'yffm-v4-canonical-local-settlement-1'}));
   const bundle=await createEngineBundle(bundleDirectory,{sourceRoot:process.cwd(),engineVersion:VERSION,files:dependencyHashes(['versus/v4/engine.js'])}),enginePin={engineVersion:VERSION,sourceDigest:bundle.sourceDigest};
@@ -22,7 +22,7 @@ for(const storage of ['json','shards'])test(`${storage}: all seven cup events bi
   service.save({skipDailyBackup:true});service=createService(options);service.save({skipDailyBackup:true});
   let bridge=await openCanonicalLocalStorageSettlement({root,service,createService,sourceCatalog,now}),matches=0,events=0;const history=[];
   while(service.state.cup.status==='active'){
-    assert.ok(events<7);const next=service.state.cup.events.find(event=>event.status==='pending'),request={seasonId:service.state.season.id,eventId:next.id,duration:60,enginePin};
+    assert.ok(events<10);const next=service.state.cup.events.find(event=>event.status==='pending'),request={seasonId:service.state.season.id,eventId:next.id,duration:60,enginePin};
     const event=await bridge.beginCupEvent(request);assert.equal((await bridge.beginCupEvent(request)).duplicate,true);
     await assert.rejects(bridge.beginRound({seasonId:request.seasonId,roundNumber:1,duration:60}),/重叠/);
     const jobs=[];
@@ -38,10 +38,13 @@ for(const storage of ['json','shards'])test(`${storage}: all seven cup events bi
     assert.equal((await bridge.finishCupEvent(request)).duplicate,true);assert.deepEqual(JSON.parse(JSON.stringify(unwrapTracked(service.state))),completed);
     assert.equal(service.state.cup.events.find(entry=>entry.id===event.eventId).transitionedAt,time);
     history.push({request,event,jobs});events++;
-    service=createService(options);bridge=await openCanonicalLocalStorageSettlement({root,service,createService,sourceCatalog,now});
+    service=createService(options);
+    // Match the formal host bootstrap, which persists schedule alignment before opening storage.
+    service.save({forceFull:true,skipDailyBackup:true});
+    bridge=await openCanonicalLocalStorageSettlement({root,service,createService,sourceCatalog,now});
     assert.equal((await bridge.finishCupEvent(request)).duplicate,true);
   }
-  assert.equal(events,7);assert.equal(matches,29);assert.equal(service.state.cup.status,'completed');assert.ok(service.state.cup.championId);assert.equal(service.state.cup.nextRoundAt,null);
+  assert.equal(events,10);assert.equal(matches,46);assert.equal(service.state.cup.status,'completed');assert.ok(service.state.cup.championId);assert.equal(service.state.cup.nextRoundAt,null);
   const final=service.state.cup.knockout.final[0];assert.equal(final.winnerId,service.state.cup.championId);
   assert.ok(final.legs[0].winnerId);assert.ok(Object.values(service.state.cup.playerStats).some(stat=>stat.appearances>1));
   const before=JSON.parse(JSON.stringify(unwrapTracked(service.state)));

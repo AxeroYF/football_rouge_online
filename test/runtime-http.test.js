@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {startLocalServer} from './helpers/local-server.js';
 
@@ -29,6 +30,33 @@ test('YFFM1 serves negotiated cached assets, its current engine config and persi
   const post=async(route,body)=>(await fetch(base+route,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
   const user=await post('/api/versus/register',{nickname:'HTTP Manager',password:'http-test-password'});assert.equal(user.ok,true);
   const login=await post('/api/versus/login',{nickname:'HTTP Manager',password:'http-test-password'});assert.equal(login.profile.id,user.profile.id);
+});
+
+test('downloaded art uses content-addressed edge caching and TV scores stay authenticated and uncached',async t=>{
+  const server=await startLocalServer({v4Schedule:true});t.after(()=>server.stop());
+  const get=(route,headers,method)=>request(server.url+route,headers,method);
+  const manifest=await get('/versus/card-art-manifest.json');
+  assert.equal(manifest.headers['cache-control'],'no-cache');
+  const file=JSON.parse(manifest.body).files.find(row=>row.url.endsWith('.webp'));
+  const versioned=file.url+'?art='+file.sha;
+  const art=await get(versioned);
+  assert.equal(art.status,200);
+  assert.equal(createHash('sha256').update(art.body).digest('hex'),file.sha);
+  assert.match(art.headers['cache-control'],/immutable/);
+  assert.match(art.headers['cloudflare-cdn-cache-control'],/max-age=31536000/);
+  assert.equal((await get(versioned,{'if-none-match':art.headers.etag})).status,304);
+  assert.match((await get(file.url,{},'HEAD')).headers['cloudflare-cdn-cache-control'],/max-age=300$/);
+  for(const suffix of ['?art='+'0'.repeat(64),'?art='+file.sha+'&v=123456789abc']){
+    const stale=await get(file.url+suffix,{'if-none-match':art.headers.etag});
+    assert.equal(stale.status,409);assert.equal(stale.headers['cache-control'],'no-store');
+  }
+  assert.equal((await get('/api/versus/broadcasts')).status,200);
+  const route='/api/versus/broadcasts?scores=1';
+  assert.equal((await get(route)).status,403);
+  const user=await (await fetch(server.url+'/api/versus/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nickname:'TV Manager',password:'test-watch-password'})})).json();
+  const tv=await get(route,{authorization:'Bearer '+user.accountToken,'x-player-id':encodeURIComponent(user.profile.id)});
+  assert.equal(tv.status,200);assert.deepEqual(JSON.parse(tv.body).scheduledBroadcasts,[]);
+  assert.equal(tv.headers['cache-control'],'no-store');
 });
 
 for (const publicOnly of [true, false]) {

@@ -11,7 +11,7 @@ import {planAiClub} from '../ai-clubs.js';
 import {roleGroup,playerOverallFromAttributes} from '../../shared/football/schema.js';
 
 const clone=value=>structuredClone(value);
-const attributeSettings=Object.freeze({unlocked:false,overflowRate:0,baseMaximum:99});
+const attributeSettings=Object.freeze({unlocked:true});
 function competitionTeam(source,competition){
   const team=clone(source),scheme=team.humanOwned?team.lineupSchemes?.find(s=>s.id===team.lineupSchemeAssignments?.[competition]):null;
   if(!scheme)return team;
@@ -35,16 +35,14 @@ function chemistryPlayers(team,players,positions,roles){
   }
   return players.map(p=>{
     const ns=values.get(p.id)??[],bonus=ns.length?Math.min(.015,ns.reduce((a,b)=>a+b,0)/ns.length/100*.015):0;
-    const attributes=Object.fromEntries(Object.entries(p.attributes).map(([key,n])=>[key,Math.min(99,Number((n*(1+bonus)).toFixed(2)))]));
+    const attributes=Object.fromEntries(Object.entries(p.attributes).map(([key,n])=>[key,Number((n*(1+bonus)).toFixed(2))]));
     return {...p,attributes,ydlBondBaseAttributes:clone(attributes),leagueChemistryBonus:bonus};
   });
 }
 
-export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPlayerIds=[],opponentStyle=null,opponentTeamId=null,seed,side}={}){
-  if(!['league','cup','season-final','friendly'].includes(competition))throw new Error('未知赛事');
-  const source=snapshot.teams.find(t=>t.id===teamId);if(!source)throw new Error('来源球队不存在');
-  const team=competitionTeam(source,competition),bans=new Set(bannedPlayerIds);
-  const roster=team.roster.map(source=>{
+export function prematchSourceRoster(team,competition,opponentTeamId,bannedPlayerIds=[]){
+  const bans=new Set(bannedPlayerIds);
+  return team.roster.map(source=>{
     let p=clone(source);
     if(p.xPlayer){if(!p.xConfig?.attributes||!p.xConfig.role)throw new Error('X球员配置缺失');p={...p,...clone(p.xConfig)};p.overall=playerOverallFromAttributes(p.attributes,p.role);}
     const fixed=(p.traitDefinitions??[]).flatMap(t=>t.rules??[]).filter(r=>r.hook==='fixedFitness').reduce((n,r)=>Math.max(n,Number(r.value)||0),0)||null;
@@ -52,6 +50,13 @@ export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPl
     return {...p,traits:[...(p.card?.traitIds??[])],blockedReason:bans.has(p.id)?'赛事禁用':p.loanedOut?'已外租':p.loanParentTeamId && p.loanParentTeamId===opponentTeamId?'租借回避条款':state.rosterOverlimitLocked?'名单超限锁定':null,
       state:{...state,fitness:effectivePrematchFitness(state,competition,fixed)}};
   });
+}
+
+export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPlayerIds=[],opponentStyle=null,opponentTeamId=null,seed,side}={}){
+  if(!['league','cup','season-final','friendly'].includes(competition))throw new Error('未知赛事');
+  const source=snapshot.teams.find(t=>t.id===teamId);if(!source)throw new Error('来源球队不存在');
+  const team=competitionTeam(source,competition);
+  const roster=prematchSourceRoster(team,competition,opponentTeamId,bannedPlayerIds);
   let selection;
   if(!team.humanOwned&&team.aiClub){
     const opponent=snapshot.teams.find(t=>t.id===opponentTeamId)??{style:opponentStyle};
@@ -85,7 +90,7 @@ export function prepareSourceTeam(snapshot,teamId,{competition='league',bannedPl
   for(const plan of Object.values(plans??{}))for(const rotation of selection.rotations??[])if(plan.playerDuties?.[rotation.outId]&&!plan.playerDuties?.[rotation.inId])plan.playerDuties[rotation.inId]=plan.playerDuties[rotation.outId];
   return {schema:'yffm-v4-prepared-team-1',sourceFingerprint:snapshot.fingerprint,id:team.id,name:team.name,competition,...(team.staffBans?.includes(competition)?{staffForfeit:true}:{}),...(team.headCoach?{headCoach:team.headCoach}:{}),
     lineupSchemeId:team.humanOwned?team.activeLineupSchemeId??null:null,
-    players:applyTacticalBondBonuses(starters,bonds),substitutes:selection.substitutes.map(enhance),positions,positionPresets,formationLinePresets:clone(team.formationLinePresets),
+    players:applyTacticalBondBonuses(starters,bonds,{maximumAttribute:Infinity}),substitutes:selection.substitutes.map(enhance),positions,positionPresets,formationLinePresets:clone(team.formationLinePresets),
     tactic:team.tactic,style:team.style,attackFocus:team.attackFocus,defenseFocus:team.defenseFocus,tacticalPlans:plans,captainId:starters.some(p=>p.id===team.captainId)?team.captainId:null,captainStyle:team.captainStyle,
     rotations:clone(selection.rotations??[]),rotationNotes:clone(selection.rotationNotes??[]),bonds};
 }

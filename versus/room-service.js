@@ -1,5 +1,6 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { JsonAccountRepository } from "./infrastructure/json-account-repository.js";
+import {readReleaseNotices} from "./release-notice-catalog.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { REAL_PLAYER_BY_ID, REAL_PLAYERS } from "./player-pool.js";
@@ -248,6 +249,8 @@ export class VersusRoomService {
     this.now = options.now ?? Date.now;
     this.accountsPath = options.accountsPath === undefined ? DEFAULT_ACCOUNTS_PATH : options.accountsPath;
     this.accounts = new Map();
+    this.noticeClaims = new Map();
+    this.readReleaseNotices = options.readReleaseNotices ?? readReleaseNotices;
     this.lastAccountActivityPersistedAt = 0;
     this.lineups = options.lineups ?? SHARED_LINEUPS;
     this.accountRepository = options.accountRepository ?? new JsonAccountRepository(this.accountsPath);
@@ -456,7 +459,31 @@ export class VersusRoomService {
       ownFormation: detail?.teams?.[viewerIndex]?.formation ?? null,
       opponentFormation: detail?.teams?.[viewerIndex === 0 ? 1 : 0]?.formation ?? null,
     }));
-    return clone({ id: account.id, nickname: account.nickname, passwordSet: Boolean(account.passwordHash), summary: normalizeSummary(account.summary), matches });
+    const latest = this.readReleaseNotices()[0];
+    const pendingReleaseNotice = latest && (!account.seenReleaseNotice || account.seenReleaseNotice < latest.id) ? latest.id : null;
+    return clone({ id: account.id, nickname: account.nickname, passwordSet: Boolean(account.passwordHash), pendingReleaseNotice, summary: normalizeSummary(account.summary), matches });
+  }
+
+  releaseNotice({playerId, accountToken, noticeId, tabId, action}) {
+    const account = this.account(playerId, accountToken);
+    if (typeof tabId !== "string" || !/^[a-zA-Z0-9-]{12,64}$/.test(tabId) || !["claim","shown"].includes(action)) {
+      throw new Error("公告请求无效");
+    }
+    const latest = this.readReleaseNotices()[0];
+    if (!latest || account.seenReleaseNotice >= latest.id) return {seen:true};
+    if (noticeId !== latest.id) return {seen:true, currentNoticeId:latest.id};
+    const claim = this.noticeClaims.get(account.id);
+    if (action === "shown") {
+      if (claim?.tabId !== tabId || claim.noticeId !== noticeId) return {retryAfterMs:1000};
+      account.seenReleaseNotice = noticeId;
+      this.saveAccounts();
+      this.noticeClaims.delete(account.id);
+      return {seen:true};
+    }
+    const now = this.now();
+    if (claim?.noticeId === noticeId && claim.tabId !== tabId && claim.until > now) return {retryAfterMs:claim.until - now};
+    this.noticeClaims.set(account.id, {tabId, noticeId, until:now + 15000});
+    return {claimed:true, notice:latest};
   }
 
   profile(playerIdValue, accountToken) {
@@ -499,7 +526,7 @@ export class VersusRoomService {
     for (const room of this.rooms.values()) {
       this.advanceRoom(room);
       if (room.phase !== "match" || !room.match) continue;
-      this.cleanupSpectators(room);
+      const spectators = this.spectatorList(room);
       broadcasts.push({
         code: room.code,
         round: Number(room.round ?? 1),
@@ -508,20 +535,21 @@ export class VersusRoomService {
         minute: room.match.minute,
         segment: room.match.segment,
         weather: room.match.weather,
-        spectatorCount: Object.keys(room.spectators ?? {}).length,
+        spectatorCount: spectators.length,
+        spectators,
       });
     }
     return clone(broadcasts);
   }
 
-  broadcastView(room) {
+  broadcastView(room, spectatorToken) {
     if (!room.match || !["match", "report"].includes(room.phase)) throw new Error("这场比赛尚未开始或已经结束");
-    this.cleanupSpectators(room);
     return clone({
       code: room.code,
       round: Number(room.round ?? 1),
       live: room.phase === "match",
       spectators: this.spectatorList(room),
+      spectatorSelfIndex:Object.keys(room.spectators??{}).indexOf(spectatorToken),
       match: (room.match.version===4?publicLiveV4Match:publicMatch)(room.match, this.now(), null, true),
     });
   }
@@ -535,7 +563,7 @@ export class VersusRoomService {
       name: cleanName(spectatorName, "匿名观众"),
       lastSeenAt: this.now(),
     };
-    return { spectatorToken, broadcast: this.broadcastView(room) };
+    return { spectatorToken, broadcast: this.broadcastView(room,spectatorToken) };
   }
 
   watchView(codeValue, spectatorToken) {
@@ -543,7 +571,7 @@ export class VersusRoomService {
     const spectator = Object.hasOwn(room.spectators ?? {}, spectatorToken) ? room.spectators[spectatorToken] : null;
     if (!spectator) throw Object.assign(new Error("观赛会话已过期，请重新进入直播"), { code:"BROADCAST_SESSION_EXPIRED" });
     spectator.lastSeenAt = this.now();
-    return this.broadcastView(room);
+    return this.broadcastView(room,spectatorToken);
   }
 
   leaveWatch(codeValue, spectatorToken) {
@@ -561,7 +589,7 @@ export class VersusRoomService {
     const spectatorToken = known ? existingToken : token(18);
     room.spectators[spectatorToken] = { name:cleanName(spectatorName, "匿名观众"), lastSeenAt:this.now() };
     if (room.spectatorRecoveries) delete room.spectatorRecoveries[spectatorToken];
-    return { spectatorToken, broadcast:this.broadcastView(room) };
+    return { spectatorToken, broadcast:this.broadcastView(room,spectatorToken) };
   }
 
   create(playerName, customCode = null, playerId = null, accountToken = null, competitionMode = "quick") {

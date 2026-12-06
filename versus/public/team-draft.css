@@ -64,5 +64,65 @@ html[data-league-theme="dark"] body .batch-draft .batch-header h1{color:#e1edfb}
 .batch-highlight.is-elite:after{background:linear-gradient(110deg,transparent 30%,#fff8d8 49%,transparent 68%);background-size:220% 100%;animation:batch-card-shine .8s ease-out both;animation-delay:calc(var(--batch-delay) + .4s)}
 .batch-highlight i{position:absolute;width:6px;height:6px;background:rgb(var(--glow));clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);filter:drop-shadow(0 0 3px rgb(var(--glow)));animation:batch-rare-spark 1.2s ease-out both;animation-delay:calc(var(--batch-delay) + .35s + var(--spark)*35ms)}
 .batch-highlight.is-elite i{width:9px;height:9px}
+
+.club-welcome {
+  width: min(40rem, calc(100% - 2rem));
+  max-height: min(46rem, calc(100dvh - 2rem));
+  box-sizing: border-box;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--yffm-border-subtle);
+  border-radius: var(--yffm-radius-lg);
+  background: var(--yffm-bg-surface-1);
+  color: var(--yffm-text-primary);
+  box-shadow: var(--yffm-shadow-modal);
+}
+.club-welcome[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.club-welcome::backdrop { background: var(--yffm-bg-scrim); }
+#release-history[open] { grid-template-rows:auto auto minmax(0,1fr) auto; }
+.release-history-choices { display:grid; gap:.35rem; max-height:24dvh; overflow:auto; padding:.65rem 1rem; border-bottom:1px solid var(--yffm-border-subtle); }
+.release-history-choices button { text-align:start; }
+.release-history-choices button[aria-pressed="true"] { color:var(--ink); border-color:var(--cyan); box-shadow:inset 0 -2px var(--cyan); }
+.release-history-body { overflow:auto; overscroll-behavior:contain; }
+.release-history-body :is(ol,dl) { overflow:visible; }
+.release-notice-list { margin:0; padding:.4rem 1.35rem .75rem 2.6rem; overflow-y:auto; overscroll-behavior:contain; }
+.release-notice-list li { padding:.65rem 0; line-height:1.55; }
+.release-notice-list a { display:block; margin-top:.55rem; width:fit-content; max-width:100%; cursor:zoom-in; }
+.release-notice-list img { display:block; max-width:100%; width:auto; height:auto; max-height:36dvh; border-radius:5px; }
+.club-welcome-header {
+  padding: 1.5rem;
+  background: linear-gradient(90deg, #071b29 12%, #0b243ce6 65%, #102840a8),
+    url('/versus/assets/stadium-home.webp') center 45% / cover;
+  color: #fff;
+}
+.club-welcome-header h2 { margin: 0; font-size: clamp(1.4rem, 4vw, 1.85rem); color: inherit; }
+.club-welcome-header p { margin: .35rem 0 0; color: #e1eaf1; overflow-wrap: anywhere; }
+.club-welcome-updates {
+  margin: 0;
+  padding: 0 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.club-welcome-updates > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: .8rem;
+  padding: .9rem 0;
+  line-height: 1.65;
+}
+.club-welcome-updates > div + div { border-top: 1px solid var(--yffm-border-subtle); }
+.club-welcome-updates dt { font-weight: 700; }
+.club-welcome-updates dd { margin: 0; font-size: .94rem; color: var(--yffm-text-secondary); }
+.club-welcome-footer { margin: 0; padding: .85rem 1.5rem; text-align: right; border-top: 1px solid var(--yffm-border-subtle); }
+@media (max-width: 540px) {
+  .club-welcome-header, .club-welcome-footer { padding: 1rem; }
+  .club-welcome-updates { padding: 0 1rem; }
+  .club-welcome-updates > div { grid-template-columns: 1fr; gap: .2rem; }
+  .club-welcome-footer button { width: 100%; }
+}
 @keyframes batch-rare-glow{0%{opacity:0}18%{opacity:1}55%{opacity:.8}100%{opacity:0}}
 @keyframes batch-rare-spark{0%{opacity:0;transform:scale(.2)}25%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(.5)}}

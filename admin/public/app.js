@@ -591,7 +591,7 @@ function renderLeagueAdmin() {
   };
   document.querySelector("#league-season-controls").onclick = () => openSeasonControls();
   document.querySelector("#league-cup-start").onclick = () => {
-    if (window.confirm("确认开启黄狗冠军杯？A、B两级共16支球队，从十六强起进行两回合淘汰赛，决赛单场。")) runLeagueAdminAction("/api/admin/league/cup/start", {}, "黄狗冠军杯已开启，首轮将在下一个杯赛时间档开始");
+    if (window.confirm("确认开启黄狗冠军杯？16 队瑞士轮三胜晋级、三败淘汰，八强起双回合，决赛单场。")) runLeagueAdminAction("/api/admin/league/cup/start", {}, "黄狗冠军杯已开启，首轮将在下一个杯赛时间档开始");
   };
   document.querySelector("#league-daily-reward").onclick = () => {
     if (window.confirm("确认按当前已完成赛季排名补发金币、传奇礼包及联赛名次追加礼包？已发放的奖励不会重复发放。")) runLeagueAdminAction("/api/admin/league/daily-settlement/reward", {}, "联赛排名奖励及追加礼包已补发或已确认发放");

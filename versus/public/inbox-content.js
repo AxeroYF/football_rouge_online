@@ -321,7 +321,7 @@ function ballonDorMarkup(message) {
     </section>
     ${rewardStrip}
     <section class="mail-ballon-podium">
-      <header><h3>金球奖前三名完整榜单与得分明细</h3><small>合并联赛与杯赛（1.25×权重）正式数据</small></header>
+      <header><h3>金球奖前三名完整榜单与得分明细</h3><small>合并联赛与杯赛（1.25×权重）正式数据${p.minimumAppearances ? ` · 参评至少出场 ${num(p.minimumAppearances)} 场` : ''}</small></header>
       <div class="mail-ballon-table-wrap">
         <table class="mail-ballon-table">
           <thead>
@@ -481,14 +481,14 @@ export function inboxStructuredMarkup(message, {matchRow = () => '', teamBadge =
     }
     const wageStory = wageDisputeMessage(p.starterWage?.wageEvent);
     if (p.starterWage && Number(p.starterWage.totalWage ?? 0) > 0) {
-      const { totalWage, paidWage, unpaidWage, starterCount } = p.starterWage;
+      const { chargedWage, paidWage, unpaidWage, starterCount } = p.starterWage;
       const effect = p.starterWage.wageEvent;
       if (effect) {
         rewardItems.push({label:effect.kind === 'strike' ? '罢工 · 三倍工资返还' : '欠薪 · 工资返还', val:`+${num(effect.refund)} 金币`,tone:'gold'});
         for (const loss of effect.losses ?? []) rewardItems.push({label:loss.name+' · 基础总评',val:`${num(loss.before)} → ${num(loss.after)}`,tone:loss.before>loss.after?'danger':'blue'});
       }
-      const note = unpaidWage > 0 ? `（余额不足实扣 ${num(paidWage)}，差额 ${num(unpaidWage)} 暂不惩罚）` : '';
-      rewardItems.push({ label: `主力球员工资（${num(starterCount ?? 11)}人）${note}`, val: `-${num(paidWage)} 金币`, tone: 'danger' });
+      const note = unpaidWage > 0 && chargedWage == null ? `（当时实扣 ${num(paidWage)}，差额 ${num(unpaidWage)}）` : '';
+      rewardItems.push({ label: `主力球员工资（${num(starterCount ?? 11)}人）${note}`, val: `-${num(chargedWage ?? paidWage)} 金币`, tone: 'danger' });
     }
     const mailSponsors = Array.isArray(p.homeTicketIncome?.sponsors) && p.homeTicketIncome.sponsors.length
       ? p.homeTicketIncome.sponsors

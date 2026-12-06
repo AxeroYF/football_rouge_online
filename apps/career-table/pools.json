@@ -1,0 +1,2801 @@
+{
+  "version": "B19",
+  "count": 559,
+  "players": {
+    "s4-fc26-235212": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "legend-cristiano-ronaldo": {
+      "fame": "T1",
+      "birthYear": 1985,
+      "decade": "80s"
+    },
+    "s4-fc26-239053": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "legend-messi": {
+      "fame": "T1",
+      "birthYear": 1987,
+      "decade": "80s"
+    },
+    "legend-beckham": {
+      "fame": "T1",
+      "birthYear": 1975,
+      "decade": "70s"
+    },
+    "legend-courtois": {
+      "fame": "T1",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-retired-gianluigi-buffon": {
+      "fame": "T1",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-fc26-167495": {
+      "fame": "T1",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-retired-oliver-kahn": {
+      "fame": "T1",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "s4-retired-iker-casillas": {
+      "fame": "T1",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-fc26-212831": {
+      "fame": "T1",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-230621": {
+      "fame": "T1",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-239818": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-231281": {
+      "fame": "T1",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-205452": {
+      "fame": "T2",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-001": {
+      "fame": "T1",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-retired-carles-puyol": {
+      "fame": "T1",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-retired-paolo-maldini": {
+      "fame": "T1",
+      "birthYear": 1968,
+      "decade": "60s"
+    },
+    "legend-kroos": {
+      "fame": "T1",
+      "birthYear": 1990,
+      "decade": "90s"
+    },
+    "s4-fc26-252371": {
+      "fame": "T1",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-256790": {
+      "fame": "T1",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-256630": {
+      "fame": "T2",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-257534": {
+      "fame": "T1",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-234378": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-retired-steven-gerrard": {
+      "fame": "T1",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "s4-fc26-246669": {
+      "fame": "T1",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-237692": {
+      "fame": "T1",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "legend-mbappe": {
+      "fame": "T1",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-016": {
+      "fame": "T1",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-retired-xavi": {
+      "fame": "T1",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "s4-fc26-193080": {
+      "fame": "T1",
+      "birthYear": 1990,
+      "decade": "90s"
+    },
+    "s4-fc26-234577": {
+      "fame": "T3",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-259532": {
+      "fame": "T4",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-253149": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-235790": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-257470": {
+      "fame": "T4",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-211688": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-244675": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-236987": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-264309": {
+      "fame": "T2",
+      "birthYear": 2005,
+      "decade": "00s"
+    },
+    "s4-dlc-20260731-018": {
+      "fame": "T3",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-fc26-264240": {
+      "fame": "T2",
+      "birthYear": 2004,
+      "decade": "00s"
+    },
+    "s4-fc26-263578": {
+      "fame": "T3",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-193698": {
+      "fame": "T4",
+      "birthYear": 1990,
+      "decade": "90s"
+    },
+    "s4-fc26-250753": {
+      "fame": "T4",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-retired-petr-cech": {
+      "fame": "T1",
+      "birthYear": 1982,
+      "decade": "80s"
+    },
+    "s4-fc26-237383": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-213331": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-207865": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-243715": {
+      "fame": "T2",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-252145": {
+      "fame": "T2",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-256196": {
+      "fame": "T4",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-204525": {
+      "fame": "T3",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-234396": {
+      "fame": "T2",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-240130": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-204638": {
+      "fame": "T4",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-278016": {
+      "fame": "T4",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-208333": {
+      "fame": "T3",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-225375": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-236703": {
+      "fame": "T4",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-227647": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-264453": {
+      "fame": "T3",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-201024": {
+      "fame": "T3",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-278046": {
+      "fame": "T3",
+      "birthYear": 2007,
+      "decade": "00s"
+    },
+    "s4-fc26-229476": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-200724": {
+      "fame": "T3",
+      "birthYear": 1990,
+      "decade": "90s"
+    },
+    "s4-fc26-258648": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-258966": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-retired-alessandro-nesta": {
+      "fame": "T1",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-retired-fabio-cannavaro": {
+      "fame": "T1",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-retired-nemanja-vidic": {
+      "fame": "T2",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-retired-philipp-lahm": {
+      "fame": "T1",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-retired-marcelo": {
+      "fame": "T1",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-009": {
+      "fame": "T2",
+      "birthYear": 1975,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-011": {
+      "fame": "T2",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-020": {
+      "fame": "T2",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-025": {
+      "fame": "T3",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-004": {
+      "fame": "T2",
+      "birthYear": 1972,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-009": {
+      "fame": "T3",
+      "birthYear": 1985,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-024": {
+      "fame": "T2",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-046": {
+      "fame": "T4",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "legend-zidane": {
+      "fame": "T1",
+      "birthYear": 1972,
+      "decade": "70s"
+    },
+    "s4-fc26-277643": {
+      "fame": "T1",
+      "birthYear": 2007,
+      "decade": "00s"
+    },
+    "s4-fc26-192985": {
+      "fame": "T1",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-200389": {
+      "fame": "T2",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-215698": {
+      "fame": "T2",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-177683": {
+      "fame": "T2",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-fc26-220901": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-235073": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-192448": {
+      "fame": "T2",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-210257": {
+      "fame": "T2",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-202811": {
+      "fame": "T1",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-185122": {
+      "fame": "T4",
+      "birthYear": 1990,
+      "decade": "90s"
+    },
+    "s4-fc26-230869": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-204935": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-262621": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-186153": {
+      "fame": "T2",
+      "birthYear": 1990,
+      "decade": "90s"
+    },
+    "s4-fc26-252154": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-227127": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-251752": {
+      "fame": "T4",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-199641": {
+      "fame": "T4",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-215316": {
+      "fame": "T4",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-240091": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-230872": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-225116": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-224987": {
+      "fame": "T4",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-192984": {
+      "fame": "T4",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-210676": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-retired-edwin-van-der-sar": {
+      "fame": "T1",
+      "birthYear": 1970,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-017": {
+      "fame": "T2",
+      "birthYear": 1979,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-044": {
+      "fame": "T3",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-dlc2-20260803-007": {
+      "fame": "T4",
+      "birthYear": 1950,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-040": {
+      "fame": "T4",
+      "birthYear": 1956,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-051": {
+      "fame": "T3",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-056": {
+      "fame": "T4",
+      "birthYear": 1948,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-059": {
+      "fame": "T3",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-066": {
+      "fame": "T2",
+      "birthYear": 1942,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-072": {
+      "fame": "T2",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-013": {
+      "fame": "T4",
+      "birthYear": 1958,
+      "decade": "pre60"
+    },
+    "s4-dlc3-20260808-033": {
+      "fame": "T2",
+      "birthYear": 1971,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-035": {
+      "fame": "T2",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "s4-dlc3-20260808-042": {
+      "fame": "T2",
+      "birthYear": 1982,
+      "decade": "80s"
+    },
+    "legend-beckenbauer": {
+      "fame": "T1",
+      "birthYear": 1945,
+      "decade": "pre60"
+    },
+    "s4-fc26-203376": {
+      "fame": "T1",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-232580": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-241486": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-237678": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-226268": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-239580": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-204963": {
+      "fame": "T2",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-229558": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-247819": {
+      "fame": "T3",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-210514": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-226161": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-232656": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-226851": {
+      "fame": "T2",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-233096": {
+      "fame": "T2",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-251517": {
+      "fame": "T2",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-239231": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-248550": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-199845": {
+      "fame": "T3",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-fc26-198176": {
+      "fame": "T3",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-247103": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-217870": {
+      "fame": "T3",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-208920": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-256197": {
+      "fame": "T4",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-244263": {
+      "fame": "T4",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-231936": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-229582": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-216460": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-238095": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-233486": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-253163": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-243576": {
+      "fame": "T3",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-216267": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-229348": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-197445": {
+      "fame": "T2",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-220793": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-227678": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-251805": {
+      "fame": "T3",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-260908": {
+      "fame": "T4",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-278349": {
+      "fame": "T3",
+      "birthYear": 2005,
+      "decade": "00s"
+    },
+    "s4-fc26-210047": {
+      "fame": "T4",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-203574": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-229237": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-241159": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-235243": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-192366": {
+      "fame": "T2",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-fc26-243241": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-210413": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-212218": {
+      "fame": "T3",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-232488": {
+      "fame": "T3",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-247257": {
+      "fame": "T4",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-237086": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-207862": {
+      "fame": "T4",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-236532": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-251809": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-237646": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-247263": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-228618": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-239301": {
+      "fame": "T3",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-184392": {
+      "fame": "T3",
+      "birthYear": 1989,
+      "decade": "80s"
+    },
+    "s4-fc26-261865": {
+      "fame": "T4",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-242641": {
+      "fame": "T4",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-238074": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-266127": {
+      "fame": "T4",
+      "birthYear": 2004,
+      "decade": "00s"
+    },
+    "s4-fc26-203263": {
+      "fame": "T1",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-270531": {
+      "fame": "T4",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-253124": {
+      "fame": "T4",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-retired-franco-baresi": {
+      "fame": "T1",
+      "birthYear": 1960,
+      "decade": "60s"
+    },
+    "s4-retired-rio-ferdinand": {
+      "fame": "T1",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-retired-john-terry": {
+      "fame": "T1",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "s4-retired-cafu": {
+      "fame": "T1",
+      "birthYear": 1970,
+      "decade": "70s"
+    },
+    "s4-retired-javier-zanetti": {
+      "fame": "T1",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-retired-roberto-carlos": {
+      "fame": "T1",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-retired-ashley-cole": {
+      "fame": "T1",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "s4-retired-giorgio-chiellini": {
+      "fame": "T1",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-004": {
+      "fame": "T1",
+      "birthYear": 1987,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-005": {
+      "fame": "T1",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-006": {
+      "fame": "T3",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-012": {
+      "fame": "T2",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-015": {
+      "fame": "T1",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-022": {
+      "fame": "T2",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-024": {
+      "fame": "T3",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-045": {
+      "fame": "T2",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-047": {
+      "fame": "T2",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-002": {
+      "fame": "T3",
+      "birthYear": 1953,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-008": {
+      "fame": "T4",
+      "birthYear": 1962,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-019": {
+      "fame": "T3",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-dlc2-20260803-020": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-dlc2-20260803-021": {
+      "fame": "T3",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-023": {
+      "fame": "T2",
+      "birthYear": 1963,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-025": {
+      "fame": "T4",
+      "birthYear": 1949,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-030": {
+      "fame": "T2",
+      "birthYear": 1972,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-033": {
+      "fame": "T3",
+      "birthYear": 1970,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-044": {
+      "fame": "T1",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-053": {
+      "fame": "T4",
+      "birthYear": 1950,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-058": {
+      "fame": "T4",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-065": {
+      "fame": "T3",
+      "birthYear": 1953,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-069": {
+      "fame": "T3",
+      "birthYear": 1942,
+      "decade": "pre60"
+    },
+    "s4-dlc3-20260808-001": {
+      "fame": "T2",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-002": {
+      "fame": "T2",
+      "birthYear": 1979,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-003": {
+      "fame": "T3",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "s4-dlc3-20260808-007": {
+      "fame": "T3",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-008": {
+      "fame": "T3",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-012": {
+      "fame": "T2",
+      "birthYear": 1968,
+      "decade": "60s"
+    },
+    "s4-dlc3-20260808-018": {
+      "fame": "T2",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-027": {
+      "fame": "T4",
+      "birthYear": 1954,
+      "decade": "pre60"
+    },
+    "s4-dlc3-20260808-036": {
+      "fame": "T4",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-040": {
+      "fame": "T2",
+      "birthYear": 1987,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-041": {
+      "fame": "T3",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "legend-ronaldinho": {
+      "fame": "T1",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "legend-modric": {
+      "fame": "T1",
+      "birthYear": 1985,
+      "decade": "80s"
+    },
+    "s4-fc26-209331": {
+      "fame": "T1",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-231866": {
+      "fame": "T1",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-212622": {
+      "fame": "T2",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-251854": {
+      "fame": "T1",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-233419": {
+      "fame": "T1",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-255253": {
+      "fame": "T2",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-228702": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-256079": {
+      "fame": "T2",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-239837": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-212198": {
+      "fame": "T1",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-222665": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-224232": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-247851": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-247827": {
+      "fame": "T3",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-211110": {
+      "fame": "T2",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-208128": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-256516": {
+      "fame": "T2",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-241096": {
+      "fame": "T2",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-240638": {
+      "fame": "T3",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-272834": {
+      "fame": "T3",
+      "birthYear": 2004,
+      "decade": "00s"
+    },
+    "s4-fc26-246104": {
+      "fame": "T3",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-237238": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-244260": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-226271": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-199503": {
+      "fame": "T2",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-241084": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-215914": {
+      "fame": "T1",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-216393": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-241637": {
+      "fame": "T2",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-212616": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-223848": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-257279": {
+      "fame": "T4",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-218667": {
+      "fame": "T1",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-242516": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-247090": {
+      "fame": "T2",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-231521": {
+      "fame": "T4",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-210035": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-222077": {
+      "fame": "T3",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-220502": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-224293": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-245367": {
+      "fame": "T3",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-197781": {
+      "fame": "T2",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-220697": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-241852": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-204485": {
+      "fame": "T2",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-210008": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-236772": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-248243": {
+      "fame": "T2",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-192883": {
+      "fame": "T3",
+      "birthYear": 1989,
+      "decade": "80s"
+    },
+    "s4-fc26-223959": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-244669": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-228813": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-247394": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-216201": {
+      "fame": "T3",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-240243": {
+      "fame": "T3",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-225193": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-240950": {
+      "fame": "T4",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-208722": {
+      "fame": "T1",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-216435": {
+      "fame": "T4",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-209989": {
+      "fame": "T3",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-250959": {
+      "fame": "T4",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-235794": {
+      "fame": "T3",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-186942": {
+      "fame": "T2",
+      "birthYear": 1990,
+      "decade": "90s"
+    },
+    "s4-fc26-224371": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-212194": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-213345": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-229391": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-248148": {
+      "fame": "T3",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-227236": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-229261": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-266866": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-246863": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-223334": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-209658": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-256853": {
+      "fame": "T4",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-243245": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-210411": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-236015": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-272449": {
+      "fame": "T4",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-246147": {
+      "fame": "T3",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-244778": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-210881": {
+      "fame": "T4",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-253396": {
+      "fame": "T4",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-216354": {
+      "fame": "T4",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-251852": {
+      "fame": "T3",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-213516": {
+      "fame": "T4",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-retired-andres-iniesta": {
+      "fame": "T1",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-retired-andrea-pirlo": {
+      "fame": "T1",
+      "birthYear": 1979,
+      "decade": "70s"
+    },
+    "s4-retired-paul-scholes": {
+      "fame": "T1",
+      "birthYear": 1974,
+      "decade": "70s"
+    },
+    "s4-retired-frank-lampard": {
+      "fame": "T1",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-retired-patrick-vieira": {
+      "fame": "T1",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-retired-claude-makelele": {
+      "fame": "T1",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-retired-yaya-toure": {
+      "fame": "T1",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-retired-kaka": {
+      "fame": "T1",
+      "birthYear": 1982,
+      "decade": "80s"
+    },
+    "s4-retired-luis-figo": {
+      "fame": "T1",
+      "birthYear": 1972,
+      "decade": "70s"
+    },
+    "s4-retired-pavel-nedved": {
+      "fame": "T1",
+      "birthYear": 1972,
+      "decade": "70s"
+    },
+    "s4-retired-clarence-seedorf": {
+      "fame": "T1",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-retired-juan-roman-riquelme": {
+      "fame": "T2",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-retired-gennaro-gattuso": {
+      "fame": "T1",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-003": {
+      "fame": "T1",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-007": {
+      "fame": "T3",
+      "birthYear": 1987,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-013": {
+      "fame": "T1",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-fc26-260247": {
+      "fame": "T4",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-dlc-20260731-023": {
+      "fame": "T2",
+      "birthYear": 1972,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-027": {
+      "fame": "T3",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-030": {
+      "fame": "T1",
+      "birthYear": 1962,
+      "decade": "60s"
+    },
+    "s4-dlc-20260731-031": {
+      "fame": "T1",
+      "birthYear": 1962,
+      "decade": "60s"
+    },
+    "s4-dlc-20260731-034": {
+      "fame": "T1",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-035": {
+      "fame": "T1",
+      "birthYear": 1989,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-036": {
+      "fame": "T1",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-037": {
+      "fame": "T1",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-038": {
+      "fame": "T1",
+      "birthYear": 1987,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-040": {
+      "fame": "T1",
+      "birthYear": 1972,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-041": {
+      "fame": "T2",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-fc26-207410": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-048": {
+      "fame": "T3",
+      "birthYear": 1928,
+      "decade": "pre60"
+    },
+    "s4-dlc-20260731-052": {
+      "fame": "T3",
+      "birthYear": 1974,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-003": {
+      "fame": "T2",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-011": {
+      "fame": "T2",
+      "birthYear": 1975,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-012": {
+      "fame": "T4",
+      "birthYear": 1952,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-014": {
+      "fame": "T4",
+      "birthYear": 1962,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-015": {
+      "fame": "T2",
+      "birthYear": 1970,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-018": {
+      "fame": "T3",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-dlc2-20260803-024": {
+      "fame": "T3",
+      "birthYear": 1951,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-026": {
+      "fame": "T1",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-028": {
+      "fame": "T4",
+      "birthYear": 1944,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-029": {
+      "fame": "T2",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-035": {
+      "fame": "T3",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-036": {
+      "fame": "T3",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-037": {
+      "fame": "T3",
+      "birthYear": 1975,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-038": {
+      "fame": "T3",
+      "birthYear": 1970,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-041": {
+      "fame": "T3",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-043": {
+      "fame": "T3",
+      "birthYear": 1990,
+      "decade": "90s"
+    },
+    "s4-dlc2-20260803-045": {
+      "fame": "T2",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-046": {
+      "fame": "T4",
+      "birthYear": 1935,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-052": {
+      "fame": "T3",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-054": {
+      "fame": "T4",
+      "birthYear": 1959,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-060": {
+      "fame": "T2",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-061": {
+      "fame": "T4",
+      "birthYear": 1970,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-067": {
+      "fame": "T3",
+      "birthYear": 1943,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-073": {
+      "fame": "T2",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-dlc2-20260803-074": {
+      "fame": "T2",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-006": {
+      "fame": "T2",
+      "birthYear": 1979,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-014": {
+      "fame": "T1",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-017": {
+      "fame": "T1",
+      "birthYear": 1971,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-026": {
+      "fame": "T2",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-dlc3-20260808-028": {
+      "fame": "T3",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-030": {
+      "fame": "T3",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-034": {
+      "fame": "T1",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-037": {
+      "fame": "T1",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-043": {
+      "fame": "T1",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-044": {
+      "fame": "T3",
+      "birthYear": 1985,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-045": {
+      "fame": "T2",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "legend-pele": {
+      "fame": "T1",
+      "birthYear": 1940,
+      "decade": "pre60"
+    },
+    "legend-maradona": {
+      "fame": "T1",
+      "birthYear": 1960,
+      "decade": "60s"
+    },
+    "legend-ronaldo-nazario": {
+      "fame": "T1",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "legend-haaland": {
+      "fame": "T1",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-231443": {
+      "fame": "T1",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-202126": {
+      "fame": "T1",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-238794": {
+      "fame": "T1",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-233731": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-231478": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-188545": {
+      "fame": "T1",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-fc26-247635": {
+      "fame": "T2",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-246191": {
+      "fame": "T1",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-215441": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-232293": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-241651": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-194765": {
+      "fame": "T1",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-243014": {
+      "fame": "T3",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-271421": {
+      "fame": "T2",
+      "birthYear": 2005,
+      "decade": "00s"
+    },
+    "s4-fc26-200104": {
+      "fame": "T1",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-165153": {
+      "fame": "T1",
+      "birthYear": 1987,
+      "decade": "80s"
+    },
+    "s4-fc26-228093": {
+      "fame": "T2",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-234236": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-243812": {
+      "fame": "T2",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-227796": {
+      "fame": "T2",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-221697": {
+      "fame": "T3",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-230899": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-216549": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-264652": {
+      "fame": "T3",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-256675": {
+      "fame": "T3",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-241721": {
+      "fame": "T2",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-192505": {
+      "fame": "T2",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-215590": {
+      "fame": "T4",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-242964": {
+      "fame": "T3",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-242458": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-241461": {
+      "fame": "T2",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-257289": {
+      "fame": "T3",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-192629": {
+      "fame": "T3",
+      "birthYear": 1987,
+      "decade": "80s"
+    },
+    "s4-fc26-207421": {
+      "fame": "T3",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-fc26-243580": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-241850": {
+      "fame": "T3",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-236610": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-229188": {
+      "fame": "T4",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-183898": {
+      "fame": "T1",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-fc26-246430": {
+      "fame": "T2",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-236461": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-244257": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-243630": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-234824": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-235410": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-188335": {
+      "fame": "T4",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-192123": {
+      "fame": "T4",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-215333": {
+      "fame": "T4",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-fc26-270409": {
+      "fame": "T3",
+      "birthYear": 2004,
+      "decade": "00s"
+    },
+    "s4-fc26-255475": {
+      "fame": "T2",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-251566": {
+      "fame": "T2",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-181458": {
+      "fame": "T2",
+      "birthYear": 1989,
+      "decade": "80s"
+    },
+    "s4-fc26-212228": {
+      "fame": "T3",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-206085": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-208418": {
+      "fame": "T3",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-236632": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-208093": {
+      "fame": "T4",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-fc26-216409": {
+      "fame": "T4",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-188567": {
+      "fame": "T2",
+      "birthYear": 1989,
+      "decade": "80s"
+    },
+    "s4-fc26-237679": {
+      "fame": "T3",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-231652": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-214096": {
+      "fame": "T4",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-247679": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-180930": {
+      "fame": "T2",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-fc26-201399": {
+      "fame": "T2",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-251570": {
+      "fame": "T3",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-260592": {
+      "fame": "T3",
+      "birthYear": 2003,
+      "decade": "00s"
+    },
+    "s4-fc26-206517": {
+      "fame": "T2",
+      "birthYear": 1995,
+      "decade": "90s"
+    },
+    "s4-fc26-234579": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-264697": {
+      "fame": "T4",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-245155": {
+      "fame": "T3",
+      "birthYear": 2000,
+      "decade": "00s"
+    },
+    "s4-fc26-239380": {
+      "fame": "T4",
+      "birthYear": 1999,
+      "decade": "90s"
+    },
+    "s4-fc26-254796": {
+      "fame": "T3",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-243586": {
+      "fame": "T4",
+      "birthYear": 1993,
+      "decade": "90s"
+    },
+    "s4-fc26-246242": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-225539": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-238900": {
+      "fame": "T4",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-230666": {
+      "fame": "T3",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-256903": {
+      "fame": "T3",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-234742": {
+      "fame": "T4",
+      "birthYear": 1997,
+      "decade": "90s"
+    },
+    "s4-fc26-246420": {
+      "fame": "T3",
+      "birthYear": 2002,
+      "decade": "00s"
+    },
+    "s4-fc26-259197": {
+      "fame": "T3",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-237712": {
+      "fame": "T4",
+      "birthYear": 1998,
+      "decade": "90s"
+    },
+    "s4-fc26-244176": {
+      "fame": "T4",
+      "birthYear": 1996,
+      "decade": "90s"
+    },
+    "s4-fc26-252042": {
+      "fame": "T3",
+      "birthYear": 2001,
+      "decade": "00s"
+    },
+    "s4-fc26-178509": {
+      "fame": "T2",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-fc26-223710": {
+      "fame": "T4",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-retired-thierry-henry": {
+      "fame": "T1",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "s4-retired-wayne-rooney": {
+      "fame": "T1",
+      "birthYear": 1985,
+      "decade": "80s"
+    },
+    "s4-retired-didier-drogba": {
+      "fame": "T1",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-retired-samuel-eto-o": {
+      "fame": "T1",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-retired-andriy-shevchenko": {
+      "fame": "T1",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-retired-zlatan-ibrahimovic": {
+      "fame": "T1",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-retired-sergio-aguero": {
+      "fame": "T1",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-retired-fernando-torres": {
+      "fame": "T1",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-retired-gabriel-batistuta": {
+      "fame": "T1",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "s4-retired-dennis-bergkamp": {
+      "fame": "T1",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "s4-retired-eusebio": {
+      "fame": "T1",
+      "birthYear": 1942,
+      "decade": "pre60"
+    },
+    "s4-retired-marco-van-basten": {
+      "fame": "T1",
+      "birthYear": 1964,
+      "decade": "60s"
+    },
+    "s4-retired-johan-cruyff": {
+      "fame": "T1",
+      "birthYear": 1947,
+      "decade": "pre60"
+    },
+    "s4-retired-george-best": {
+      "fame": "T1",
+      "birthYear": 1946,
+      "decade": "pre60"
+    },
+    "s4-retired-romario": {
+      "fame": "T1",
+      "birthYear": 1966,
+      "decade": "60s"
+    },
+    "s4-dlc-20260731-002": {
+      "fame": "T1",
+      "birthYear": 1989,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-008": {
+      "fame": "T2",
+      "birthYear": 1979,
+      "decade": "70s"
+    },
+    "s4-fc26-201153": {
+      "fame": "T2",
+      "birthYear": 1992,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-021": {
+      "fame": "T1",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-026": {
+      "fame": "T1",
+      "birthYear": 1981,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-028": {
+      "fame": "T2",
+      "birthYear": 1954,
+      "decade": "pre60"
+    },
+    "s4-dlc-20260731-029": {
+      "fame": "T1",
+      "birthYear": 1945,
+      "decade": "pre60"
+    },
+    "s4-dlc-20260731-032": {
+      "fame": "T1",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-033": {
+      "fame": "T2",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-039": {
+      "fame": "T1",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-042": {
+      "fame": "T2",
+      "birthYear": 1986,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-043": {
+      "fame": "T4",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "s4-dlc-20260731-049": {
+      "fame": "T2",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-dlc-20260731-050": {
+      "fame": "T4",
+      "birthYear": 1934,
+      "decade": "pre60"
+    },
+    "s4-dlc-20260731-051": {
+      "fame": "T4",
+      "birthYear": 1974,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-053": {
+      "fame": "T1",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "s4-dlc-20260731-054": {
+      "fame": "T1",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-001": {
+      "fame": "T1",
+      "birthYear": 1926,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-004": {
+      "fame": "T3",
+      "birthYear": 1935,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-005": {
+      "fame": "T4",
+      "birthYear": 1916,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-006": {
+      "fame": "T4",
+      "birthYear": 1918,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-010": {
+      "fame": "T2",
+      "birthYear": 1975,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-013": {
+      "fame": "T2",
+      "birthYear": 1967,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-016": {
+      "fame": "T2",
+      "birthYear": 1987,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-017": {
+      "fame": "T2",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-022": {
+      "fame": "T1",
+      "birthYear": 1984,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-027": {
+      "fame": "T1",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-031": {
+      "fame": "T2",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-032": {
+      "fame": "T4",
+      "birthYear": 1947,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-034": {
+      "fame": "T2",
+      "birthYear": 1994,
+      "decade": "90s"
+    },
+    "s4-dlc2-20260803-039": {
+      "fame": "T3",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-042": {
+      "fame": "T4",
+      "birthYear": 1951,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-047": {
+      "fame": "T4",
+      "birthYear": 1966,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-049": {
+      "fame": "T4",
+      "birthYear": 1930,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-050": {
+      "fame": "T4",
+      "birthYear": 1956,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-055": {
+      "fame": "T3",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-057": {
+      "fame": "T4",
+      "birthYear": 1971,
+      "decade": "70s"
+    },
+    "s4-dlc2-20260803-062": {
+      "fame": "T2",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "s4-dlc2-20260803-063": {
+      "fame": "T3",
+      "birthYear": 1910,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-064": {
+      "fame": "T1",
+      "birthYear": 1967,
+      "decade": "60s"
+    },
+    "s4-dlc2-20260803-068": {
+      "fame": "T2",
+      "birthYear": 1956,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-070": {
+      "fame": "T3",
+      "birthYear": 1944,
+      "decade": "pre60"
+    },
+    "s4-dlc2-20260803-071": {
+      "fame": "T1",
+      "birthYear": 1974,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-005": {
+      "fame": "T2",
+      "birthYear": 1982,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-010": {
+      "fame": "T1",
+      "birthYear": 1927,
+      "decade": "pre60"
+    },
+    "s4-dlc3-20260808-011": {
+      "fame": "T2",
+      "birthYear": 1958,
+      "decade": "pre60"
+    },
+    "s4-dlc3-20260808-015": {
+      "fame": "T1",
+      "birthYear": 1966,
+      "decade": "60s"
+    },
+    "s4-dlc3-20260808-019": {
+      "fame": "T2",
+      "birthYear": 1968,
+      "decade": "60s"
+    },
+    "s4-dlc3-20260808-020": {
+      "fame": "T1",
+      "birthYear": 1966,
+      "decade": "60s"
+    },
+    "s4-dlc3-20260808-021": {
+      "fame": "T2",
+      "birthYear": 1979,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-022": {
+      "fame": "T2",
+      "birthYear": 1988,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-023": {
+      "fame": "T2",
+      "birthYear": 1979,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-025": {
+      "fame": "T1",
+      "birthYear": 1973,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-029": {
+      "fame": "T2",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-031": {
+      "fame": "T3",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-032": {
+      "fame": "T4",
+      "birthYear": 1979,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-038": {
+      "fame": "T2",
+      "birthYear": 1985,
+      "decade": "80s"
+    },
+    "s4-dlc3-20260808-039": {
+      "fame": "T3",
+      "birthYear": 1976,
+      "decade": "70s"
+    },
+    "s4-dlc3-20260808-047": {
+      "fame": "T3",
+      "birthYear": 1983,
+      "decade": "80s"
+    },
+    "cn-003": {
+      "fame": "T1",
+      "birthYear": 1969,
+      "decade": "60s"
+    },
+    "cn-004": {
+      "fame": "T1",
+      "birthYear": 1977,
+      "decade": "70s"
+    },
+    "cn-008": {
+      "fame": "T2",
+      "birthYear": 1974,
+      "decade": "70s"
+    },
+    "cn-011": {
+      "fame": "T2",
+      "birthYear": 1978,
+      "decade": "70s"
+    },
+    "cn-036": {
+      "fame": "T1",
+      "birthYear": 1980,
+      "decade": "80s"
+    },
+    "cn-037": {
+      "fame": "T1",
+      "birthYear": 1991,
+      "decade": "90s"
+    },
+    "cn-038": {
+      "fame": "T2",
+      "birthYear": 1989,
+      "decade": "80s"
+    },
+    "cn-042": {
+      "fame": "T2",
+      "birthYear": 1989,
+      "decade": "80s"
+    }
+  }
+}

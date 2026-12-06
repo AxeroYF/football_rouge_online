@@ -182,7 +182,7 @@ export const REAL_PLAYER_POOLS = Object.freeze(Object.fromEntries(
 ));
 export const CHINA_PLAYERS = chinaCatalog.map(p => ({
   ...buildPlayer({id:p.id,sourceId:p.id,displayNameZh:p.name,sourceName:'',role:p.role,secondaryRole:p.secondaryRole,
-    pool:roleGroup(p.role),nationality:'中国',club:p.club,suggestedGrade:p.grade,suggestedOverall:p.overall,
+    pool:roleGroup(p.role),nationality:'中国',club:p.club,heightCm:p.heightCm,suggestedGrade:p.grade,suggestedOverall:p.overall,
     referenceOverall:p.overall,attributes:p.attributes,attributeBasis:FINAL_GAME_ATTRIBUTE_BASIS,sourceDataset:'china-series'},0),
   cardSeries:'china',chinaPackGrade:p.grade,specialWeights:p.specialWeights,cardProfile:p.cardProfile,archetype:p.style,
 }));

@@ -1,3 +1,4 @@
+import { COSMETIC_BADGE_BY_ID } from "./cosmetic-items.js";
 import { hasSharedS4Rights, isS4Legend, isXPlayer, REAL_PLAYER_BY_ID } from "./player-pool.js";
 import { growthCapForPlayer, isSpecialAttributeEligible, normalizeSpecialAttributes, rollSpecialAttributes, specialAttributesCode } from "./public/s4-special-attributes.js";
 import { trackedMutationVersion, trackedRawReference, unwrapTracked } from "./league-shard-store.js";
@@ -92,9 +93,16 @@ export function ensureS4Assets(state) {
   assets.traitOffers ??= {};
   assets.rosterLimitBonuses ??= {};
   assets.cosmetics ??= { schemaVersion:1, inventory:{}, equipped:{} };
-  assets.cosmetics.schemaVersion = 1;
   assets.cosmetics.inventory ??= {};
   assets.cosmetics.equipped ??= {};
+  if ((assets.cosmetics.schemaVersion ?? 1) < 2) {
+    for (const equipped of Object.values(assets.cosmetics.equipped)) {
+      if (COSMETIC_BADGE_BY_ID[equipped.clubBadge]?.slot !== "clubBadge") delete equipped.clubBadge;
+      // Old saves have no equip timestamps. Prefer the club crest when both were worn.
+      if (equipped.clubBadge || COSMETIC_BADGE_BY_ID[equipped.teamBadge]?.slot !== "teamBadge") delete equipped.teamBadge;
+    }
+    assets.cosmetics.schemaVersion = 2;
+  }
   Object.entries(assets.rosterLimitBonuses).forEach(([ownerId, value]) => {
     assets.rosterLimitBonuses[ownerId] = Math.max(0, Math.min(S4_ROSTER_EXPANSION_LIMIT, Math.floor(Number(value) || 0)));
   });
@@ -147,7 +155,7 @@ export function ownsPlayerRights(state, ownerId, playerId) {
 }
 
 export function isRosterExemptCard(state, card) {
-  if (isXPlayer(card?.playerId) || sharedRights(card?.playerId)) return true;
+  if (card?.limitedShopSingle || isXPlayer(card?.playerId) || sharedRights(card?.playerId)) return true;
   if (!activeCard(card) || Number(card.upgradeLevel ?? 0) < S4_EXTERNAL_CARD_EXEMPT_LEVEL) return false;
   return ownershipOwner(state, card.playerId) !== card.ownerId;
 }
@@ -193,6 +201,7 @@ export function createS4Card(state, options) {
     specialAttributes:rolledSpecial,
     traitIds:clone(options.traitIds ?? []),
     acquisitionSource:options.acquisitionSource ?? "system",
+    ...(options.limitedShopSingle ? {limitedShopSingle:true} : {}),
     externalAcquisition:Boolean(options.externalAcquisition),
     acquiredAt,
     createdAt:Number(options.createdAt ?? acquiredAt),

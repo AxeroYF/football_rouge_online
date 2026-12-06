@@ -2,6 +2,8 @@
   {
     "id": 3,
     "name": "范志毅",
+    "heightCm": 183,
+    "heightSource": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf#page=27",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "上海申花",
@@ -13,6 +15,8 @@
   {
     "id": 4,
     "name": "孙继海",
+    "heightCm": 178,
+    "heightSource": "https://sports.sohu.com/s2007/4342/s251344342/index.shtml",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "曼城",
@@ -24,6 +28,8 @@
   {
     "id": 8,
     "name": "杨晨",
+    "heightCm": 185,
+    "heightSource": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf#page=27",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "法兰克福",
@@ -35,6 +41,8 @@
   {
     "id": 9,
     "name": "邵佳一",
+    "heightCm": 188,
+    "heightSource": "https://match.sports.sina.com.cn/football/player.php?dpc=1&id=13115",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "科特布斯",
@@ -46,6 +54,8 @@
   {
     "id": 10,
     "name": "宿茂臻",
+    "heightCm": 186,
+    "heightSource": "https://sports.cctv.com/specials/asiacup/zhanjiang/sumaozhen.html",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "山东鲁能",
@@ -57,6 +67,8 @@
   {
     "id": 11,
     "name": "李玮锋",
+    "heightCm": 183,
+    "heightSource": "https://tiyuju.suzhou.gov.cn/szsports/tzgg/200805/948aee48f5244088accc98e31a473c40.shtml",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "深圳健力宝",
@@ -68,6 +80,8 @@
   {
     "id": 12,
     "name": "吴承瑛",
+    "heightCm": 183,
+    "heightSource": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf#page=26",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "上海申花",
@@ -79,6 +93,8 @@
   {
     "id": 13,
     "name": "蒿俊闵",
+    "heightCm": 181,
+    "heightSource": "https://assets.the-afc.com/migration/2/0/20190116%20AC2019%20Final%20Squads.pdf#page=10",
     "era": "历史名宿与黄金一代",
     "label": "85国青",
     "club": "沙尔克04",
@@ -90,6 +106,8 @@
   {
     "id": 14,
     "name": "冯潇霆",
+    "heightCm": 186,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "历史名宿与黄金一代",
     "label": "85国青",
     "club": "广州恒大",
@@ -101,6 +119,8 @@
   {
     "id": 19,
     "name": "马明宇",
+    "heightCm": 176,
+    "heightSource": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf#page=27",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "四川全兴",
@@ -112,6 +132,8 @@
   {
     "id": 20,
     "name": "黎兵",
+    "heightCm": 186,
+    "heightSource": "https://sports.sina.cn/sa/2002-11-25/detail-ikftssap9841160.d.html",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "四川全兴",
@@ -123,6 +145,8 @@
   {
     "id": 23,
     "name": "谢晖",
+    "heightCm": 189,
+    "heightSource": "https://www.alemannia-aachen.de/profis/mannschaft/spieler/Xie-Hui-976Z/2000-2001-3G/",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "亚琛",
@@ -134,6 +158,8 @@
   {
     "id": 24,
     "name": "祁宏",
+    "heightCm": 178,
+    "heightSource": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf#page=27",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "上海申花",
@@ -145,6 +171,8 @@
   {
     "id": 25,
     "name": "肇俊哲",
+    "heightCm": 183,
+    "heightSource": "https://tiyuju.suzhou.gov.cn/szsports/tzgg/200805/948aee48f5244088accc98e31a473c40.shtml",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "辽足",
@@ -156,6 +184,8 @@
   {
     "id": 26,
     "name": "曲波",
+    "heightCm": 183,
+    "heightSource": "https://eaff.com/c/competitions/eafc2010/team/team_men01.html",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "青岛中能",
@@ -167,6 +197,8 @@
   {
     "id": 27,
     "name": "杜威",
+    "heightCm": 189,
+    "heightSource": "https://eaff.com/c/competitions/eafc2010/team/team_men01.html",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "上海申花",
@@ -178,6 +210,8 @@
   {
     "id": 28,
     "name": "区楚良",
+    "heightCm": 180,
+    "heightSource": "https://2002.sina.com.cn/star/ouchuliang.shtml",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "广东宏远",
@@ -189,6 +223,8 @@
   {
     "id": 29,
     "name": "陈涛",
+    "heightCm": 178,
+    "heightSource": "https://sports.cctv.cn/20090210/105210.shtml",
     "era": "历史名宿与黄金一代",
     "label": "85国青",
     "club": "沈阳金德",
@@ -200,6 +236,8 @@
   {
     "id": 30,
     "name": "郜林",
+    "heightCm": 185,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "历史名宿与黄金一代",
     "label": "85国青",
     "club": "广州恒大",
@@ -211,6 +249,8 @@
   {
     "id": 31,
     "name": "董方卓",
+    "heightCm": 183,
+    "heightSource": "https://2008.sina.com.cn/star/team/chimsoc/index.shtml",
     "era": "历史名宿与黄金一代",
     "label": "85国青",
     "club": "曼联",
@@ -222,6 +262,8 @@
   {
     "id": 32,
     "name": "周海滨",
+    "heightCm": 185,
+    "heightSource": "https://2008.sina.com.cn/star/team/chimsoc/index.shtml",
     "era": "历史名宿与黄金一代",
     "label": "85国青",
     "club": "山东鲁能",
@@ -233,6 +275,8 @@
   {
     "id": 33,
     "name": "赵旭日",
+    "heightCm": 185,
+    "heightSource": "https://2008.sina.com.cn/star/team/chimsoc/index.shtml",
     "era": "历史名宿与黄金一代",
     "label": "85国青",
     "club": "大连实德",
@@ -244,6 +288,8 @@
   {
     "id": 34,
     "name": "于海",
+    "heightCm": 185,
+    "heightSource": "https://eaff.com/competitions/eafc2015/china_c.html",
     "era": "历史名宿与黄金一代",
     "label": "87国青",
     "club": "贵州人和",
@@ -255,6 +301,8 @@
   {
     "id": 35,
     "name": "朱挺",
+    "heightCm": 181,
+    "heightSource": "https://sports.sina.com.cn/n/2005-05-30/12111587339.shtml",
     "era": "历史名宿与黄金一代",
     "label": "85国青",
     "club": "大连实德",
@@ -266,6 +314,8 @@
   {
     "id": 36,
     "name": "郑智",
+    "heightCm": 180,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州恒大",
@@ -277,6 +327,8 @@
   {
     "id": 37,
     "name": "武磊",
+    "heightCm": 174,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "上海海港",
@@ -288,6 +340,8 @@
   {
     "id": 38,
     "name": "张琳芃",
+    "heightCm": 185,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州恒大",
@@ -299,6 +353,8 @@
   {
     "id": 39,
     "name": "曾诚",
+    "heightCm": 192,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州恒大",
@@ -310,6 +366,8 @@
   {
     "id": 40,
     "name": "王大雷",
+    "heightCm": 187,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "山东泰山",
@@ -321,6 +379,8 @@
   {
     "id": 41,
     "name": "吴曦",
+    "heightCm": 180,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "江苏苏宁",
@@ -332,6 +392,8 @@
   {
     "id": 42,
     "name": "艾克森",
+    "heightCm": 180,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元归化",
     "club": "广州恒大",
@@ -343,6 +405,8 @@
   {
     "id": 43,
     "name": "蒋光太",
+    "heightCm": 188,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "金元时代与中超巅峰",
     "label": "金元归化",
     "club": "上海海港",
@@ -354,6 +418,8 @@
   {
     "id": 44,
     "name": "于汉超",
+    "heightCm": 179,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州恒大",
@@ -365,6 +431,8 @@
   {
     "id": 45,
     "name": "黄博文",
+    "heightCm": 181,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州恒大",
@@ -376,6 +444,8 @@
   {
     "id": 46,
     "name": "孙祥",
+    "heightCm": 180,
+    "heightSource": "https://www.fifadata.com/document/FCWC/2013/pdf/FCWC_2013_SquadLists.pdf#page=6",
     "era": "金元时代与中超巅峰",
     "label": "留洋金元",
     "club": "广州恒大",
@@ -387,6 +457,8 @@
   {
     "id": 47,
     "name": "颜骏凌",
+    "heightCm": 191,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "上海海港",
@@ -398,6 +470,8 @@
   {
     "id": 48,
     "name": "荣昊",
+    "heightCm": 180,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州恒大",
@@ -409,6 +483,8 @@
   {
     "id": 49,
     "name": "郑龙",
+    "heightCm": 178,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州恒大",
@@ -420,6 +496,8 @@
   {
     "id": 50,
     "name": "于大宝",
+    "heightCm": 182,
+    "heightSource": "https://assets.the-afc.com/migration/2/0/20190116%20AC2019%20Final%20Squads.pdf#page=10",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "北京国安",
@@ -431,6 +509,8 @@
   {
     "id": 51,
     "name": "张稀哲",
+    "heightCm": 180,
+    "heightSource": "https://www.ea.com/games/ea-sports-fc/ratings/player-ratings/zhang-xizhe/221820",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "北京国安",
@@ -442,6 +522,8 @@
   {
     "id": 52,
     "name": "池忠国",
+    "heightCm": 170,
+    "heightSource": "https://assets.the-afc.com/migration/2/0/20190116%20AC2019%20Final%20Squads.pdf#page=10",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "北京国安",
@@ -453,6 +535,8 @@
   {
     "id": 53,
     "name": "姜至鹏",
+    "heightCm": 178,
+    "heightSource": "https://www.ea.com/games/ea-sports-fc/ratings/player-ratings/jiang-zhipeng/222273",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州富力",
@@ -464,6 +548,8 @@
   {
     "id": 54,
     "name": "杨旭",
+    "heightCm": 188,
+    "heightSource": "https://eaff.com/competitions/eafc2015/china_c.html",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "山东鲁能",
@@ -475,6 +561,8 @@
   {
     "id": 55,
     "name": "洛国富",
+    "heightCm": 176,
+    "heightSource": "https://sports.sina.com.cn/china/j/2016-07-15/doc-ifxuapvw2022819.shtml",
     "era": "金元时代与中超巅峰",
     "label": "金元归化",
     "club": "广州恒大",
@@ -486,6 +574,8 @@
   {
     "id": 56,
     "name": "阿兰",
+    "heightCm": 184,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元归化",
     "club": "广州恒大",
@@ -497,6 +587,8 @@
   {
     "id": 57,
     "name": "费南多",
+    "heightCm": 175,
+    "heightSource": "https://www.thepaper.cn/newsDetail_forward_28033903",
     "era": "金元时代与中超巅峰",
     "label": "金元归化",
     "club": "重庆力帆",
@@ -508,6 +600,8 @@
   {
     "id": 58,
     "name": "李可",
+    "heightCm": 171,
+    "heightSource": "https://www.ea.com/games/ea-sports-fc/ratings/player-ratings/li-ke/202808",
     "era": "金元时代与中超巅峰",
     "label": "金元归化",
     "club": "北京国安",
@@ -519,6 +613,8 @@
   {
     "id": 59,
     "name": "蔡慧康",
+    "heightCm": 183,
+    "heightSource": "https://eaff.com/competitions/eafc2015/china_c.html",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "上海海港",
@@ -530,6 +626,8 @@
   {
     "id": 60,
     "name": "梅方",
+    "heightCm": 187,
+    "heightSource": "https://www.fifadata.com/document/fcwc/2015/pdf/FCWC_2015_SquadLists.pdf#page=4",
     "era": "金元时代与中超巅峰",
     "label": "金元王朝",
     "club": "广州恒大",
@@ -541,6 +639,8 @@
   {
     "id": 61,
     "name": "张玉宁",
+    "heightCm": 186,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "北京国安",
@@ -552,6 +652,8 @@
   {
     "id": 62,
     "name": "朱辰杰",
+    "heightCm": 185,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "上海申花",
@@ -563,6 +665,8 @@
   {
     "id": 63,
     "name": "塞尔吉尼奥",
+    "heightCm": 181,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役归化",
     "club": "北京国安",
@@ -574,6 +678,8 @@
   {
     "id": 64,
     "name": "韦世豪",
+    "heightCm": 178,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "成都蓉城",
@@ -585,6 +691,8 @@
   {
     "id": 65,
     "name": "蒋圣龙",
+    "heightCm": 194,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "上海申花",
@@ -596,6 +704,8 @@
   {
     "id": 66,
     "name": "王上源",
+    "heightCm": 186,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "河南队",
@@ -607,6 +717,8 @@
   {
     "id": 67,
     "name": "李源一",
+    "heightCm": 183,
+    "heightSource": "https://www.ea.com/games/ea-sports-fc/ratings/player-ratings/li-yuanyi/223298",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "山东泰山",
@@ -618,6 +730,8 @@
   {
     "id": 68,
     "name": "谢文能",
+    "heightCm": 174,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "山东泰山",
@@ -629,6 +743,8 @@
   {
     "id": 69,
     "name": "林良铭",
+    "heightCm": 181,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "北京国安",
@@ -640,6 +756,8 @@
   {
     "id": 70,
     "name": "谢鹏飞",
+    "heightCm": 179,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "上海申花",
@@ -651,6 +769,8 @@
   {
     "id": 71,
     "name": "高准翼",
+    "heightCm": 187,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "山东泰山",
@@ -662,6 +782,8 @@
   {
     "id": 72,
     "name": "刘洋",
+    "heightCm": 184,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "山东泰山",
@@ -673,6 +795,8 @@
   {
     "id": 73,
     "name": "刘殿座",
+    "heightCm": 188,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "现役核心与中生代主力",
     "label": "现役核心",
     "club": "成都蓉城",
@@ -684,6 +808,8 @@
   {
     "id": 74,
     "name": "李磊",
+    "heightCm": 183,
+    "heightSource": "https://assets.the-afc.com/2023_AFC_Asian_Cup/Squad_Lists/AFC-Asian-Cup-Qatar%E2%84%A2-2023-Squad-Lists.pdf#page=3",
     "era": "现役核心与中生代主力",
     "label": "现役中坚",
     "club": "北京国安",
@@ -695,6 +821,8 @@
   {
     "id": 75,
     "name": "高天意",
+    "heightCm": 185,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役中坚",
     "club": "上海申花",
@@ -706,6 +834,8 @@
   {
     "id": 76,
     "name": "徐皓阳",
+    "heightCm": 180,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役中坚",
     "club": "上海申花",
@@ -717,6 +847,8 @@
   {
     "id": 77,
     "name": "巴顿",
+    "heightCm": 181,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役中坚",
     "club": "天津津门虎",
@@ -728,6 +860,8 @@
   {
     "id": 78,
     "name": "曹永竞",
+    "heightCm": 183,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "现役核心与中生代主力",
     "label": "现役中坚",
     "club": "北京国安",
@@ -739,6 +873,8 @@
   {
     "id": 79,
     "name": "侯永永",
+    "heightCm": 183,
+    "heightSource": "https://www.ea.com/games/ea-sports-fc/ratings/player-ratings/hou-yongyong/222853",
     "era": "现役核心与中生代主力",
     "label": "现役归化",
     "club": "云南玉昆",
@@ -750,6 +886,8 @@
   {
     "id": 80,
     "name": "鲍亚雄",
+    "heightCm": 192,
+    "heightSource": "https://www.ea.com/games/ea-sports-fc/ratings/player-ratings/bao-yaxiong/248735",
     "era": "现役核心与中生代主力",
     "label": "现役中坚",
     "club": "上海申花",
@@ -761,6 +899,8 @@
   {
     "id": 81,
     "name": "王钰栋",
+    "heightCm": 183,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "06级头牌",
     "club": "浙江队",
@@ -772,6 +912,8 @@
   {
     "id": 82,
     "name": "蒯纪闻",
+    "heightCm": 174,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "06级核心",
     "club": "上海海港",
@@ -783,6 +925,8 @@
   {
     "id": 83,
     "name": "胡荷韬",
+    "heightCm": 173,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "03级主力",
     "club": "成都蓉城",
@@ -794,6 +938,8 @@
   {
     "id": 84,
     "name": "拜合拉木",
+    "heightCm": 188,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "03级主力",
     "club": "深圳新鹏城",
@@ -805,6 +951,8 @@
   {
     "id": 85,
     "name": "刘诚宇",
+    "heightCm": 184,
+    "heightSource": "https://assets.the-afc.com/2025_AFC_U20_Asian_Cup/Finals/Downloads/Squads/AFC-U20-Asian-Cup-China-2025-Squad-List.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "06级国青",
     "club": "上海申花",
@@ -816,6 +964,8 @@
   {
     "id": 86,
     "name": "依木兰·买买提",
+    "heightCm": 182,
+    "heightSource": "https://assets.the-afc.com/2025_AFC_U20_Asian_Cup/Finals/Downloads/Squads/AFC-U20-Asian-Cup-China-2025-Squad-List.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "05级国青",
     "club": "山东泰山",
@@ -827,6 +977,8 @@
   {
     "id": 87,
     "name": "毛伟杰",
+    "heightCm": 175,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "05级国青",
     "club": "大连英博",
@@ -838,6 +990,8 @@
   {
     "id": 88,
     "name": "吾米提江",
+    "heightCm": 182,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "04级新星",
     "club": "上海海港",
@@ -849,6 +1003,8 @@
   {
     "id": 89,
     "name": "刘浩帆",
+    "heightCm": 185,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "03级主力",
     "club": "浙江队",
@@ -860,6 +1016,8 @@
   {
     "id": 90,
     "name": "汪士钦",
+    "heightCm": 183,
+    "heightSource": "https://eaff.com/competitions/eaff2025/china_m.html",
     "era": "未来小妖与新生代",
     "label": "03级新星",
     "club": "浙江队",
@@ -871,6 +1029,8 @@
   {
     "id": 91,
     "name": "徐彬",
+    "heightCm": 175,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "04级主力",
     "club": "青岛西海岸",
@@ -882,6 +1042,8 @@
   {
     "id": 92,
     "name": "李昊",
+    "heightCm": 187,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "04级主力",
     "club": "青岛西海岸",
@@ -893,6 +1055,8 @@
   {
     "id": 93,
     "name": "史松宸",
+    "heightCm": 185,
+    "heightSource": "https://assets.the-afc.com/2025_AFC_U20_Asian_Cup/Finals/Downloads/Squads/AFC-U20-Asian-Cup-China-2025-Squad-List.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "05级国青",
     "club": "山东泰山",
@@ -904,6 +1068,8 @@
   {
     "id": 94,
     "name": "彭啸",
+    "heightCm": 189,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "05级国青",
     "club": "山东泰山",
@@ -915,6 +1081,8 @@
   {
     "id": 95,
     "name": "陈泽仕",
+    "heightCm": 180,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "05级国青",
     "club": "山东泰山",
@@ -926,6 +1094,8 @@
   {
     "id": 96,
     "name": "朱鹏宇",
+    "heightCm": 188,
+    "heightSource": "https://assets.the-afc.com/2025_AFC_U20_Asian_Cup/Finals/Downloads/Squads/AFC-U20-Asian-Cup-China-2025-Squad-List.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "05级国青",
     "club": "大连英博",
@@ -937,6 +1107,8 @@
   {
     "id": 97,
     "name": "杨希",
+    "heightCm": 182,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "05级国青",
     "club": "青岛西海岸",
@@ -948,6 +1120,8 @@
   {
     "id": 98,
     "name": "艾比布拉",
+    "heightCm": 174,
+    "heightSource": "https://assets.the-afc.com/2025_AFC_U17_Asian_Cup/Finals/Downloads/AFC-U17-Asian-Cup-Saudi-Arabia-2025---Squad-Lists.pdf#page=3",
     "era": "未来小妖与新生代",
     "label": "08级超新星",
     "club": "成都蓉城",
@@ -959,6 +1133,8 @@
   {
     "id": 99,
     "name": "魏祥鑫",
+    "heightCm": 180,
+    "heightSource": "https://assets.the-afc.com/2025_AFC_U17_Asian_Cup/Finals/Downloads/AFC-U17-Asian-Cup-Saudi-Arabia-2025---Squad-Lists.pdf#page=3",
     "era": "未来小妖与新生代",
     "label": "08级超新星",
     "club": "梅州客家",
@@ -970,6 +1146,8 @@
   {
     "id": 100,
     "name": "贺一然",
+    "heightCm": 184,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U23_Asian_Cup_/Finals/Squad_Lists/AFC-U23-Asian-Cup-2026-Final-Registration.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "05级国青",
     "club": "长春亚泰",
@@ -981,6 +1159,8 @@
   {
     "id": 101,
     "name": "赵松源",
+    "heightCm": 194,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U17_Asian_Cup/Finals/Download/Squad_Lists/AFC-U17-Asian-Cup-Saudi-Arabia-2026---Final-Squad-Lists.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "校园足球",
     "club": "清华附中",
@@ -993,6 +1173,8 @@
   {
     "id": 102,
     "name": "万项",
+    "heightCm": 175,
+    "heightSource": "https://assets.the-afc.com/2026_AFC_U17_Asian_Cup/Finals/Download/Squad_Lists/AFC-U17-Asian-Cup-Saudi-Arabia-2026---Final-Squad-Lists.pdf#page=2",
     "era": "未来小妖与新生代",
     "label": "湖北青训出身",
     "club": "贝尔格莱德红星青训",
@@ -1005,6 +1187,8 @@
   {
     "id": 103,
     "name": "郝海东",
+    "heightCm": 180,
+    "heightSource": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf#page=27",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "大连实德",
@@ -1016,6 +1200,8 @@
   {
     "id": 104,
     "name": "李铁",
+    "heightCm": 183,
+    "heightSource": "https://blogdopaulinho.com.br/wp-content/uploads/2018/05/Album-Copa-do-Mundo-2002-Coreia-Japao.pdf#page=27",
     "era": "历史名宿与黄金一代",
     "label": "02黄金一代",
     "club": "埃弗顿",

@@ -1,5 +1,6 @@
 import "./server-storage-config.js";
 import { acceptsGzip, createStaticAssetCache } from "./static-asset-cache.js";
+import {createCardArtManifest} from "./card-art-manifest.js";
 import { resolveMatchEngines } from "../src/runtime-config.js";
 import { V3_ENGINE_VERSION, V3_ENGINE_PROFILE } from "../versus/v3/model-config.js";
 import http from "node:http";
@@ -16,6 +17,8 @@ import { measureRuntimeAsync, measureRuntimeSync, recordRuntimeMetric, snapshotR
 // 静态评级占用名单名额，导致线上超限启动崩溃。
 import "../versus/ydl-content-store.js";
 import { handleVersusApi } from "../versus/api.js";
+import {handleCoachApi} from "../versus/matchday-coach.js";
+import {startProductionCoaches} from "./production-matchday-coach.js";
 import { handleAdminApi } from "../versus/admin-api.js";
 import { handleOfflineApi } from "../offline/api.js";
 import { versusRooms } from "../versus/room-service.js";
@@ -38,6 +41,7 @@ if (yellowDogsLeague.recordConfirmedChampionships()) yellowDogsLeague.save({skip
 if (process.env.YFFM_TEST_REALIGN_ON_BOOT === "1") {
   yellowDogsLeague.realignTestScheduleOnBoot(Number(process.env.YFFM_TEST_BOOT_DELAY_SEC ?? 60) * 1000);
 }
+if (["YFFM1 Staging", "YFFM1 Production"].includes(process.env.APP_LABEL)) yellowDogsLeague.prepareSwissLaunchDraw();
 const scheduledHost = v4ScheduleEnabled || hasActiveV4() ? await openFormalSchedule({
   service:yellowDogsLeague, rooms:versusRooms,
   getCatalog:() => ({ catalog:REAL_PLAYERS, traitCatalog:YDL_TRAIT_CARDS, bondCatalog:S4_BOND_CATALOG }),
@@ -84,6 +88,10 @@ const mimeTypes = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".ico": "image/x-icon",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".avif": "image/avif",
+  ".gif": "image/gif",
 };
 
 function isLoopback(address = "") {
@@ -128,6 +136,9 @@ async function readBuffer(request, limit = maximumBodyBytes) {
 }
 
 async function handleApi(request, response, pathname) {
+  if (pathname.startsWith("/api/bot/v1/")) {
+    return handleCoachApi(yellowDogsLeague,{catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS},request,response,pathname,readJson,sendJson);
+  }
   if (request.method === "GET" && pathname === "/api/diagnostics/metrics") {
     if (!metricsToken) return sendJson(response, 404, { ok:false, error:"API not found" });
     if (request.headers.authorization !== `Bearer ${metricsToken}`) return sendJson(response, 401, { ok:false, error:"unauthorized" });
@@ -162,7 +173,7 @@ async function handleApi(request, response, pathname) {
     return sendJson(response, 200, { ok: true, publicOnly, offlineYdl, environment, environmentLabel, matchEngine, matchEngines, engineVersion:v4ScheduleEnabled ? scheduledHost.engineVersion : matchEngine === "v3" ? V3_ENGINE_VERSION : matchEngine === "v2" ? "2.1.0" : "1", engineProfile:v4ScheduleEnabled ? "v4-spatial" : matchEngine === "v3" ? V3_ENGINE_PROFILE : matchEngine === "v2" ? "v2.1-stable-dynamic.2" : "v1", offlineAttributeSettings:OFFLINE_ATTRIBUTE_SETTINGS });
   }
   if (request.method === "GET" && pathname === "/api/health") {
-    return sendJson(response, 200, { ok: true, publicOnly, localOnly:isLoopback(host), offlineYdl, environment, environmentLabel, anytimeSchedule:yellowDogsLeague.anytimeSchedule, realignOnBoot:process.env.YFFM_TEST_REALIGN_ON_BOOT === "1", offlineAttributeSettings:OFFLINE_ATTRIBUTE_SETTINGS });
+    return sendJson(response, 200, { ok: true, publicOnly, localOnly:isLoopback(host), offlineYdl, environment, environmentLabel, matchdayCoaches:productionCoaches?.status()??[], anytimeSchedule:yellowDogsLeague.anytimeSchedule, realignOnBoot:process.env.YFFM_TEST_REALIGN_ON_BOOT === "1", offlineAttributeSettings:OFFLINE_ATTRIBUTE_SETTINGS });
   }
   if (publicOnly && pathname === "/api/versus/dev-room") return sendJson(response, 404, { ok: false, error: "API not found" });
   if (pathname.startsWith("/api/versus/")) {
@@ -213,11 +224,30 @@ function handleVersusStream(request, response, url) {
 }
 
 const staticAssets = createStaticAssetCache();
+const cardArtManifest = createCardArtManifest(versusDirectory, {
+  A_profile:aPlayerProfileDirectory, legendary_profile:legendaryProfileDirectory,
+  x_profile:xPlayerProfileDirectory, player_profiles:playerProfileDirectory,
+});
 
 async function serveStatic(response, pathname, searchParams = new URLSearchParams(), request = response.req) {
   if (!["GET", "HEAD"].includes(request?.method ?? "GET")) { response.writeHead(405, { allow:"GET, HEAD" }); response.end(); return; }
-  if (pathname === "/") {
-    response.writeHead(302, { location: "/versus/", "cache-control": "no-store" });
+  if (pathname === "/versus/card-art-manifest.json") {
+    const manifest = await cardArtManifest();
+    const etag = `W/"${manifest.revision}"`;
+    response.setHeader("etag", etag);
+    response.setHeader("cache-control", "no-cache");
+    if (request?.headers["if-none-match"] === etag) { response.writeHead(304); return response.end(); }
+    response.setHeader("content-type", "application/json; charset=utf-8");
+    response.setHeader("vary", "Accept-Encoding");
+    if (request?.method === "HEAD") return response.end();
+    const json = JSON.stringify(manifest);
+    if (!acceptsGzip(request?.headers["accept-encoding"])) return response.end(json);
+    response.setHeader("content-encoding", "gzip");
+    return response.end(gzipSync(json));
+  }
+  if (pathname === "/" || pathname === "/versus") {
+    const query = searchParams.toString();
+    response.writeHead(302, { location: "/versus/" + (query ? "?" + query : ""), "cache-control": "no-store" });
     return response.end();
   }
   const servesVersus = pathname === "/versus" || pathname.startsWith("/versus/");
@@ -261,16 +291,25 @@ async function serveStatic(response, pathname, searchParams = new URLSearchParam
           && /^\/assets\/system-badges\/ai-team-badge\.(?:png|svg)$/.test(versusPath)
       )
       && hasImmutableVersion;
-    const isImmutableAsset = isVersionedPlayerProfile || isVersionedBadgeAsset;
     const contentType = mimeTypes[path.extname(filePath)] ?? "application/octet-stream";
     const compressible = /^(text\/|application\/json|application\/javascript)/.test(contentType);
     const asset = await staticAssets.get(filePath, fileStat, compressible);
+    const publicArt = servesVersus && /\.(?:webp|png|svg|ico|jpe?g|avif|gif)$/i.test(filePath)
+      && /^\/(?:[^/]+$|(?:A_profile|legendary_profile|x_profile|player_profiles)\/webp\/|(?:assets|coach_assets|honor_assets|world-cup-flags)\/)/.test(versusPath);
+    const hashedArt = publicArt && searchParams.has("art");
+    if (hashedArt && (searchParams.size !== 1 || searchParams.get("art") !== asset.hash)) {
+      return sendJson(response, 409, {ok:false, error:"卡画版本已更新，请刷新资源清单"});
+    }
+    const isImmutableAsset = hashedArt || isVersionedPlayerProfile || isVersionedBadgeAsset;
     const encoded = acceptsGzip(request?.headers["accept-encoding"]) && asset.gzip;
     const body = encoded || asset.content;
     const etag = `W/"${asset.hash}${encoded ? "-gzip" : ""}"`;
     const headers = {
       "content-type": contentType,
       "cache-control":isImmutableAsset ? "public, max-age=31536000, immutable" : "no-cache",
+      ...(publicArt && (isImmutableAsset || !searchParams.size) ? {
+        "cloudflare-cdn-cache-control":isImmutableAsset ? "public, max-age=31536000" : "public, max-age=300",
+      } : {}),
       etag,
       vary:"Accept-Encoding",
       "x-content-type-options": "nosniff",
@@ -288,6 +327,11 @@ async function serveStatic(response, pathname, searchParams = new URLSearchParam
   }
 }
 
+const activityModule = new URL('../apps/career-table/activity.js',import.meta.url);
+const miniActivity = (await import('node:fs')).existsSync(activityModule)
+  ? (await import(activityModule.href)).createActivity(versusRooms,yellowDogsLeague)
+  : null;
+
 const server = http.createServer(async (request, response) => {
   if (host === "127.0.0.1" && !isLoopback(request.socket.remoteAddress)) {
     return sendJson(response, 403, { ok: false, error: "local access only" });
@@ -301,6 +345,15 @@ const server = http.createServer(async (request, response) => {
     recordRuntimeMetric(`http.${request.method}.${route}`, performance.now() - requestStartedAt, { error:response.statusCode >= 400 });
   });
   try {
+    if (miniActivity && url.pathname==='/mini-game') {
+      response.writeHead(308,{Location:'/mini-game/'+url.search});return response.end();
+    }
+    if (miniActivity && url.pathname.startsWith('/mini-game/')) return miniActivity.handle(request,response);
+    if (url.pathname==='/api/versus/mini-game' && request.method==='POST' && miniActivity) {
+      response.setHeader('Cache-Control','no-store');
+      try {return sendJson(response,200,miniActivity.bridge(await readJson(request)))}
+      catch(e){return sendJson(response,e.statusCode||400,{error:e.message})}
+    }
     // Historical replays also decode frames when the live host is offline.
     if (url.pathname === "/v4-preview/v4-stream/codec.js") return await handlePreviewAssets(request, response);
     if (scheduledHost && await scheduledHost.handle(request, response)) return;
@@ -324,7 +377,9 @@ const server = http.createServer(async (request, response) => {
 });
 
 if (yellowDogsLeague.shardStore?.exists()) yellowDogsLeague.maintainBackups();
+let productionCoaches;
 server.listen(port, host, () => {
+  if(environment==='production'&&v4ScheduleEnabled)productionCoaches=startProductionCoaches(yellowDogsLeague,{catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS,bondCatalog:S4_BOND_CATALOG});
   const listeningPort = server.address().port;
   console.log("YFFM1 已启动：http://" + host + ":" + listeningPort);
   if (offlineYdl) {
@@ -374,6 +429,7 @@ if (stopRequest) {
       return;
     }
     clearInterval(stopTimer);
+    productionCoaches?.stop();
     clearInterval(leagueTimer);
     clearInterval(liveSliceTimer);
     try {

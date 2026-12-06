@@ -5,10 +5,21 @@ import {V3_MATCH_PARAMETERS} from '../versus/v3/match-parameters-v3.js';
 import {makeAssessmentTeam} from '../scripts/engine-assessment-fixtures.mjs';
 import {loadV4KeyClip} from '../versus/public/v4-key-clip.js';
 import {recordKeyPlays} from '../versus/v3/key-plays.js';
-import {sampleKeyPlay,fieldPoint,createKeyPlayQueue,keyPlayEntries,keyPlayShotOrigin,keyPlayDurationMs,prepareGoalPlayback,broadcastMinuteLabel} from '../versus/public/broadcast-key-plays.js';
+import {sampleKeyPlay,fieldPoint,createKeyPlayQueue,keyPlayEntries,keyPlayShotOrigin,keyPlayDurationMs,prepareGoalPlayback,broadcastMinuteLabel,scoringTeamLabel} from '../versus/public/broadcast-key-plays.js';
 const teams=()=>['A','B'].map(n=>makeAssessmentTeam(n,{boardLines:true,holdScorePlans:true}));
 const create=enabled=>createYdlLeagueV2Match(teams(),{seed:'key-plays-1',parameters:V3_MATCH_PARAMETERS,now:1000,keyPlaysEnabled:enabled});
 const finish=m=>advanceYdlLeagueV2Match(m,121001,{maximumChains:Infinity});
+
+test('goal replays name the credited team for normal goals, own goals and shootouts', () => {
+  const teams = [{name:'红星'}, {name:'蓝海'}];
+  assert.equal(scoringTeamLabel({type:'goal',teamIndex:0},teams), '红星 进球');
+  assert.equal(scoringTeamLabel({type:'goal',teamIndex:1},teams), '蓝海 进球');
+  assert.equal(scoringTeamLabel({type:'ownGoal',teamIndex:1,attackingTeamIndex:0},teams), '蓝海 得分（对手乌龙）');
+  assert.equal(scoringTeamLabel({type:'goal',ownGoal:true,scoringSide:0,side:1},teams), '红星 得分（对手乌龙）');
+  assert.equal(scoringTeamLabel({type:'penaltyShootoutKick',teamIndex:1},teams), '蓝海 点球大战进球');
+  assert.equal(scoringTeamLabel({type:'goal',teamIndex:0},[]), '主队 进球');
+  assert.equal(scoringTeamLabel({type:'goal'},teams), '进球');
+});
 
 test('goal playback starts with recorded movement and ends at the goal line', () => {
   const frame=(time,ballX,playerX)=>({time,ball:{x:ballX,y:5},players:[{id:'p',teamIndex:0,x:playerX,y:5}]});

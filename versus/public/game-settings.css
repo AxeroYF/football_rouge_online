@@ -1,4 +1,9 @@
 .game-settings-trigger{white-space:nowrap;min-height:40px}
+.game-settings-art p,.game-settings-art small,.game-settings-art [role=status]{color:var(--muted);font-size:13px;line-height:1.55}
+.game-settings-art progress{display:block;width:100%;height:8px;accent-color:var(--cyan)}
+.game-settings-art small{display:block;margin-top:5px;font-variant-numeric:tabular-nums}
+.game-settings-art>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.game-settings-art button{flex:none}
 #league-dialog-overlay.game-settings-dialog-overlay{padding:16px;place-items:center;overflow:hidden}
 .league-dialog.game-settings-dialog{width:min(760px,100%);max-height:calc(100dvh - 32px);margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:var(--panel);color:var(--ink)}
 .game-settings-dialog>header{flex:none;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:22px 24px;border-bottom:1px solid var(--line);background:var(--panel)}

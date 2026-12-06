@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {YellowDogsLeagueService} from '../versus/league-service.js';
+import {agentMatchHistory} from '../versus/agent-match-history.js';
 import {CLUB_BADGES,COUNTRY_BADGES} from '../versus/cosmetic-items.js';
 import {computeSummary, computePlayerLeaderboards, computeHeadToHead,computePlayerCareer,computeHonorsAndRecords,filterMatches} from '../versus/public/club-history-core.js';
 
@@ -27,6 +28,40 @@ function fixture(t) {
         stats:{goals:2,assists:0,saves:0}}]},{players:[]}]}});
   return {service,team,rival,match,reopen,dir,options};
 }
+
+test('Agent handoff includes the latest ten club results across seasons with own-side details',t=>{
+  const {service,team,rival,match}=fixture(t);
+  for(let i=0;i<11;i++)service.state.matches.push(match('history-'+i,midnight-2000+i));
+  service.archiveSeason('completed');
+  service.state.season={...service.state.season,id:'next'};
+  const away=match('away',midnight,[1,3]);
+  Object.assign(away,{awayId:team.id,homeId:rival.id,awayName:team.name,homeName:rival.name});
+  away.report.teams.reverse();
+  away.report.importantEvents=[{minute:20,type:'goal',teamIndex:1,actorId:'striker',text:'本队进球'}];
+  const sparse=match('summary-only',midnight+1,[0,0]);
+  delete sparse.report;
+  service.state.matches=[sparse,away,{...match('another-club',midnight+2),homeId:rival.id,awayId:'third'}];
+  const {summary,matches}=agentMatchHistory(service,account);
+  assert.deepEqual(summary,{total:10,wins:9,draws:1,losses:0,goalsFor:19,goalsAgainst:9});
+  assert.equal(matches[0].id,'summary-only');assert.equal(matches[0].detail,null);
+  assert.equal(matches[1].id,'away');assert.equal(matches[1].opponent,rival.name);
+  assert.equal(matches[1].goalsFor,3);assert.equal(matches[1].detail.own.players[0].rating,8);
+  assert.equal(matches[1].detail.events[0].side,'own');
+  assert.equal(matches[2].id,'history-10');assert.ok(matches[2].detail);
+  assert.ok(!JSON.stringify(matches).includes('dotReplay'));
+});
+
+test('队史以全服首季为 S1，晚加入、旧摘要和同季多次存档保持编号一致',t=>{
+  const {service}=fixture(t), state=service.state;
+  state.clubHistory[JSON.stringify(['opening',midnight-10000,'reset'])]={};
+  state.season.name='S1';
+  const second=state.season.id;
+  service.archiveSeason('finished');
+  service.archiveSeason('reset');
+  state.season={...state.season,id:'third',name:'S1'};
+  const seasons=service.clubHistoryView(account).seasons;
+  assert.deepEqual(seasons.map(s=>[s.id,s.name,s.shortName]),[[second,'S2','S2'],['third','S3','S3']]);
+});
 
 test('完整继承俱乐部时，队史可追溯至指定日期，账号接管时间仍保留',t=>{
   const {service,team,match}=fixture(t);
@@ -81,7 +116,7 @@ test('队史随玩家换徽更新；席位更换主人后按身份取归档队�
   assert.equal(data.club.equippedClubBadge.id,CLUB_BADGES[0].id);
   assert.equal(data.opponents.find(o=>o.id.startsWith('ai-')).equippedClubBadge.clubName,'巴塞罗那');
   const byOwner=()=>data.opponents.find(o=>o.id==='club-'+other.id);
-  assert.equal(byOwner().equippedBadge.id,COUNTRY_BADGES[0].id);
+  assert.equal(byOwner().equippedBadge,null);
   assert.equal(byOwner().equippedClubBadge.id,CLUB_BADGES[1].id);
   service.archiveSeason('completed');
   service.state.matches=[];
@@ -91,7 +126,7 @@ test('队史随玩家换徽更新；席位更换主人后按身份取归档队�
   rival.ownerId='new-owner';
   data=service.clubHistoryView(account);
   assert.equal(byOwner().equippedClubBadge.id,CLUB_BADGES[1].id);
-  assert.equal(byOwner().equippedBadge.id,COUNTRY_BADGES[0].id);
+  assert.equal(byOwner().equippedBadge,null);
 });
 
 test('分片重启后回填旧赛季，超过十二条归档后仍保留逐场摘要和球员贡献',t=>{

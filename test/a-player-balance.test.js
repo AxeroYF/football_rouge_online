@@ -66,7 +66,7 @@ test('enhancement rules, identity bond membership and reference-price formulas r
   for(const approved of ledger.players){const p=REAL_PLAYER_BY_ID[approved.id],snapshot=structuredClone(p),old={...p,overall:approved.beforeOverall};
     for(const level of [3,4,8]){const upgraded=applyS4Enhancement(p,level),bonus=s4EnhancementAbilityBonus(level);
       assert.equal(upgraded.upgradeLevel,level);assert.equal(upgraded.overall,p.overall+bonus);
-      for(const key of ATTRIBUTE_NAMES)assert.equal(upgraded.attributes[key],Math.min(99,approved.after[key]+bonus));
+      for(const key of ATTRIBUTE_NAMES)assert.equal(upgraded.attributes[key],approved.after[key]+bonus);
     }
     assert.deepEqual(p,snapshot);
     assert.equal(s4BaseCardReferenceValue(old)-s4BaseCardReferenceValue(p),(old.overall-p.overall)*200);

@@ -74,7 +74,8 @@ const players=rows.map(line=>{
   const specialWeights=Object.fromEntries(SPECIAL_ATTRIBUTE_KEYS.map((key,i)=>[key,Object.fromEntries(['S','A','B','C'].map((level,j)=>[level,bands[grade][levels[i]][j]]))]));
   const highRate=Object.values(specialWeights).reduce((sum,x)=>sum+x.S+x.A,0)/4;
   assert(highRate>SPECIAL_ATTRIBUTE_GRADE_WEIGHTS[grade].S+SPECIAL_ATTRIBUTE_GRADE_WEIGHTS[grade].A,name);
-  return {id:'cn-'+num.padStart(3,'0'),rosterId:r.id,cardSeries:'china',name,role,secondaryRole:r.other,club:r.club,nationality:'中国',era:r.era,
+  assert(Number.isInteger(r.heightCm) && r.heightCm >= 155 && r.heightCm <= 205, '身高无效：'+name);
+  return {id:'cn-'+num.padStart(3,'0'),rosterId:r.id,cardSeries:'china',name,role,secondaryRole:r.other,club:r.club,heightCm:r.heightCm,nationality:'中国',era:r.era,
     overall,grade,style,attributes:attrs,strengths,weakness,specialWeights,
     card:'卡面/'+num.padStart(3,'0')+'-'+name+'.webp',portrait:'card-art/'+num.padStart(3,'0')+'-'+name+'.webp'};
 });

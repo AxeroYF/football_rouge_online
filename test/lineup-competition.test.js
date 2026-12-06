@@ -4,7 +4,7 @@ import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {YellowDogsLeagueService} from '../versus/league-service.js';
-import {competitionAvailability,nextMatchLineupScheme} from '../versus/public/lineup-competition.js';
+import {competitionAvailability,lineupPreviewCompetition,nextMatchLineupScheme} from '../versus/public/lineup-competition.js';
 function setup(){
   const s=new YellowDogsLeagueService({statePath:null,rng:()=>.37});
   const u={id:'competition-test',nickname:'赛事'};s.beginDraft(u,'赛事队');s.autoDraft(u);s.finishDraft(u);
@@ -84,6 +84,22 @@ test('next opponent reports pending binding and frozen live scheme even after de
   assert.equal(s.nextOpponent(t.id).lineupScheme.id,'lineup-2');
   assert.equal(match.leagueLineupSchemes[i].id,'lineup-2');
 });
+test('availability follows the active scheme and its current competition bindings', () => {
+  const team = { activeLineupSchemeId:'a', lineupSchemeAssignments:{ league:'a', cup:'b', friendly:'a' } };
+  const preview = next => lineupPreviewCompetition(team, next);
+  assert.equal(preview('cup'), 'league');
+  assert.equal(preview('friendly'), 'friendly');
+  team.activeLineupSchemeId = 'b';
+  assert.equal(preview('league'), 'cup');
+  team.lineupSchemeAssignments.cup = 'a';
+  team.lineupSchemeAssignments.friendly = 'b';
+  assert.equal(preview('cup'), 'friendly');
+  team.activeLineupSchemeId = 'unassigned';
+  assert.equal(preview('cup'), 'cup');
+  assert.equal(preview(undefined), 'league');
+  assert.equal(lineupPreviewCompetition({}, 'cup'), 'cup');
+});
+
 test('status respects each competition, injury, fitness floor, and ignores disabled finals',()=>{
   const p={state:{fitness:60,suspension:2,cupSuspension:3,seasonFinalBanned:true,seasonFinalSuspension:4}};
   assert.equal(competitionAvailability(p,'league').label,'联赛停赛 2场');
@@ -94,4 +110,40 @@ test('status respects each competition, injury, fitness floor, and ignores disab
   assert.equal(competitionAvailability(p,'cup').label,'体能不足45');
   p.state.injuryRounds=1;assert.equal(competitionAvailability(p,'friendly').label,'伤缺 1轮');
   p.state.injuryRounds=0;p.fixedFitness=55;assert.equal(competitionAvailability(p,'friendly').fitness,55);
+});
+
+test('recommendations preview without edits and atomically apply the named competition plans',()=>{
+  const {s,u,t}=setup();
+  const before=structuredClone(t.lineupSchemes);
+  const league=s.recommendedLineups(u,'league');
+  const cup=s.recommendedLineups(u,'cup');
+  const both=s.recommendedLineups(u,'both');
+  assert.equal(league.plans.length,1);assert.equal(cup.plans[0].competition,'cup');
+  assert.deepEqual(t.lineupSchemes,before);
+  const locked=both.plans[0].starters.at(-1).id;
+  assert.ok(s.recommendedLineups(u,'both',{league:[locked]}).plans[0].starters.some(p=>p.id===locked));
+  const all=both.plans.flatMap(p=>p.starters.map(row=>row.id));
+  assert.ok(new Set(all).size>=20);
+  const friendly=t.lineupSchemeAssignments.friendly;
+  const revision=t.lineupSchemes[0].revision;
+  t.lineupSchemes[0].revision++;
+  assert.throws(()=>s.applyRecommendedLineups(u,'both',both.signature),/重新生成/);
+  assert.equal(t.lineupSchemes.length,1);
+  t.lineupSchemes[0].revision=revision;
+  const originalSave = s.save;
+  const previousTeam = s.teamSaveMutationView(t).team;
+  s.save = () => { throw new Error('test persistence failure'); };
+  assert.throws(() => s.applyRecommendedLineups(u, 'both', both.signature), /test persistence failure/);
+  assert.deepEqual(s.teamSaveMutationView(t).team, previousTeam);
+  s.save = originalSave;
+  s.applyRecommendedLineups(u,'both',both.signature);
+  for(const p of both.plans){
+    const saved=t.lineupSchemes.find(row=>row.id===t.lineupSchemeAssignments[p.competition]);
+    assert.equal(saved.name,p.name);assert.match(saved.name,/^(联赛|杯赛)-\d+-Ai推荐$/);
+    assert.deepEqual(saved.preferredStarterIds,p.starters.map(row=>row.id));
+    assert.deepEqual(saved.tacticalPlans.opening.playerDuties,p.tacticalPlans.opening.playerDuties);
+    assert.equal(saved.tacticalPlans.trailing.defensiveBlock,'highPress');
+  }
+  assert.equal(t.lineupSchemeAssignments.friendly,friendly);
+  assert.deepEqual(t.lineupSchemes[0].preferredStarterIds,before[0].preferredStarterIds);
 });

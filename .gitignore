@@ -69,6 +69,7 @@ data/yellowdogs-league-shards/
 data/yellowdogs-league-backups/
 data/ydl-content-overrides.backup.json
 data/s4-test/
+/data/production/
 outputs/
 handoff/artifacts/
 handoff/*.zip*
@@ -76,6 +77,7 @@ handoff/YFFM1-frontend-*/
 .local-s4-server.pid
 Cloud_league_data/
 *.png
+!versus/public/assets/1130-lineup-recommendation.png
 !versus/public/favicon.png
 !versus/public/assets/yffm1-logo-mark.png
 !versus/public/assets/yffm1-logo-full.png
@@ -119,3 +121,39 @@ offline/windows/*.exe
 /data/*.json.shards/
 /data/*.json.shards.pending-*/
 
+
+# Local runtime, operator material and generated data (public repository).
+/data/production/
+/backups/
+/reports/
+/deploy/nas/
+/handoff/local/
+/devtool/nas_console.py
+/devtool/nas_release*.py
+/devtool/nas_preview.py
+/devtool/production_console.pyw
+/devtool/production-server.ps1
+/devtool/start-production.ps1
+/*production.cmd
+/production-console.cmd
+/scripts/fetch-nas-recap.py
+/scripts/offseason-manager.ps1
+/modeling/odds*/history*.json
+/modeling/odds*/backtest*.json
+/modeling/odds*/model*.json
+/modeling/odds*/*.npz
+/modeling/odds*/*.ipynb
+**/private-assets/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.pem
+*.key
+cloudflared.yml
+cloudflared.yaml
+nas-known-hosts
+nas-active
+/data/*accounts*.json
+/data/worlds/
+*.tar.gz

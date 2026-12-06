@@ -1,3 +1,4 @@
+import {startLegacyKnockoutCup} from './helpers/legacy-knockout-cup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -18,7 +19,7 @@ for (const kind of ['league','cup']) test(kind+' settles short lineups alongside
   const owner={id:'manager',nickname:'Manager'};
   service.beginDraft(owner,'Fitness');service.autoDraft(owner);service.finishDraft(owner);
   const managed=service.accountTeam(owner.id);
-  if(kind==='cup')service.startCup();
+  if(kind==='cup')startLegacyKnockoutCup(service);
   const fixtures=kind==='league'?service.state.rounds[0].fixtures:service.state.cup.knockout.roundOf16.map(tie=>tie.legs[0]);
   const [both,one,short,normal]=fixtures.filter(f=>![f.homeId,f.awayId].includes(managed.id));
   function limit(teamId,count){

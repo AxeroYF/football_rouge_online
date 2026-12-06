@@ -1,3 +1,4 @@
+import {startLegacyKnockoutCup} from './helpers/legacy-knockout-cup.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -24,7 +25,7 @@ test('a pinned cup job failed by the old report writer resumes and the eight sec
   const now=()=>time,createService=options=>new YellowDogsLeagueService(options);
   const options={statePath:path.join(dir,'league.json'),backupDir:null,now};
   let service=createService(options);
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const getCatalog=()=>({catalog:REAL_PLAYERS,traitCatalog:YDL_TRAIT_CARDS,bondCatalog:S4_BOND_CATALOG});
   const open=()=>openFormalSchedule({service,createService,getCatalog,now,duration:60,rooms:{account:id=>({id})}});
   let host=await open();
@@ -168,6 +169,14 @@ for(const [kind,store] of [['league','league.json'],['cup','shards']]){
     assert.match(live.v4MatchId,/^v4-/);
     const listings=service.scheduledBroadcasts();
     assert.equal(listings.length,8);
+    const ids=listings.map(row=>row.v4MatchId);
+    const viewer={headers:{authorization:'Bearer test','x-player-id':'spectator'}};
+    await assert.rejects(host.scoreboards({headers:{}},ids),{statusCode:403});
+    const beforeKickoff=await host.scoreboards(viewer,ids);
+    assert.equal(beforeKickoff.size,8);
+    for(const score of beforeKickoff.values())assert.deepEqual(score,{score:[0,0],minute:0});
+    clock+=1500;
+    const scoreboard=await host.scoreboards(viewer,ids);
     const viewed=new Set();
     for(const team of service.state.teams){
       const fixture=service.teamSchedule(team.id).find(f=>f.status==='live'&&f.competition===kind);
@@ -179,6 +188,7 @@ for(const [kind,store] of [['league','league.json'],['cup','shards']]){
       const listing=listings.find(entry=>entry.v4MatchId===fixture.v4MatchId);
       assert.deepEqual(listing.teams,onAir.data.match.teams.map(({id,name})=>({id,name})));
       assert.deepEqual(listing.weather,onAir.data.match.weather);
+      assert.deepEqual(scoreboard.get(fixture.v4MatchId),{minute:onAir.data.match.minute,score:onAir.data.match.score});
       assert.deepEqual((await responseFor(fixture.v4MatchId,'scoreboard')).data,
         {minute:onAir.data.match.minute,score:onAir.data.match.score});
     }

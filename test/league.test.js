@@ -1,3 +1,4 @@
+import {startLegacyKnockoutCup} from './helpers/legacy-knockout-cup.js';
 import { submitAdminGrant } from "../versus/infrastructure/admin-grant.js";
 import {addLegacyXPlayer} from "./helpers/legacy-x-player.js";
 import test from "node:test";
@@ -15,7 +16,7 @@ import { inferElevenBoardRoles } from "../versus/rules.js";
 import { automaticSubstitutionRank } from "../versus/automatic-substitution.js";
 import { buildV2TeamSnapshots } from "../versus/v2/team-snapshot-v2.js";
 import { publicYdlLeagueV2Match, advanceYdlLeagueV2Match } from "../versus/v2/ydl-league-engine-adapter.js";
-import { CLUB_BADGES, CLUB_BADGE_GRADE_RATES, COUNTRY_BADGES, COUNTRY_BADGE_GRADE_RATES } from "../versus/cosmetic-items.js";
+import { CLUB_BADGES, CLUB_BADGE_GRADE_RATES, COUNTRY_BADGES, COUNTRY_BADGE_GRADE_RATES, COSMETIC_BADGES } from "../versus/cosmetic-items.js";
 
 const NOW = Date.parse("2026-07-23T10:01:00+08:00");
 const account = (id, nickname) => ({ id, nickname });
@@ -295,7 +296,8 @@ test("lineup scheme controls live in the tactical-board side toolbar", () => {
   assert.match(appSource, /data-lineup-scheme-assignment/);
   assert.match(appSource, /Object.entries\(COMPETITION_LABELS\)/);
   assert.doesNotMatch(appSource, /羁绊已可用/);
-  assert.ok(appSource.includes("const bondReady = tacticalBondPanel(bonds, bondPlan, starters)"));
+  assert.match(appSource, /const bondReady = tacticalBondPanel\(bonds, starters\)/);
+  assert.doesNotMatch(appSource, /data-lineup-availability/);
   assert.match(appSource, /data-bond-tooltip=/);
   assert.match(appSource, /class="league-board-side">\$\{bondReady\}\$\{schemeSwitcher\}/);
   assert.doesNotMatch(appSource, /league-lineup-scheme-uses/);
@@ -919,7 +921,7 @@ test("历史国家徽章包仍可开启并佩戴，全部装饰已免费解锁",
   assert.deepEqual(COUNTRY_BADGE_GRADE_RATES, { S:.05, A:.15, B:.30, C:.50 });
 });
 
-test("历史俱乐部徽章包兼容开启，并可与国家徽章同时佩戴", () => {
+test("历史俱乐部徽章包兼容开启，已有佩戴时新徽章只收入收藏", () => {
   const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
   const user = account("dual-badge-owner", "Dual Badge Owner");
   join(service, user, "Dual Badge FC");
@@ -941,15 +943,15 @@ test("历史俱乐部徽章包兼容开启，并可与国家徽章同时佩戴",
 
   assert.equal(chosen.wallet.balance, balanceBefore);
   assert.equal(chosen.cosmetics.equipped.teamBadge.id, countryChoice.id);
-  assert.equal(chosen.cosmetics.equipped.clubBadge.id, clubChoice.id);
+  assert.equal(chosen.cosmetics.equipped.clubBadge, null);
   assert.equal(chosen.ownTeam.equippedBadge.id, countryChoice.id);
-  assert.equal(chosen.ownTeam.equippedClubBadge.id, clubChoice.id);
+  assert.equal(chosen.ownTeam.equippedClubBadge, null);
   assert.equal(chosen.cosmetics.collection.country.total, 34);
   assert.equal(chosen.cosmetics.collection.club.total, 51);
 
   const publicEntry = service.view(user).teams.find((team) => team.ownerId === user.id);
   assert.equal(publicEntry.equippedBadge.id, countryChoice.id);
-  assert.equal(publicEntry.equippedClubBadge.id, clubChoice.id);
+  assert.equal(publicEntry.equippedClubBadge, null);
   const unequipped = service.equipCosmetic(user, "", "clubBadge", { compact:true });
   assert.equal(unequipped.clubBadgeDelta, null);
   assert.equal(unequipped.teamBadgeDelta.id, countryChoice.id);
@@ -996,10 +998,10 @@ test("历史国家与俱乐部徽章包保留连续批量开启兼容", () => {
 
   const finalView = service.view(user);
   assert.equal(finalView.s4Packs.inventory.length, 0);
-  assert.equal(finalView.cosmetics.items.length, COUNTRY_BADGES.length + CLUB_BADGES.length);
+  assert.equal(finalView.cosmetics.items.length, COSMETIC_BADGES.length);
   assert.equal(Object.values(service.cosmeticInventory(user.id)).reduce((sum, count) => sum + count, 0), 6);
   assert.ok(finalView.cosmetics.equipped.teamBadge);
-  assert.ok(finalView.cosmetics.equipped.clubBadge);
+  assert.equal(finalView.cosmetics.equipped.clubBadge, null);
 });
 
 test("国家与俱乐部装饰已免费使用，禁止挂牌和购买旧道具挂牌", () => {
@@ -1618,7 +1620,7 @@ test("cup schedule follows the manually started league timeline", () => {
 test("杯赛赛程展示已排定的回合并在首回合结束后接入次回合", () => {
   let currentTime = NOW;
   const service = new YellowDogsLeagueService({statePath:null, now:() => currentTime, rng:() => .37});
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const cup = service.state.cup, team = service.state.teams[0];
   const schedule = () => service.teamSchedule(team.id).filter(fixture => fixture.competition === "cup");
   const [first] = schedule();
@@ -1640,7 +1642,7 @@ test("half-hour schedule interleaves all seven cup events between league rounds"
   const first = Date.parse("2026-11-21T10:00:00+08:00");
   let now = first - 60_000;
   const service = new YellowDogsLeagueService({statePath:null, now:() => now});
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const fixtures = service.teamSchedule(service.state.teams[0].id).filter(f => f.competition === "league");
   assert.deepEqual(fixtures.map(f => f.startsAt), Array.from({length:14}, (_, i) => first + i * 30 * 60_000));
   for (let i = 0; i < 7; i++) {
@@ -1883,6 +1885,26 @@ test("player cards render cumulative persisted Ballon d'Or golden globes without
   assert.match(styles, /\.s4-player-card-ballon-dor i::after/);
 });
 
+test("Ballon d'Or weights only second-division league goals and assists", () => {
+  const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
+  const owner = account("ballon-weight", "金球评分");
+  join(service, owner, "分级测试队");
+  const team = service.accountTeam(owner.id);
+  const playerId = team.rosterIds.find(id => !isXPlayer(id));
+  const stat = {teamId:team.id, playerId, appearances:12, ratingTotal:84, goals:10, assists:5};
+  service.state.playerStats = {league:stat};
+  service.state.cup.playerStats = {cup:{...stat, appearances:1, ratingTotal:7, goals:2, assists:1}};
+  team.division = "A";
+  const [top] = service.ballonDorCandidates();
+  team.division = "B";
+  const [second] = service.ballonDorCandidates();
+  assert.deepEqual([top.breakdown.goals, top.breakdown.assists], [50, 18.75]);
+  assert.deepEqual(second.breakdown, {...top.breakdown, goals:38, assists:14.25});
+  assert.deepEqual(second.league, top.league);
+  assert.deepEqual(second.cup, top.cup);
+  assert.deepEqual(service.ballonDorCandidates(12, 1)[0].breakdown, top.breakdown);
+});
+
 test("season Ballon d'Or selects one player's specific card without merging the same player across managers", () => {
   const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
   const owner = account("ballon-owner", "金球持有人");
@@ -1916,13 +1938,14 @@ test("season Ballon d'Or selects one player's specific card without merging the 
   });
   service.state.playerStats = {
     winnerLeague:stat(winnerId, ownerTeam, 10, 8, 4, 7.5),
-    ineligibleLeague:stat(ineligibleId, ownerTeam, 14, 30, 20, 9.5),
+    ineligibleLeague:stat(ineligibleId, ownerTeam, 7, 30, 20, 9.5),
     samePlayerOtherManager:stat(winnerId, observerTeam, 14, 7, 5, 7.45),
-    thirdPlace:stat(thirdPlaceId, observerTeam, 14, 5, 4, 7.2),
+    thirdPlace:stat(thirdPlaceId, observerTeam, 11, 5, 4, 7.2),
   };
   service.state.cup.playerStats = {
     runnerCup:stat(winnerId, observerTeam, 1, 0, 0, 7.45),
     thirdCup:stat(thirdPlaceId, observerTeam, 1, 0, 0, 7.2),
+    ineligibleCup:stat(ineligibleId, ownerTeam, 4, 0, 0, 9.5),
     winnerCup:stat(winnerId, ownerTeam, 5, 5, 3, 7.8),
   };
   ownerTeam.table = { played:14, won:14, drawn:0, lost:0, goalsFor:60, goalsAgainst:5, points:42 };
@@ -1952,6 +1975,8 @@ test("season Ballon d'Or selects one player's specific card without merging the 
   assert.equal(result.winner.teamId, ownerTeam.id);
   assert.equal(result.winner.cardId, winningCard.id);
   assert.equal(result.winner.appearances, 15);
+  assert.equal(result.minimumAppearances, 12);
+  assert.equal(result.candidates.find((candidate) => candidate.playerId === thirdPlaceId && candidate.teamId === observerTeam.id).appearances, 12);
   assert.deepEqual(result.winner.champions, { league:true, cup:true, seasonFinal:false });
   assert.deepEqual(result.winner.runnerUps, { league:false, cup:false, seasonFinal:false });
   assert.deepEqual(result.winner.breakdown, {
@@ -1984,6 +2009,7 @@ test("season Ballon d'Or selects one player's specific card without merging the 
   assert.match(observerMail.title, /^2026-07-23 当日金球奖：/);
   assert.doesNotMatch(observerMail.title, new RegExp(service.state.season.name));
   assert.equal(observerMail.payload.podium.length, 3);
+  assert.equal(observerMail.payload.minimumAppearances, 12);
   assert.match(observerMail.body, /金球积分前三名：第1名：/);
   assert.equal(service.view(owner).ownTeam.roster.find((player) => player.id === winnerId).cards[0].ballonDorWins, 1);
   assert.equal(service.view(observer).ownTeam.roster.find((player) => player.id === winnerId).cards[0].ballonDorWins, 0);
@@ -2097,6 +2123,7 @@ test("Ballon d'Or scoring v3 re-audits archived awards once, keeps old coins, su
   const corrected = service.state.ballonDor.results[0];
   assert.equal(corrected.winner.ownerId, championOwner.id);
   assert.equal(corrected.winner.cardId, championCard.id);
+  assert.equal(corrected.minimumAppearances, 15);
   assert.equal(corrected.winner.breakdown.leagueChampion, 35);
   assert.equal(corrected.winner.breakdown.cupChampion, 30);
   assert.equal(runnerCard.ballonDorWins, 0);
@@ -2478,13 +2505,14 @@ test("后台纪律处罚可扣除金币、全服通告并阻止联赛和杯赛�
   const balanceBeforeRound = service.wallet(punished.id).balance;
   service.simulateNextRound();
   const ticketIncome = service.state.ledger.filter(entry => entry.accountId === punished.id && entry.type === "home-ticket-income").reduce((sum, entry) => sum + entry.amount, 0);
-  assert.equal(service.wallet(punished.id).balance, balanceBeforeRound + ticketIncome);
+  const starterWages = service.state.ledger.filter(entry => entry.accountId === punished.id && entry.type === "starter-wage").reduce((sum, entry) => sum + entry.amount, 0);
+  assert.equal(service.wallet(punished.id).balance, balanceBeforeRound + ticketIncome + starterWages);
   assert.ok(!service.state.ledger.some(entry => entry.accountId === punished.id && entry.type === "league-match-reward"));
   assert.ok(service.state.discipline.withheldRewards.some((entry) => entry.accountId === punished.id && entry.competition === "league" && entry.rewardType === "round"));
 
   service.setRewardSuspensionFromAdmin({ accountId:punished.id, suspended:false, reason:"处罚期结束" });
   service.payRewards(1);
-  assert.equal(service.wallet(punished.id).balance, balanceBeforeRound + ticketIncome);
+  assert.equal(service.wallet(punished.id).balance, balanceBeforeRound + ticketIncome + starterWages);
   assert.ok(!service.state.ledger.some(entry => entry.accountId === punished.id && entry.type === "league-match-reward"));
 
   const team = service.accountTeam(punished.id);
@@ -3023,7 +3051,7 @@ test("scheduled player fixtures are broadcast live and finalize after match time
 
 test("杯赛十六强抽签覆盖全部球队并生成两个对调主客的回合", () => {
   const service = new YellowDogsLeagueService({statePath:null, now:() => NOW, rng:() => .37});
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const cup = service.state.cup;
   assert.equal(cup.format, "knockout-16-v1");
   assert.equal(cup.stage, "roundOf16");
@@ -3041,7 +3069,7 @@ test("十六强按两回合总比分或点球晋级，八强按签位配对", ()
   const service = new YellowDogsLeagueService({statePath:null, now:() => NOW, rng:() => .37});
   const user = account("cup-bracket", "Cup Manager");
   join(service, user);
-  service.startCup();
+  startLegacyKnockoutCup(service);
   const cup = service.state.cup, ties = cup.knockout.roundOf16;
   const finishLeg = (leg) => {
     const event = cup.events.find(e => e.stage === "roundOf16" && e.leg === leg);
@@ -3067,6 +3095,7 @@ test("十六强按两回合总比分或点球晋级，八强按签位配对", ()
 test("杯赛联赛阶段允许平局且排名依次比较积分、净胜球、进球数和初始种子", () => {
   const service = new YellowDogsLeagueService({ statePath:null, now:() => NOW, rng:() => .37 });
   service.startCup();
+  service.state.cup.format = "league-v1";
   const [firstId, secondId, thirdId, fourthId] = service.state.cup.participants;
   Object.values(service.state.cup.table).forEach((table) => Object.assign(table, { played:9, won:0, drawn:9, lost:0, goalsFor:9, goalsAgainst:9, points:9 }));
   Object.assign(service.state.cup.table[firstId], { points:12, goalsFor:12, goalsAgainst:10 });
@@ -3559,14 +3588,39 @@ test("连续正式比赛会消耗出场阵容体力，同时让未出场球员�
   const user = account("fitness-owner", "Fitness Owner");
   join(service, user, "Fitness FC");
   const team = service.accountTeam(user.id);
-  for (let round = 0; round < 9; round += 1) service.simulateNextRound();
-  const starterFitness = team.preferredStarterIds.map((id) => team.playerState[id].fitness);
-  const benchFitness = team.rosterIds.filter((id) => !team.preferredStarterIds.includes(id)).map((id) => team.playerState[id].fitness);
-  const starterAverage = starterFitness.reduce((sum, value) => sum + value, 0) / starterFitness.length;
-  const benchAverage = benchFitness.reduce((sum, value) => sum + value, 0) / benchFitness.length;
-  assert.ok(Math.min(...starterFitness) >= 50);
-  assert.ok(starterAverage < 80);
-  assert.ok(benchAverage > starterAverage);
+  const benchId = team.rosterIds.find(id => !team.preferredStarterIds.includes(id));
+  team.playerState[benchId].fitness = 65;
+  let recovered = false;
+  let consecutiveDrain = false;
+  let lastDrained = new Set();
+  for (let round = 0; round < 9; round++) {
+    const fixture = service.state.rounds[round].fixtures.find(f => f.homeId === team.id || f.awayId === team.id);
+    const before = new Map(team.rosterIds.map(id => [id, team.playerState[id].fitness]));
+    service.simulateNextRound();
+    const match = service.state.matches.find(m => m.id === fixture.matchId);
+    const side = fixture.homeId === team.id ? 0 : 1;
+    const appeared = new Map(match.report.teams[side].players.map(player => [player.id, player]));
+    const drained = new Set();
+    for (const [id, start] of before) {
+      const end = team.playerState[id].fitness;
+      const player = appeared.get(id);
+      const context = `第 ${round + 1} 轮，球员 ${id}，赛前 ${start}，赛后 ${end}`;
+      if (player) {
+        assert.ok(end >= 35 && end <= start, context);
+        if (start > 35 && start - player.fitness >= 1) assert.ok(end < start, context);
+        if (end < start) {
+          drained.add(id);
+          if (lastDrained.has(id)) consecutiveDrain = true;
+        }
+      } else {
+        assert.equal(end, Math.min(100, start + 18), context);
+        if (end > start) recovered = true;
+      }
+    }
+    lastDrained = drained;
+  }
+  assert.ok(consecutiveDrain, "连续出场的球员应有连续两轮体力消耗");
+  assert.ok(recovered, "体力未满的轮休球员应实际恢复体力");
 });
 
 test("daily season settlement is idempotent and daily reset preserves player assets", () => {

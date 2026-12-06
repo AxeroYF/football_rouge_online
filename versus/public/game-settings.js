@@ -73,6 +73,13 @@ export function gameSettingsMarkup(value, {reducedMotion = false, showAccount = 
   return `<header><div><small>YFFM1 PREFERENCES</small><h2 id="game-settings-title">游戏设置</h2><p>调整显示与操作偏好，即时生效。</p></div><button type="button" class="icon-button" data-close-league-dialog aria-label="关闭游戏设置">×</button></header>
     <div class="game-settings-content">
       <section class="game-settings-home-entry"><b>俱乐部主页</b><button type="button" class="button secondary" data-open-home-layout-studio>自定义主页布局</button></section>
+      <section class="game-settings-art" data-card-art-download>
+        <h3>本地卡画</h3>
+        <p>保存球员肖像、卡框和队徽等图片。下次优先从本机读取，换图时只补下载有变化的图片。</p>
+        <progress value="0" max="1" aria-label="卡画下载进度"></progress>
+        <small data-art-size></small>
+        <div><span role="status">正在检查资源大小…</span><button type="button" class="button secondary" data-toggle-card-art disabled>下载全部卡画</button></div>
+      </section>
       <section><h3>显示与主题</h3><label class="game-setting-row"><span><b>界面主题</b><small>切换深色或浅色，选择会保存在当前浏览器。</small></span><select data-game-setting="theme" aria-label="界面主题"><option value="light" ${selected('theme','light')}>浅色</option><option value="dark" ${selected('theme','dark')}>深色</option></select></label>
       ${checkbox('sidebarPinned','固定侧边导航','关闭后，电脑端鼠标移入左侧时展开导航。')}${checkbox('compactCards','紧凑球员卡','背包中同时显示更多球员卡。')}${checkbox('stackCards','叠放重复卡片','同名、同强化等级的卡片合并展示；回收时逐张显示。')}</section>
       <section><h3>比赛直播</h3><label class="game-setting-row"><span><b>直播球员显示</b><small>切换直播球场上的球员样式，独立于战术板设置。</small></span><select data-game-setting="broadcastPieceDisplay" aria-label="直播球员显示"><option value="magnets" ${selected('broadcastPieceDisplay','magnets')}>磁贴</option><option value="cards" ${selected('broadcastPieceDisplay','cards')}>球员卡片</option></select></label></section>

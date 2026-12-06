@@ -34,9 +34,11 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}butto
 :root[data-league-theme] body .league-sidebar-head{display:flex;justify-content:space-between;align-items:center;min-height:36px;padding:0 8px;border:0;background:transparent;color:var(--ink);flex-shrink:0}
 :root[data-league-theme] body .league-sidebar-head>b{font-size:12px;color:var(--muted)}:root[data-league-theme] body .league-sidebar-head button{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:6px;font-size:12px;padding:4px 8px;min-height:30px}
 :root[data-league-theme] body .league-sidebar-handle{display:none}
-body:has(.league-sidebar) #game-settings{display:none}
+body:has(.league-sidebar) :is(#game-settings,#release-history-trigger){display:none}
 :root[data-league-theme] body .league-sidebar>.league-nav{display:flex;flex:1 1 auto;overflow-y:auto;scrollbar-width:thin;flex-direction:column;position:static;margin:0;padding:0;border:0;box-shadow:none;background:transparent;min-height:0;gap:12px;width:100%}
 .yffm-nav-group{display:grid;gap:4px}.yffm-nav-group>small{padding:8px 12px 4px;color:var(--muted);font-size:11px;letter-spacing:.06em}
+.league-nav-sections{display:flex;flex:1 1 auto;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.league-nav-tools{display:grid;flex:none;gap:2px;border-top:1px solid var(--line);padding-top:4px}
 :root[data-league-theme] body .league-nav button{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:40px;padding:9px 10px;border:1px solid transparent;border-radius:6px;color:var(--muted);background:transparent;box-shadow:none;font-size:13px;text-align:left;white-space:nowrap}
 .league-nav button>b{font-weight:500}.yffm-icon{width:20px;height:20px;flex:0 0 20px}
 :root[data-league-theme] body .league-sidebar .league-nav button[data-league-tab]{min-height:38px;background:transparent;border-color:transparent;box-shadow:none}
@@ -565,6 +567,22 @@ html[data-league-theme="light"] .club-dossier-hero .comp-b{color:#0e7490}
 /* ========================================================================= */
 
 /* --- 1. CLUB SHOP (.league-shop) — Vertical Showcase Pedestal Cards --- */
+.league-shop .league-shop-intro h3{margin:0 0 3px;color:var(--ink);font-size:16px}
+.limited-shop-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);align-items:end;max-width:1060px;margin-inline:auto;gap:clamp(4px,2vw,32px);padding:18px clamp(6px,2vw,28px) 24px}
+.limited-shop-offer{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0}
+.limited-shop-art{position:relative;width:min(100%,240px)}
+.limited-shop-offer.is-legend .limited-shop-art{width:min(100%,300px)}
+.limited-shop-art .s4-player-card{width:100%;max-width:none;height:auto;margin:0}
+.limited-shop-offer.is-sold .limited-shop-art .s4-player-card{filter:grayscale(1) brightness(.65)}
+.limited-shop-stamp{position:absolute;top:50%;left:50%;z-index:2;transform:translate(-50%,-50%) rotate(-12deg);padding:4px 9px;border:2px solid currentColor;border-radius:3px;background:#232832;color:white;font-size:16px;letter-spacing:.05em;white-space:nowrap}
+.limited-shop-purchase{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px}
+.limited-shop-purchase b{color:var(--yffm-comp-cup);font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  .limited-shop-grid{gap:4px;padding:12px 4px 16px}
+  .limited-shop-purchase{flex-direction:column;gap:5px;font-size:12px}
+  .limited-shop-purchase .button{max-width:100%;padding-inline:8px}
+  .limited-shop-stamp{font-size:12px;padding:2px 4px}
+}
 :root[data-league-theme] body .league-shop{
   background:var(--panel);
   border:1px solid var(--line);
@@ -1099,9 +1117,15 @@ html[data-league-theme="light"] .club-dossier-hero .comp-b{color:#0e7490}
   font-weight:600;
 }
 
+.s4-market-board{
+  --listing-columns:minmax(220px,2.2fr) minmax(110px,1fr) 72px minmax(140px,1.2fr) minmax(130px,1fr) 118px;
+}
+.s4-market-board[data-market-drop-zone="card"]{
+  --listing-columns:minmax(136px,1fr) minmax(116px,1.45fr) minmax(88px,1fr) minmax(38px,.26fr) minmax(88px,1.08fr) minmax(74px,.65fr) minmax(84px,.52fr) 96px;
+}
 .exchange-table-head{
   display:grid;
-  grid-template-columns:minmax(220px,2.2fr) minmax(110px,1fr) 72px minmax(140px,1.2fr) minmax(130px,1fr) 118px;
+  grid-template-columns:var(--listing-columns);
   gap:12px;
   padding:10px 14px;
   border-radius:8px 8px 0 0;
@@ -1111,14 +1135,12 @@ html[data-league-theme="light"] .club-dossier-hero .comp-b{color:#0e7490}
   font-weight:700;
   color:var(--muted);
 }
-.exchange-table-head span:nth-child(3),
-.exchange-table-head span:nth-child(5),
-.exchange-table-head span:nth-child(6){text-align:right}
+.exchange-table-head{text-align:center}
 .exchange-table-body{display:grid;gap:8px;margin-top:8px}
 
 :root[data-league-theme] body article.s4-market-listing.exchange-row{
   display:grid;
-  grid-template-columns:minmax(220px,2.2fr) minmax(110px,1fr) 72px minmax(140px,1.2fr) minmax(130px,1fr) 118px;
+  grid-template-columns:var(--listing-columns);
   align-items:center;
   gap:12px;
   padding:10px 14px;
@@ -1133,6 +1155,18 @@ html[data-league-theme="light"] .club-dossier-hero .comp-b{color:#0e7490}
 .exchange-player-meta{display:grid;gap:2px;min-width:0}
 .exchange-player-meta strong{font-size:14px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exchange-player-meta small{font-size:11px;font-weight:600;color:var(--muted)}
+.exchange-mobile-label{display:none}
+.exchange-row > :is(.exchange-col-grades,.exchange-col-rights){display:flex;align-items:center;gap:8px;color:var(--ink)}
+.exchange-grade-strip{display:inline-flex;align-items:center;gap:.12em;color:#e2e8f0;font:900 20px/1.1 Arial,sans-serif}
+.exchange-grade-strip b{font-weight:inherit}
+.exchange-grade-strip [data-grade="S"]{color:#fbbf24}
+.exchange-grade-strip [data-grade="A"]{color:#34d399}
+.exchange-grade-strip [data-grade="C"]{color:#f87171}
+[data-league-theme="light"] .exchange-grade-strip{color:#334155}
+[data-league-theme="light"] .exchange-grade-strip [data-grade="S"]{color:#925700}
+[data-league-theme="light"] .exchange-grade-strip [data-grade="A"]{color:#047857}
+[data-league-theme="light"] .exchange-grade-strip [data-grade="C"]{color:#b91c1c}
+.exchange-row > .exchange-col-rights b{font-size:18px;color:var(--ink)}
 .exchange-row > .exchange-col-role{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .exchange-role-pill{padding:3px 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--ink)}
 .exchange-upgrade-pill{padding:3px 7px;border-radius:6px;background:rgba(16,185,129,.16);color:var(--cyan);font-size:12px;font-weight:800}
@@ -1144,6 +1178,9 @@ html[data-league-theme="light"] .club-dossier-hero .comp-b{color:#0e7490}
 .exchange-row > .exchange-col-price small{min-height:0;font-size:11px;font-weight:700;color:var(--muted)}
 .exchange-row > .exchange-col-action{display:flex;justify-content:flex-end}
 .exchange-col-action .button{min-width:96px;min-height:36px;padding:0 14px;font-size:13px}
+@container exchange (width > 960px){
+  .exchange-row > div{justify-self:center;max-width:100%;text-align:center}
+}
 
 /* Full-width Warehouse Grid */
 .s4-market-card-grid.is-warehouse-full{
@@ -1269,6 +1306,9 @@ html[data-league-theme="light"] .club-dossier-hero .comp-b{color:#0e7490}
     gap:8px 12px;
   }
   .exchange-col-player{grid-column:1/-1}
+  .exchange-mobile-label{display:inline;font-size:12px;color:var(--muted)}
+  .exchange-col-grades{grid-row:2;grid-column:1}
+  .exchange-col-rights{grid-row:2;grid-column:2}
   .exchange-col-ovr,.exchange-col-price{text-align:left}
   .exchange-row > .exchange-col-action{grid-column:1/-1;justify-content:stretch}
   .exchange-col-action .button{width:100%}
@@ -1452,6 +1492,9 @@ html:not([data-league-theme="light"]) .tv-hub-v2 .tv-crest img{
   line-height:1.1;
 }
 .broadcast-card>.tv-own-cta{display:flex;align-items:center;justify-content:flex-end}
+.tv-audience{min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:12px}
+.broadcast-card.is-own-live>.tv-audience{grid-column:1/-1}
+.broadcast-card .tv-card-foot>.tv-watch-cta:only-child{margin-left:auto}
 
 /* Compact 3-Column Live Broadcast Grid */
 :root[data-league-theme] body .tv-hub-v2 .broadcast-list{
@@ -4558,3 +4601,5 @@ html[data-league-theme="light"] .mod-badge.is-pitch, html[data-league-theme="lig
   .season-recap-kpis small, .season-recap-head > button { flex-shrink: 0; }
   .season-recap-foot > button { flex: 1 1 auto; }
 }
+.negative-coin-balance { color: #ff7373; font: inherit; }
+html[data-league-theme="light"] .negative-coin-balance { color: #b4232c; }

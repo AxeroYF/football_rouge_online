@@ -1,0 +1,5138 @@
+[
+ {
+  "id": "legend-courtois",
+  "name": "库尔图瓦",
+  "grade": "S",
+  "title": "Thibaut Courtois",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "108390"
+ },
+ {
+  "id": "s4-fc26-212831",
+  "name": "阿利松",
+  "grade": "A",
+  "title": "Alisson Becker",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "105470"
+ },
+ {
+  "id": "s4-fc26-230621",
+  "name": "多纳鲁马",
+  "grade": "A",
+  "title": "Gianluigi Donnarumma",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "315858"
+ },
+ {
+  "id": "s4-fc26-200389",
+  "name": "奥布拉克",
+  "grade": "A",
+  "title": "Jan Oblak",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "121483"
+ },
+ {
+  "id": "s4-fc26-215698",
+  "name": "迈尼昂",
+  "grade": "A",
+  "title": "Mike Maignan",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "182906"
+ },
+ {
+  "id": "s4-fc26-177683",
+  "name": "索默",
+  "grade": "A",
+  "title": "Yann Sommer",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "42205"
+ },
+ {
+  "id": "s4-fc26-220901",
+  "name": "大卫拉亚",
+  "grade": "A",
+  "title": "David Raya",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "262749"
+ },
+ {
+  "id": "s4-fc26-235073",
+  "name": "科贝尔",
+  "grade": "A",
+  "title": "Gregor Kobel",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "257814"
+ },
+ {
+  "id": "s4-fc26-192448",
+  "name": "特尔施特根",
+  "grade": "A",
+  "title": "Marc-André ter Stegen",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "74857"
+ },
+ {
+  "id": "s4-fc26-210257",
+  "name": "埃德松",
+  "grade": "A",
+  "title": "Ederson (footballer, born 1993)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-202811",
+  "name": "大马丁",
+  "grade": "A",
+  "title": "Emiliano Martínez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-193080",
+  "name": "德赫亚",
+  "grade": "B",
+  "title": "David de Gea",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "59377"
+ },
+ {
+  "id": "s4-fc26-185122",
+  "name": "古拉奇",
+  "grade": "B",
+  "title": "Péter Gulácsi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "57071"
+ },
+ {
+  "id": "s4-fc26-230869",
+  "name": "乌奈西蒙",
+  "grade": "B",
+  "title": "Unai Simón",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "262396"
+ },
+ {
+  "id": "s4-fc26-204935",
+  "name": "皮克福德",
+  "grade": "B",
+  "title": "Jordan Pickford",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "130164"
+ },
+ {
+  "id": "s4-fc26-262621",
+  "name": "马马尔达什维利",
+  "grade": "B",
+  "title": "Giorgi Mamardashvili",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "502676"
+ },
+ {
+  "id": "s4-fc26-167495",
+  "name": "诺伊尔",
+  "grade": "S",
+  "title": "Manuel Neuer",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "17259"
+ },
+ {
+  "id": "s4-fc26-186153",
+  "name": "什琴斯尼",
+  "grade": "B",
+  "title": "Wojciech Szczęsny",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "44058"
+ },
+ {
+  "id": "s4-fc26-234577",
+  "name": "迪奥戈科斯塔",
+  "grade": "B",
+  "title": "Diogo Costa",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "357153"
+ },
+ {
+  "id": "s4-fc26-252154",
+  "name": "卡尔内塞基",
+  "grade": "B",
+  "title": "Marco Carnesecchi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "459763"
+ },
+ {
+  "id": "s4-fc26-259532",
+  "name": "霍安加西亚",
+  "grade": "B",
+  "title": "Joan Garcia",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "561613"
+ },
+ {
+  "id": "s4-fc26-227127",
+  "name": "雷米罗",
+  "grade": "B",
+  "title": "Álex Remiro",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "212862"
+ },
+ {
+  "id": "s4-fc26-251752",
+  "name": "舍瓦利耶",
+  "grade": "B",
+  "title": "Lucas Chevalier",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "463600"
+ },
+ {
+  "id": "s4-fc26-199641",
+  "name": "塞尔斯",
+  "grade": "B",
+  "title": "Matz Sels",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "127202"
+ },
+ {
+  "id": "s4-fc26-193698",
+  "name": "鲍曼",
+  "grade": "B",
+  "title": "Oliver Baumann",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "55089"
+ },
+ {
+  "id": "s4-fc26-215316",
+  "name": "鲁利",
+  "grade": "B",
+  "title": "Gerónimo Rulli",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "229604"
+ },
+ {
+  "id": "s4-fc26-240091",
+  "name": "维卡里奥",
+  "grade": "B",
+  "title": "Guglielmo Vicario",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "286047"
+ },
+ {
+  "id": "s4-fc26-230872",
+  "name": "斯韦拉尔",
+  "grade": "A",
+  "title": "Mile Svilar",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "338670"
+ },
+ {
+  "id": "s4-fc26-225116",
+  "name": "梅里特",
+  "grade": "B",
+  "title": "Alex Meret",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "240414"
+ },
+ {
+  "id": "s4-fc26-224987",
+  "name": "普罗韦代尔",
+  "grade": "B",
+  "title": "Ivan Provedel",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-192984",
+  "name": "卡斯特尔斯",
+  "grade": "B",
+  "title": "Koen Casteels",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "108880"
+ },
+ {
+  "id": "s4-fc26-210676",
+  "name": "法尔科内",
+  "grade": "B",
+  "title": "Wladimiro Falcone",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "238537"
+ },
+ {
+  "id": "s4-fc26-250753",
+  "name": "特鲁宾",
+  "grade": "B",
+  "title": "Anatoliy Trubin",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "537844"
+ },
+ {
+  "id": "s4-retired-gianluigi-buffon",
+  "name": "布冯",
+  "grade": "S",
+  "title": "Gianluigi Buffon",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5023"
+ },
+ {
+  "id": "s4-retired-iker-casillas",
+  "name": "卡西利亚斯",
+  "grade": "S",
+  "title": "Iker Casillas",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3979"
+ },
+ {
+  "id": "s4-retired-petr-cech",
+  "name": "切赫",
+  "grade": "B",
+  "title": "Petr Čech",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5658"
+ },
+ {
+  "id": "s4-retired-edwin-van-der-sar",
+  "name": "范德萨",
+  "grade": "B",
+  "title": "Edwin van der Sar",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3516"
+ },
+ {
+  "id": "s4-retired-oliver-kahn",
+  "name": "卡恩",
+  "grade": "S",
+  "title": "Oliver Kahn",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "206"
+ },
+ {
+  "id": "s4-dlc-20260731-017",
+  "name": "儒利奥·塞萨尔",
+  "grade": "S",
+  "title": "Júlio César (football goalkeeper, born 1979)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-044",
+  "name": "拉姆斯代尔",
+  "grade": "B",
+  "title": "Aaron Ramsdale",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "427568"
+ },
+ {
+  "id": "s4-dlc2-20260803-007",
+  "name": "乌巴尔多·菲洛尔",
+  "grade": "B",
+  "title": "Ubaldo Fillol",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-040",
+  "name": "汉斯·范布鲁克伦",
+  "grade": "B",
+  "title": "Hans van Breukelen",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-051",
+  "name": "鲁伊·帕特里西奥",
+  "grade": "A",
+  "title": "Rui Patrício",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "45026"
+ },
+ {
+  "id": "s4-dlc2-20260803-056",
+  "name": "曼努埃尔·本托",
+  "grade": "A",
+  "title": "Manuel Bento",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-059",
+  "name": "维托尔·拜亚",
+  "grade": "S",
+  "title": "Vítor Baía",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-066",
+  "name": "迪诺·佐夫",
+  "grade": "A",
+  "title": "Dino Zoff",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-072",
+  "name": "凯洛尔·纳瓦斯",
+  "grade": "A",
+  "title": "Keylor Navas",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "79422"
+ },
+ {
+  "id": "s4-dlc3-20260808-013",
+  "name": "帕科·布约",
+  "grade": "A",
+  "title": "Paco Buyo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-016",
+  "name": "雅辛",
+  "grade": "S",
+  "title": "Lev Yashin",
+  "status": "withheld",
+  "reasons": [
+   "题面 · 雅辛早期队伍与青训性质未确认，仅余迪纳摩一枚队徽",
+   "青训 · 最后青训队缺印证 Dynamo Moscow"
+  ],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-033",
+  "name": "巴特兹",
+  "grade": "A",
+  "title": "Fabien Barthez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3289"
+ },
+ {
+  "id": "s4-dlc3-20260808-035",
+  "name": "莱曼",
+  "grade": "A",
+  "title": "Jens Lehmann",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "122"
+ },
+ {
+  "id": "s4-dlc3-20260808-042",
+  "name": "维克托巴尔德斯",
+  "grade": "A",
+  "title": "Víctor Valdés",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "7589"
+ },
+ {
+  "id": "legend-beckenbauer",
+  "name": "贝肯鲍尔",
+  "grade": "S",
+  "title": "Franz Beckenbauer",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-203376",
+  "name": "范戴克",
+  "grade": "A",
+  "title": "Virgil van Dijk",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "139208"
+ },
+ {
+  "id": "s4-fc26-235212",
+  "name": "阿什拉夫",
+  "grade": "A",
+  "title": "Achraf Hakimi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "398073"
+ },
+ {
+  "id": "s4-fc26-232580",
+  "name": "加布里埃尔",
+  "grade": "A",
+  "title": "Gabriel Magalhães",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "435338"
+ },
+ {
+  "id": "s4-fc26-237383",
+  "name": "巴斯托尼",
+  "grade": "A",
+  "title": "Alessandro Bastoni",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "315853"
+ },
+ {
+  "id": "s4-fc26-213331",
+  "name": "塔",
+  "grade": "A",
+  "title": "Jonathan Tah",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "196357"
+ },
+ {
+  "id": "s4-fc26-241486",
+  "name": "孔德",
+  "grade": "A",
+  "title": "Jules Koundé",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "411975"
+ },
+ {
+  "id": "s4-fc26-207865",
+  "name": "马尔基尼奥斯",
+  "grade": "A",
+  "title": "Marquinhos",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-243715",
+  "name": "萨利巴",
+  "grade": "A",
+  "title": "William Saliba",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "495666"
+ },
+ {
+  "id": "s4-fc26-205452",
+  "name": "吕迪格",
+  "grade": "A",
+  "title": "Antonio Rüdiger",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "86202"
+ },
+ {
+  "id": "s4-fc26-237678",
+  "name": "柯纳特",
+  "grade": "A",
+  "title": "Ibrahima Konaté",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "357119"
+ },
+ {
+  "id": "s4-fc26-252145",
+  "name": "努诺门德斯",
+  "grade": "A",
+  "title": "Nuno Mendes (footballer, born 2002)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-239818",
+  "name": "鲁本迪亚斯",
+  "grade": "A",
+  "title": "Rúben Dias",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "258004"
+ },
+ {
+  "id": "s4-fc26-231281",
+  "name": "阿诺德",
+  "grade": "A",
+  "title": "Trent Alexander-Arnold",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "314353"
+ },
+ {
+  "id": "s4-fc26-256196",
+  "name": "帕乔",
+  "grade": "A",
+  "title": "Willian Pacho",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "661171"
+ },
+ {
+  "id": "s4-fc26-226268",
+  "name": "迪马尔科",
+  "grade": "A",
+  "title": "Federico Dimarco",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "198116"
+ },
+ {
+  "id": "s4-fc26-239580",
+  "name": "布雷默",
+  "grade": "A",
+  "title": "Gleison Bremer",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "516716"
+ },
+ {
+  "id": "s4-fc26-204963",
+  "name": "卡瓦哈尔",
+  "grade": "A",
+  "title": "Dani Carvajal",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "138927"
+ },
+ {
+  "id": "s4-fc26-229558",
+  "name": "于帕梅卡诺",
+  "grade": "A",
+  "title": "Dayot Upamecano",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "344695"
+ },
+ {
+  "id": "s4-fc26-204525",
+  "name": "伊尼戈马丁内斯",
+  "grade": "A",
+  "title": "Iñigo Martínez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "158863"
+ },
+ {
+  "id": "s4-fc26-247819",
+  "name": "施罗德贝克",
+  "grade": "A",
+  "title": "Nico Schlotterbeck",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "388198"
+ },
+ {
+  "id": "s4-fc26-210514",
+  "name": "坎赛洛",
+  "grade": "A",
+  "title": "João Cancelo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "182712"
+ },
+ {
+  "id": "s4-fc26-226161",
+  "name": "马科斯略伦特",
+  "grade": "A",
+  "title": "Marcos Llorente",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "282411"
+ },
+ {
+  "id": "s4-fc26-232656",
+  "name": "特奥",
+  "grade": "A",
+  "title": "Théo Hernandez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-234396",
+  "name": "阿方索戴维斯",
+  "grade": "A",
+  "title": "Alphonso Davies",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "424204"
+ },
+ {
+  "id": "s4-fc26-226851",
+  "name": "帕瓦尔",
+  "grade": "A",
+  "title": "Benjamin Pavard",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "353366"
+ },
+ {
+  "id": "s4-fc26-233096",
+  "name": "邓弗里斯",
+  "grade": "A",
+  "title": "Denzel Dumfries",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "321528"
+ },
+ {
+  "id": "s4-fc26-240130",
+  "name": "米利唐",
+  "grade": "A",
+  "title": "Éder Militão",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "401530"
+ },
+ {
+  "id": "s4-fc26-251517",
+  "name": "格瓦迪奥尔",
+  "grade": "A",
+  "title": "Joško Gvardiol",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "475959"
+ },
+ {
+  "id": "s4-fc26-239231",
+  "name": "库库雷利亚",
+  "grade": "A",
+  "title": "Marc Cucurella",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "284857"
+ },
+ {
+  "id": "s4-fc26-248550",
+  "name": "维维安",
+  "grade": "A",
+  "title": "Daniel Vivian",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "1613"
+ },
+ {
+  "id": "s4-fc26-199845",
+  "name": "阿切尔比",
+  "grade": "B",
+  "title": "Francesco Acerbi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "131075"
+ },
+ {
+  "id": "s4-fc26-198176",
+  "name": "德弗里",
+  "grade": "B",
+  "title": "Stefan de Vrij",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "111196"
+ },
+ {
+  "id": "s4-fc26-204638",
+  "name": "奥尔班",
+  "grade": "B",
+  "title": "Willi Orbán",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "93740"
+ },
+ {
+  "id": "s4-fc26-263578",
+  "name": "巴尔德",
+  "grade": "B",
+  "title": "Alejandro Balde",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "636688"
+ },
+ {
+  "id": "s4-fc26-247103",
+  "name": "汉茨科",
+  "grade": "B",
+  "title": "Dávid Hancko",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "404418"
+ },
+ {
+  "id": "s4-fc26-217870",
+  "name": "迪洛伦佐",
+  "grade": "B",
+  "title": "Giovanni Di Lorenzo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-253149",
+  "name": "弗林鹏",
+  "grade": "B",
+  "title": "Jeremie Frimpong",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "484547"
+ },
+ {
+  "id": "s4-fc26-278016",
+  "name": "穆里略",
+  "grade": "B",
+  "title": "Murillo (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-208920",
+  "name": "阿克",
+  "grade": "B",
+  "title": "Nathan Aké",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "177476"
+ },
+ {
+  "id": "s4-fc26-256197",
+  "name": "因卡皮耶",
+  "grade": "B",
+  "title": "Piero Hincapié",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "659813"
+ },
+ {
+  "id": "s4-fc26-244263",
+  "name": "拉赫马尼",
+  "grade": "B",
+  "title": "Amir Rrahmani",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "257732"
+ },
+ {
+  "id": "s4-fc26-231936",
+  "name": "本杰明怀特",
+  "grade": "B",
+  "title": "Ben White (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "335721"
+ },
+ {
+  "id": "s4-fc26-229582",
+  "name": "曼奇尼",
+  "grade": "B",
+  "title": "Gianluca Mancini",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "256448"
+ },
+ {
+  "id": "s4-fc26-216460",
+  "name": "希门内斯",
+  "grade": "B",
+  "title": "José María Giménez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "250845"
+ },
+ {
+  "id": "s4-fc26-238095",
+  "name": "米林科维奇",
+  "grade": "B",
+  "title": "Nikola Milenković",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "413507"
+ },
+ {
+  "id": "s4-fc26-233486",
+  "name": "勒诺尔芒",
+  "grade": "B",
+  "title": "Robin Le Normand",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "351809"
+ },
+ {
+  "id": "s4-fc26-253163",
+  "name": "阿劳霍",
+  "grade": "B",
+  "title": "Ronald Araújo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "480267"
+ },
+ {
+  "id": "s4-fc26-208333",
+  "name": "埃姆雷詹",
+  "grade": "B",
+  "title": "Emre Can",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "119296"
+ },
+ {
+  "id": "s4-fc26-225375",
+  "name": "莱默尔",
+  "grade": "B",
+  "title": "Konrad Laimer",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "223967"
+ },
+ {
+  "id": "s4-fc26-243576",
+  "name": "波罗",
+  "grade": "B",
+  "title": "Pedro Porro",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "553875"
+ },
+ {
+  "id": "s4-fc26-216267",
+  "name": "罗伯逊",
+  "grade": "B",
+  "title": "Andy Robertson",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "234803"
+ },
+ {
+  "id": "s4-fc26-229348",
+  "name": "罗宾逊",
+  "grade": "B",
+  "title": "Antonee Robinson",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "349701"
+ },
+ {
+  "id": "s4-fc26-197445",
+  "name": "阿拉巴",
+  "grade": "B",
+  "title": "David Alaba",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "59016"
+ },
+ {
+  "id": "s4-fc26-236703",
+  "name": "劳姆",
+  "grade": "B",
+  "title": "David Raum",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "318204"
+ },
+ {
+  "id": "s4-fc26-220793",
+  "name": "达文森桑切斯",
+  "grade": "B",
+  "title": "Davinson Sánchez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "341429"
+ },
+ {
+  "id": "s4-fc26-227678",
+  "name": "孔萨",
+  "grade": "B",
+  "title": "Ezri Konsa",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "413403"
+ },
+ {
+  "id": "s4-fc26-251805",
+  "name": "廷伯",
+  "grade": "B",
+  "title": "Jurriën Timber",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "420243"
+ },
+ {
+  "id": "s4-fc26-227647",
+  "name": "米特尔施泰特",
+  "grade": "B",
+  "title": "Maximilian Mittelstädt",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "282660"
+ },
+ {
+  "id": "s4-fc26-264453",
+  "name": "范德芬",
+  "grade": "B",
+  "title": "Micky van de Ven",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "557459"
+ },
+ {
+  "id": "s4-fc26-260908",
+  "name": "凯尔凯兹",
+  "grade": "B",
+  "title": "Milos Kerkez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "730861"
+ },
+ {
+  "id": "s4-fc26-278349",
+  "name": "赫伊森",
+  "grade": "B",
+  "title": "Dean Huijsen",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "890290"
+ },
+ {
+  "id": "s4-fc26-210047",
+  "name": "法比安舍尔",
+  "grade": "B",
+  "title": "Fabian Schär",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "135343"
+ },
+ {
+  "id": "s4-fc26-203574",
+  "name": "斯通斯",
+  "grade": "B",
+  "title": "John Stones",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "186590"
+ },
+ {
+  "id": "s4-fc26-201024",
+  "name": "库利巴利",
+  "grade": "B",
+  "title": "Kalidou Koulibaly",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "93128"
+ },
+ {
+  "id": "s4-fc26-229237",
+  "name": "阿坎吉",
+  "grade": "B",
+  "title": "Manuel Akanji",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "284730"
+ },
+ {
+  "id": "s4-fc26-241159",
+  "name": "马克盖伊",
+  "grade": "B",
+  "title": "Marc Guéhi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "392757"
+ },
+ {
+  "id": "s4-fc26-235243",
+  "name": "徳利赫特",
+  "grade": "B",
+  "title": "Matthijs de Ligt",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "326031"
+ },
+ {
+  "id": "s4-fc26-192366",
+  "name": "奥塔门迪",
+  "grade": "B",
+  "title": "Nicolás Otamendi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "54781"
+ },
+ {
+  "id": "s4-fc26-278046",
+  "name": "库巴西",
+  "grade": "A",
+  "title": "Pau Cubarsí",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "962110"
+ },
+ {
+  "id": "s4-fc26-229476",
+  "name": "安东",
+  "grade": "B",
+  "title": "Waldemar Anton",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "193004"
+ },
+ {
+  "id": "s4-fc26-243241",
+  "name": "布翁焦尔诺",
+  "grade": "B",
+  "title": "Alessandro Buongiorno",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "386446"
+ },
+ {
+  "id": "s4-fc26-210413",
+  "name": "罗马尼奥利",
+  "grade": "B",
+  "title": "Alessio Romagnoli",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-212218",
+  "name": "拉波尔特",
+  "grade": "B",
+  "title": "Aymeric Laporte",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "176553"
+ },
+ {
+  "id": "s4-fc26-232488",
+  "name": "罗梅罗",
+  "grade": "B",
+  "title": "Cristian Romero",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-247257",
+  "name": "伊巴涅斯",
+  "grade": "B",
+  "title": "Roger Ibañez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "524481"
+ },
+ {
+  "id": "s4-fc26-237086",
+  "name": "金玟哉",
+  "grade": "B",
+  "title": "Kim Min-jae (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-207862",
+  "name": "金特尔",
+  "grade": "B",
+  "title": "Matthias Ginter",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "124502"
+ },
+ {
+  "id": "s4-fc26-200724",
+  "name": "纳乔",
+  "grade": "B",
+  "title": "Nacho (footballer, born 1990)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "23287"
+ },
+ {
+  "id": "s4-fc26-236532",
+  "name": "科赫",
+  "grade": "B",
+  "title": "Robin Koch",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "328784"
+ },
+ {
+  "id": "s4-fc26-251809",
+  "name": "波特曼",
+  "grade": "B",
+  "title": "Sven Botman",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "361093"
+ },
+ {
+  "id": "s4-fc26-258648",
+  "name": "奥古斯托",
+  "grade": "B",
+  "title": "Carlos Augusto (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "585982"
+ },
+ {
+  "id": "s4-fc26-237646",
+  "name": "穆尼奥斯",
+  "grade": "B",
+  "title": "Daniel Muñoz (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "493003"
+ },
+ {
+  "id": "s4-fc26-247263",
+  "name": "塔普索巴",
+  "grade": "B",
+  "title": "Edmond Tapsoba",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "564545"
+ },
+ {
+  "id": "s4-fc26-228618",
+  "name": "费兰门迪",
+  "grade": "B",
+  "title": "Ferland Mendy",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "291417"
+ },
+ {
+  "id": "s4-fc26-211688",
+  "name": "加亚",
+  "grade": "B",
+  "title": "José Gayà",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "221322"
+ },
+ {
+  "id": "s4-fc26-239301",
+  "name": "利马",
+  "grade": "B",
+  "title": "Lisandro Martínez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "480762"
+ },
+ {
+  "id": "s4-fc26-184392",
+  "name": "达米安",
+  "grade": "B",
+  "title": "Matteo Darmian",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "54906"
+ },
+ {
+  "id": "s4-fc26-261865",
+  "name": "古铁雷斯",
+  "grade": "B",
+  "title": "Miguel Gutiérrez (footballer, born 2001)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-242641",
+  "name": "艾特努里",
+  "grade": "B",
+  "title": "Rayan Aït-Nouri",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "578391"
+ },
+ {
+  "id": "s4-fc26-238074",
+  "name": "里斯詹姆斯",
+  "grade": "B",
+  "title": "Reece James",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-266127",
+  "name": "刘易斯霍尔",
+  "grade": "B",
+  "title": "Lewis Hall (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "670858"
+ },
+ {
+  "id": "s4-fc26-203263",
+  "name": "马奎尔",
+  "grade": "B",
+  "title": "Harry Maguire",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "177907"
+ },
+ {
+  "id": "s4-fc26-270531",
+  "name": "奥斯曼迪奥曼德",
+  "grade": "B",
+  "title": "Ousmane Diomande",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "974982"
+ },
+ {
+  "id": "s4-fc26-253124",
+  "name": "努内斯",
+  "grade": "B",
+  "title": "Matheus Nunes",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "601883"
+ },
+ {
+  "id": "s4-fc26-258966",
+  "name": "坎比亚索",
+  "grade": "A",
+  "title": "Andrea Cambiaso",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "459658"
+ },
+ {
+  "id": "s4-retired-paolo-maldini",
+  "name": "保罗马尔蒂尼",
+  "grade": "S",
+  "title": "Paolo Maldini",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5803"
+ },
+ {
+  "id": "s4-retired-franco-baresi",
+  "name": "巴雷西",
+  "grade": "S",
+  "title": "Franco Baresi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-alessandro-nesta",
+  "name": "内斯塔",
+  "grade": "S",
+  "title": "Alessandro Nesta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4171"
+ },
+ {
+  "id": "s4-retired-fabio-cannavaro",
+  "name": "卡纳瓦罗",
+  "grade": "S",
+  "title": "Fabio Cannavaro",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5775"
+ },
+ {
+  "id": "s4-retired-carles-puyol",
+  "name": "普约尔",
+  "grade": "S",
+  "title": "Carles Puyol",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "7594"
+ },
+ {
+  "id": "s4-retired-rio-ferdinand",
+  "name": "费迪南德",
+  "grade": "S",
+  "title": "Rio Ferdinand",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3235"
+ },
+ {
+  "id": "s4-retired-john-terry",
+  "name": "特里",
+  "grade": "A",
+  "title": "John Terry",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3160"
+ },
+ {
+  "id": "s4-retired-nemanja-vidic",
+  "name": "维迪奇",
+  "grade": "A",
+  "title": "Nemanja Vidić",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "19726"
+ },
+ {
+  "id": "s4-retired-philipp-lahm",
+  "name": "拉姆",
+  "grade": "S",
+  "title": "Philipp Lahm",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "2219"
+ },
+ {
+  "id": "s4-retired-cafu",
+  "name": "卡福",
+  "grade": "S",
+  "title": "Cafu",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-javier-zanetti",
+  "name": "萨内蒂",
+  "grade": "S",
+  "title": "Javier Zanetti",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "1161"
+ },
+ {
+  "id": "s4-retired-marcelo",
+  "name": "马塞洛",
+  "grade": "S",
+  "title": "Marcelo (footballer, born 1988)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-roberto-carlos",
+  "name": "罗伯特卡洛斯",
+  "grade": "S",
+  "title": "Roberto Carlos",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-ashley-cole",
+  "name": "阿什利科尔",
+  "grade": "B",
+  "title": "Ashley Cole",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3182"
+ },
+ {
+  "id": "s4-retired-giorgio-chiellini",
+  "name": "基耶利尼",
+  "grade": "B",
+  "title": "Giorgio Chiellini",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "29260"
+ },
+ {
+  "id": "s4-dlc-20260731-001",
+  "name": "塞尔希奥·拉莫斯",
+  "grade": "A",
+  "title": "Sergio Ramos",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "25557"
+ },
+ {
+  "id": "s4-dlc-20260731-004",
+  "name": "杰拉德·皮克",
+  "grade": "B",
+  "title": "Gerard Piqué",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "18944"
+ },
+ {
+  "id": "s4-dlc-20260731-005",
+  "name": "丹尼·阿尔维斯",
+  "grade": "A",
+  "title": "Dani Alves",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "15951"
+ },
+ {
+  "id": "s4-dlc-20260731-006",
+  "name": "马丁·德米凯利斯",
+  "grade": "B",
+  "title": "Martín Demichelis",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "2963"
+ },
+ {
+  "id": "s4-dlc-20260731-009",
+  "name": "加里·内维尔",
+  "grade": "A",
+  "title": "Gary Neville",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3403"
+ },
+ {
+  "id": "s4-dlc-20260731-011",
+  "name": "麦孔",
+  "grade": "A",
+  "title": "Maicon (footballer, born 1981)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-012",
+  "name": "拉斐尔·瓦拉内",
+  "grade": "A",
+  "title": "Raphaël Varane",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "164770"
+ },
+ {
+  "id": "s4-dlc-20260731-015",
+  "name": "蒂亚戈·席尔瓦",
+  "grade": "A",
+  "title": "Thiago Silva",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-020",
+  "name": "丹尼尔·德罗西",
+  "grade": "A",
+  "title": "Daniele De Rossi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5947"
+ },
+ {
+  "id": "s4-dlc-20260731-022",
+  "name": "马尔科·马特拉齐",
+  "grade": "S",
+  "title": "Marco Materazzi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5778"
+ },
+ {
+  "id": "s4-dlc-20260731-024",
+  "name": "法比奥·科恩特朗",
+  "grade": "B",
+  "title": "Fábio Coentrão",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "33648"
+ },
+ {
+  "id": "s4-dlc-20260731-025",
+  "name": "卡瓦略",
+  "grade": "B",
+  "title": "Ricardo Carvalho",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-045",
+  "name": "卢西奥",
+  "grade": "A",
+  "title": "Lúcio",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-047",
+  "name": "博阿滕",
+  "grade": "A",
+  "title": "Jérôme Boateng",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "26485"
+ },
+ {
+  "id": "s4-dlc2-20260803-002",
+  "name": "丹尼尔·帕萨雷拉",
+  "grade": "A",
+  "title": "Daniel Passarella",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-008",
+  "name": "奥斯卡·鲁杰里",
+  "grade": "A",
+  "title": "Oscar Ruggeri",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-019",
+  "name": "尼古拉斯·塔利亚菲科",
+  "grade": "A",
+  "title": "Nicolás Tagliafico",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "131225"
+ },
+ {
+  "id": "s4-dlc2-20260803-020",
+  "name": "贡萨洛·蒙铁尔",
+  "grade": "B",
+  "title": "Gonzalo Montiel",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "402733"
+ },
+ {
+  "id": "s4-dlc2-20260803-021",
+  "name": "加布里埃尔·海因策",
+  "grade": "A",
+  "title": "Gabriel Heinze",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5555"
+ },
+ {
+  "id": "s4-dlc2-20260803-023",
+  "name": "罗纳德·科曼",
+  "grade": "A",
+  "title": "Ronald Koeman",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-025",
+  "name": "鲁德·克罗尔",
+  "grade": "A",
+  "title": "Ruud Krol",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-030",
+  "name": "雅普·斯塔姆",
+  "grade": "A",
+  "title": "Jaap Stam",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3557"
+ },
+ {
+  "id": "s4-dlc2-20260803-033",
+  "name": "弗兰克·德波尔",
+  "grade": "A",
+  "title": "Frank de Boer",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-044",
+  "name": "佩佩",
+  "grade": "A",
+  "title": "Pepe (footballer, born February 1983)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-053",
+  "name": "温贝托·科埃略",
+  "grade": "A",
+  "title": "Humberto Coelho",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-058",
+  "name": "费尔南多·库托",
+  "grade": "B",
+  "title": "Fernando Couto",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-065",
+  "name": "加埃塔诺·西雷阿",
+  "grade": "A",
+  "title": "Gaetano Scirea",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-069",
+  "name": "贾琴托·法切蒂",
+  "grade": "A",
+  "title": "Giacinto Facchetti",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-001",
+  "name": "埃弗拉",
+  "grade": "A",
+  "title": "Patrice Evra",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5285"
+ },
+ {
+  "id": "s4-dlc3-20260808-002",
+  "name": "阿比达尔",
+  "grade": "A",
+  "title": "Eric Abidal",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5283"
+ },
+ {
+  "id": "s4-dlc3-20260808-003",
+  "name": "利扎祖拉",
+  "grade": "A",
+  "title": "Bixente Lizarazu",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "210"
+ },
+ {
+  "id": "s4-dlc3-20260808-004",
+  "name": "利利安图拉姆",
+  "grade": "A",
+  "title": "Lilian Thuram",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3521"
+ },
+ {
+  "id": "s4-dlc3-20260808-007",
+  "name": "萨穆埃尔",
+  "grade": "A",
+  "title": "Walter Samuel",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5938"
+ },
+ {
+  "id": "s4-dlc3-20260808-008",
+  "name": "阿亚拉",
+  "grade": "A",
+  "title": "Roberto Ayala",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-009",
+  "name": "萨巴莱塔",
+  "grade": "B",
+  "title": "Pablo Zabaleta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "20007"
+ },
+ {
+  "id": "s4-dlc3-20260808-012",
+  "name": "耶罗",
+  "grade": "A",
+  "title": "Fernando Hierro",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-018",
+  "name": "格罗索",
+  "grade": "A",
+  "title": "Fabio Grosso",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "6091"
+ },
+ {
+  "id": "s4-dlc3-20260808-024",
+  "name": "赞布罗塔",
+  "grade": "A",
+  "title": "Gianluca Zambrotta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5757"
+ },
+ {
+  "id": "s4-dlc3-20260808-027",
+  "name": "儒尼奥尔",
+  "grade": "A",
+  "title": "Léo Júnior",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-036",
+  "name": "梅策尔德",
+  "grade": "B",
+  "title": "Christoph Metzelder",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-040",
+  "name": "博努奇",
+  "grade": "A",
+  "title": "Leonardo Bonucci",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "39983"
+ },
+ {
+  "id": "s4-dlc3-20260808-041",
+  "name": "卡普德维拉",
+  "grade": "B",
+  "title": "Joan Capdevila",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-046",
+  "name": "范德维尔",
+  "grade": "B",
+  "title": "Gregory van der Wiel",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "45548"
+ },
+ {
+  "id": "legend-zidane",
+  "name": "齐达内",
+  "grade": "S",
+  "title": "Zinedine Zidane",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3111"
+ },
+ {
+  "id": "legend-ronaldinho",
+  "name": "罗纳尔迪尼奥",
+  "grade": "S",
+  "title": "Ronaldinho",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3373"
+ },
+ {
+  "id": "legend-kroos",
+  "name": "克罗斯",
+  "grade": "S",
+  "title": "Toni Kroos",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "31909"
+ },
+ {
+  "id": "legend-beckham",
+  "name": "贝克汉姆",
+  "grade": "S",
+  "title": "David Beckham",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3139"
+ },
+ {
+  "id": "legend-modric",
+  "name": "莫德里奇",
+  "grade": "S",
+  "title": "Luka Modrić",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "27992"
+ },
+ {
+  "id": "s4-fc26-209331",
+  "name": "萨拉赫",
+  "grade": "A",
+  "title": "Mohamed Salah",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "148455"
+ },
+ {
+  "id": "s4-fc26-252371",
+  "name": "贝林厄姆",
+  "grade": "A",
+  "title": "Jude Bellingham",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "581678"
+ },
+ {
+  "id": "s4-fc26-231866",
+  "name": "罗德里",
+  "grade": "S",
+  "title": "Rodri",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-212622",
+  "name": "基米希",
+  "grade": "A",
+  "title": "Joshua Kimmich",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "161056"
+ },
+ {
+  "id": "s4-fc26-277643",
+  "name": "亚马尔",
+  "grade": "A",
+  "title": "Lamine Yamal",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "937958"
+ },
+ {
+  "id": "s4-fc26-251854",
+  "name": "佩德里",
+  "grade": "A",
+  "title": "Pedri",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "683840"
+ },
+ {
+  "id": "s4-fc26-233419",
+  "name": "拉菲尼亚",
+  "grade": "A",
+  "title": "Raphinha",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-255253",
+  "name": "维蒂尼亚",
+  "grade": "A",
+  "title": "Vitinha",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-239053",
+  "name": "巴尔韦德",
+  "grade": "A",
+  "title": "Federico Valverde",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "369081"
+ },
+ {
+  "id": "s4-fc26-256630",
+  "name": "维尔茨",
+  "grade": "A",
+  "title": "Florian Wirtz",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "598577"
+ },
+ {
+  "id": "s4-fc26-256790",
+  "name": "穆西亚拉",
+  "grade": "A",
+  "title": "Jamal Musiala",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "580195"
+ },
+ {
+  "id": "s4-fc26-257534",
+  "name": "帕尔默",
+  "grade": "A",
+  "title": "Cole Palmer",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "568177"
+ },
+ {
+  "id": "s4-fc26-228702",
+  "name": "弗朗基德容",
+  "grade": "A",
+  "title": "Frenkie de Jong",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "326330"
+ },
+ {
+  "id": "s4-fc26-192985",
+  "name": "德布劳内",
+  "grade": "A",
+  "title": "Kevin De Bruyne",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "88755"
+ },
+ {
+  "id": "s4-fc26-256079",
+  "name": "凯赛多",
+  "grade": "A",
+  "title": "Moisés Caicedo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "687626"
+ },
+ {
+  "id": "s4-fc26-239837",
+  "name": "麦卡利斯特",
+  "grade": "A",
+  "title": "Alexis Mac Allister",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "534033"
+ },
+ {
+  "id": "s4-fc26-212198",
+  "name": "布鲁诺费尔南德斯",
+  "grade": "A",
+  "title": "Bruno Fernandes",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-234378",
+  "name": "赖斯",
+  "grade": "A",
+  "title": "Declan Rice",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "357662"
+ },
+ {
+  "id": "s4-fc26-222665",
+  "name": "厄德高",
+  "grade": "A",
+  "title": "Martin Ødegaard",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "316264"
+ },
+ {
+  "id": "s4-fc26-224232",
+  "name": "巴雷拉",
+  "grade": "A",
+  "title": "Nicolò Barella",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "255942"
+ },
+ {
+  "id": "s4-fc26-247851",
+  "name": "吉马良斯",
+  "grade": "A",
+  "title": "Bruno Guimarães",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-247827",
+  "name": "奥利赛",
+  "grade": "A",
+  "title": "Michael Olise",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "566723"
+ },
+ {
+  "id": "s4-fc26-211110",
+  "name": "迪巴拉",
+  "grade": "A",
+  "title": "Paulo Dybala",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "206050"
+ },
+ {
+  "id": "s4-fc26-208128",
+  "name": "恰尔汗奥卢",
+  "grade": "A",
+  "title": "Hakan Çalhanoğlu",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "126414"
+ },
+ {
+  "id": "s4-fc26-256516",
+  "name": "尼科威廉姆斯",
+  "grade": "A",
+  "title": "Nico Williams",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "709187"
+ },
+ {
+  "id": "s4-fc26-241096",
+  "name": "托纳利",
+  "grade": "A",
+  "title": "Sandro Tonali",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "397033"
+ },
+ {
+  "id": "s4-fc26-240638",
+  "name": "赖因德斯",
+  "grade": "A",
+  "title": "Tijjani Reijnders",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "460939"
+ },
+ {
+  "id": "s4-fc26-272834",
+  "name": "若昂内维斯",
+  "grade": "A",
+  "title": "João Neves",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "670681"
+ },
+ {
+  "id": "s4-fc26-246104",
+  "name": "赫拉芬贝赫",
+  "grade": "A",
+  "title": "Ryan Gravenberch",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "478573"
+ },
+ {
+  "id": "s4-fc26-237238",
+  "name": "麦克托米奈",
+  "grade": "A",
+  "title": "Scott McTominay",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "315969"
+ },
+ {
+  "id": "s4-fc26-244260",
+  "name": "奥尔莫",
+  "grade": "B",
+  "title": "Dani Olmo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "293385"
+ },
+ {
+  "id": "s4-fc26-226271",
+  "name": "法比安卢伊斯",
+  "grade": "B",
+  "title": "Fabián Ruiz",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "350219"
+ },
+ {
+  "id": "s4-fc26-199503",
+  "name": "扎卡",
+  "grade": "B",
+  "title": "Granit Xhaka",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "111455"
+ },
+ {
+  "id": "s4-fc26-241084",
+  "name": "路易斯迪亚斯",
+  "grade": "B",
+  "title": "Luis Díaz (footballer, born 1997)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-215914",
+  "name": "坎特",
+  "grade": "B",
+  "title": "N'Golo Kanté",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "225083"
+ },
+ {
+  "id": "s4-fc26-216393",
+  "name": "蒂勒曼斯",
+  "grade": "B",
+  "title": "Youri Tielemans",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "249565"
+ },
+ {
+  "id": "s4-fc26-241637",
+  "name": "楚阿梅尼",
+  "grade": "B",
+  "title": "Aurélien Tchouaméni",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "413112"
+ },
+ {
+  "id": "s4-fc26-212616",
+  "name": "德保罗",
+  "grade": "B",
+  "title": "Rodrigo De Paul",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "255901"
+ },
+ {
+  "id": "s4-fc26-244675",
+  "name": "桑塞特",
+  "grade": "B",
+  "title": "Oihan Sancet",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "571020"
+ },
+ {
+  "id": "s4-fc26-223848",
+  "name": "米林科维奇",
+  "grade": "B",
+  "title": "Sergej Milinković-Savić",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-257279",
+  "name": "巴埃纳",
+  "grade": "B",
+  "title": "Álex Baena",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-218667",
+  "name": "贝尔纳多席尔瓦",
+  "grade": "B",
+  "title": "Bernardo Silva",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "241641"
+ },
+ {
+  "id": "s4-fc26-242516",
+  "name": "加克波",
+  "grade": "B",
+  "title": "Cody Gakpo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "434675"
+ },
+ {
+  "id": "s4-fc26-247090",
+  "name": "恩佐费尔南德斯",
+  "grade": "B",
+  "title": "Enzo Fernández",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "648195"
+ },
+ {
+  "id": "s4-fc26-231521",
+  "name": "帕拉西奥斯",
+  "grade": "B",
+  "title": "Exequiel Palacios",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "401578"
+ },
+ {
+  "id": "s4-fc26-210035",
+  "name": "格里马尔多",
+  "grade": "B",
+  "title": "Álex Grimaldo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-222077",
+  "name": "洛卡特利",
+  "grade": "B",
+  "title": "Manuel Locatelli",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "265088"
+ },
+ {
+  "id": "s4-fc26-220502",
+  "name": "扎卡尼",
+  "grade": "B",
+  "title": "Mattia Zaccagni",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "283735"
+ },
+ {
+  "id": "s4-fc26-224293",
+  "name": "鲁本内维斯",
+  "grade": "B",
+  "title": "Rúben Neves",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "225161"
+ },
+ {
+  "id": "s4-fc26-245367",
+  "name": "哈维西蒙斯",
+  "grade": "B",
+  "title": "Xavi Simons",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "566931"
+ },
+ {
+  "id": "s4-fc26-197781",
+  "name": "伊斯科",
+  "grade": "B",
+  "title": "Isco",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "85288"
+ },
+ {
+  "id": "s4-fc26-220697",
+  "name": "麦迪逊",
+  "grade": "B",
+  "title": "James Maddison",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "294057"
+ },
+ {
+  "id": "s4-fc26-241852",
+  "name": "迪亚比",
+  "grade": "B",
+  "title": "Moussa Diaby",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-204485",
+  "name": "马赫雷斯",
+  "grade": "B",
+  "title": "Riyad Mahrez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "171424"
+ },
+ {
+  "id": "s4-fc26-210008",
+  "name": "拉比奥特",
+  "grade": "B",
+  "title": "Adrien Rabiot",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "182913"
+ },
+ {
+  "id": "s4-fc26-236772",
+  "name": "索博斯洛伊",
+  "grade": "B",
+  "title": "Dominik Szoboszlai",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "451276"
+ },
+ {
+  "id": "s4-fc26-248243",
+  "name": "卡马文加",
+  "grade": "B",
+  "title": "Eduardo Camavinga",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "640428"
+ },
+ {
+  "id": "s4-fc26-192883",
+  "name": "姆希塔良",
+  "grade": "B",
+  "title": "Henrikh Mkhitaryan",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "55735"
+ },
+ {
+  "id": "s4-fc26-223959",
+  "name": "卢卡斯托雷拉",
+  "grade": "B",
+  "title": "Lucas Torreira",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "318077"
+ },
+ {
+  "id": "s4-fc26-244669",
+  "name": "尤尔曼",
+  "grade": "B",
+  "title": "Morten Hjulmand",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "461496"
+ },
+ {
+  "id": "s4-fc26-228813",
+  "name": "加西亚",
+  "grade": "B",
+  "title": "Aleix García",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "261504"
+ },
+ {
+  "id": "s4-fc26-247394",
+  "name": "库卢塞夫斯基",
+  "grade": "B",
+  "title": "Dejan Kulusevski",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "431755"
+ },
+ {
+  "id": "s4-fc26-216201",
+  "name": "伊尼亚基威廉姆斯",
+  "grade": "B",
+  "title": "Iñaki Williams",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "255508"
+ },
+ {
+  "id": "s4-fc26-240243",
+  "name": "库尼亚",
+  "grade": "B",
+  "title": "Matheus Cunha",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-225193",
+  "name": "梅里诺",
+  "grade": "B",
+  "title": "Mikel Merino",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "338424"
+ },
+ {
+  "id": "s4-fc26-240950",
+  "name": "贡萨尔维斯",
+  "grade": "B",
+  "title": "Pedro Gonçalves",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "426620"
+ },
+ {
+  "id": "s4-fc26-208722",
+  "name": "马内",
+  "grade": "B",
+  "title": "Sadio Mané",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "200512"
+ },
+ {
+  "id": "s4-fc26-216435",
+  "name": "洛伯特卡",
+  "grade": "B",
+  "title": "Stanislav Lobotka",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "192735"
+ },
+ {
+  "id": "s4-fc26-209989",
+  "name": "托马斯帕特伊",
+  "grade": "B",
+  "title": "Thomas Partey",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "230784"
+ },
+ {
+  "id": "s4-fc26-250959",
+  "name": "斯蒂勒",
+  "grade": "B",
+  "title": "Angelo Stiller",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "443710"
+ },
+ {
+  "id": "s4-fc26-236987",
+  "name": "卡马拉",
+  "grade": "B",
+  "title": "Boubacar Kamara",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "394327"
+ },
+ {
+  "id": "s4-fc26-235794",
+  "name": "埃泽",
+  "grade": "B",
+  "title": "Eberechi Eze",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "479999"
+ },
+ {
+  "id": "s4-fc26-264240",
+  "name": "加维",
+  "grade": "B",
+  "title": "Gavi (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "646740"
+ },
+ {
+  "id": "s4-fc26-186942",
+  "name": "京多安",
+  "grade": "B",
+  "title": "İlkay Gündoğan",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "53622"
+ },
+ {
+  "id": "s4-fc26-224371",
+  "name": "鲍温",
+  "grade": "B",
+  "title": "Jarrod Bowen",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "314875"
+ },
+ {
+  "id": "s4-fc26-212194",
+  "name": "布兰特",
+  "grade": "B",
+  "title": "Julian Brandt",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "187492"
+ },
+ {
+  "id": "s4-fc26-213345",
+  "name": "科曼",
+  "grade": "B",
+  "title": "Kingsley Coman",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "243714"
+ },
+ {
+  "id": "s4-fc26-229391",
+  "name": "帕利尼亚",
+  "grade": "B",
+  "title": "João Palhinha",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "257455"
+ },
+ {
+  "id": "s4-fc26-248148",
+  "name": "苏比门迪",
+  "grade": "B",
+  "title": "Martín Zubimendi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "423440"
+ },
+ {
+  "id": "s4-fc26-227236",
+  "name": "安吉萨",
+  "grade": "B",
+  "title": "Frank Anguissa",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "354361"
+ },
+ {
+  "id": "s4-fc26-229261",
+  "name": "扎卡里亚",
+  "grade": "B",
+  "title": "Denis Zakaria",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "334526"
+ },
+ {
+  "id": "s4-fc26-266866",
+  "name": "埃德松",
+  "grade": "B",
+  "title": "Éderson (footballer, born 1999)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-246863",
+  "name": "恩梅查",
+  "grade": "A",
+  "title": "Felix Nmecha",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "406640"
+ },
+ {
+  "id": "s4-fc26-223334",
+  "name": "乔林顿",
+  "grade": "B",
+  "title": "Joelinton",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "333241"
+ },
+ {
+  "id": "s4-fc26-209658",
+  "name": "格雷茨卡",
+  "grade": "B",
+  "title": "Leon Goretzka",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "153084"
+ },
+ {
+  "id": "s4-fc26-256853",
+  "name": "蒂尔曼",
+  "grade": "B",
+  "title": "Malik Tillman",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "467437"
+ },
+ {
+  "id": "s4-fc26-243245",
+  "name": "科克曲",
+  "grade": "B",
+  "title": "Orkun Kökçü",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "454567"
+ },
+ {
+  "id": "s4-fc26-210411",
+  "name": "奥塔维奥",
+  "grade": "B",
+  "title": "Otávio (footballer, born 1995)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-236015",
+  "name": "怀特",
+  "grade": "B",
+  "title": "Morgan Gibbs-White",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "429014"
+ },
+ {
+  "id": "s4-fc26-272449",
+  "name": "巴里奥斯",
+  "grade": "B",
+  "title": "Pablo Barrios (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "775605"
+ },
+ {
+  "id": "s4-fc26-246147",
+  "name": "格林伍德",
+  "grade": "B",
+  "title": "Mason Greenwood",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "532826"
+ },
+ {
+  "id": "s4-fc26-244778",
+  "name": "特林康",
+  "grade": "B",
+  "title": "Francisco Trincão",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "412669"
+ },
+ {
+  "id": "s4-fc26-210881",
+  "name": "麦金",
+  "grade": "B",
+  "title": "John McGinn",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "193116"
+ },
+ {
+  "id": "s4-fc26-253396",
+  "name": "小西蒙尼",
+  "grade": "B",
+  "title": "Giuliano Simeone",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "742201"
+ },
+ {
+  "id": "s4-fc26-216354",
+  "name": "克拉马里奇",
+  "grade": "B",
+  "title": "Andrej Kramarić",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "46580"
+ },
+ {
+  "id": "s4-fc26-264309",
+  "name": "居莱尔",
+  "grade": "B",
+  "title": "Arda Güler",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "861410"
+ },
+ {
+  "id": "s4-fc26-251852",
+  "name": "阿德耶米",
+  "grade": "B",
+  "title": "Karim Adeyemi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "496094"
+ },
+ {
+  "id": "s4-fc26-213516",
+  "name": "里卡多奥尔塔",
+  "grade": "B",
+  "title": "Ricardo Horta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "261927"
+ },
+ {
+  "id": "s4-retired-xavi",
+  "name": "哈维",
+  "grade": "A",
+  "title": "Xavi (footballer, born 1980)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "7607"
+ },
+ {
+  "id": "s4-retired-andres-iniesta",
+  "name": "因涅斯塔",
+  "grade": "A",
+  "title": "Andrés Iniesta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "7600"
+ },
+ {
+  "id": "s4-retired-andrea-pirlo",
+  "name": "皮尔洛",
+  "grade": "A",
+  "title": "Andrea Pirlo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5817"
+ },
+ {
+  "id": "s4-retired-paul-scholes",
+  "name": "斯科尔斯",
+  "grade": "S",
+  "title": "Paul Scholes",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3397"
+ },
+ {
+  "id": "s4-retired-steven-gerrard",
+  "name": "杰拉德",
+  "grade": "A",
+  "title": "Steven Gerrard",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3109"
+ },
+ {
+  "id": "s4-retired-frank-lampard",
+  "name": "兰帕德",
+  "grade": "S",
+  "title": "Frank Lampard",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3163"
+ },
+ {
+  "id": "s4-retired-patrick-vieira",
+  "name": "维埃拉",
+  "grade": "S",
+  "title": "Patrick Vieira",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3183"
+ },
+ {
+  "id": "s4-retired-claude-makelele",
+  "name": "马克莱莱",
+  "grade": "S",
+  "title": "Claude Makélélé",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4182"
+ },
+ {
+  "id": "s4-retired-yaya-toure",
+  "name": "亚亚图雷",
+  "grade": "S",
+  "title": "Yaya Touré",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "13091"
+ },
+ {
+  "id": "s4-retired-kaka",
+  "name": "卡卡",
+  "grade": "S",
+  "title": "Kaká",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-luis-figo",
+  "name": "路易斯菲戈",
+  "grade": "S",
+  "title": "Luís Figo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3446"
+ },
+ {
+  "id": "s4-retired-pavel-nedved",
+  "name": "内德维德",
+  "grade": "S",
+  "title": "Pavel Nedvěd",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3603"
+ },
+ {
+  "id": "s4-retired-clarence-seedorf",
+  "name": "西多夫",
+  "grade": "S",
+  "title": "Clarence Seedorf",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4168"
+ },
+ {
+  "id": "s4-retired-juan-roman-riquelme",
+  "name": "里克尔梅",
+  "grade": "S",
+  "title": "Juan Román Riquelme",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3854"
+ },
+ {
+  "id": "s4-retired-gennaro-gattuso",
+  "name": "加图索",
+  "grade": "S",
+  "title": "Gennaro Gattuso",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5813"
+ },
+ {
+  "id": "s4-dlc-20260731-003",
+  "name": "卡塞米罗",
+  "grade": "A",
+  "title": "Casemiro",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "16306"
+ },
+ {
+  "id": "s4-dlc-20260731-007",
+  "name": "佩德罗",
+  "grade": "B",
+  "title": "Pedro (footballer, born 1987)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-013",
+  "name": "布斯克茨",
+  "grade": "A",
+  "title": "Sergio Busquets",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "65230"
+ },
+ {
+  "id": "s4-fc26-260247",
+  "name": "摩根·罗杰斯",
+  "grade": "B",
+  "title": "Morgan Rogers",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "503743"
+ },
+ {
+  "id": "s4-dlc-20260731-018",
+  "name": "德扬·斯坦科维奇",
+  "grade": "B",
+  "title": "Dejan Stanković",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3428"
+ },
+ {
+  "id": "s4-dlc-20260731-023",
+  "name": "鲁伊·科斯塔",
+  "grade": "B",
+  "title": "Rui Costa",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-027",
+  "name": "华金",
+  "grade": "B",
+  "title": "Joaquín (footballer, born 1981)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "7663"
+ },
+ {
+  "id": "s4-dlc-20260731-030",
+  "name": "里杰卡尔德",
+  "grade": "S",
+  "title": "Frank Rijkaard",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-031",
+  "name": "古利特",
+  "grade": "S",
+  "title": "Ruud Gullit",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-034",
+  "name": "哈维·阿隆索",
+  "grade": "A",
+  "title": "Xabi Alonso",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "7476"
+ },
+ {
+  "id": "s4-dlc-20260731-035",
+  "name": "托马斯·穆勒",
+  "grade": "A",
+  "title": "Thomas Müller",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "58358"
+ },
+ {
+  "id": "s4-dlc-20260731-036",
+  "name": "博格巴",
+  "grade": "A",
+  "title": "Paul Pogba",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "122153"
+ },
+ {
+  "id": "s4-dlc-20260731-037",
+  "name": "哈维尔·马斯切拉诺",
+  "grade": "B",
+  "title": "Javier Mascherano",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "19981"
+ },
+ {
+  "id": "s4-dlc-20260731-038",
+  "name": "法布雷加斯",
+  "grade": "B",
+  "title": "Cesc Fàbregas",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "8806"
+ },
+ {
+  "id": "s4-dlc-20260731-040",
+  "name": "里瓦尔多",
+  "grade": "S",
+  "title": "Rivaldo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-041",
+  "name": "拉基蒂奇",
+  "grade": "B",
+  "title": "Ivan Rakitić",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "32467"
+ },
+ {
+  "id": "s4-fc26-207410",
+  "name": "科瓦契奇",
+  "grade": "B",
+  "title": "Mateo Kovačić",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "51471"
+ },
+ {
+  "id": "s4-dlc-20260731-048",
+  "name": "迪迪",
+  "grade": "S",
+  "title": "Didi (footballer, born 1928)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-052",
+  "name": "泽·罗伯托",
+  "grade": "A",
+  "title": "Zé Roberto",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-003",
+  "name": "费尔南多·雷东多",
+  "grade": "A",
+  "title": "Fernando Redondo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5811"
+ },
+ {
+  "id": "s4-dlc2-20260803-009",
+  "name": "里卡多·博奇尼",
+  "grade": "A",
+  "title": "Ricardo Bochini",
+  "status": "withheld",
+  "reasons": [
+   "题面 · 独立队之外的短暂复出和青训缺独立印证",
+   "俱乐部 · 未对应独立记录 Sportivo Barracas Bolívar"
+  ],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-011",
+  "name": "胡安·塞巴斯蒂安·贝隆",
+  "grade": "A",
+  "title": "Juan Sebastián Verón",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3143"
+ },
+ {
+  "id": "s4-dlc2-20260803-012",
+  "name": "奥斯瓦尔多·阿尔迪列斯",
+  "grade": "A",
+  "title": "Osvaldo Ardiles",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-014",
+  "name": "豪尔赫·布鲁查加",
+  "grade": "A",
+  "title": "Jorge Burruchaga",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-015",
+  "name": "迭戈·西蒙尼",
+  "grade": "A",
+  "title": "Diego Simeone",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-018",
+  "name": "莱安德罗·帕雷德斯",
+  "grade": "B",
+  "title": "Leandro Paredes",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "166237"
+ },
+ {
+  "id": "s4-dlc2-20260803-024",
+  "name": "约翰·内斯肯斯",
+  "grade": "A",
+  "title": "Johan Neeskens",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-026",
+  "name": "韦斯利·斯内德",
+  "grade": "A",
+  "title": "Wesley Sneijder",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-028",
+  "name": "威廉·范哈内亨",
+  "grade": "B",
+  "title": "Willem van Hanegem",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-029",
+  "name": "埃德加·戴维斯",
+  "grade": "A",
+  "title": "Edgar Davids",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5758"
+ },
+ {
+  "id": "s4-dlc2-20260803-035",
+  "name": "拉斐尔·范德法特",
+  "grade": "B",
+  "title": "Rafael van der Vaart",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4192"
+ },
+ {
+  "id": "s4-dlc2-20260803-036",
+  "name": "马克·奥维马斯",
+  "grade": "A",
+  "title": "Marc Overmars",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-037",
+  "name": "乔瓦尼·范布隆克霍斯特",
+  "grade": "A",
+  "title": "Giovanni van Bronckhorst",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3191"
+ },
+ {
+  "id": "s4-dlc2-20260803-038",
+  "name": "菲利普·科库",
+  "grade": "A",
+  "title": "Phillip Cocu",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-041",
+  "name": "马克·范博梅尔",
+  "grade": "A",
+  "title": "Mark van Bommel",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-043",
+  "name": "若尔日尼奥·维纳尔杜姆",
+  "grade": "B",
+  "title": "Georginio Wijnaldum",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "49499"
+ },
+ {
+  "id": "s4-dlc2-20260803-045",
+  "name": "德科",
+  "grade": "A",
+  "title": "Deco",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-046",
+  "name": "马里奥·科卢纳",
+  "grade": "B",
+  "title": "Mário Coluna",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-052",
+  "name": "若昂·穆蒂尼奥",
+  "grade": "A",
+  "title": "João Moutinho",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-054",
+  "name": "查拉纳",
+  "grade": "A",
+  "title": "Fernando Chalana",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-060",
+  "name": "纳尼",
+  "grade": "B",
+  "title": "Nani (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-061",
+  "name": "保罗·索萨",
+  "grade": "A",
+  "title": "Paulo Sousa",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "14351"
+ },
+ {
+  "id": "s4-dlc2-20260803-067",
+  "name": "詹尼·里维拉",
+  "grade": "A",
+  "title": "Gianni Rivera",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-073",
+  "name": "哈梅斯·罗德里格斯",
+  "grade": "A",
+  "title": "James Rodríguez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "88103"
+ },
+ {
+  "id": "s4-dlc2-20260803-074",
+  "name": "古蒂",
+  "grade": "A",
+  "title": "Guti",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-006",
+  "name": "艾马尔",
+  "grade": "A",
+  "title": "Pablo Aimar",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3411"
+ },
+ {
+  "id": "s4-dlc3-20260808-014",
+  "name": "巴拉克",
+  "grade": "A",
+  "title": "Michael Ballack",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "63"
+ },
+ {
+  "id": "s4-dlc3-20260808-017",
+  "name": "罗伊基恩",
+  "grade": "A",
+  "title": "Roy Keane",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3396"
+ },
+ {
+  "id": "s4-dlc3-20260808-026",
+  "name": "库蒂尼奥",
+  "grade": "A",
+  "title": "Philippe Coutinho",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "80444"
+ },
+ {
+  "id": "s4-dlc3-20260808-028",
+  "name": "吉尔伯托·席尔瓦",
+  "grade": "A",
+  "title": "Gilberto Silva",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3194"
+ },
+ {
+  "id": "s4-dlc3-20260808-030",
+  "name": "卡莫拉内西",
+  "grade": "A",
+  "title": "Mauro Camoranesi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5762"
+ },
+ {
+  "id": "s4-dlc3-20260808-034",
+  "name": "里贝里",
+  "grade": "S",
+  "title": "Franck Ribéry",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "22068"
+ },
+ {
+  "id": "s4-dlc3-20260808-037",
+  "name": "施温施泰格",
+  "grade": "A",
+  "title": "Bastian Schweinsteiger",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "2514"
+ },
+ {
+  "id": "s4-dlc3-20260808-043",
+  "name": "大卫席尔瓦",
+  "grade": "A",
+  "title": "David Silva",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-044",
+  "name": "赫苏斯纳瓦斯",
+  "grade": "A",
+  "title": "Jesús Navas",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "15956"
+ },
+ {
+  "id": "s4-dlc3-20260808-045",
+  "name": "马塔",
+  "grade": "A",
+  "title": "Juan Mata",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "44068"
+ },
+ {
+  "id": "legend-pele",
+  "name": "贝利",
+  "grade": "S",
+  "title": "Pelé",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "legend-maradona",
+  "name": "马拉多纳",
+  "grade": "S",
+  "title": "Diego Maradona",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "legend-ronaldo-nazario",
+  "name": "大罗",
+  "grade": "S",
+  "title": "Ronaldo (Brazilian footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "legend-messi",
+  "name": "梅西",
+  "grade": "S",
+  "title": "Lionel Messi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "28003"
+ },
+ {
+  "id": "legend-cristiano-ronaldo",
+  "name": "C罗",
+  "grade": "S",
+  "title": "Cristiano Ronaldo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "8198"
+ },
+ {
+  "id": "legend-mbappe",
+  "name": "姆巴佩",
+  "grade": "S",
+  "title": "Kylian Mbappé",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "342229"
+ },
+ {
+  "id": "legend-haaland",
+  "name": "哈兰德",
+  "grade": "S",
+  "title": "Erling Haaland",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "418560"
+ },
+ {
+  "id": "s4-fc26-231443",
+  "name": "登贝莱",
+  "grade": "A",
+  "title": "Ousmane Dembélé",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "288230"
+ },
+ {
+  "id": "s4-fc26-202126",
+  "name": "凯恩",
+  "grade": "A",
+  "title": "Harry Kane",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "132098"
+ },
+ {
+  "id": "s4-fc26-238794",
+  "name": "维尼修斯",
+  "grade": "A",
+  "title": "Vinícius Júnior",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "371998"
+ },
+ {
+  "id": "s4-fc26-233731",
+  "name": "伊萨克",
+  "grade": "A",
+  "title": "Alexander Isak",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "349066"
+ },
+ {
+  "id": "s4-fc26-246669",
+  "name": "萨卡",
+  "grade": "A",
+  "title": "Bukayo Saka",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "433177"
+ },
+ {
+  "id": "s4-fc26-231478",
+  "name": "劳塔罗马丁内斯",
+  "grade": "A",
+  "title": "Lautaro Martínez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "406625"
+ },
+ {
+  "id": "s4-fc26-188545",
+  "name": "莱万多夫斯基",
+  "grade": "A",
+  "title": "Robert Lewandowski",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "38253"
+ },
+ {
+  "id": "s4-fc26-247635",
+  "name": "克瓦拉茨赫利亚",
+  "grade": "A",
+  "title": "Khvicha Kvaratskhelia",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "502670"
+ },
+ {
+  "id": "s4-fc26-246191",
+  "name": "阿尔瓦雷斯",
+  "grade": "A",
+  "title": "Julián Alvarez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "576024"
+ },
+ {
+  "id": "s4-fc26-215441",
+  "name": "吉拉西",
+  "grade": "A",
+  "title": "Serhou Guirassy",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "270541"
+ },
+ {
+  "id": "s4-fc26-232293",
+  "name": "奥斯梅恩",
+  "grade": "A",
+  "title": "Victor Osimhen",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "401923"
+ },
+ {
+  "id": "s4-fc26-241651",
+  "name": "哲凯赖什",
+  "grade": "A",
+  "title": "Viktor Gyökeres",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "325443"
+ },
+ {
+  "id": "s4-fc26-194765",
+  "name": "格列兹曼",
+  "grade": "A",
+  "title": "Antoine Griezmann",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "125781"
+ },
+ {
+  "id": "s4-fc26-243014",
+  "name": "姆伯莫",
+  "grade": "A",
+  "title": "Bryan Mbeumo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "413039"
+ },
+ {
+  "id": "s4-fc26-271421",
+  "name": "杜埃",
+  "grade": "A",
+  "title": "Désiré Doué",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "914562"
+ },
+ {
+  "id": "s4-fc26-200104",
+  "name": "孙兴慜",
+  "grade": "A",
+  "title": "Son Heung-min",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "91845"
+ },
+ {
+  "id": "s4-fc26-165153",
+  "name": "本泽马",
+  "grade": "S",
+  "title": "Karim Benzema",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "18922"
+ },
+ {
+  "id": "s4-fc26-228093",
+  "name": "马科斯图拉姆",
+  "grade": "A",
+  "title": "Marcus Thuram",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "318528"
+ },
+ {
+  "id": "s4-fc26-234236",
+  "name": "希克",
+  "grade": "A",
+  "title": "Patrik Schick",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "242086"
+ },
+ {
+  "id": "s4-fc26-237692",
+  "name": "福登",
+  "grade": "A",
+  "title": "Phil Foden",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "406635"
+ },
+ {
+  "id": "s4-fc26-243812",
+  "name": "罗德里戈",
+  "grade": "A",
+  "title": "Rodrygo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "412363"
+ },
+ {
+  "id": "s4-fc26-227796",
+  "name": "普利希奇",
+  "grade": "A",
+  "title": "Christian Pulisic",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "315779"
+ },
+ {
+  "id": "s4-fc26-221697",
+  "name": "沃特金斯",
+  "grade": "A",
+  "title": "Ollie Watkins",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "324358"
+ },
+ {
+  "id": "s4-fc26-230899",
+  "name": "卢克曼",
+  "grade": "A",
+  "title": "Ademola Lookman",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "406040"
+ },
+ {
+  "id": "s4-fc26-216549",
+  "name": "瑟洛特",
+  "grade": "A",
+  "title": "Alexander Sørloth",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "238407"
+ },
+ {
+  "id": "s4-fc26-264652",
+  "name": "巴尔科拉",
+  "grade": "A",
+  "title": "Bradley Barcola",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "708265"
+ },
+ {
+  "id": "s4-fc26-256675",
+  "name": "马尔穆什",
+  "grade": "A",
+  "title": "Omar Marmoush",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "445939"
+ },
+ {
+  "id": "s4-fc26-241721",
+  "name": "莱奥",
+  "grade": "A",
+  "title": "Rafael Leão",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "357164"
+ },
+ {
+  "id": "s4-fc26-192505",
+  "name": "卢卡库",
+  "grade": "A",
+  "title": "Romelu Lukaku",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "96341"
+ },
+ {
+  "id": "s4-fc26-215590",
+  "name": "阿约塞",
+  "grade": "A",
+  "title": "Ayoze Pérez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "246968"
+ },
+ {
+  "id": "s4-fc26-242964",
+  "name": "安东尼戈登",
+  "grade": "B",
+  "title": "Anthony Gordon (footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "503733"
+ },
+ {
+  "id": "s4-fc26-242458",
+  "name": "多夫比克",
+  "grade": "B",
+  "title": "Artem Dovbyk",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "343537"
+ },
+ {
+  "id": "s4-fc26-241461",
+  "name": "费兰托雷斯",
+  "grade": "B",
+  "title": "Ferran Torres",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "398184"
+ },
+ {
+  "id": "s4-fc26-257289",
+  "name": "埃基蒂克",
+  "grade": "B",
+  "title": "Hugo Ekitike",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "709726"
+ },
+ {
+  "id": "s4-fc26-192629",
+  "name": "阿斯帕斯",
+  "grade": "B",
+  "title": "Iago Aspas",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "72047"
+ },
+ {
+  "id": "s4-fc26-207421",
+  "name": "特罗萨德",
+  "grade": "B",
+  "title": "Leandro Trossard",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "144028"
+ },
+ {
+  "id": "s4-fc26-243580",
+  "name": "奥鹏达",
+  "grade": "B",
+  "title": "Loïs Openda",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "368887"
+ },
+ {
+  "id": "s4-fc26-241850",
+  "name": "雷特吉",
+  "grade": "B",
+  "title": "Mateo Retegui",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "554903"
+ },
+ {
+  "id": "s4-fc26-236610",
+  "name": "莫伊斯基恩",
+  "grade": "B",
+  "title": "Moise Kean",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "364135"
+ },
+ {
+  "id": "s4-fc26-229188",
+  "name": "帕维里迪斯",
+  "grade": "B",
+  "title": "Vangelis Pavlidis",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "324503"
+ },
+ {
+  "id": "s4-fc26-183898",
+  "name": "迪马利亚",
+  "grade": "B",
+  "title": "Ángel Di María",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "45320"
+ },
+ {
+  "id": "s4-fc26-210935",
+  "name": "贝拉尔迪",
+  "grade": "B",
+  "title": "Domenico Berardi",
+  "status": "withheld",
+  "reasons": [
+   "题面 · 萨索洛共有权期间租借性质有分歧，仅一枚队徽",
+   "出场 · 此阶段未交叉证实 Juventus 2013–2015",
+   "出场 · 联赛0场，需查杯赛 Juventus",
+   "回归 · 母队实际出场阶段未知 Juventus"
+  ],
+  "secondCandidate": "177843"
+ },
+ {
+  "id": "s4-fc26-246430",
+  "name": "弗拉霍维奇",
+  "grade": "B",
+  "title": "Dušan Vlahović",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "357498"
+ },
+ {
+  "id": "s4-fc26-236461",
+  "name": "马特塔",
+  "grade": "B",
+  "title": "Jean-Philippe Mateta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "420002"
+ },
+ {
+  "id": "s4-fc26-244257",
+  "name": "布尔卡特",
+  "grade": "B",
+  "title": "Jonathan Burkardt",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "333647"
+ },
+ {
+  "id": "s4-fc26-243630",
+  "name": "乔纳森戴维",
+  "grade": "B",
+  "title": "Jonathan David",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "533738"
+ },
+ {
+  "id": "s4-fc26-235790",
+  "name": "哈夫茨",
+  "grade": "B",
+  "title": "Kai Havertz",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "309400"
+ },
+ {
+  "id": "s4-fc26-230142",
+  "name": "奥雅萨瓦尔",
+  "grade": "B",
+  "title": "Mikel Oyarzabal",
+  "status": "withheld",
+  "reasons": [
+   "题面 · 埃瓦尔租期后的青训回归顺序未确认，B队与一队同徽",
+   "青训 · 英德最后阶段不一致 → Eibar (loan) / Real Sociedad",
+   "青训 · 最后青训队缺印证 → Eibar (loan)"
+  ],
+  "secondCandidate": "351478"
+ },
+ {
+  "id": "s4-fc26-234824",
+  "name": "维萨",
+  "grade": "B",
+  "title": "Yoane Wissa",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "388165"
+ },
+ {
+  "id": "s4-fc26-235410",
+  "name": "恩内斯里",
+  "grade": "B",
+  "title": "Youssef En-Nesyri",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "433049"
+ },
+ {
+  "id": "s4-fc26-188335",
+  "name": "布迪米尔",
+  "grade": "B",
+  "title": "Ante Budimir",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "46413"
+ },
+ {
+  "id": "s4-fc26-192123",
+  "name": "克里斯伍德",
+  "grade": "B",
+  "title": "Chris Wood (footballer, born 1991)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "108725"
+ },
+ {
+  "id": "s4-fc26-215333",
+  "name": "萨帕塔",
+  "grade": "B",
+  "title": "Duván Zapata",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "73794"
+ },
+ {
+  "id": "s4-fc26-270409",
+  "name": "萨维尼奥",
+  "grade": "B",
+  "title": "Sávio (footballer, born 2004)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "743591"
+ },
+ {
+  "id": "s4-fc26-255475",
+  "name": "安东尼",
+  "grade": "B",
+  "title": "Antony (footballer, born 2000)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-251566",
+  "name": "马丁内利",
+  "grade": "B",
+  "title": "Gabriel Martinelli",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-181458",
+  "name": "佩里西奇",
+  "grade": "B",
+  "title": "Ivan Perišić",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "42460"
+ },
+ {
+  "id": "s4-fc26-212228",
+  "name": "伊万托尼",
+  "grade": "B",
+  "title": "Ivan Toney",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "251664"
+ },
+ {
+  "id": "s4-fc26-206085",
+  "name": "墨菲",
+  "grade": "B",
+  "title": "Jacob Murphy",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "199527"
+ },
+ {
+  "id": "s4-fc26-208418",
+  "name": "卡拉斯科",
+  "grade": "B",
+  "title": "Yannick Carrasco",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "140776"
+ },
+ {
+  "id": "s4-fc26-257470",
+  "name": "埃兰加",
+  "grade": "B",
+  "title": "Anthony Elanga",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "583189"
+ },
+ {
+  "id": "s4-fc26-236632",
+  "name": "内雷斯",
+  "grade": "B",
+  "title": "David Neres",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "469822"
+ },
+ {
+  "id": "s4-fc26-208093",
+  "name": "莫雷诺",
+  "grade": "B",
+  "title": "Gerard Moreno",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-216409",
+  "name": "波利塔诺",
+  "grade": "B",
+  "title": "Matteo Politano",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "165895"
+ },
+ {
+  "id": "s4-fc26-188567",
+  "name": "奥巴梅扬",
+  "grade": "B",
+  "title": "Pierre-Emerick Aubameyang",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "58864"
+ },
+ {
+  "id": "s4-fc26-237679",
+  "name": "穆阿尼",
+  "grade": "B",
+  "title": "Randal Kolo Muani",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "487969"
+ },
+ {
+  "id": "s4-fc26-231652",
+  "name": "班萨",
+  "grade": "B",
+  "title": "Simon Banza",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "344869"
+ },
+ {
+  "id": "s4-fc26-214096",
+  "name": "蒂姆",
+  "grade": "B",
+  "title": "Tim Kleindienst",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "193033"
+ },
+ {
+  "id": "s4-fc26-247679",
+  "name": "博尼费斯",
+  "grade": "B",
+  "title": "Victor Boniface",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "656681"
+ },
+ {
+  "id": "s4-fc26-180930",
+  "name": "哲科",
+  "grade": "B",
+  "title": "Edin Džeko",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "28396"
+ },
+ {
+  "id": "s4-fc26-201399",
+  "name": "伊卡尔迪",
+  "grade": "B",
+  "title": "Mauro Icardi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "68863"
+ },
+ {
+  "id": "s4-fc26-251570",
+  "name": "谢尔基",
+  "grade": "A",
+  "title": "Rayan Cherki",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "607223"
+ },
+ {
+  "id": "s4-fc26-260592",
+  "name": "舍什科",
+  "grade": "B",
+  "title": "Benjamin Šeško",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "627442"
+ },
+ {
+  "id": "s4-fc26-206517",
+  "name": "格拉利什",
+  "grade": "B",
+  "title": "Jack Grealish",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "203460"
+ },
+ {
+  "id": "s4-fc26-234579",
+  "name": "基尼奥内斯",
+  "grade": "B",
+  "title": "Julián Quiñones",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "416090"
+ },
+ {
+  "id": "s4-fc26-264697",
+  "name": "阿穆拉",
+  "grade": "B",
+  "title": "Mohamed Amoura",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "746910"
+ },
+ {
+  "id": "s4-fc26-245155",
+  "name": "库杜斯",
+  "grade": "B",
+  "title": "Mohammed Kudus",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "543499"
+ },
+ {
+  "id": "s4-fc26-239380",
+  "name": "诺亚朗",
+  "grade": "B",
+  "title": "Noa Lang",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "339332"
+ },
+ {
+  "id": "s4-fc26-254796",
+  "name": "马杜埃凯",
+  "grade": "B",
+  "title": "Noni Madueke",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "503987"
+ },
+ {
+  "id": "s4-fc26-243586",
+  "name": "阿尤布卡比",
+  "grade": "B",
+  "title": "Ayoub El Kaabi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-246242",
+  "name": "布莱迪亚",
+  "grade": "B",
+  "title": "Boulaye Dia",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "626913"
+ },
+ {
+  "id": "s4-fc26-225539",
+  "name": "索兰克",
+  "grade": "B",
+  "title": "Dominic Solanke",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "258889"
+ },
+ {
+  "id": "s4-fc26-238900",
+  "name": "德米罗维奇",
+  "grade": "B",
+  "title": "Ermedin Demirović",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "335457"
+ },
+ {
+  "id": "s4-fc26-230666",
+  "name": "赫苏斯",
+  "grade": "B",
+  "title": "Gabriel Jesus",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-256903",
+  "name": "贡萨洛拉莫斯",
+  "grade": "B",
+  "title": "Gonçalo Ramos",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "550550"
+ },
+ {
+  "id": "s4-fc26-234742",
+  "name": "哈维巴恩斯",
+  "grade": "B",
+  "title": "Harvey Barnes",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "398065"
+ },
+ {
+  "id": "s4-fc26-246420",
+  "name": "多库",
+  "grade": "B",
+  "title": "Jérémy Doku",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "486049"
+ },
+ {
+  "id": "s4-fc26-259197",
+  "name": "杰克逊",
+  "grade": "B",
+  "title": "Nicolas Jackson",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "776890"
+ },
+ {
+  "id": "s4-fc26-237712",
+  "name": "卡斯特利亚诺斯",
+  "grade": "B",
+  "title": "Taty Castellanos",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "522784"
+ },
+ {
+  "id": "s4-fc26-244176",
+  "name": "昂达夫",
+  "grade": "A",
+  "title": "Deniz Undav",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "339314"
+ },
+ {
+  "id": "s4-fc26-252042",
+  "name": "若昂佩德罗",
+  "grade": "A",
+  "title": "João Pedro (footballer, born 2001)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-178509",
+  "name": "吉鲁",
+  "grade": "A",
+  "title": "Olivier Giroud",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "82442"
+ },
+ {
+  "id": "s4-fc26-223710",
+  "name": "穆里奇",
+  "grade": "B",
+  "title": "Vedat Muriqi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "256267"
+ },
+ {
+  "id": "s4-retired-thierry-henry",
+  "name": "亨利",
+  "grade": "S",
+  "title": "Thierry Henry",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3207"
+ },
+ {
+  "id": "s4-retired-wayne-rooney",
+  "name": "鲁尼",
+  "grade": "S",
+  "title": "Wayne Rooney",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3332"
+ },
+ {
+  "id": "s4-retired-didier-drogba",
+  "name": "德罗巴",
+  "grade": "S",
+  "title": "Didier Drogba",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3924"
+ },
+ {
+  "id": "s4-retired-samuel-eto-o",
+  "name": "埃托奥",
+  "grade": "S",
+  "title": "Samuel Eto'o",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4257"
+ },
+ {
+  "id": "s4-retired-andriy-shevchenko",
+  "name": "舍甫琴科",
+  "grade": "S",
+  "title": "Andriy Shevchenko",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3522"
+ },
+ {
+  "id": "s4-retired-zlatan-ibrahimovic",
+  "name": "伊布拉希莫维奇",
+  "grade": "A",
+  "title": "Zlatan Ibrahimović",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3455"
+ },
+ {
+  "id": "s4-retired-sergio-aguero",
+  "name": "阿圭罗",
+  "grade": "B",
+  "title": "Sergio Agüero",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "26399"
+ },
+ {
+  "id": "s4-retired-fernando-torres",
+  "name": "托雷斯",
+  "grade": "A",
+  "title": "Fernando Torres",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-gabriel-batistuta",
+  "name": "巴蒂斯图塔",
+  "grade": "S",
+  "title": "Gabriel Batistuta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-dennis-bergkamp",
+  "name": "博格坎普",
+  "grade": "S",
+  "title": "Dennis Bergkamp",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-eusebio",
+  "name": "尤西比奥",
+  "grade": "S",
+  "title": "Eusébio",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-marco-van-basten",
+  "name": "范巴斯滕",
+  "grade": "S",
+  "title": "Marco van Basten",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-johan-cruyff",
+  "name": "克鲁伊夫",
+  "grade": "S",
+  "title": "Johan Cruyff",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-george-best",
+  "name": "乔治贝斯特",
+  "grade": "S",
+  "title": "George Best",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-retired-romario",
+  "name": "罗马里奥",
+  "grade": "S",
+  "title": "Romário",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-002",
+  "name": "加雷斯·贝尔",
+  "grade": "A",
+  "title": "Gareth Bale",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "39381"
+ },
+ {
+  "id": "s4-dlc-20260731-008",
+  "name": "迭戈·米利托",
+  "grade": "A",
+  "title": "Diego Milito",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-fc26-201153",
+  "name": "莫拉塔",
+  "grade": "B",
+  "title": "Álvaro Morata",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "128223"
+ },
+ {
+  "id": "s4-dlc-20260731-016",
+  "name": "内马尔",
+  "grade": "S",
+  "title": "Neymar",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "68290"
+ },
+ {
+  "id": "s4-dlc-20260731-021",
+  "name": "弗朗切斯科·托蒂",
+  "grade": "A",
+  "title": "Francesco Totti",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5958"
+ },
+ {
+  "id": "s4-dlc-20260731-026",
+  "name": "大卫·比利亚",
+  "grade": "A",
+  "title": "David Villa",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "7980"
+ },
+ {
+  "id": "s4-dlc-20260731-028",
+  "name": "肯佩斯",
+  "grade": "A",
+  "title": "Mario Kempes",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-029",
+  "name": "盖德·穆勒",
+  "grade": "S",
+  "title": "Gerd Müller",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-032",
+  "name": "阿扎尔",
+  "grade": "A",
+  "title": "Eden Hazard",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "50202"
+ },
+ {
+  "id": "s4-dlc-20260731-033",
+  "name": "拉达梅尔·法尔考",
+  "grade": "A",
+  "title": "Radamel Falcao",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "39152"
+ },
+ {
+  "id": "s4-dlc-20260731-039",
+  "name": "罗宾·范佩西",
+  "grade": "A",
+  "title": "Robin van Persie",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4380"
+ },
+ {
+  "id": "s4-dlc-20260731-042",
+  "name": "曼朱基奇",
+  "grade": "A",
+  "title": "Mario Mandžukić",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "34572"
+ },
+ {
+  "id": "s4-dlc-20260731-043",
+  "name": "古德温",
+  "grade": "S",
+  "title": "Craig Goodwin",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "214798"
+ },
+ {
+  "id": "s4-dlc-20260731-049",
+  "name": "罗比尼奥",
+  "grade": "A",
+  "title": "Robinho",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-050",
+  "name": "卡纳里奥",
+  "grade": "A",
+  "title": "Canário",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "127680"
+ },
+ {
+  "id": "s4-dlc-20260731-051",
+  "name": "萨维奥",
+  "grade": "A",
+  "title": "Sávio (footballer, born 1974)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc-20260731-053",
+  "name": "克洛泽",
+  "grade": "A",
+  "title": "Miroslav Klose",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "10"
+ },
+ {
+  "id": "s4-dlc-20260731-054",
+  "name": "劳尔·冈萨雷斯",
+  "grade": "A",
+  "title": "Raúl González",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-001",
+  "name": "阿尔弗雷多·迪斯蒂法诺",
+  "grade": "S",
+  "title": "Alfredo Di Stéfano",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-004",
+  "name": "奥马尔·西沃里",
+  "grade": "A",
+  "title": "Omar Sívori",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-005",
+  "name": "何塞·曼努埃尔·莫雷诺",
+  "grade": "A",
+  "title": "José Manuel Moreno",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-006",
+  "name": "阿道夫·佩德内拉",
+  "grade": "A",
+  "title": "Adolfo Pedernera",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-010",
+  "name": "埃尔南·克雷斯波",
+  "grade": "A",
+  "title": "Hernán Crespo",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3410"
+ },
+ {
+  "id": "s4-dlc2-20260803-013",
+  "name": "克劳迪奥·卡尼吉亚",
+  "grade": "A",
+  "title": "Claudio Caniggia",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-016",
+  "name": "贡萨洛·伊瓜因",
+  "grade": "A",
+  "title": "Gonzalo Higuaín",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "39153"
+ },
+ {
+  "id": "s4-dlc2-20260803-017",
+  "name": "卡洛斯·特维斯",
+  "grade": "A",
+  "title": "Carlos Tevez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4276"
+ },
+ {
+  "id": "s4-dlc2-20260803-022",
+  "name": "阿尔扬·罗本",
+  "grade": "A",
+  "title": "Arjen Robben",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4360"
+ },
+ {
+  "id": "s4-dlc2-20260803-027",
+  "name": "鲁德·范尼斯特鲁伊",
+  "grade": "A",
+  "title": "Ruud van Nistelrooy",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3407"
+ },
+ {
+  "id": "s4-dlc2-20260803-031",
+  "name": "帕特里克·克鲁伊维特",
+  "grade": "A",
+  "title": "Patrick Kluivert",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-032",
+  "name": "罗布·伦森布林克",
+  "grade": "B",
+  "title": "Rob Rensenbrink",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-034",
+  "name": "孟菲斯·德佩",
+  "grade": "B",
+  "title": "Memphis Depay",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "167850"
+ },
+ {
+  "id": "s4-dlc2-20260803-039",
+  "name": "迪尔克·库伊特",
+  "grade": "A",
+  "title": "Dirk Kuyt",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4010"
+ },
+ {
+  "id": "s4-dlc2-20260803-042",
+  "name": "约翰尼·雷普",
+  "grade": "B",
+  "title": "Johnny Rep",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-047",
+  "name": "保罗·富特雷",
+  "grade": "A",
+  "title": "Paulo Futre",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-048",
+  "name": "费尔南多·佩罗特奥",
+  "grade": "A",
+  "title": "Fernando Peyroteo",
+  "status": "withheld",
+  "reasons": [
+   "题面 · 罗安达阶段和后期贝伦人记录存疑，仅余葡体一枚队徽",
+   "青训 · 最后青训队缺印证 Sporting Luanda",
+   "差异 · 国家队资料库另列 CF Os Belenenses",
+   "队徽 · 未确认球队身份 Sporting Luanda"
+  ],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-049",
+  "name": "若泽·阿瓜斯",
+  "grade": "B",
+  "title": "José Águas",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-050",
+  "name": "费尔南多·戈麦斯",
+  "grade": "A",
+  "title": "Fernando Gomes (Portuguese footballer)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-055",
+  "name": "保莱塔",
+  "grade": "A",
+  "title": "Pauleta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-057",
+  "name": "若昂·维埃拉·平托",
+  "grade": "A",
+  "title": "João Pinto",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-062",
+  "name": "里卡多·夸雷斯马",
+  "grade": "A",
+  "title": "Ricardo Quaresma",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4188"
+ },
+ {
+  "id": "s4-dlc2-20260803-063",
+  "name": "朱塞佩·梅阿查",
+  "grade": "S",
+  "title": "Giuseppe Meazza",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-064",
+  "name": "罗伯托·巴乔",
+  "grade": "A",
+  "title": "Roberto Baggio",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "522090"
+ },
+ {
+  "id": "s4-dlc2-20260803-068",
+  "name": "保罗·罗西",
+  "grade": "A",
+  "title": "Paolo Rossi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-070",
+  "name": "路易吉·里瓦",
+  "grade": "A",
+  "title": "Gigi Riva",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc2-20260803-071",
+  "name": "亚历山德罗·德尔·皮耶罗",
+  "grade": "A",
+  "title": "Alessandro Del Piero",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4289"
+ },
+ {
+  "id": "s4-dlc3-20260808-005",
+  "name": "阿德里亚诺",
+  "grade": "A",
+  "title": "Adriano (footballer, born February 1982)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-010",
+  "name": "普斯卡什",
+  "grade": "S",
+  "title": "Ferenc Puskás",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-011",
+  "name": "乌戈·桑切斯",
+  "grade": "S",
+  "title": "Hugo Sánchez",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "1086479"
+ },
+ {
+  "id": "s4-dlc3-20260808-015",
+  "name": "坎通纳",
+  "grade": "S",
+  "title": "Eric Cantona",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-019",
+  "name": "达沃苏克",
+  "grade": "A",
+  "title": "Davor Šuker",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "1407"
+ },
+ {
+  "id": "s4-dlc3-20260808-020",
+  "name": "乔治维阿",
+  "grade": "S",
+  "title": "George Weah",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-021",
+  "name": "迭戈弗兰",
+  "grade": "A",
+  "title": "Diego Forlán",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3408"
+ },
+ {
+  "id": "s4-dlc3-20260808-022",
+  "name": "迭戈科斯塔",
+  "grade": "A",
+  "title": "Diego Costa",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-023",
+  "name": "阿内尔卡",
+  "grade": "A",
+  "title": "Nicolas Anelka",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3226"
+ },
+ {
+  "id": "s4-dlc3-20260808-025",
+  "name": "因扎吉",
+  "grade": "A",
+  "title": "Filippo Inzaghi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5821"
+ },
+ {
+  "id": "s4-dlc3-20260808-029",
+  "name": "特雷泽盖",
+  "grade": "A",
+  "title": "David Trezeguet",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "4146"
+ },
+ {
+  "id": "s4-dlc3-20260808-031",
+  "name": "托尼",
+  "grade": "A",
+  "title": "Luca Toni",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "s4-dlc3-20260808-032",
+  "name": "亚昆塔",
+  "grade": "B",
+  "title": "Vincenzo Iaquinta",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "5904"
+ },
+ {
+  "id": "s4-dlc3-20260808-038",
+  "name": "波多尔斯基",
+  "grade": "A",
+  "title": "Lukas Podolski",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "15185"
+ },
+ {
+  "id": "s4-dlc3-20260808-039",
+  "name": "努诺戈麦斯",
+  "grade": "A",
+  "title": "Nuno Gomes",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "3626"
+ },
+ {
+  "id": "s4-dlc3-20260808-047",
+  "name": "亨特拉尔",
+  "grade": "A",
+  "title": "Klaas-Jan Huntelaar",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "legend-messi-rat",
+  "name": "梅老鼠",
+  "grade": "S",
+  "title": null,
+  "status": "withheld",
+  "reasons": [
+   "身份 · 未能将卡名唯一对应到真实球员",
+   "身份 · 梅老鼠为特殊卡，尚无可单独对应的真人身份，不能重复计入梅西"
+  ],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-003",
+  "name": "范志毅",
+  "grade": "B",
+  "title": "Fan Zhiyi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-004",
+  "name": "孙继海",
+  "grade": "B",
+  "title": "Sun Jihai",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-008",
+  "name": "杨晨",
+  "grade": "B",
+  "title": "Yang Chen (footballer, born 1974)",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-010",
+  "name": "宿茂臻",
+  "grade": "B",
+  "title": "Su Maozhen",
+  "status": "withheld",
+  "reasons": [
+   "身份 · 出生日期在不同资料中不一致，早期俱乐部缺佐证",
+   "身份 · 姓名、生日或外部ID未能在独立名录唯一对应",
+   "转会 · 缺少独立转会记录",
+   "出场 · 缺少独立赛季记录",
+   "青训 · 无明确出道青训",
+   "出场 · 此阶段未交叉证实 Shandong Luneng 1991–2002"
+  ],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-011",
+  "name": "李玮锋",
+  "grade": "B",
+  "title": "Li Weifeng",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-036",
+  "name": "郑智",
+  "grade": "B",
+  "title": "Zheng Zhi",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-037",
+  "name": "武磊",
+  "grade": "B",
+  "title": "Wu Lei",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-038",
+  "name": "张琳芃",
+  "grade": "B",
+  "title": "Zhang Linpeng",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": null
+ },
+ {
+  "id": "cn-042",
+  "name": "艾克森",
+  "grade": "B",
+  "title": "Elkeson",
+  "status": "reviewed",
+  "reasons": [],
+  "secondCandidate": "103588"
+ },
+ {
+  "id": "cn-103",
+  "name": "HHD",
+  "grade": "B",
+  "title": null,
+  "status": "withheld",
+  "reasons": [
+   "身份 · 未能将卡名唯一对应到真实球员",
+   "身份 · HHD 无可对应的实名职业球员资料"
+  ],
+  "secondCandidate": null
+ }
+]

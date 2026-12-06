@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {matchAbility} from '../versus/v4/world.js';
 import {YellowDogsLeagueService, S4_BOND_CATALOG} from '../versus/league-service.js';
 import {REAL_PLAYERS, REAL_PLAYER_BY_ID} from '../versus/player-pool.js';
 import {YDL_TRAIT_CARDS} from '../versus/trait-pool.js';
@@ -11,9 +12,12 @@ import {compileRealMatch} from '../versus/v4-adapter/compile-match.js';
 import {createLiveV4Match,publicLiveV4Match} from '../versus/v4-adapter/live-match.js';
 import {createMatch,advanceMatch,exportCheckpoint,restoreCheckpoint} from '../versus/v4/engine.js';
 import {VERSION} from '../versus/v4/world.js';
+import {controlProfile,keeperContactRadius} from '../versus/v4/ball-control.js';
+import {positionExecution} from '../versus/v4/execution.js';
 import {createPlayerReportLedger} from '../versus/v4-host/player-report.js';
 import {publicEvent,encodeFrames} from '../versus/v4-stream/codec.js';
 import {createBroadcastSummary} from '../versus/v4-host/broadcast-summary.js';
+import {hydrateHistoricalMatchDetail} from '../versus/history-detail.js';
 
 const now = Date.parse('2026-11-19T10:01:00+08:00');
 function setup() {
@@ -52,6 +56,14 @@ test('正式开赛锁定跨位置 S+4，观战显示变身，结算归原球员'
   assert.deepEqual(player.baseAttributes,enhanced.attributes);
   assert.deepEqual(compile(input.seed,'cup').teams[side].players.find(p=>p.id===id).spiritForm, player.spiritForm);
   const match = createMatch(input);
+  const keeper = match.state.players.find(p=>p.side===side && p.id===id);
+  const shot = {...match.state.ball, vx:12, vy:0, z:1, flight:{kind:'shot'}};
+  const contact = controlProfile(match.state, keeper, shot);
+  assert.equal(contact.keeper,true);
+  assert.equal(keeper.attributes.goalkeeping,enhanced.attributes.goalkeeping);
+  assert.equal(keeper.attributes.reflexes,enhanced.attributes.reflexes);
+  assert.equal(keeperContactRadius(keeper),.9 + enhanced.attributes.goalkeeping*.014);
+  assert.equal(contact.skill,Math.max(1,Math.min(100,enhanced.attributes.goalkeeping*positionExecution(keeper))));
   const recovered = restoreCheckpoint(exportCheckpoint(match));
   assert.deepEqual(recovered.state.players.find(p=>p.key===side+':'+id).spiritForm,player.spiritForm);
   const ledger = createPlayerReportLedger(input,VERSION);
@@ -60,6 +72,11 @@ test('正式开赛锁定跨位置 S+4，观战显示变身，结算归原球员'
   const lines = onAir.match.events.filter(e=>e.type==='spiritPossession');
   assert.equal(lines.length,1);
   assert.ok(lines[0].text.includes(player.name) && lines[0].text.includes(target.name+' +4'));
+  const save = {id:match.state.nextEventId,time:1,side,actor:keeper.key,type:'save',position:{x:keeper.x,y:keeper.y},clock:{elapsed:1,baseSeconds:0}};
+  const savedPacket = {...packet, events:[...packet.events,save]};
+  const replay = await createBroadcastSummary(input)({read:async()=>savedPacket},{segments:[{}],matchId:'spirit-save'});
+  const saveText = replay.match.events.find(e=>e.id===`v4-${save.id}`)?.text ?? '';
+  assert.ok(saveText.includes(keeper.name) && saveText.includes(target.name+' +4'));
   const row = onAir.match.teams[side].players.find(p=>p.id===id);
   const shown = spectatorCardPlayer(row);
   assert.deepEqual([shown.id,shown.name,shown.grade,shown.upgradeLevel],[target.id,target.name,'S',4]);
@@ -105,7 +122,7 @@ test('请神上身后 V4 用原卡的俱乐部和强化等级判定羁绊，加�
     assert.equal(row.id, bond);
     assert.equal(row.count, count);
     assert.ok(row.memberIds.includes(id));
-    assert.equal(player.attributes[attr], Math.min(99, player.baseAttributes[attr] + points));
+    assert.equal(player.attributes[attr], matchAbility(player.baseAttributes[attr] + points));
   }
 });
 
@@ -130,10 +147,24 @@ test('友谊赛首发与替补开赛时各抽一次，同场两名球员抽中�
   assert.deepEqual(players.map(p=>p.id).sort(),[id,bench.id].sort());
   assert.equal(players[0].spiritForm.id,players[1].spiritForm.id);
   assert.equal(match.events.filter(e=>e.type==='spiritPossession').length,2);
+  const opening=match.events.filter(e=>e.type==='spiritPossession');
+  assert.ok(opening.find(e=>e.actorId===bench.id).text.includes('替补席上的'+bench.name));
+  assert.ok(!opening.find(e=>e.actorId===id).text.includes('替补席上的'));
   const first = publicLiveV4Match(match,now,null,false);
   const second = publicLiveV4Match(match,now,null,false);
   const get = view => spectatorCardPlayer(view.teams[side].players.find(p=>p.id===id));
   assert.deepEqual(get(first),get(second));
   assert.equal(get(first).id,players.find(p=>p.id===id).spiritForm.id);
   assert.ok(seats[side].players.every(p=>!p.spiritForm));
+});
+
+test('第12轮旧战报回看时标明两名未出场请神球员的位置',()=>{
+  const teams=['超级小黄','Claude'].map(name=>({name,players:[{id:'starter',name:'首发',startedMatch:true}],stats:{}}));
+  const detail={schema:'v4-legacy-player-report-1',score:[0,1],teams,importantEvents:[
+    {type:'spiritPossession',teamIndex:0,actorId:'s4-dlc-20260731-011',text:'开局开挂！超级小黄的 麦孔本场成功「请神」，摇来传奇【大罗 +4】代打出战！'},
+    {type:'spiritPossession',teamIndex:1,actorId:'s4-dlc3-20260808-013',text:'法力无边！Claude的 帕科·布约请神降临化身【姆巴佩 +4】体验卡，对面防线开始冒冷汗了！'}
+  ]};
+  const view=hydrateHistoricalMatchDetail(detail);
+  assert.deepEqual(view.importantEvents.map(e=>e.text),detail.importantEvents.map(e=>e.text.replace('的 ','替补席上的')));
+  assert.deepEqual(hydrateHistoricalMatchDetail(view).importantEvents,view.importantEvents);
 });

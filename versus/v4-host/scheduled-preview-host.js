@@ -127,6 +127,13 @@ export async function openScheduledPreviewHost({root,rooms,league,enabled=false,
       await Promise.allSettled([...registration.readers]);
     },
     unregisterRound(key){for(const id of rounds.get(key)?.ids??[])host.unregister(id);rounds.delete(key);},
+    broadcastAudience:host.broadcastAudience,
+    async scoreboards(request,ids){
+      const active=[...rounds.values()].filter(round=>round.ids.some(id=>ids.includes(id)));
+      const reading=host.scoreboards(request,ids);
+      for(const round of active)round.readers.add(reading);
+      try{return await reading;}finally{for(const round of active)round.readers.delete(reading);}
+    },
     async handle(request,response){
       if(await handlePreviewAssets(request,response))return true;
       const route=/^\/v4\/matches\/([a-zA-Z0-9_-]{1,100})\//.exec(new URL(request.url,'http://localhost').pathname);

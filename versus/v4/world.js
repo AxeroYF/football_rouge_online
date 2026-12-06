@@ -1,5 +1,6 @@
 // Standalone, browser-compatible V4 prototype. No league, accounts or filesystem imports.
-export const VERSION = '4.0.0-prototype.16';
+export const VERSION = '4.0.0-prototype.18';
+export const matchAbility = raw => raw > 99 ? 99 + (raw - 99) * 0.3 : raw;
 export const FIELD = Object.freeze({length:105, width:68, goalWidth:7.32});
 export const STEP = 0.2; // Football seconds, independent of wall/playback time.
 export const clamp = (n, low, high) => Math.max(low, Math.min(high, n));

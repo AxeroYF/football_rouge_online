@@ -9,4 +9,7 @@ test('player previews are independent, cap attributes and leave the source uncha
   assert.equal(playerPreviewValues(player,8,10,{unlocked:true}).attributes.finishing,113);
   assert.equal(left.attributes.finishing,91);assert.deepEqual(player,source);
   assert.equal(playerPreviewValues(player,99,-200).attributes.pace,1);
+  const grown=playerPreviewValues(player,3,0,{baseOverall:92});
+  assert.equal(grown.overall,95);
+  assert.deepEqual(grown.attributes,{finishing:95,pace:90});
 });

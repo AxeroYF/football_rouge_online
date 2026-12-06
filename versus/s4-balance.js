@@ -1,4 +1,4 @@
-import { offlineDisplayAttributeValue } from "./offline-attribute-settings.js";
+import { OFFLINE_ATTRIBUTE_SETTINGS, offlineDisplayAttributeValue } from "./offline-attribute-settings.js";
 import { growthCapForPlayer, isSpecialAttributeEligible, normalizeSpecialAttributes } from "./public/s4-special-attributes.js";
 
 export const S4_ECONOMY = Object.freeze({
@@ -90,6 +90,8 @@ export function s4EffectiveOverall(player, levelValue) {
   return s4CardBaseOverall(player,levelValue) + s4EnhancementAbilityBonus(levelValue?.upgradeLevel ?? levelValue);
 }
 
+const cardDisplaySettings = process.env.YDL_OFFLINE_MODE === "1" ? OFFLINE_ATTRIBUTE_SETTINGS : { unlocked:true };
+
 export function applyS4Enhancement(player, levelValue, options = {}) {
   const wear = cardWear(player,levelValue);
   const growthBonus = cardGrowthBonus(player,levelValue);
@@ -97,7 +99,7 @@ export function applyS4Enhancement(player, levelValue, options = {}) {
   const upgradeBonus = s4EnhancementAbilityBonus(upgradeLevel);
   const attributes = Object.fromEntries(Object.entries(player?.attributes ?? {}).map(([key, value]) => [
     key,
-    Number.isFinite(value) ? offlineDisplayAttributeValue(Math.max(1,Number(value) - wear + growthBonus) + upgradeBonus, options.attributeSettings) : value,
+    Number.isFinite(value) ? offlineDisplayAttributeValue(Math.max(1,Number(value) - wear + growthBonus) + upgradeBonus, options.attributeSettings ?? cardDisplaySettings) : value,
   ]));
   const specialAttributes = isSpecialAttributeEligible(player) ? normalizeSpecialAttributes(levelValue?.specialAttributes ?? player?.specialAttributes) : null;
   return {

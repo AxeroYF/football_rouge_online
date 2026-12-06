@@ -50,7 +50,7 @@ for(const cupStatus of ['waiting','active'])test(`joining replaces weakest avail
 
 test('pending drafts reserve separate weak seats and repeated requests keep their reservation',()=>{
   const s=make();
-  const ranked=s.state.teams.map(team=>({team,...aiSquadStrength(team,REAL_PLAYER_BY_ID)})).sort((a,b)=>a.firstTeam-b.firstTeam||a.squad-b.squad||a.team.id.localeCompare(b.team.id));
+  const ranked=s.state.teams.map(team=>({team,...aiSquadStrength(team,REAL_PLAYER_BY_ID)})).sort((a,b)=>Number(b.team.division==="B")-Number(a.team.division==="B")||a.firstTeam-b.firstTeam||a.squad-b.squad||a.team.id.localeCompare(b.team.id));
   const first={id:'first',nickname:'一'},second={id:'second',nickname:'二'};
   s.beginDraft(first,'第一队');s.beginDraft(second,'第二队');
   assert.equal(s.state.drafts.first.teamId,ranked[0].team.id);

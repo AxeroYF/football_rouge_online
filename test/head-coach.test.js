@@ -300,7 +300,7 @@ test('staff economics use kickoff identity and the same single-card quote for ba
   service.settleHeadCoachPostMatchEffects(home,record,0);
   assert.equal(wallet.balance,start+450);
   const ticket=service.settleHomeTicketIncome(record);
-  assert.equal(ticket.amount,Math.floor(ticket.attendance * 7 * 140 / 10_000));
+  assert.equal(ticket.amount,Math.floor(ticket.attendance * 105 * 140 / 100_000));
   service.settleHeadCoachPostMatchEffects(home,{id:'legacy-no-staff',report:{teams:[{},{}]}},0);
   assert.equal(wallet.balance,start+450+ticket.amount);
   const quoted=service.ownTeamView(owner).roster.flatMap(p=>p.cards);

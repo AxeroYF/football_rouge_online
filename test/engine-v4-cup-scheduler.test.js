@@ -26,6 +26,6 @@ test('local cup scheduler resumes partial enqueue, waits for publication and con
   assert.equal(service.state.matches.length,0);const queue=await openLocalDispatcher(queueDirectory,{settlement:scheduler.settlement,candidate});await queue.setPolicy({mode:'off'},{expectedRevision:1});
   service=createService(options);scheduler=await open(true);await scheduler.recover();time+=3600000;
   const finished=await scheduler.advance(request);assert.equal(finished.complete,true);assert.equal(finished.computed,0);assert.equal(finished.settled,8);
-  assert.equal(service.state.matches.length,8);assert.equal(service.state.cup.events.find(event=>event.status==='pending').leg,2);assert.equal((await scheduler.advance(request)).duplicate,true);
+  assert.equal(service.state.matches.length,8);assert.equal(service.state.cup.events.find(event=>event.status==='pending').id,'cup-swiss-2');assert.equal((await scheduler.advance(request)).duplicate,true);
   assert.ok((await queue.read()).jobs.every(job=>job.status==='settled'&&job.attempts===1));
 });

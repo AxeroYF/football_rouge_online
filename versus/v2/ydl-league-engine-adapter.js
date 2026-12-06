@@ -200,6 +200,7 @@ const shootoutEnginePlayer = (match, teamIndex, player) => match.snapshotTeams?.
 };
 
 export function v2PenaltyShootout(match) {
+  const minute = match.penaltiesOnly ? 90 : 120;
   const scores = [0, 0];
   const active = match.teams.map((team) => team.players.filter((player) => player.active));
   const eligibleCount = Math.min(...active.map((players) => players.length));
@@ -216,12 +217,12 @@ export function v2PenaltyShootout(match) {
   const firstTeamIndex = matchRandom(match,"shot") < 0.5 ? 0 : 1;
   const attempts = [0, 0];
   const kicks = [];
-  adapterEvent(match, "penaltyShootoutStart", 120, firstTeamIndex, `点球大战开始。掷硬币决定在${match.teams[goalTeamIndex].name}一侧球门进行，${match.teams[firstTeamIndex].name}选择先罚。`, {
+  adapterEvent(match, "penaltyShootoutStart", minute, firstTeamIndex, `点球大战开始。掷硬币决定在${match.teams[goalTeamIndex].name}一侧球门进行，${match.teams[firstTeamIndex].name}选择先罚。`, {
     importance:"stage", goalTeamIndex, firstTeamIndex, eligiblePlayerIds:takers.map((players) => players.map((player) => player.id)), excludedPlayerIds:excluded.map((players) => players.map((player) => player.id)),
   });
   excluded.forEach((players, teamIndex) => {
     if (!players.length) return;
-    adapterEvent(match, "penaltyShootoutEqualise", 120, teamIndex, `${match.teams[teamIndex].name}按规则将人数减至${eligibleCount}人，${players.map((player) => player.name).join("、")}不参加点球大战。`, {
+    adapterEvent(match, "penaltyShootoutEqualise", minute, teamIndex, `${match.teams[teamIndex].name}按规则将人数减至${eligibleCount}人，${players.map((player) => player.name).join("、")}不参加点球大战。`, {
       importance:"stage", eligibleCount, excludedPlayerIds:players.map((player) => player.id),
     });
   });
@@ -241,7 +242,7 @@ export function v2PenaltyShootout(match) {
     const outcome = scored ? "命中" : saved ? `被${keeper?.name ?? "门将"}扑出` : "射偏";
     const entry = { teamIndex, round, phase, kickNumber:kickIndex + 1, takerId:taker.id, takerName:taker.name, goalkeeperId:keeper?.id ?? null, goalkeeperName:keeper?.name ?? null, scored, saved, probability:Number(probability.toFixed(3)), score:[...scores] };
     kicks.push(entry);
-    adapterEvent(match, "penaltyShootoutKick", 120, teamIndex, `${phase === "suddenDeath" ? `突然死亡第${round}轮` : `点球大战第${round}轮`}，${taker.name}主罚${outcome}，比分${scores[0]}:${scores[1]}。`, { actorId:taker.id, opponentId:keeper?.id ?? null, ...entry });
+    adapterEvent(match, "penaltyShootoutKick", minute, teamIndex, `${phase === "suddenDeath" ? `突然死亡第${round}轮` : `点球大战第${round}轮`}，${taker.name}主罚${outcome}，比分${scores[0]}:${scores[1]}。`, { actorId:taker.id, opponentId:keeper?.id ?? null, ...entry });
   };
   let decided = false;
   for (let round = 1; round <= 5 && !decided; round += 1) {
@@ -262,7 +263,7 @@ export function v2PenaltyShootout(match) {
     suddenDeathRound += 1;
   }
   const winnerIndex = scores[0] > scores[1] ? 0 : 1;
-  adapterEvent(match, "penalties", 120, winnerIndex, `点球大战结束，${match.teams[winnerIndex].name}以${scores[0]}:${scores[1]}胜出。`, { importance:"stage", penalties:[...scores], winnerIndex });
+  adapterEvent(match, "penalties", minute, winnerIndex, `点球大战结束，${match.teams[winnerIndex].name}以${scores[0]}:${scores[1]}胜出。`, { importance:"stage", penalties:[...scores], winnerIndex });
   return { scores, winnerIndex, firstTeamIndex, goalTeamIndex, eligiblePlayerIds:takers.map((players) => players.map((player) => player.id)), excludedPlayerIds:excluded.map((players) => players.map((player) => player.id)), kicks };
 }
 
@@ -314,8 +315,8 @@ function preparePenaltyShootout(match, now) {
   const events = match.events.splice(eventStart);
   const extraTimeEnd = match.events.at(-1);
   if (extraTimeEnd?.type === "fulltime") {
-    extraTimeEnd.type = "extraTimeEnd";
-    extraTimeEnd.text = `加时赛结束，总比分仍为${currentDecisionScore(match)[0]}:${currentDecisionScore(match)[1]}，比赛进入点球大战。`;
+    extraTimeEnd.type = match.penaltiesOnly ? "regulationEnd" : "extraTimeEnd";
+    extraTimeEnd.text = `${match.penaltiesOnly ? "常规时间结束" : "加时赛结束"}，总比分仍为${currentDecisionScore(match)[0]}:${currentDecisionScore(match)[1]}，比赛进入点球大战。`;
   }
   match.extraTimeScore = match.score.map((score, index) => Number(score) - Number(match.regulationScore?.[index] ?? 0));
   match.penaltyShootout = shootout;
@@ -383,6 +384,7 @@ export function createYdlLeagueV2Match(seats, options = {}) {
     tacticalPlans:seat.tacticalPlans ?? { opening:{ tactic:seat.tactic, style:seat.style, positionPreset:"position1" } },
   }));
   const regulationOnly = options.regulationOnly !== false;
+  const penaltiesOnly = !regulationOnly && Boolean(options.penaltiesOnly);
   const match = createV2Match(teams, {
     seed:options.seed, weather, referee:options.referee,
     possessionChains:regulationOnly ? REGULATION_CHAIN_COUNT : REGULATION_CHAIN_COUNT + EXTRA_TIME_CHAIN_COUNT,
@@ -392,12 +394,13 @@ export function createYdlLeagueV2Match(seats, options = {}) {
     superStormStopMinute:options.superStormStopMinute,
     diagnosticTrace:options.diagnosticTrace,
     configurationContext:{regulationOnly,regulationChainCount:REGULATION_CHAIN_COUNT,
-      scheduledDurationMinutes:regulationOnly?90:120,competitionMode,legNumber,
+      scheduledDurationMinutes:regulationOnly || penaltiesOnly ? 90 : 120,competitionMode,legNumber,
       aggregateBaseScore:Array.isArray(options.aggregateBaseScore)?options.aggregateBaseScore.map(Number):null,
       startedAt},
   });
   match.regulationChainCount = REGULATION_CHAIN_COUNT;
-  match.scheduledDurationMinutes = regulationOnly ? 90 : 120;
+  if (penaltiesOnly) match.penaltiesOnly = true;
+  match.scheduledDurationMinutes = regulationOnly || penaltiesOnly ? 90 : 120;
   match.version = 2;
   match.phase = "playing";
   match.segment = "regular";
@@ -439,7 +442,7 @@ export function advanceYdlLeagueV2Match(match, now = Date.now(), options = {}) {
   const elapsed = Math.max(0, Number(now) - Number(match.startedAt ?? now));
   if(isV32(match.parameters)) {
     advanceV2Match(match,Infinity,{maximumChains:Number(options.maximumChains??8),wallElapsedMs:elapsed});
-    if(match.finished&&match.extraTimeStarted&&!match.abandoned&&currentDecisionScore(match)[0]===currentDecisionScore(match)[1]&&!match.penaltyShootout)preparePenaltyShootout(match,now);
+    if(match.finished&&(match.extraTimeStarted||match.penaltiesOnly)&&!match.abandoned&&currentDecisionScore(match)[0]===currentDecisionScore(match)[1]&&!match.penaltyShootout)preparePenaltyShootout(match,now);
     if(match.finished&&match.extraTimeStarted&&!match.extraTimeScore)match.extraTimeScore=match.score.map((score,index)=>score-Number(match.regulationScore?.[index]??0));
     match.aggregateScore=Array.isArray(match.aggregateBaseScore)?currentDecisionScore(match):null;
     match.lastAdvancedAt=Number(now);match.phase=match.finished?"finished":"playing";
@@ -462,8 +465,12 @@ export function advanceYdlLeagueV2Match(match, now = Date.now(), options = {}) {
   if (!match.halfTimeScore && match.nextChainIndex >= halfTimeTarget) match.halfTimeScore = [...match.score];
   advanceTo(regulationTarget);
   if (!match.finished && match.nextChainIndex >= REGULATION_CHAIN_COUNT && !match.regulationOnly && !match.extraTimeStarted) {
-    if (currentDecisionScore(match)[0] === currentDecisionScore(match)[1]) beginExtraTime(match);
-    else finishAtRegulation(match);
+    const tied = currentDecisionScore(match)[0] === currentDecisionScore(match)[1];
+    if (tied && !match.penaltiesOnly) beginExtraTime(match);
+    else {
+      finishAtRegulation(match);
+      if (tied) preparePenaltyShootout(match, now);
+    }
   }
   if (!match.finished && match.extraTimeStarted) {
     const extraTimeElapsed = Math.max(0, elapsed - REGULATION_LIVE_DURATION_MS);

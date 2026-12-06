@@ -1,6 +1,6 @@
 import {fixtureConditions} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
-import {createSourceSnapshot} from '../v4-adapter/source-snapshot.js';
+import {scheduledCoachSnapshot} from '../matchday-coach.js';
 import {compileRealMatch} from '../v4-adapter/compile-match.js';
 import {VERSION} from '../v4/world.js';
 
@@ -31,7 +31,7 @@ function noLegacyLive(league){
 // Pure transitions for a marked local storage adapter. No singleton, scheduler,
 // queue writer or storage backend is imported here. A caller commits the entire
 // returned league and receipt atomically before publishing/enqueuing its tasks.
-export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null}){
+export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null,fixtureSeed=null}){
   instant(at);
   if(typeof seasonId!=='string'||!seasonId||!Number.isSafeInteger(roundNumber)||roundNumber<1||!Number.isFinite(releaseRate)||releaseRate<.25||releaseRate>64)throw new Error('隔离轮次请求无效');
   const league=copy(original),key=roundKey(seasonId,roundNumber),prior=metadata(league)?.rounds[key];
@@ -52,12 +52,12 @@ export function beginScheduledLeagueRound({league:original,seasonId,roundNumber,
   if(teams.some(id=>!league.teams.some(t=>t.id===id))||new Set(teams).size!==teams.length)throw new Error('同轮参赛球队缺失或重复');
   const service=memoryService(createService,league,at,key);
   if(round.number===1)service.settleMirrorMarketplace('9999-12-31');
-  const snapshot=createSourceSnapshot({league,catalog,traitCatalog,bondCatalog}),scheduleDigest=hash(scheduleIdentity(round));
+  const snapshot=scheduledCoachSnapshot({league,catalog,traitCatalog,bondCatalog},round.fixtures,'league',roundNumber),scheduleDigest=hash(scheduleIdentity(round));
   const tasks=round.fixtures.map((fixture,fixtureIndex)=>{
     const id=`v4-${key.slice(0,32)}-${fixtureIndex}`;
     const {weather,referee}=fixtureConditions(seasonId,fixture,roundNumber);
     return {fixture:{id,competition:'league'},context:{competition:'league',round:roundNumber,binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},
-      envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:`${seasonId}:R${roundNumber}:${fixtureIndex}`,duration})};
+      envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:fixtureSeed?.()??`${seasonId}:R${roundNumber}:${fixtureIndex}`,duration})};
   });
   // Compilation and coverage checks finish before changing the round status.
   round.status='running';

@@ -115,7 +115,11 @@ test('罢工按实扣工资结算，损耗绑定三张出场卡，重试无重�
   const summary=svc.settleStarterWagesAfterMatch(team,record,0);
   assert.equal(summary.wageEvent.refund,300);
   svc.settleStarterWagesAfterMatch(team,record,0);
-  assert.equal(svc.wallet(user.id).balance,300);
+  assert.equal(svc.wallet(user.id).balance,100-summary.totalWage+300);
+  svc.wallet(user.id).balance=-50;
+  const next=svc.settleStarterWagesAfterMatch(team,{id:'next-wage',competition:'cup',report:{teams:[{players,wageEvent:{kind:'arrears',holders:1}}]}},0);
+  assert.equal(next.wageEvent.refund,0);
+  assert.equal(svc.wallet(user.id).balance,-50-next.totalWage);
   for(const [i,c] of cards.entries())assert.equal(svc.state.s4Assets.cards[c.id].permanentOverallPenalty??0,i<3?1:0);
   svc.recordChinaAppearances(record);
   const card=svc.state.s4Assets.cards[cards[0].id];

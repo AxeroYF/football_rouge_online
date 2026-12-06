@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { JsonAccountRepository } from '../versus/infrastructure/json-account-repository.js';
 import { VersusRoomService } from '../versus/room-service.js';
+import {createReleaseNoticeReader} from '../versus/release-notice-catalog.js';
 
 function fixture(t) {
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'yffm1-accounts-'));
@@ -28,6 +29,44 @@ test('registration and password changes survive reopening the same account store
   assert.equal(reopened.login('经理','next-password').profile.id,result.profile.id);
   assert.throws(()=>reopened.login('经理','first-password'),/昵称或密码错误/);
   assert.equal(fs.readdirSync(path.dirname(file)).filter(f=>f.endsWith('.tmp')).length,0);
+});
+test('release notice is claimed by one tab and remembered per account only after display',t=>{
+  const file=fixture(t);
+  let now=1_000_000;
+  const service=new VersusRoomService({accountsPath:file,lineups:new Map(),now:()=>now});
+  const first=service.register('公告甲','test-password');
+  const second=service.register('公告乙','test-password');
+  const noticeId=first.profile.pendingReleaseNotice;
+  const call=(tabId,action)=>service.releaseNotice({playerId:first.profile.id,accountToken:first.accountToken,noticeId,tabId,action});
+  assert.equal(call('first-browser','claim').notice.id,noticeId);
+  assert.ok(call('other-browser','claim').retryAfterMs>0);
+  assert.ok(call('other-browser','shown').retryAfterMs>0);
+  now+=16_000;
+  assert.equal(call('other-browser','claim').claimed,true);
+  assert.deepEqual(call('other-browser','shown'),{seen:true});
+  assert.deepEqual(call('first-browser','claim'),{seen:true});
+  const reopened=new VersusRoomService({accountsPath:file,lineups:new Map()});
+  assert.equal(reopened.login('公告甲','test-password').profile.pendingReleaseNotice,null);
+  assert.equal(reopened.profile(second.profile.id,second.accountToken).pendingReleaseNotice,noticeId);
+});
+test('publishing adds to history in date order and only the newest notice can be shown',t=>{
+  const accountsPath=fixture(t);
+  const catalogPath=path.join(path.dirname(accountsPath),'notices.json');
+  const publish=ids=>fs.writeFileSync(catalogPath,JSON.stringify(ids.map(id=>({id,title:id,items:[{text:id}]}))));
+  const previous='2026-11-30', next='2026-12-01', latest='2026-12-01T19:00:00';
+  publish([previous]);
+  const service=new VersusRoomService({accountsPath,readReleaseNotices:createReleaseNoticeReader(catalogPath)});
+  const {profile,accountToken}=service.register('跨版本','notice-test');
+  const call=(noticeId,action)=>service.releaseNotice({playerId:profile.id,accountToken,tabId:'browser-before-update',noticeId,action});
+  call(previous,'claim');call(previous,'shown');
+  publish([latest,previous,next]);
+  assert.deepEqual(service.readReleaseNotices().map(n=>n.id),[latest,next,previous]);
+  assert.equal(service.login('跨版本','notice-test').profile.pendingReleaseNotice,latest);
+  assert.equal(call(next,'claim').currentNoticeId,latest);
+  assert.equal(call(latest,'claim').notice.id,latest);
+  assert.equal(call(previous,'shown').currentNoticeId,latest);
+  call(latest,'shown');
+  assert.equal(service.profile(profile.id,accountToken).pendingReleaseNotice,null);
 });
 test('legacy container keys remain readable while duplicate account keys are rejected',t=>{
   const file=fixture(t);

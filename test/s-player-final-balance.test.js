@@ -26,7 +26,7 @@ test('all 70 scoped profiles load exact final values, with 41 character revision
   assert.equal(p.club,moved.get(p.id)??row.club);
   for(const k of keys){assert.ok(Number.isInteger(p.attributes[k])&&p.attributes[k]>=1&&p.attributes[k]<=96);if(row.after[k]>row.before[k])inc++;if(row.after[k]<row.before[k])dec++;if(row.preserveNoncore&&!core[roleGroup(p.role)].includes(k))assert.equal(row.after[k],row.before[k]);}
   if(row.changed)changed++;
-  for(const level of [0,4,8]){const q=applyS4Enhancement(p,level),bonus=s4EnhancementAbilityBonus(level);assert.equal(q.overall,row.overall+bonus);for(const k of keys)assert.equal(q.attributes[k],Math.min(99,row.after[k]+bonus));}
+  for(const level of [0,4,8]){const q=applyS4Enhancement(p,level),bonus=s4EnhancementAbilityBonus(level);assert.equal(q.overall,row.overall+bonus);for(const k of keys)assert.equal(q.attributes[k],row.after[k]+bonus);}
   assert.equal(s4BaseCardReferenceValue(p),row.referencePrices.cardAfter);assert.equal(s4OwnershipReferenceValue(p),row.referencePrices.ownershipAfter);
  }
  assert.equal(inc,427);assert.equal(dec,106);assert.equal(changed,65);

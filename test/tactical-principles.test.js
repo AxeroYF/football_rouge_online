@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import {
   applyPrinciplePreset, changeTacticalPrinciple, compilePrincipleDimensions, tacticalPrincipleFields,
-  TACTICAL_MODEL_VERSION, tacticalStyleMatches,
+  TACTICAL_MODEL_VERSION, tacticalStyleMatches, TACTICAL_PRINCIPLE_PRESETS, matchingPrinciplePreset,
 } from "../versus/public/tactical-principles.js";
 import { tacticalDimensionsForPlan, createV2Match, advanceV2Match } from "../versus/v2/match-engine-v2.js";
 import { YellowDogsLeagueService } from "../versus/league-service.js";
@@ -16,6 +16,16 @@ import {captureMovement,compareMovements} from "../versus/public/shape-movement.
 
 const plain = value => JSON.parse(JSON.stringify(value));
 const base = () => applyPrinciplePreset({ tactic:"balanced", style:"possession", positionPreset:"position1", playerDuties:{ sample:"anchor" } }, "control");
+
+test("quick preset reflects the saved principles and flow for every preset", () => {
+  for (const id of Object.keys(TACTICAL_PRINCIPLE_PRESETS)) {
+    assert.equal(matchingPrinciplePreset(plain(applyPrinciplePreset(base(), id))), id);
+  }
+  assert.equal(matchingPrinciplePreset({style:"possession"}), "");
+  assert.equal(matchingPrinciplePreset({...base(), dimensionOverrides:{tempo:67}}), "");
+  assert.equal(matchingPrinciplePreset(changeTacticalPrinciple(base(), "clockManagement", "quick")), "");
+  assert.equal(matchingPrinciplePreset({...base(), playerDuties:{}}), "control");
+});
 
 test("changing mentality preserves all independent principles and explicit fine tuning", () => {
   const plan = base();

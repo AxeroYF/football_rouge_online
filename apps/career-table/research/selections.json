@@ -1,0 +1,1227 @@
+{
+  "s4-fc26-199641": {
+    "title": "Matz Sels",
+    "base": "9ac2d3cfbd283d634a1faf637b9667849647ea33609db83f0426b80d3a24a1f9",
+    "issues": [
+      "青训 · 无明确出道青训"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-edwin-van-der-sar": {
+    "title": "Edwin van der Sar",
+    "base": "63323cf88a6626fcccb173bb95bfb0d32e4007fbc5764fe7527ec546158e07cb",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Noordwijk / Ajax Amsterdam",
+      "青训 · 最后青训队缺印证 Noordwijk"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-035": {
+    "title": "Jens Lehmann",
+    "base": "2fdc41140a8e397a96001d943d82d9d9f8e4f70882257ee6c95de8bb98af0e15",
+    "issues": [
+      "青训 · 无明确出道青训"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-203376": {
+    "title": "Virgil van Dijk",
+    "base": "1f093617e55b60f0440d8875e9329e1b525832f16aad4a420a1320b864d49561",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Groningen / Willem II Tilburg"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-239580": {
+    "title": "Gleison Bremer",
+    "base": "287aca69ff4bb55950616d1904fd59966fa94b17916c805e36ef9bd1003a1ecf",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Atlético Mineiro / → FC São Paulo (Leihe)"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-229558": {
+    "title": "Dayot Upamecano",
+    "base": "782677a54c4fbb5ecd8ea29a9e9d68f1b785b7e74b13e34b1123d241299507ce",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Valenciennes / FC Red Bull Salzburg"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-233096": {
+    "title": "Denzel Dumfries",
+    "base": "40dba0ba0f5b9602f3d3488381575fd188cf50f94720a4bded8a985c8b5ff8d6",
+    "issues": [
+      "青训 · 英德最后阶段不一致 BVV Barendrecht / Sparta Rotterdam",
+      "青训 · 最后青训队缺印证 BVV Barendrecht"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-javier-zanetti": {
+    "title": "Javier Zanetti",
+    "base": "b1a86fc39132be3a9e343736cbf68e6a9e125c51c09fdc841509214ce7fda965",
+    "issues": [
+      "青训 · 最后青训队缺印证 Talleres"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-004": {
+    "title": "Gerard Piqué",
+    "base": "35e7c1d1c686c2529a2fdd49821a496ed40cc50d857a6a81d2bb2cde436470ca",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Manchester United / FC Barcelona",
+      "青训 · 最后青训队缺印证 Manchester United"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-022": {
+    "title": "Marco Materazzi",
+    "base": "66500799fce6a6b0cd315d55bb024861a9970e6fb699d9d3eb88ab05592cb0dc",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Lazio / Tor di Quinto"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-021": {
+    "title": "Gabriel Heinze",
+    "base": "75dafc027c13a5d0f11ebc901b339d9d239cbf1dadd2aca29868cc1bfb60ebe1",
+    "issues": [
+      "青训 · 无明确出道青训"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-025": {
+    "title": "Ruud Krol",
+    "base": "46097ff76f8f6c2ab72365395ff481631f059dfc4cb93bd136770bdd780d96af",
+    "issues": [
+      "青训 · 无明确出道青训"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-007": {
+    "title": "Walter Samuel",
+    "base": "7b7750c8c50e3b2f4edad4db288346ecd169fd9d0e68048ac41bc24fa3295772",
+    "issues": [
+      "青训 · 无明确出道青训"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-208722": {
+    "title": "Sadio Mané",
+    "base": "d07a7721894719f4794f98d716825904d94273adbd56816ea2aaf8030ecaacce",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Génération Foot / FC Metz",
+      "青训 · 最后青训队缺印证 Génération Foot"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-235794": {
+    "title": "Eberechi Eze",
+    "base": "a2e1e0928f3272c468a7ad45ba531262fc357fa49f9d86e69b951a43a8c1b7ac",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Millwall / Queens Park Rangers",
+      "青训 · 最后青训队缺印证 Millwall"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-251852": {
+    "title": "Karim Adeyemi",
+    "base": "e84090128902bc64e67445f5b12698bf53a28b3743beb211c28606d434fb86d0",
+    "issues": [
+      "青训 · 英德最后阶段不一致 SpVgg Unterhaching / FC Red Bull Salzburg"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-038": {
+    "title": "Cesc Fàbregas",
+    "base": "5c3a6d9d427d86c2e99f5f8d4dae1e1696273ac1e5c1a0ced19924438f2ca07d",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Arsenal / FC Barcelona"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-067": {
+    "title": "Gianni Rivera",
+    "base": "aa97f9442f003c1f869d30a56711f6d93a6393ce48a9c1bc6447844fede593f3",
+    "issues": [
+      "青训 · 无明确出道青训"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "legend-ronaldo-nazario": {
+    "title": "Ronaldo (Brazilian footballer)",
+    "base": "5f6e5eef29de2fb64c9ccab935292e5dfa549942f1644499dcc0d8d3425ea7bd",
+    "issues": [
+      "青训 · 最后青训队缺印证 São Cristóvão"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-247635": {
+    "title": "Khvicha Kvaratskhelia",
+    "base": "4c333687f8549a47722553ea001d08f29663795549a73387e908fdc49f8d8b7f",
+    "issues": [
+      "青训 · 最后青训队缺印证 Dinamo Tbilisi"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-230142": {
+    "title": "Mikel Oyarzabal",
+    "base": "6e35688a3de2975f7cae2850e5d55858f0ce23c2de182b9d06ad2adc193ad270",
+    "issues": [
+      "青训 · 英德最后阶段不一致 → Eibar (loan) / Real Sociedad",
+      "青训 · 最后青训队缺印证 → Eibar (loan)"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-208418": {
+    "title": "Yannick Carrasco",
+    "base": "fd7e50362167073f7dd89bf50ef0a9b8ec616b34318f4ed30bcd6e79adda6962",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Genk / AS Monaco",
+      "青训 · 最后青训队缺印证 Genk"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-201399": {
+    "title": "Mauro Icardi",
+    "base": "98a28e75cb7ab2957faffc852ab19877edbd7891e5d054d760bc722c3c7e3a08",
+    "issues": [
+      "青训 · 最后青训队缺印证 Sampdoria"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-260592": {
+    "title": "Benjamin Šeško",
+    "base": "de36d1d82f14fa8fafd6587d9960f0bfd9120192bc618be826a780e98b80ee26",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Domžale / FC Red Bull Salzburg"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-marco-van-basten": {
+    "title": "Marco van Basten",
+    "base": "41eebdf8fc8705b890f641640b363d4b94af4c06e40b4709d6679e1503c6ed64",
+    "issues": [
+      "青训 · 最后青训队缺印证 Elinkwijk"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-032": {
+    "title": "Vincenzo Iaquinta",
+    "base": "0a3f313b09816800259bddbaa7455c80f968579999661c1b6e473d85d7cae9bd",
+    "issues": [
+      "青训 · 无明确出道青训"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-004": {
+    "title": "Lilian Thuram",
+    "base": "b2e6aca6a974d6a4d290bf6541b860b12d51752bd37af06800c8b0e15164f4d3",
+    "issues": [
+      "顺序 · 枫丹白露的成年出场不明，摩纳哥B有1989/90和1990/91赛季记录"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": "https://www.fff.fr/equipe-nationale/joueur/8540-thuram-lilian/fiche.html"
+  },
+  "s4-dlc2-20260803-040": {
+    "title": "Hans van Breukelen",
+    "base": "5ecdfd46ed02b22b0af1cba915112dd189924e02bbf5a86b7cedc6e631ddfa44",
+    "issues": [
+      "青训 · 最后青训队缺印证 BVC",
+      "队徽 · 未确认球队身份 BVC"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-237086": {
+    "title": "Kim Min-jae (footballer)",
+    "base": "13a83f585da59afc050ebb67564bf68df470fac7d633b3d1a2f507f6d545f751",
+    "issues": [
+      "青训 · 最后青训队缺印证 Suwon Technical High School",
+      "队徽 · 未确认球队身份 Suwon Technical High School"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": "https://fcbayern.com/en/teams/first-team/minjae-kim"
+  },
+  "s4-fc26-253124": {
+    "title": "Matheus Nunes",
+    "base": "8ef44276391a53e815fe54aec58c56d28c1d9972a3a789c0c1a54e3761c27c60",
+    "issues": [
+      "青训 · 最后青训队缺印证 Ericeirense",
+      "出场 · 此阶段未交叉证实 Ericeirense 2016–2018"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-210047": {
+    "title": "Fabian Schär",
+    "base": "75f85c06cc39da16e17ffba4b97e8c1331afb27455353420d4b62de742c1d430",
+    "issues": [
+      "差异 · 德文多列 FC Wil II"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-236532": {
+    "title": "Robin Koch",
+    "base": "95f2ff0a5d361eb2c152392ecb921689d0def51079b1da2780e806f9ccb76c84",
+    "issues": [
+      "差异 · 出场表多列 Eintr. Trier II",
+      "俱乐部 · 未对应独立记录 Eintracht Trier II"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-cafu": {
+    "title": "Cafu",
+    "base": "150af30e8336060cd00e4973df9a27a2cf8fb93046ed586f4cd1f1266676add2",
+    "issues": [
+      "差异 · 德文多列 Garforth Town",
+      "出场 · 此阶段未交叉证实 Juventude 1995"
+    ],
+    "skip": [
+      3
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-030": {
+    "title": "Jaap Stam",
+    "base": "a4409fdb9a6e0daa71cffed397468fec8580470a193d0bbe18896305b8acc130",
+    "issues": [
+      "差异 · 德文多列 DOS Kampen"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-044": {
+    "title": "Pepe (footballer, born February 1983)",
+    "base": "b429a219b655e9a013ab402c0e9e9a36a36591f70629dbc510a1299bbc1d7dbf",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Marítimo B 2001–2002"
+    ],
+    "skip": [
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-012": {
+    "title": "Fernando Hierro",
+    "base": "c3f4528d0167c2c468d973634cebd71c95c03ac41d2a4c5d9b884425b762af07",
+    "issues": [
+      "青训 · 最后青训队缺印证 Vélez",
+      "俱乐部 · 未对应独立记录 Valladolid B"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "legend-ronaldinho": {
+    "title": "Ronaldinho",
+    "base": "d758cbdb92420e29cf1399c660fd72a5e6f66958e4d1b8764b2c5e8fa61211da",
+    "issues": [
+      "青训 · 最后青训队缺印证 Grêmio",
+      "出场 · 此阶段未交叉证实 Ravenna 2026–"
+    ],
+    "skip": [
+      0,
+      9
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-204485": {
+    "title": "Riyad Mahrez",
+    "base": "615668926fe2e3fa55c556807202cebe597d54b1066abdec45cebb96c0839577",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Al-Shamal 2026–"
+    ],
+    "skip": [
+      7
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-041": {
+    "title": "Ivan Rakitić",
+    "base": "a872df28f7c1c001f3c8d04bfc29f4e9b60dfa78dbaff8a799525b587b0c2c5f",
+    "issues": [
+      "青训 · Nordstern Basel 联赛0场，需确认其为青训还是成年队"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-003": {
+    "title": "Fernando Redondo",
+    "base": "829dce1c906d81240868a1ac67eefe386ea1601018640173b5f6ea659fc13386",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Argentinos Juniors 1985–1990"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-026": {
+    "title": "Wesley Sneijder",
+    "base": "70f8c40daaf60237f2c0cc338c1381d5f540f74c4c1e0bb636a1d88c12407686",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Inter Milan 2009–2013",
+      "出场 · 此阶段未交叉证实 Al-Gharafa 2018–2019"
+    ],
+    "skip": [
+      6
+    ],
+    "scope": "highlights",
+    "source": "https://www.inter.it/en/archivio_giocatore/G0856"
+  },
+  "s4-dlc2-20260803-035": {
+    "title": "Rafael van der Vaart",
+    "base": "330f0872b0f99ae9c525227e8bd994cd87959a0a662e2f86d5aee3f250d2fa8f",
+    "issues": [
+      "预备队 · 德文另列 FC Midtjylland Reserve 2017–2018",
+      "预备队 · 德文另列 Esbjerg fB Reserve 2018"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-038": {
+    "title": "Phillip Cocu",
+    "base": "de7f393827009f1ecd7f5e7c56dea6293a5475e1e018a827bb3666fdfea29afe",
+    "issues": [
+      "青训 · 无明确出道青训",
+      "出场 · 此阶段未交叉证实 Al Jazira 2007–2008"
+    ],
+    "skip": [
+      5
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-041": {
+    "title": "Mark van Bommel",
+    "base": "bee269815e49ce84703f19f28691303e3da102fe51fd672751a003b749a28afd",
+    "issues": [
+      "青训 · 最后青训队缺印证 RKVV Maasbracht",
+      "队徽 · 未确认球队身份 RKVV Maasbracht"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-052": {
+    "title": "João Moutinho",
+    "base": "fbb2a82ba4f12ee12d93457ef5cff1f422af3e86ed14e80806de7eed6fc4e8c2",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Sporting CP B 2003–2004"
+    ],
+    "skip": [
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-073": {
+    "title": "James Rodríguez",
+    "base": "3440522fed631d4802b76c3ab7687f13c51cb9a058a53f847f970f42424bdaed",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Atlético Nacional 2026–"
+    ],
+    "skip": [
+      15
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-006": {
+    "title": "Pablo Aimar",
+    "base": "2f4fe5972ccaabf26812270bac7459c19d3aff91407fc8935654ac78c9fa4b48",
+    "issues": [
+      "俱乐部 · 未对应独立记录 Estudiantes Río Cuarto"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-030": {
+    "title": "Mauro Camoranesi",
+    "base": "a2de052338a7905b8acf54bbe04d68fb6b92e7e28008b503ddd15951d60dc62c",
+    "issues": [
+      "青训 · 无明确出道青训",
+      "出场 · 此阶段未交叉证实 Aldosivi 1995–1996"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-043": {
+    "title": "David Silva",
+    "base": "29bc19cab8e7f1143a246bf6b98451ffa1457bc3a42931a5a86a1190bfd71c0a",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Sha Tin 2026"
+    ],
+    "skip": [
+      7
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-165153": {
+    "title": "Karim Benzema",
+    "base": "ecfac29d5e09eda9c6dc777441091a97c55db66602603672abfa18339c51194b",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Lyon II 2004–2006",
+      "出场 · 此阶段未交叉证实 Al-Hilal 2026"
+    ],
+    "skip": [
+      1
+    ],
+    "scope": "highlights",
+    "source": "https://theanalyst.com/players/11590/karim-benzema/career"
+  },
+  "s4-fc26-246420": {
+    "title": "Jérémy Doku",
+    "base": "fef098a7bf4bff92c39ed9f5758d39c66a4795b01e157f6b06521316b6463106",
+    "issues": [
+      "预备队 · 德文另列 RSC Anderlecht Reserve 2019–2020"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-032": {
+    "title": "Eden Hazard",
+    "base": "198c7b7f49453d177a8e78165e71618d59a5b4adb23accc17ab6ccbdeae8430a",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Lille II 2007–2008"
+    ],
+    "skip": [
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-034": {
+    "title": "Memphis Depay",
+    "base": "e0696715b41ac7c140f79a03176d0e8c27c55c89deae15169e6a64ed0c84d2cb",
+    "issues": [
+      "预备队 · PSV U21记录须区分青年联赛和荷乙"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-039": {
+    "title": "Dirk Kuyt",
+    "base": "0ffd73493c4174082b3b8a6f14778965d5fd7315b647c977477220e6a6098e52",
+    "issues": [
+      "差异 · 出场表多列 Quick Boys"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-029": {
+    "title": "David Trezeguet",
+    "base": "6253800e6e065dd4da47a76aca9178dae8c2b3067677e9ee01bee001ca17f196",
+    "issues": [
+      "差异 · 德文多列 AS Monaco B",
+      "差异 · 国家队资料库另列 AS Monaco B"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "cn-037": {
+    "title": "Wu Lei",
+    "base": "5419bf50ee28ac8b70b4ff22d33466985a031397e812abef56598574cec150a2",
+    "issues": [
+      "青训 · 最后青训队缺印证 Genbao Football Academy",
+      "队徽 · 未确认球队身份 Genbao Football Academy"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": "https://campaigns.rcdespanyol.com/es/noticia/un-emotivo-adios/14410"
+  },
+  "s4-fc26-200389": {
+    "title": "Jan Oblak",
+    "base": "3bffa6d20e42e0674fc6fe1d3b85f0dc7847161c4b082c785d4b161b3414bb0c",
+    "issues": [
+      "出场 · 此阶段未交叉证实 → Olhanense (loan) 2011",
+      "出场 · 联赛0场，需查杯赛 → Olhanense (loan)"
+    ],
+    "skip": [
+      3,
+      7
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-247103": {
+    "title": "Dávid Hancko",
+    "base": "4987917e14bff18c11293308f9bbd30f4bd77a25031deb646311584fe3ee7fe7",
+    "issues": [
+      "差异 · 德文多列 MŠK Žilina B",
+      "差异 · 国家队资料库另列 MŠK Žilina B",
+      "差异 · 出场表多列 MSK Zilina B",
+      "俱乐部 · 未对应独立记录 Žilina B"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-247263": {
+    "title": "Edmond Tapsoba",
+    "base": "3f52e9b5f4b05d3e6657f77bb8588d9d8f6bbe68f307c3fc177d3968e745000c",
+    "issues": [
+      "青训 · 无明确出道青训",
+      "出场 · 此阶段未交叉证实 Salitas 2014–2015",
+      "出场 · 此阶段未交叉证实 US Ouagadougou 2015–2017",
+      "出场 · 此阶段未交叉证实 Leixões 2017–2018",
+      "出场 · 联赛0场，需查杯赛 Leixões"
+    ],
+    "skip": [
+      0,
+      1,
+      2
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-026": {
+    "title": "David Villa",
+    "base": "4a45cc7f946b12417d1ce168310cd7d944e3bcae98479c19a73d50ee7193ddf1",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Sporting Gijón / UP Langreo",
+      "预备队 · 德文另列 Sporting Gijón B 1999–2000",
+      "差异 · 国家队资料库另列 Real Sporting Gijón B",
+      "俱乐部 · 未对应独立记录 Sporting Gijón B"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-053": {
+    "title": "Miroslav Klose",
+    "base": "6c6cd403d5366e4b444d07fdcd1e20b3c86d7273b22ca4d766877d99076f94eb",
+    "issues": [
+      "青训 · 最后青训队缺印证 SG Blaubach-Diedelkopf",
+      "差异 · 国家队资料库另列 1.FC Kaiserslautern II",
+      "差异 · 出场表多列 1.FC Kaiserslautern II",
+      "队徽 · 未确认球队身份 SG Blaubach-Diedelkopf"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-055": {
+    "title": "Pauleta",
+    "base": "a8e63487e6bb6c91b88145513cacf494135b3d8fddd7c86f23e4fe6b760c83f4",
+    "issues": [
+      "青训 · 最后青训队缺印证 Porto",
+      "出场 · 此阶段未交叉证实 Operário 1992–1994",
+      "出场 · 此阶段未交叉证实 Micaelense 1995",
+      "俱乐部 · 未对应独立记录 São Roque"
+    ],
+    "skip": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc2-20260803-023": {
+    "title": "Ronald Koeman",
+    "base": "97767e13e5631b481b0b8b395c3b26a9fbddfbc8ed5d799e079a7a581eeccfab",
+    "issues": [
+      "青训 · 英德最后阶段不一致 GRC Groningen / FC Groningen",
+      "青训 · 最后青训队缺印证 GRC Groningen",
+      "队徽 · 未确认球队身份 GRC Groningen"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-002": {
+    "title": "Eric Abidal",
+    "base": "80fb63a551d2329a33d92d5b160dfdfcd4e5e2aae18448eade74f2570b6fba47",
+    "issues": [
+      "青训 · 最后青训队缺印证 Lyon Duchère",
+      "差异 · 德文多列 Olympique Lyon B",
+      "出场 · 此阶段未交叉证实 Lyon Duchère 1996–2000"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-003": {
+    "title": "Bixente Lizarazu",
+    "base": "e52ee43af40d502608a6c77de3698d003ef85eaf623ac25e1e770ca2c9351ee0",
+    "issues": [
+      "差异 · 德文多列 Girondins Bordeaux B",
+      "差异 · 国家队资料库另列 Girondins Bordeaux B",
+      "俱乐部 · 未对应独立记录 Bordeaux II"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-212622": {
+    "title": "Joshua Kimmich",
+    "base": "548f0d30f6ab3e96611e3a983520295610bb39b6369ecee64b22d970dffd5f04",
+    "issues": [
+      "青训 · 英德最后阶段不一致 VfB Stuttgart / RB Leipzig",
+      "差异 · 德文多列 RB Leipzig II",
+      "差异 · 出场表多列 RB Leipzig II"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-212198": {
+    "title": "Bruno Fernandes",
+    "base": "bbe0c990dd78c3f9e84a7db21dd214d4818ed67a449a6f83cc0fac6588ebebe5",
+    "issues": [
+      "青训 · 英德最后阶段不一致 → Pasteleira (loan) / Novara Calcio",
+      "青训 · 最后青训队缺印证 → Pasteleira (loan)",
+      "出场 · 联赛0场，需查杯赛 Sampdoria"
+    ],
+    "skip": [
+      0,
+      4
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-211110": {
+    "title": "Paulo Dybala",
+    "base": "2891b222d39bd529a01df28bb14b8a523c770d6b86a97e65d32608e81f03d07a",
+    "issues": [
+      "青训 · 最后青训队缺印证 Instituto",
+      "差异 · 出场表多列 Instituto ACC",
+      "俱乐部 · 未对应独立记录 Instituto",
+      "队徽 · 未确认球队身份 Instituto"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-241084": {
+    "title": "Luis Díaz (footballer, born 1997)",
+    "base": "c1771f0015b3438ce55b158a033d1bf3dfbf6a5e9185bd7d8004873817ef717c",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Atlético Junior / Barranquilla FC",
+      "青训 · 最后青训队缺印证 Atlético Junior",
+      "差异 · 出场表多列 Junior FC",
+      "出场 · 此阶段未交叉证实 Atlético Junior 2017–2019"
+    ],
+    "skip": [
+      0,
+      1,
+      2
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-231521": {
+    "title": "Exequiel Palacios",
+    "base": "3f1ec7b0e0276fd7aa58754573cae1af11d6b490dd0ac5713a7728895e42377a",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Real Horslen / River Plate",
+      "青训 · 最后青训队缺印证 Real Horslen",
+      "队徽 · 未确认球队身份 Real Horslen"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-236772": {
+    "title": "Dominik Szoboszlai",
+    "base": "777675467d1fc47a2748a3b8040c79f25d89141df2aae2c243875f4c696cbfe2",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Főnix Gold / FC Red Bull Salzburg",
+      "青训 · 最后青训队缺印证 Főnix Gold",
+      "队徽 · 未确认球队身份 Főnix Gold"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-250959": {
+    "title": "Angelo Stiller",
+    "base": "0e9b2693fe266c6472caeedb2d9678443875085ca8dc8f21bb8ccd865a722c67",
+    "issues": [
+      "差异 · 德文多列 TSG 1899 Hoffenheim II",
+      "差异 · 出场表多列 Hoffenheim II"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-212194": {
+    "title": "Julian Brandt",
+    "base": "413fd47b48ab44f7fc5bf92c6ebc706d5446e26b0e1438395841a8145b588c4f",
+    "issues": [
+      "差异 · 德文多列 Bayer 04 Leverkusen II",
+      "差异 · 出场表多列 Bayer 04 Leverkusen II",
+      "俱乐部 · 未对应独立记录 Bayer Leverkusen II"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-248148": {
+    "title": "Martín Zubimendi",
+    "base": "9cbfea9e6a6991ab64b5947007fbdf287f7459ff040d92b4966dfd2c0d6a674c",
+    "issues": [
+      "青训 · 最后青训队缺印证 → Antiguoko (loan)",
+      "队徽 · 未确认球队身份 Antiguoko"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-patrick-vieira": {
+    "title": "Patrick Vieira",
+    "base": "ecd99e55dcc5352d144cc03933fd0b4a350de9e8222e672246860e97056e68c3",
+    "issues": [
+      "差异 · 国家队资料库另列 AS Cannes B"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-claude-makelele": {
+    "title": "Claude Makélélé",
+    "base": "e381e5a767227500b8b75ab167b942bbce75ae8e1fabb40b9428c9b30c1ca7ed",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Brest / US Melun",
+      "青训 · 最后青训队缺印证 Brest",
+      "差异 · 国家队资料库另列 FC Nantes B",
+      "预备队 · 国家队资料库另列 Brest Armorique FC B"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-yaya-toure": {
+    "title": "Yaya Touré",
+    "base": "f4e90b9e83598ec404ee1d7ff06bc057ff7298def552f747a6f7846ec14abdb5",
+    "issues": [
+      "差异 · 德文多列 ASEC Mimosas",
+      "差异 · 出场表多列 Metalurg D.",
+      "俱乐部 · 未对应独立记录 Metalurh Donetsk"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-007": {
+    "title": "Pedro (footballer, born 1987)",
+    "base": "2cae53983ffc94aee09618bb670d2fbf0922e09ee976a38b9780357fcbda947f",
+    "issues": [
+      "出场 · 此阶段未交叉证实 San Isidro 2003–2004"
+    ],
+    "skip": [
+      0,
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-027": {
+    "title": "Joaquín (footballer, born 1981)",
+    "base": "1bf518b90003ed96e9537a0e9a8275ffb26a4a6278d3e08491196c3343acd44d",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Betis B 1999–2000"
+    ],
+    "skip": [
+      1
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc-20260731-034": {
+    "title": "Xabi Alonso",
+    "base": "52aaa35d6b76973c7535ca5690d193b954c9d9ecdb3a33f342b15e07f45a993e",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Antiguoko / Real Sociedad",
+      "青训 · 最后青训队缺印证 Antiguoko",
+      "队徽 · 未确认球队身份 Antiguoko"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-034": {
+    "title": "Franck Ribéry",
+    "base": "79e474653346a6d41132909324f456b16c2734cb54d541e4bcb152f95c3ec380",
+    "issues": [
+      "差异 · 国家队资料库另列 Stade Brestois 29",
+      "差异 · 出场表多列 Brest Armorique",
+      "俱乐部 · 未对应独立记录 Brest"
+    ],
+    "skip": [
+      0,
+      1,
+      2
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "legend-haaland": {
+    "title": "Erling Haaland",
+    "base": "5f2248dad641b4823fbf936ff68b2f0d47b99c5d7e87ddbd32cececdfa1d424a",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Bryne / Molde FK",
+      "俱乐部 · 未对应独立记录 Bryne 2",
+      "俱乐部 · 未对应独立记录 Molde 2"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-232293": {
+    "title": "Victor Osimhen",
+    "base": "56384dfd124e36d815da755c16eccc6a5320d3fe1075c265e67123b04b56ba6d",
+    "issues": [
+      "青训 · 最后青训队缺印证 Ultimate Strikers Academy",
+      "差异 · 国家队资料库另列 RSC Charleroi",
+      "出场 · 联赛0场，需查杯赛 Charleroi",
+      "队徽 · 未确认球队身份 Ultimate Strikers Academy"
+    ],
+    "skip": [
+      0,
+      3
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-257289": {
+    "title": "Hugo Ekitike",
+    "base": "34cc972ffe0e6567ea1d61ed786081ef86bedd0ec67d67677112ed6362629533",
+    "issues": [
+      "差异 · 德文多列 Stade Reims II",
+      "差异 · 国家队资料库另列 Stade Reims B",
+      "差异 · 出场表多列 Stade Reims B",
+      "俱乐部 · 未对应独立记录 Reims B"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-didier-drogba": {
+    "title": "Didier Drogba",
+    "base": "1a979a1b770b23a11aed43be284463f27567d36edb8473e04aef84cc5078973b",
+    "issues": [
+      "青训 · 英德最后阶段不一致 Le Mans / Levallois SC",
+      "青训 · 最后青训队缺印证 Le Mans",
+      "差异 · 国家队资料库另列 Levallois SC"
+    ],
+    "skip": [
+      0
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-235073": {
+    "title": "Gregor Kobel",
+    "base": "e2eb8184aad14b1e77b88cf7689195566066c670af6a09bd2c9625dd4abd7398",
+    "issues": [
+      "差异 · 德文多列 TSG 1899 Hoffenheim II",
+      "预备队 · 国家队资料库另列 TSG Hoffenheim II",
+      "差异 · 出场表多列 Hoffenheim II"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-033": {
+    "title": "Fabien Barthez",
+    "base": "fed6f90bd1a174a2d6a27dfaca027a2968168a9287897701732bd8ed70740dab",
+    "issues": [
+      "差异 · 德文多列 FC Toulouse B",
+      "差异 · 德文多列 Olympique Marseille B",
+      "差异 · 国家队资料库另列 Toulouse FC B"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-241486": {
+    "title": "Jules Koundé",
+    "base": "611d9d96a7b68ef28a78c9b8b8aeba2321d236f1e7bcf4827d33e7bbbd69a469",
+    "issues": [
+      "差异 · 德文多列 Girondins Bordeaux B",
+      "差异 · 国家队资料库另列 Girondins Bordeaux B",
+      "差异 · 出场表多列 FC Girondins Bordeaux B",
+      "俱乐部 · 未对应独立记录 Bordeaux II"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-207862": {
+    "title": "Matthias Ginter",
+    "base": "562a52fa344341c4f637fc03270688b6006a4970277349a7bf20726895e7bea3",
+    "issues": [
+      "差异 · 德文多列 Borussia Dortmund II",
+      "差异 · 出场表多列 B. Dortmund II"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-240243": {
+    "title": "Matheus Cunha",
+    "base": "bf4db61488e6c9371c51753f616dc8ad57ebcbb65cabbc7ed9e4198b0dbcc1ed",
+    "issues": [
+      "预备队 · 锡永U21有出场记录，与一队阶段的先后待确认"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-226268": {
+    "title": "Federico Dimarco",
+    "base": "ee9b3ee753a2d82db431b1d186d305171e58a988b338ddb2d4b7c8a0b9b8556a",
+    "issues": [
+      "预备队 · 锡永U21有出场记录，与一队阶段的先后待确认"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-210257": {
+    "title": "Ederson (footballer, born 1993)",
+    "base": "d7f86e87657aa640dd62884c6290113084eee2e1b7218083b418c6713a5af3ea",
+    "issues": [
+      "差异 · 德文多列 Benfica Lissabon B",
+      "差异 · 出场表多列 Benfica B"
+    ],
+    "skip": [],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-fc26-213345": {
+    "title": "Kingsley Coman",
+    "base": "3c83642b50ad103e46715c8f088156886a53748f42b3fa41fa86075d95df6db7",
+    "issues": [
+      "顺序 · 巴黎一队和二队交叉期的先后待查"
+    ],
+    "skip": [
+      2
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-dlc3-20260808-038": {
+    "title": "Lukas Podolski",
+    "base": "3c5abe6c3ed28ade9829fb4b624b46db052e3e7fab42cf4453bd29e08b47ccb9",
+    "issues": [
+      "顺序 · 拜仁二队出场后的一队阶段尚需定位"
+    ],
+    "skip": [
+      4
+    ],
+    "scope": "highlights",
+    "source": null
+  },
+  "s4-retired-dennis-bergkamp": {
+    "title": "Dennis Bergkamp",
+    "base": "891bf9fa16612568cc054fbb10a693f5089fb65c49c3a7296d1f4ec55047770f",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Inter Milan 1993–1995",
+      "出场 · 此阶段未交叉证实 Arsenal 1995–2006"
+    ],
+    "skip": [],
+    "scope": "standard",
+    "source": "https://www.arsenal.com/news/arsenal-to-unveil-dennis-bergkamp-statue-adnBC9T8DE92"
+  },
+  "s4-fc26-194765": {
+    "title": "Antoine Griezmann",
+    "base": "89dd0c8687a74eced7b69faecc7c0891db39800f485821a9f0ed12d61aedb46c",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Orlando City 2026–"
+    ],
+    "skip": [],
+    "scope": "standard",
+    "source": "https://www.orlandocitysc.com/news/match-report-orlando-city-sc-routs-san-jose-earthquakes-4-0-on-the-road"
+  },
+  "s4-dlc2-20260803-074": {
+    "title": "Guti",
+    "base": "009e1820366c4cb2bec31d46825daa126bdc4cbc5436c0fda60b762d1a6b5c34",
+    "issues": [
+      "出场 · 此阶段未交叉证实 Real Madrid C 1994–1995"
+    ],
+    "skip": [],
+    "scope": "standard",
+    "source": "https://www.bdfutbol.com/es/p/j101642.html?cat=2aB"
+  }
+}

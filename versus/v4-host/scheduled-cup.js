@@ -1,6 +1,7 @@
+import {SWISS_CUP_FORMAT} from '../public/swiss-cup.js';
 import {cupConditions} from '../match-conditions.js';
 import {createHash} from 'node:crypto';
-import {createSourceSnapshot} from '../v4-adapter/source-snapshot.js';
+import {scheduledCoachSnapshot} from '../matchday-coach.js';
 import {compileRealMatch} from '../v4-adapter/compile-match.js';
 import {VERSION} from '../v4/world.js';
 
@@ -33,7 +34,7 @@ function memoryService(createService,league,at,key){
   service.state=league;const refuse=()=>{throw new Error('杯赛事务禁止外部持久化');};service.save=refuse;service.scheduleLiveSettlementSave=refuse;service.backupFile=refuse;return service;
 }
 
-export function beginScheduledCupEvent({league:original,seasonId,eventId,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null}){
+export function beginScheduledCupEvent({league:original,seasonId,eventId,at,createService,catalog,traitCatalog,bondCatalog=[],duration=5400,releaseRate=1,enginePin=null,fixtureSeed=null}){
   instant(at);
   if(typeof seasonId!=='string'||!seasonId||typeof eventId!=='string'||!eventId||eventId.length>200||!Number.isFinite(releaseRate)||releaseRate<.25||releaseRate>64)throw new Error('隔离杯赛请求无效');
   const league=copy(original),key=eventKey(seasonId,eventId),prior=metadata(league)?.events[key],event=league.cup?.events.find(entry=>entry.id===eventId);
@@ -50,11 +51,14 @@ export function beginScheduledCupEvent({league:original,seasonId,eventId,at,crea
   const fixtures=fixturesFor(league,event),teams=fixtures.flatMap(f=>[f.homeId,f.awayId]);
   if(!fixtures.length||fixtures.length>64||fixtures.some(f=>typeof f.id!=='string'||!f.id||f.status!=='pending'||f.matchId)||new Set(fixtures.map(f=>f.id)).size!==fixtures.length||JSON.stringify(event.fixtureIds)!==JSON.stringify(fixtures.map(f=>f.id)))throw new Error('杯赛赛程无效或已结算');
   if(teams.some(id=>!league.teams.some(t=>t.id===id))||new Set(teams).size!==teams.length)throw new Error('杯赛参赛球队缺失或重复');
-  const snapshot=createSourceSnapshot({league,catalog,traitCatalog,bondCatalog}),scheduleDigest=hash(scheduleIdentity(league,event));
+  const snapshot=scheduledCoachSnapshot({league,catalog,traitCatalog,bondCatalog},fixtures,'cup',event.round),scheduleDigest=hash(scheduleIdentity(league,event));
   const tasks=fixtures.map((fixture,fixtureIndex)=>{
-    const id=`v4-cup-${key.slice(0,32)}-${fixtureIndex}`,resolution=event.stage==='league'||!['swiss','final'].includes(event.stage)&&event.leg===1?'draw':'extraTimeAndPenalties';
+    const id=`v4-cup-${key.slice(0,32)}-${fixtureIndex}`;
+    let resolution = 'extraTimeAndPenalties';
+    if (event.stage === 'swiss' && league.cup.format === SWISS_CUP_FORMAT) resolution = 'penalties';
+    else if (event.stage === 'league' || !['swiss','final'].includes(event.stage) && event.leg === 1) resolution = 'draw';
     const {weather,referee}=cupConditions(seasonId,fixture,event);
-    return {fixture:{id,competition:'cup'},context:{competition:'cup',round:event.round,event:descriptor(event),binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:`${seasonId}:${event.id}:${fixture.id}`,competition:'cup',resolution,aggregate:aggregateFor(league,event,fixture),duration})};
+    return {fixture:{id,competition:'cup'},context:{competition:'cup',round:event.round,event:descriptor(event),binding:{seasonId,roundKey:key,fixtureIndex,scheduleDigest}},envelope:compileRealMatch(snapshot,{environment:{weather:weather.key,referee:referee.key},homeId:fixture.homeId,awayId:fixture.awayId,fixtureId:id,seed:fixtureSeed?.()??`${seasonId}:${event.id}:${fixture.id}`,competition:'cup',resolution,aggregate:aggregateFor(league,event,fixture),duration})};
   });
   event.status='running';event.startedAt=at;if(event.stage==='final')league.cup.finalStartedAt=at;
   const meta=league[scheduledCupField]??={format,revision:0,active:null,events:{}};
