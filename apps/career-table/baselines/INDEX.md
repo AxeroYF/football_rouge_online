@@ -31,6 +31,7 @@
 | `B25` | 2026-12-06 | 合并 YFFM 视觉提交 `90f7c544` 与猜球员 B24 | 本地候选 | [B25-unified-release.md](B25-unified-release.md) |
 | `B26` | 2026-12-06 | S 卡层级、折叠侧栏、跨设备赛季复盘与 62 家俱乐部队徽 | 本地候选 | [B26-test-server-feedback.md](B26-test-server-feedback.md) |
 | `B27` | 2026-12-06 | 猜球员成为联赛导航页，随主游戏切换主题 | 本地候选 | [B27-league-page.md](B27-league-page.md) |
+| `B28` | 2026-12-06 | 联赛内猜球员按可用高度居中，房间与好友列表适配窗口 | 本地候选 | [B28-workspace-height.md](B28-workspace-height.md) |
 
 ## 协作约定
 

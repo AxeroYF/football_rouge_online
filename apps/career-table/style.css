@@ -3644,11 +3644,44 @@ html[data-theme="light"] .history-grade.grade-b { background: #F3E8FF; color: #6
 :host html { display:block; height:auto; min-height:0; }
 :host html, :host body { min-width:0; }
 :host html[data-theme="light"] button.secondary { background:var(--panel3); color:var(--ink); }
-:host body { position:relative; isolation:isolate; min-height:0; height:auto; overflow:clip; border-radius:8px; }
+:host body {
+  position:relative; isolation:isolate; overflow:clip; border-radius:8px;
+  display:flex; flex-direction:column; min-height:var(--guess-workspace-height,0); height:auto;
+}
 :host .entry-backdrop, :host .arena-backdrop, :host .kickoff-banner { position:absolute; }
 :host body .topbar { position:relative; height:auto; min-height:48px; padding:8px 16px; }
 :host .brand { font-weight:700; }
 :host body:is(.page-lobby,.page-room,.page-login,.page-error) #app {
-  min-height:0; margin:0 auto; width:100%; max-width:1120px; padding:20px clamp(12px,2vw,28px) 28px;
-  justify-content:flex-start;
+  flex:1 0 auto; display:flex; flex-direction:column; min-height:0; margin:0 auto;
+  width:100%; max-width:1120px; padding:clamp(12px,2dvh,24px) clamp(12px,2vw,28px);
+  justify-content:safe center;
+}
+:host .status-bar:empty { display:none; }
+@media (min-width:961px) {
+  :host body.page-room.phase-waiting #app {
+    max-width:clamp(1120px,110dvh,1400px);
+    padding-inline:clamp(12px,1vw,24px);
+  }
+  :host body.phase-waiting .stage-panel {max-width:none}
+  :host .waiting-layout {
+    grid-template-columns:minmax(0,1fr) clamp(230px,29%,380px);
+    --dock-height:clamp(350px,calc(72dvh - 70px),860px);
+  }
+  :host .waiting-stage {padding:clamp(14px,2dvh,28px);gap:clamp(12px,2dvh,26px)}
+  :host .friends-dock {max-height:none;min-height:0}
+  :host .friends-list {flex:1 1 auto;max-height:calc(var(--dock-height) - 118px)}
+  :host .faceoff-grid {flex:1 0 auto;grid-template-columns:minmax(0,1fr) clamp(44px,7%,82px) minmax(0,1fr)}
+  :host .faceoff-seat {justify-content:center;gap:clamp(8px,1.7dvh,24px);padding:clamp(10px,1.8dvh,24px)}
+  :host .seat-avatar-crest {width:clamp(60px,9dvh,120px);height:clamp(64px,10dvh,128px)}
+}
+@media (min-width:961px) and (max-height:680px) {
+  :host .lobby-hub {gap:10px}
+  :host .lobby-card {padding:14px 18px;gap:10px}
+  :host .invite-dock {padding:8px;gap:8px}
+  :host .waiting-stage {padding:12px;gap:8px}
+  :host .faceoff-seat {gap:6px;padding:8px}
+}
+@media (min-width:1200px) and (max-height:680px) {
+  :host .lobby-hub:has(.activity-daily) {display:grid;grid-template-columns:1.25fr 1fr}
+  :host .lobby-grid {grid-column:1/-1}
 }

@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const s=await fixture();let browser;
-const out=process.env.B27_OUTPUT||'../../outputs/career-quiz/b27';
+const out=process.env.B28_OUTPUT||process.env.B27_OUTPUT||'../../outputs/career-quiz/b28';
 try{
  await fs.mkdir(out,{recursive:true});
  browser=await chromium.launch({channel:'msedge'});
@@ -95,6 +95,20 @@ try{
  await popup.screenshot({path:path.join(out,'invitation-mobile.png')});await popup.getByText('接受').click();await popup.waitFor({state:'detached'});
  await a.click('#ready');await frame.locator('#ready').click();
  await frame.locator('#answer').waitFor();console.log('reverse accepted, match started');
+ async function checkStage(phase) {
+   const m=await frame.evaluate(e=>{
+     const r=e.shadowRoot,q=s=>r.querySelector(s).getBoundingClientRect();
+     const parts=['#match','#arena','#status-bar'].map(q).filter(b=>b.height);
+     return {above:Math.min(...parts.map(b=>b.top))-q('.topbar').bottom,
+       below:innerHeight-16-Math.max(...parts.map(b=>b.bottom))};
+   });
+   assert.ok(m.above>=0 && Math.abs(m.above-m.below)<=4,phase+JSON.stringify(m));
+   await g.screenshot({path:path.join(out,phase+'-2514.png'),animations:'disabled'});
+ }
+ await g.setViewportSize({width:2514,height:1316});
+ await g.evaluate(()=>window.scrollTo(0,0));
+ await g.waitForTimeout(400);
+ await checkStage('play');
  for(let round=1;round<=5;round++){
    await a.waitForSelector('#answer');
    const snap=await a.evaluate(async()=> (await fetch('./api',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'poll',session:sessionStorage.ctSession,code:sessionStorage.ctRoom})})).json());
@@ -103,6 +117,7 @@ try{
    await a.fill('#answer',q.name);await a.click('#submit');await a.waitForSelector('#card');
  }
  await a.waitForSelector('.done-stage');await frame.locator('.done-stage').waitFor();
+ await checkStage('done');
  assert.match(await a.locator('.activity-daily').innerText(),/私有池全位置随机礼包 ×1/);
  assert.match(await frame.locator('.activity-daily').innerText(),/本场已到账 \+500 金币/);
  for(const [i,user] of s.users.entries()){

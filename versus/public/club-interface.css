@@ -28,6 +28,14 @@ button,input,select,textarea{font:inherit}button{touch-action:manipulation}butto
 }
 .league-main-layout,.yffm-workspace{display:block;min-width:0}.league-main-layout{margin-top:0}
 :root[data-league-theme] body .league-page-content{min-width:0;width:100%}
+/* Let the activity use the same vertical bounds as the desktop navigation rail. */
+@media(min-width:768px){
+  :root[data-league-theme] body #app:has(.league-page-content yffm-guess-player){padding-block:16px}
+  .league-page-content yffm-guess-player{--guess-workspace-height:calc(100dvh - 80px - 16px)}
+}
+@media(max-width:767px){
+  .league-page-content yffm-guess-player{--guess-workspace-height:calc(100dvh - 116px - 68px - env(safe-area-inset-bottom))}
+}
 :root[data-league-theme] body .league-sidebar{position:fixed;left:16px;top:80px;bottom:16px;width:64px;z-index:90;display:flex;flex-direction:column;gap:8px;padding:8px;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent;pointer-events:auto;transition:none}
 :root[data-league-theme] body .league-sidebar[data-sidebar-pinned="true"]{width:var(--club-rail-width,224px)}
 :root[data-league-theme] body .league-sidebar>:not(.league-sidebar-handle){visibility:visible;opacity:1;pointer-events:auto;width:auto;transition:none}
