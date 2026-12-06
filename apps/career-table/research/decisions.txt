@@ -1,0 +1,43 @@
+Achraf Hakimi|A/Hakimi|rm cast rm do* in ps|哈基米,阿什拉夫哈基米,Hakimi|0|卡斯蒂亚后在皇马一队出场，多特租借结束后直接转国米。
+Cristiano Ronaldo|S/Cristiano_Ronaldo|sp spb sp mu rm ju mu ns|CR7,克里斯蒂亚诺罗纳尔多,克里斯蒂亚诺罗纳尔多多斯桑托斯阿韦罗|25,cr|葡体B与一队同季，按梯队顺序列出，保留两段曼联。
+Federico Valverde|A/Valverde|pe pe cast de* rm|巴尔维德,费德里科巴尔韦德,Fede Valverde,Valverde|1|皇马一队首秀在拉科租借后。
+Lionel Messi|S/Messi|ba bc bb ba ps mi|里奥梅西,利昂内尔梅西,莱昂内尔梅西,Leo Messi,Messi|3,23|巴萨官方确认C、B、一队三级。
+David Beckham|S/Beckham|mu mu pr* mu rm la ac* la ac* la ps|小贝,大卫贝克汉姆,Beckham|2,24|银河官方确认两次米兰租借，各自回归。
+Thibaut Courtois|S/Courtois|genk genk at* ch rm|库尔图瓦,库尔图瓦斯,Courtois|31|切尔西签约即外租马竞，回归后才为切尔西上场。
+Gianluigi Buffon|S/Buffon|parma parma ju ps ju parma|布冯,Buffon||保留尤文与帕尔马两次效力。
+Manuel Neuer|S/Neuer|schalke schalke:B schalke by|诺伊尔,Neuer|33|沙尔克二队在成年联赛出场。
+Oliver Kahn|S/Kahn|karlsruhe karlsruhe:B karlsruhe by|卡恩,Kahn|34|出场表有卡尔斯鲁厄二队。
+Iker Casillas|S/Casillas|rm rm:C cast rm po|卡西,卡西利亚斯,Casillas|21|转会记录列皇马C、B；B队采用卡斯蒂亚通称。
+Alisson Becker|A/Alisson|internacional internacional ro li|阿利森,Alisson||巴西国际，避免误配国际米兰。
+Gianluigi Donnarumma|A/Donnarumma|ac ac ps mc|多纳鲁马,多纳鲁玛,Donnarumma|37|补入曼城。
+Rúben Dias|A/Rúben_Dias|be be:B be mc|鲁本迪亚斯,鲁本迪亚斯,Ruben Dias|35|本菲卡B队有成年出场。
+Trent Alexander-Arnold|A/Alexander-Arnold|li li rm|阿诺德,亚历山大阿诺德,Alexander Arnold,Trent|13,38|利物浦青训与一队，后转皇马。
+Antonio Rüdiger|A/Rüdiger|stuttgart stuttgart:B stuttgart ro* ro ch rm|吕迪格,鲁迪格,Rudiger|36|罗马先租后买，分两种身份。
+Sergio Ramos|A/Sergio Ramos|se se:B se rm ps se monterrey|拉莫斯,水爷,Ramos|20,55|塞维利亚竞技为预备队，保留回归和蒙特雷。
+Carles Puyol|S/Puyol|ba bc bb ba|普约尔,普尤尔,Puyol|11|巴萨C、B、一队分别保留。
+Paolo Maldini|S/Maldini|ac ac|马尔蒂尼,保罗马尔蒂尼,Maldini|52|青训与一队均为米兰。
+Toni Kroos|S/Kroos|by by:B by lev* by rm|托尼克罗斯,克罗斯,克罗斯,Kroos|73|拜仁二队有出场，外租勒沃库森后回拜仁。
+Jude Bellingham|A/Bellingham|birmingham birmingham do rm|贝林厄姆,贝林汉姆,Bellingham|6|伯明翰青训和一队。
+Jamal Musiala|A/Musiala|by by:B by|穆西亚拉,穆夏拉,Musiala|53|切尔西青训后还效力拜仁青年队，取最后青训。
+Florian Wirtz|A/Wirtz|lev lev li|维尔茨,Wirtz|39|科隆之后加入勒沃库森青年队。
+Cole Palmer|A/Palmer|mc mc ch|帕尔默,帕尔马,Palmer|40|曼城青训及一队。
+Declan Rice|A/Rice|wh wh ar|赖斯,Rice|14|切尔西之后的出道青训为西汉姆。
+Steven Gerrard|A/Gerrard|li li la|杰拉德,Gerrard|19|银河后退役，执教经历不入题。
+Bukayo Saka|A/Saka|ar ar|萨卡,Saka|7|阿森纳青训和一队。
+Phil Foden|A/Foden|mc mc|福登,Foden|8|曼城青训和一队。
+Kylian Mbappé|S/Mbappé|monaco monaco:B monaco ps* ps rm|姆巴佩,Mbappe|41|摩纳哥二队有出场，巴黎先租后买。
+Neymar|S/Neymar Jr|santos santos ba ps al-hilal santos|内马尔,尼马,Neymar Jr|49,76|补入回归桑托斯。
+Xavi (footballer, born 1980)|A/Xavi|ba bb ba al-sadd|哈维,哈维埃尔南德斯,Xavi Hernández|12|阿尔萨德球员经历与执教分开。
+David de Gea||at at:B at mu fiorentina|德赫亚,De Gea||马竞B队，离开曼联后的空窗不算俱乐部。
+Diogo Costa||po po:B po|迪奥戈科斯塔,迪奥戈科斯达||按1999年出生的门将辨识，波尔图B有出场。
+Joan Garcia||espanyol espanyol:B espanyol ba|霍安加西亚,琼加西亚|56|西班牙人B队和一队。
+Jeremie Frimpong||mc celtic lev li|弗林蓬,弗林彭,Frimpong|57|曼城为青训，成年首站凯尔特人。
+Kai Havertz||lev lev ch ar|哈弗茨,Havertz||勒沃库森青训与一队。
+Anthony Elanga||mu mu forest newcastle|埃兰加,伊兰加,Elanga|63|森林之后转纽卡。
+José Gayà||valencia valencia:B valencia|加亚,加耶,Gaya|64|梅斯塔利亚为瓦伦西亚预备队。
+Oihan Sancet||bilbao bilbao:B bilbao|桑切特,Sancet|67|毕尔巴鄂竞技B有出场。
+Boubacar Kamara||mar mar:B mar villa|布巴卡尔卡马拉,卡马拉,Kamara|60|马赛二队、一队都有出场。
+Arda Güler||fen fen rm|居莱尔,居勒尔,古勒尔,Guler|61|费内巴切青年队和一队。
+Dejan Stanković||red red laz in|斯坦科维奇,Stankovic|66|红星青训和一队后为拉齐奥、国米出场。
+Gavi (footballer)||ba bb ba|加维,迦维,Gavi|68|与巴尔德同轨迹，添加位置线索。
+Alejandro Balde||ba bb ba|巴尔德,Balde|69|与加维同轨迹，添加位置线索。

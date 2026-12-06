@@ -327,6 +327,11 @@ async function serveStatic(response, pathname, searchParams = new URLSearchParam
   }
 }
 
+const activityModule = new URL('../apps/career-table/activity.js',import.meta.url);
+const miniActivity = (await import('node:fs')).existsSync(activityModule)
+  ? (await import(activityModule.href)).createActivity(versusRooms,yellowDogsLeague)
+  : null;
+
 const server = http.createServer(async (request, response) => {
   if (host === "127.0.0.1" && !isLoopback(request.socket.remoteAddress)) {
     return sendJson(response, 403, { ok: false, error: "local access only" });
@@ -340,6 +345,15 @@ const server = http.createServer(async (request, response) => {
     recordRuntimeMetric(`http.${request.method}.${route}`, performance.now() - requestStartedAt, { error:response.statusCode >= 400 });
   });
   try {
+    if (miniActivity && url.pathname==='/mini-game') {
+      response.writeHead(308,{Location:'/mini-game/'+url.search});return response.end();
+    }
+    if (miniActivity && url.pathname.startsWith('/mini-game/')) return miniActivity.handle(request,response);
+    if (url.pathname==='/api/versus/mini-game' && request.method==='POST' && miniActivity) {
+      response.setHeader('Cache-Control','no-store');
+      try {return sendJson(response,200,miniActivity.bridge(await readJson(request)))}
+      catch(e){return sendJson(response,e.statusCode||400,{error:e.message})}
+    }
     // The public tunnel admits the old decoder URL, but not its sibling imports.
     // Redirect the module itself so browsers resolve its dependencies under /versus/.
     if (url.pathname === "/v4-preview/v4-stream/codec.js" && ["GET", "HEAD"].includes(request.method)) {

@@ -1,0 +1,4538 @@
+[
+ {
+  "cardId": "legend-courtois",
+  "grade": "S",
+  "displayName": "库尔图瓦",
+  "sourceName": "库尔图瓦",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-212831",
+  "grade": "A",
+  "displayName": "阿利松",
+  "sourceName": "Alisson",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-230621",
+  "grade": "A",
+  "displayName": "多纳鲁马",
+  "sourceName": "Gianluigi Donnarumma",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-200389",
+  "grade": "A",
+  "displayName": "奥布拉克",
+  "sourceName": "Jan Oblak",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-215698",
+  "grade": "A",
+  "displayName": "迈尼昂",
+  "sourceName": "Mike Maignan",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-177683",
+  "grade": "A",
+  "displayName": "索默",
+  "sourceName": "Yann Sommer",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-220901",
+  "grade": "A",
+  "displayName": "大卫拉亚",
+  "sourceName": "David Raya",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-235073",
+  "grade": "A",
+  "displayName": "科贝尔",
+  "sourceName": "Gregor Kobel",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-192448",
+  "grade": "A",
+  "displayName": "特尔施特根",
+  "sourceName": "Marc-André ter Stegen",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-210257",
+  "grade": "A",
+  "displayName": "埃德松",
+  "sourceName": "Ederson",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-202811",
+  "grade": "A",
+  "displayName": "大马丁",
+  "sourceName": "Emiliano Martínez",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-193080",
+  "grade": "B",
+  "displayName": "德赫亚",
+  "sourceName": "De Gea",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-185122",
+  "grade": "B",
+  "displayName": "古拉奇",
+  "sourceName": "Péter Gulácsi",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-230869",
+  "grade": "B",
+  "displayName": "乌奈西蒙",
+  "sourceName": "Unai Simón",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-204935",
+  "grade": "B",
+  "displayName": "皮克福德",
+  "sourceName": "Jordan Pickford",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-262621",
+  "grade": "B",
+  "displayName": "马马尔达什维利",
+  "sourceName": "Giorgi Mamardashvili",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-167495",
+  "grade": "S",
+  "displayName": "诺伊尔",
+  "sourceName": "Manuel Neuer",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-186153",
+  "grade": "B",
+  "displayName": "什琴斯尼",
+  "sourceName": "Wojciech Szczęsny",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-234577",
+  "grade": "B",
+  "displayName": "迪奥戈科斯塔",
+  "sourceName": "Diogo Costa",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-252154",
+  "grade": "B",
+  "displayName": "卡尔内塞基",
+  "sourceName": "Marco Carnesecchi",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-259532",
+  "grade": "B",
+  "displayName": "霍安加西亚",
+  "sourceName": "Joan García",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-227127",
+  "grade": "B",
+  "displayName": "雷米罗",
+  "sourceName": "Álex Remiro",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-251752",
+  "grade": "B",
+  "displayName": "舍瓦利耶",
+  "sourceName": "Lucas Chevalier",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-199641",
+  "grade": "B",
+  "displayName": "塞尔斯",
+  "sourceName": "Matz Sels",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-193698",
+  "grade": "B",
+  "displayName": "鲍曼",
+  "sourceName": "Oliver Baumann",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-215316",
+  "grade": "B",
+  "displayName": "鲁利",
+  "sourceName": "Gerónimo Rulli",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-240091",
+  "grade": "B",
+  "displayName": "维卡里奥",
+  "sourceName": "Guglielmo Vicario",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-230872",
+  "grade": "A",
+  "displayName": "斯韦拉尔",
+  "sourceName": "Mile Svilar",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-225116",
+  "grade": "B",
+  "displayName": "梅里特",
+  "sourceName": "Alex Meret",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-224987",
+  "grade": "B",
+  "displayName": "普罗韦代尔",
+  "sourceName": "Ivan Provedel",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-192984",
+  "grade": "B",
+  "displayName": "卡斯特尔斯",
+  "sourceName": "Koen Casteels",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-210676",
+  "grade": "B",
+  "displayName": "法尔科内",
+  "sourceName": "Wladimiro Falcone",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-fc26-250753",
+  "grade": "B",
+  "displayName": "特鲁宾",
+  "sourceName": "Anatoliy Trubin",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-retired-gianluigi-buffon",
+  "grade": "S",
+  "displayName": "布冯",
+  "sourceName": "Gianluigi Buffon",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-retired-iker-casillas",
+  "grade": "S",
+  "displayName": "卡西利亚斯",
+  "sourceName": "Iker Casillas",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-retired-petr-cech",
+  "grade": "B",
+  "displayName": "切赫",
+  "sourceName": "Petr Čech",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-retired-edwin-van-der-sar",
+  "grade": "B",
+  "displayName": "范德萨",
+  "sourceName": "Edwin van der Sar",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-retired-oliver-kahn",
+  "grade": "S",
+  "displayName": "卡恩",
+  "sourceName": "Oliver Kahn",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc-20260731-017",
+  "grade": "S",
+  "displayName": "儒利奥·塞萨尔",
+  "sourceName": "Júlio César",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc-20260731-044",
+  "grade": "B",
+  "displayName": "拉姆斯代尔",
+  "sourceName": "Aaron Ramsdale",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-007",
+  "grade": "B",
+  "displayName": "乌巴尔多·菲洛尔",
+  "sourceName": "Ubaldo Fillol",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-040",
+  "grade": "B",
+  "displayName": "汉斯·范布鲁克伦",
+  "sourceName": "Hans van Breukelen",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-051",
+  "grade": "A",
+  "displayName": "鲁伊·帕特里西奥",
+  "sourceName": "Rui Patrício",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-056",
+  "grade": "A",
+  "displayName": "曼努埃尔·本托",
+  "sourceName": "Manuel Bento",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-059",
+  "grade": "S",
+  "displayName": "维托尔·拜亚",
+  "sourceName": "Vítor Baía",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-066",
+  "grade": "A",
+  "displayName": "迪诺·佐夫",
+  "sourceName": "Dino Zoff",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-072",
+  "grade": "A",
+  "displayName": "凯洛尔·纳瓦斯",
+  "sourceName": "Keylor Navas",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-013",
+  "grade": "A",
+  "displayName": "帕科·布约",
+  "sourceName": "Paco Buyo",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-016",
+  "grade": "S",
+  "displayName": "雅辛",
+  "sourceName": "Lev Yashin",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-033",
+  "grade": "A",
+  "displayName": "巴特兹",
+  "sourceName": "Fabien Barthez",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-035",
+  "grade": "A",
+  "displayName": "莱曼",
+  "sourceName": "Jens Lehmann",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-042",
+  "grade": "A",
+  "displayName": "维克托巴尔德斯",
+  "sourceName": "Víctor Valdés",
+  "series": null,
+  "role": "GK"
+ },
+ {
+  "cardId": "legend-beckenbauer",
+  "grade": "S",
+  "displayName": "贝肯鲍尔",
+  "sourceName": "贝肯鲍尔",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-203376",
+  "grade": "A",
+  "displayName": "范戴克",
+  "sourceName": "Virgil van Dijk",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-235212",
+  "grade": "A",
+  "displayName": "阿什拉夫",
+  "sourceName": "Achraf Hakimi",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-232580",
+  "grade": "A",
+  "displayName": "加布里埃尔",
+  "sourceName": "Gabriel",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-237383",
+  "grade": "A",
+  "displayName": "巴斯托尼",
+  "sourceName": "Alessandro Bastoni",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-213331",
+  "grade": "A",
+  "displayName": "塔",
+  "sourceName": "Jonathan Tah",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-241486",
+  "grade": "A",
+  "displayName": "孔德",
+  "sourceName": "Jules Koundé",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-207865",
+  "grade": "A",
+  "displayName": "马尔基尼奥斯",
+  "sourceName": "Marquinhos",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-243715",
+  "grade": "A",
+  "displayName": "萨利巴",
+  "sourceName": "William Saliba",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-205452",
+  "grade": "A",
+  "displayName": "吕迪格",
+  "sourceName": "Antonio Rüdiger",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-237678",
+  "grade": "A",
+  "displayName": "柯纳特",
+  "sourceName": "Ibrahima Konaté",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-252145",
+  "grade": "A",
+  "displayName": "努诺门德斯",
+  "sourceName": "Nuno Mendes",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-239818",
+  "grade": "A",
+  "displayName": "鲁本迪亚斯",
+  "sourceName": "Rúben Dias",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-231281",
+  "grade": "A",
+  "displayName": "阿诺德",
+  "sourceName": "Trent Alexander-Arnold",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-256196",
+  "grade": "A",
+  "displayName": "帕乔",
+  "sourceName": "Willian Pacho",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-226268",
+  "grade": "A",
+  "displayName": "迪马尔科",
+  "sourceName": "Federico Dimarco",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-239580",
+  "grade": "A",
+  "displayName": "布雷默",
+  "sourceName": "Bremer",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-204963",
+  "grade": "A",
+  "displayName": "卡瓦哈尔",
+  "sourceName": "Carvajal",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-229558",
+  "grade": "A",
+  "displayName": "于帕梅卡诺",
+  "sourceName": "Dayot Upamecano",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-204525",
+  "grade": "A",
+  "displayName": "伊尼戈马丁内斯",
+  "sourceName": "Iñigo Martínez",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-247819",
+  "grade": "A",
+  "displayName": "施罗德贝克",
+  "sourceName": "Nico Schlotterbeck",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-210514",
+  "grade": "A",
+  "displayName": "坎赛洛",
+  "sourceName": "João Cancelo",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-226161",
+  "grade": "A",
+  "displayName": "马科斯略伦特",
+  "sourceName": "Marcos Llorente",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-232656",
+  "grade": "A",
+  "displayName": "特奥",
+  "sourceName": "Theo Hernández",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-234396",
+  "grade": "A",
+  "displayName": "阿方索戴维斯",
+  "sourceName": "Alphonso Davies",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-226851",
+  "grade": "A",
+  "displayName": "帕瓦尔",
+  "sourceName": "Benjamin Pavard",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-233096",
+  "grade": "A",
+  "displayName": "邓弗里斯",
+  "sourceName": "Denzel Dumfries",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-240130",
+  "grade": "A",
+  "displayName": "米利唐",
+  "sourceName": "Éder Militão",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-251517",
+  "grade": "A",
+  "displayName": "格瓦迪奥尔",
+  "sourceName": "Joško Gvardiol",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-239231",
+  "grade": "A",
+  "displayName": "库库雷利亚",
+  "sourceName": "Marc Cucurella",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-248550",
+  "grade": "A",
+  "displayName": "维维安",
+  "sourceName": "Vivian",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-199845",
+  "grade": "B",
+  "displayName": "阿切尔比",
+  "sourceName": "Francesco Acerbi",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-198176",
+  "grade": "B",
+  "displayName": "德弗里",
+  "sourceName": "Stefan de Vrij",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-204638",
+  "grade": "B",
+  "displayName": "奥尔班",
+  "sourceName": "Willi Orban",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-263578",
+  "grade": "B",
+  "displayName": "巴尔德",
+  "sourceName": "Balde",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-247103",
+  "grade": "B",
+  "displayName": "汉茨科",
+  "sourceName": "Dávid Hancko",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-217870",
+  "grade": "B",
+  "displayName": "迪洛伦佐",
+  "sourceName": "Giovanni Di Lorenzo",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-253149",
+  "grade": "B",
+  "displayName": "弗林鹏",
+  "sourceName": "Jeremie Frimpong",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-278016",
+  "grade": "B",
+  "displayName": "穆里略",
+  "sourceName": "Murillo",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-208920",
+  "grade": "B",
+  "displayName": "阿克",
+  "sourceName": "Nathan Aké",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-256197",
+  "grade": "B",
+  "displayName": "因卡皮耶",
+  "sourceName": "Piero Hincapié",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-244263",
+  "grade": "B",
+  "displayName": "拉赫马尼",
+  "sourceName": "Amir Rrahmani",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-231936",
+  "grade": "B",
+  "displayName": "本杰明怀特",
+  "sourceName": "Benjamin White",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-229582",
+  "grade": "B",
+  "displayName": "曼奇尼",
+  "sourceName": "Gianluca Mancini",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-216460",
+  "grade": "B",
+  "displayName": "希门内斯",
+  "sourceName": "José María Giménez",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-238095",
+  "grade": "B",
+  "displayName": "米林科维奇",
+  "sourceName": "Nikola Milenković",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-233486",
+  "grade": "B",
+  "displayName": "勒诺尔芒",
+  "sourceName": "Robin Le Normand",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-253163",
+  "grade": "B",
+  "displayName": "阿劳霍",
+  "sourceName": "Ronald Araujo",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-208333",
+  "grade": "B",
+  "displayName": "埃姆雷詹",
+  "sourceName": "Emre Can",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-225375",
+  "grade": "B",
+  "displayName": "莱默尔",
+  "sourceName": "Konrad Laimer",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-243576",
+  "grade": "B",
+  "displayName": "波罗",
+  "sourceName": "Pedro Porro",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-216267",
+  "grade": "B",
+  "displayName": "罗伯逊",
+  "sourceName": "Andrew Robertson",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-229348",
+  "grade": "B",
+  "displayName": "罗宾逊",
+  "sourceName": "Antonee Robinson",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-197445",
+  "grade": "B",
+  "displayName": "阿拉巴",
+  "sourceName": "David Alaba",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-236703",
+  "grade": "B",
+  "displayName": "劳姆",
+  "sourceName": "David Raum",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-220793",
+  "grade": "B",
+  "displayName": "达文森桑切斯",
+  "sourceName": "Davinson Sánchez",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-227678",
+  "grade": "B",
+  "displayName": "孔萨",
+  "sourceName": "Ezri Konsa",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-251805",
+  "grade": "B",
+  "displayName": "廷伯",
+  "sourceName": "Jurriën Timber",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-227647",
+  "grade": "B",
+  "displayName": "米特尔施泰特",
+  "sourceName": "Maximilian Mittelstädt",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-264453",
+  "grade": "B",
+  "displayName": "范德芬",
+  "sourceName": "Micky van de Ven",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-260908",
+  "grade": "B",
+  "displayName": "凯尔凯兹",
+  "sourceName": "Milos Kerkez",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-278349",
+  "grade": "B",
+  "displayName": "赫伊森",
+  "sourceName": "Dean Huijsen",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-210047",
+  "grade": "B",
+  "displayName": "法比安舍尔",
+  "sourceName": "Fabian Schär",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-203574",
+  "grade": "B",
+  "displayName": "斯通斯",
+  "sourceName": "John Stones",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-201024",
+  "grade": "B",
+  "displayName": "库利巴利",
+  "sourceName": "Kalidou Koulibaly",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-229237",
+  "grade": "B",
+  "displayName": "阿坎吉",
+  "sourceName": "Manuel Akanji",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-241159",
+  "grade": "B",
+  "displayName": "马克盖伊",
+  "sourceName": "Marc Guéhi",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-235243",
+  "grade": "B",
+  "displayName": "徳利赫特",
+  "sourceName": "Matthijs de Ligt",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-192366",
+  "grade": "B",
+  "displayName": "奥塔门迪",
+  "sourceName": "Nicolás Otamendi",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-278046",
+  "grade": "A",
+  "displayName": "库巴西",
+  "sourceName": "Pau Cubarsí",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-229476",
+  "grade": "B",
+  "displayName": "安东",
+  "sourceName": "Waldemar Anton",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-243241",
+  "grade": "B",
+  "displayName": "布翁焦尔诺",
+  "sourceName": "Alessandro Buongiorno",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-210413",
+  "grade": "B",
+  "displayName": "罗马尼奥利",
+  "sourceName": "Alessio Romagnoli",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-212218",
+  "grade": "B",
+  "displayName": "拉波尔特",
+  "sourceName": "Aymeric Laporte",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-232488",
+  "grade": "B",
+  "displayName": "罗梅罗",
+  "sourceName": "Cristian Romero",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-247257",
+  "grade": "B",
+  "displayName": "伊巴涅斯",
+  "sourceName": "Ibañez",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-237086",
+  "grade": "B",
+  "displayName": "金玟哉",
+  "sourceName": "Kim Min Jae",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-207862",
+  "grade": "B",
+  "displayName": "金特尔",
+  "sourceName": "Matthias Ginter",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-200724",
+  "grade": "B",
+  "displayName": "纳乔",
+  "sourceName": "Nacho Fernández",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-236532",
+  "grade": "B",
+  "displayName": "科赫",
+  "sourceName": "Robin Koch",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-251809",
+  "grade": "B",
+  "displayName": "波特曼",
+  "sourceName": "Sven Botman",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-258648",
+  "grade": "B",
+  "displayName": "奥古斯托",
+  "sourceName": "Carlos Augusto",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-237646",
+  "grade": "B",
+  "displayName": "穆尼奥斯",
+  "sourceName": "Daniel Muñoz",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-247263",
+  "grade": "B",
+  "displayName": "塔普索巴",
+  "sourceName": "Edmond Tapsoba",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-228618",
+  "grade": "B",
+  "displayName": "费兰门迪",
+  "sourceName": "Ferland Mendy",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-211688",
+  "grade": "B",
+  "displayName": "加亚",
+  "sourceName": "Gayà",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-239301",
+  "grade": "B",
+  "displayName": "利马",
+  "sourceName": "Lisandro Martínez",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-184392",
+  "grade": "B",
+  "displayName": "达米安",
+  "sourceName": "Matteo Darmian",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-261865",
+  "grade": "B",
+  "displayName": "古铁雷斯",
+  "sourceName": "Miguel Gutiérrez",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-242641",
+  "grade": "B",
+  "displayName": "艾特努里",
+  "sourceName": "Rayan Aït-Nouri",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-238074",
+  "grade": "B",
+  "displayName": "里斯詹姆斯",
+  "sourceName": "Reece James",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-266127",
+  "grade": "B",
+  "displayName": "刘易斯霍尔",
+  "sourceName": "Lewis Hall",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-fc26-203263",
+  "grade": "B",
+  "displayName": "马奎尔",
+  "sourceName": "Harry Maguire",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-270531",
+  "grade": "B",
+  "displayName": "奥斯曼迪奥曼德",
+  "sourceName": "Ousmane Diomande",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-fc26-253124",
+  "grade": "B",
+  "displayName": "努内斯",
+  "sourceName": "Matheus Nunes",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-fc26-258966",
+  "grade": "A",
+  "displayName": "坎比亚索",
+  "sourceName": "Andrea Cambiaso",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-retired-paolo-maldini",
+  "grade": "S",
+  "displayName": "保罗马尔蒂尼",
+  "sourceName": "Paolo Maldini",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-retired-franco-baresi",
+  "grade": "S",
+  "displayName": "巴雷西",
+  "sourceName": "Franco Baresi",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-retired-alessandro-nesta",
+  "grade": "S",
+  "displayName": "内斯塔",
+  "sourceName": "Alessandro Nesta",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-retired-fabio-cannavaro",
+  "grade": "S",
+  "displayName": "卡纳瓦罗",
+  "sourceName": "Fabio Cannavaro",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-retired-carles-puyol",
+  "grade": "S",
+  "displayName": "普约尔",
+  "sourceName": "Carles Puyol",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-retired-rio-ferdinand",
+  "grade": "S",
+  "displayName": "费迪南德",
+  "sourceName": "Rio Ferdinand",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-retired-john-terry",
+  "grade": "A",
+  "displayName": "特里",
+  "sourceName": "John Terry",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-retired-nemanja-vidic",
+  "grade": "A",
+  "displayName": "维迪奇",
+  "sourceName": "Nemanja Vidić",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-retired-philipp-lahm",
+  "grade": "S",
+  "displayName": "拉姆",
+  "sourceName": "Philipp Lahm",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-retired-cafu",
+  "grade": "S",
+  "displayName": "卡福",
+  "sourceName": "Cafu",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-retired-javier-zanetti",
+  "grade": "S",
+  "displayName": "萨内蒂",
+  "sourceName": "Javier Zanetti",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-retired-marcelo",
+  "grade": "S",
+  "displayName": "马塞洛",
+  "sourceName": "Marcelo",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-retired-roberto-carlos",
+  "grade": "S",
+  "displayName": "罗伯特卡洛斯",
+  "sourceName": "Roberto Carlos",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-retired-ashley-cole",
+  "grade": "B",
+  "displayName": "阿什利科尔",
+  "sourceName": "Ashley Cole",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-retired-giorgio-chiellini",
+  "grade": "B",
+  "displayName": "基耶利尼",
+  "sourceName": "Giorgio Chiellini",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-001",
+  "grade": "A",
+  "displayName": "塞尔希奥·拉莫斯",
+  "sourceName": "Sergio Ramos",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-004",
+  "grade": "B",
+  "displayName": "杰拉德·皮克",
+  "sourceName": "Gerard Piqué",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-005",
+  "grade": "A",
+  "displayName": "丹尼·阿尔维斯",
+  "sourceName": "Dani Alves",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-006",
+  "grade": "B",
+  "displayName": "马丁·德米凯利斯",
+  "sourceName": "Martín Demichelis",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-009",
+  "grade": "A",
+  "displayName": "加里·内维尔",
+  "sourceName": "Gary Neville",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-011",
+  "grade": "A",
+  "displayName": "麦孔",
+  "sourceName": "Maicon",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-012",
+  "grade": "A",
+  "displayName": "拉斐尔·瓦拉内",
+  "sourceName": "Raphaël Varane",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-015",
+  "grade": "A",
+  "displayName": "蒂亚戈·席尔瓦",
+  "sourceName": "Thiago Silva",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-020",
+  "grade": "A",
+  "displayName": "丹尼尔·德罗西",
+  "sourceName": "Daniele De Rossi",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-022",
+  "grade": "S",
+  "displayName": "马尔科·马特拉齐",
+  "sourceName": "Marco Materazzi",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-024",
+  "grade": "B",
+  "displayName": "法比奥·科恩特朗",
+  "sourceName": "Fábio Coentrão",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-025",
+  "grade": "B",
+  "displayName": "卡瓦略",
+  "sourceName": "Ricardo Carvalho",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-045",
+  "grade": "A",
+  "displayName": "卢西奥",
+  "sourceName": "Lúcio",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc-20260731-047",
+  "grade": "A",
+  "displayName": "博阿滕",
+  "sourceName": "Jérôme Boateng",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-002",
+  "grade": "A",
+  "displayName": "丹尼尔·帕萨雷拉",
+  "sourceName": "Daniel Passarella",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-008",
+  "grade": "A",
+  "displayName": "奥斯卡·鲁杰里",
+  "sourceName": "Oscar Ruggeri",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-019",
+  "grade": "A",
+  "displayName": "尼古拉斯·塔利亚菲科",
+  "sourceName": "Nicolás Tagliafico",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-020",
+  "grade": "B",
+  "displayName": "贡萨洛·蒙铁尔",
+  "sourceName": "Gonzalo Montiel",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-021",
+  "grade": "A",
+  "displayName": "加布里埃尔·海因策",
+  "sourceName": "Gabriel Heinze",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-023",
+  "grade": "A",
+  "displayName": "罗纳德·科曼",
+  "sourceName": "Ronald Koeman",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-025",
+  "grade": "A",
+  "displayName": "鲁德·克罗尔",
+  "sourceName": "Ruud Krol",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-030",
+  "grade": "A",
+  "displayName": "雅普·斯塔姆",
+  "sourceName": "Jaap Stam",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-033",
+  "grade": "A",
+  "displayName": "弗兰克·德波尔",
+  "sourceName": "Frank de Boer",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-044",
+  "grade": "A",
+  "displayName": "佩佩",
+  "sourceName": "Pepe",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-053",
+  "grade": "A",
+  "displayName": "温贝托·科埃略",
+  "sourceName": "Humberto Coelho",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-058",
+  "grade": "B",
+  "displayName": "费尔南多·库托",
+  "sourceName": "Fernando Couto",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-065",
+  "grade": "A",
+  "displayName": "加埃塔诺·西雷阿",
+  "sourceName": "Gaetano Scirea",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-069",
+  "grade": "A",
+  "displayName": "贾琴托·法切蒂",
+  "sourceName": "Giacinto Facchetti",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-001",
+  "grade": "A",
+  "displayName": "埃弗拉",
+  "sourceName": "Patrice Evra",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-002",
+  "grade": "A",
+  "displayName": "阿比达尔",
+  "sourceName": "Eric Abidal",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-003",
+  "grade": "A",
+  "displayName": "利扎祖拉",
+  "sourceName": "Bixente Lizarazu",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-004",
+  "grade": "A",
+  "displayName": "利利安图拉姆",
+  "sourceName": "Lilian Thuram",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-007",
+  "grade": "A",
+  "displayName": "萨穆埃尔",
+  "sourceName": "Walter Samuel",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-008",
+  "grade": "A",
+  "displayName": "阿亚拉",
+  "sourceName": "Roberto Ayala",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-009",
+  "grade": "B",
+  "displayName": "萨巴莱塔",
+  "sourceName": "Pablo Zabaleta",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-012",
+  "grade": "A",
+  "displayName": "耶罗",
+  "sourceName": "Fernando Hierro",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-018",
+  "grade": "A",
+  "displayName": "格罗索",
+  "sourceName": "Fabio Grosso",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-024",
+  "grade": "A",
+  "displayName": "赞布罗塔",
+  "sourceName": "Gianluca Zambrotta",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-027",
+  "grade": "A",
+  "displayName": "儒尼奥尔",
+  "sourceName": "Júnior",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-036",
+  "grade": "B",
+  "displayName": "梅策尔德",
+  "sourceName": "Christoph Metzelder",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-040",
+  "grade": "A",
+  "displayName": "博努奇",
+  "sourceName": "Leonardo Bonucci",
+  "series": null,
+  "role": "CB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-041",
+  "grade": "B",
+  "displayName": "卡普德维拉",
+  "sourceName": "Joan Capdevila",
+  "series": null,
+  "role": "LB"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-046",
+  "grade": "B",
+  "displayName": "范德维尔",
+  "sourceName": "Gregory van der Wiel",
+  "series": null,
+  "role": "RB"
+ },
+ {
+  "cardId": "legend-zidane",
+  "grade": "S",
+  "displayName": "齐达内",
+  "sourceName": "齐达内",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "legend-ronaldinho",
+  "grade": "S",
+  "displayName": "罗纳尔迪尼奥",
+  "sourceName": "罗纳尔迪尼奥",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "legend-kroos",
+  "grade": "S",
+  "displayName": "克罗斯",
+  "sourceName": "克罗斯",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "legend-beckham",
+  "grade": "S",
+  "displayName": "贝克汉姆",
+  "sourceName": "贝克汉姆",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "legend-modric",
+  "grade": "S",
+  "displayName": "莫德里奇",
+  "sourceName": "莫德里奇",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-209331",
+  "grade": "A",
+  "displayName": "萨拉赫",
+  "sourceName": "Mohamed Salah",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-252371",
+  "grade": "A",
+  "displayName": "贝林厄姆",
+  "sourceName": "Jude Bellingham",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-231866",
+  "grade": "S",
+  "displayName": "罗德里",
+  "sourceName": "Rodri",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-212622",
+  "grade": "A",
+  "displayName": "基米希",
+  "sourceName": "Joshua Kimmich",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-277643",
+  "grade": "A",
+  "displayName": "亚马尔",
+  "sourceName": "Lamine Yamal",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-251854",
+  "grade": "A",
+  "displayName": "佩德里",
+  "sourceName": "Pedri",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-233419",
+  "grade": "A",
+  "displayName": "拉菲尼亚",
+  "sourceName": "Raphinha",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-255253",
+  "grade": "A",
+  "displayName": "维蒂尼亚",
+  "sourceName": "Vitinha",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-239053",
+  "grade": "A",
+  "displayName": "巴尔韦德",
+  "sourceName": "Federico Valverde",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-256630",
+  "grade": "A",
+  "displayName": "维尔茨",
+  "sourceName": "Florian Wirtz",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-256790",
+  "grade": "A",
+  "displayName": "穆西亚拉",
+  "sourceName": "Jamal Musiala",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-257534",
+  "grade": "A",
+  "displayName": "帕尔默",
+  "sourceName": "Cole Palmer",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-228702",
+  "grade": "A",
+  "displayName": "弗朗基德容",
+  "sourceName": "Frenkie de Jong",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-192985",
+  "grade": "A",
+  "displayName": "德布劳内",
+  "sourceName": "Kevin De Bruyne",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-256079",
+  "grade": "A",
+  "displayName": "凯赛多",
+  "sourceName": "Moisés Caicedo",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-239837",
+  "grade": "A",
+  "displayName": "麦卡利斯特",
+  "sourceName": "Alexis Mac Allister",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-212198",
+  "grade": "A",
+  "displayName": "布鲁诺费尔南德斯",
+  "sourceName": "Bruno Fernandes",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-234378",
+  "grade": "A",
+  "displayName": "赖斯",
+  "sourceName": "Declan Rice",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-222665",
+  "grade": "A",
+  "displayName": "厄德高",
+  "sourceName": "Martin Ødegaard",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-224232",
+  "grade": "A",
+  "displayName": "巴雷拉",
+  "sourceName": "Nicolò Barella",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-247851",
+  "grade": "A",
+  "displayName": "吉马良斯",
+  "sourceName": "Bruno Guimarães",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-247827",
+  "grade": "A",
+  "displayName": "奥利赛",
+  "sourceName": "Michael Olise",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-211110",
+  "grade": "A",
+  "displayName": "迪巴拉",
+  "sourceName": "Paulo Dybala",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-208128",
+  "grade": "A",
+  "displayName": "恰尔汗奥卢",
+  "sourceName": "Hakan Çalhanoğlu",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-256516",
+  "grade": "A",
+  "displayName": "尼科威廉姆斯",
+  "sourceName": "Nico Williams",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-241096",
+  "grade": "A",
+  "displayName": "托纳利",
+  "sourceName": "Sandro Tonali",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-240638",
+  "grade": "A",
+  "displayName": "赖因德斯",
+  "sourceName": "Tijjani Reijnders",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-272834",
+  "grade": "A",
+  "displayName": "若昂内维斯",
+  "sourceName": "João Neves",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-246104",
+  "grade": "A",
+  "displayName": "赫拉芬贝赫",
+  "sourceName": "Ryan Gravenberch",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-237238",
+  "grade": "A",
+  "displayName": "麦克托米奈",
+  "sourceName": "Scott McTominay",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-244260",
+  "grade": "B",
+  "displayName": "奥尔莫",
+  "sourceName": "Dani Olmo",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-226271",
+  "grade": "B",
+  "displayName": "法比安卢伊斯",
+  "sourceName": "Fabián Ruiz",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-199503",
+  "grade": "B",
+  "displayName": "扎卡",
+  "sourceName": "Granit Xhaka",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-241084",
+  "grade": "B",
+  "displayName": "路易斯迪亚斯",
+  "sourceName": "Luis Díaz",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-215914",
+  "grade": "B",
+  "displayName": "坎特",
+  "sourceName": "N'Golo Kanté",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-216393",
+  "grade": "B",
+  "displayName": "蒂勒曼斯",
+  "sourceName": "Youri Tielemans",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-241637",
+  "grade": "B",
+  "displayName": "楚阿梅尼",
+  "sourceName": "Aurélien Tchouaméni",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-212616",
+  "grade": "B",
+  "displayName": "德保罗",
+  "sourceName": "Rodrigo De Paul",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-244675",
+  "grade": "B",
+  "displayName": "桑塞特",
+  "sourceName": "Sancet",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-223848",
+  "grade": "B",
+  "displayName": "米林科维奇",
+  "sourceName": "Sergej Milinković-Savić",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-257279",
+  "grade": "B",
+  "displayName": "巴埃纳",
+  "sourceName": "Álex Baena",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-218667",
+  "grade": "B",
+  "displayName": "贝尔纳多席尔瓦",
+  "sourceName": "Bernardo Silva",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-242516",
+  "grade": "B",
+  "displayName": "加克波",
+  "sourceName": "Cody Gakpo",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-247090",
+  "grade": "B",
+  "displayName": "恩佐费尔南德斯",
+  "sourceName": "Enzo Fernández",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-231521",
+  "grade": "B",
+  "displayName": "帕拉西奥斯",
+  "sourceName": "Exequiel Palacios",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-210035",
+  "grade": "B",
+  "displayName": "格里马尔多",
+  "sourceName": "Grimaldo",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-222077",
+  "grade": "B",
+  "displayName": "洛卡特利",
+  "sourceName": "Manuel Locatelli",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-220502",
+  "grade": "B",
+  "displayName": "扎卡尼",
+  "sourceName": "Mattia Zaccagni",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-224293",
+  "grade": "B",
+  "displayName": "鲁本内维斯",
+  "sourceName": "Rúben Neves",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-245367",
+  "grade": "B",
+  "displayName": "哈维西蒙斯",
+  "sourceName": "Xavi Simons",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-197781",
+  "grade": "B",
+  "displayName": "伊斯科",
+  "sourceName": "Isco",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-220697",
+  "grade": "B",
+  "displayName": "麦迪逊",
+  "sourceName": "James Maddison",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-241852",
+  "grade": "B",
+  "displayName": "迪亚比",
+  "sourceName": "Moussa Diaby",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-204485",
+  "grade": "B",
+  "displayName": "马赫雷斯",
+  "sourceName": "Riyad Mahrez",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-210008",
+  "grade": "B",
+  "displayName": "拉比奥特",
+  "sourceName": "Adrien Rabiot",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-236772",
+  "grade": "B",
+  "displayName": "索博斯洛伊",
+  "sourceName": "Dominik Szoboszlai",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-248243",
+  "grade": "B",
+  "displayName": "卡马文加",
+  "sourceName": "Eduardo Camavinga",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-192883",
+  "grade": "B",
+  "displayName": "姆希塔良",
+  "sourceName": "Henrikh Mkhitaryan",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-223959",
+  "grade": "B",
+  "displayName": "卢卡斯托雷拉",
+  "sourceName": "Lucas Torreira",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-244669",
+  "grade": "B",
+  "displayName": "尤尔曼",
+  "sourceName": "Morten Hjulmand",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-228813",
+  "grade": "B",
+  "displayName": "加西亚",
+  "sourceName": "Aleix García",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-247394",
+  "grade": "B",
+  "displayName": "库卢塞夫斯基",
+  "sourceName": "Dejan Kulusevski",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-216201",
+  "grade": "B",
+  "displayName": "伊尼亚基威廉姆斯",
+  "sourceName": "Iñaki Williams",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-240243",
+  "grade": "B",
+  "displayName": "库尼亚",
+  "sourceName": "Matheus Cunha",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-225193",
+  "grade": "B",
+  "displayName": "梅里诺",
+  "sourceName": "Mikel Merino",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-240950",
+  "grade": "B",
+  "displayName": "贡萨尔维斯",
+  "sourceName": "Pedro Gonçalves",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-208722",
+  "grade": "B",
+  "displayName": "马内",
+  "sourceName": "Sadio Mané",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-216435",
+  "grade": "B",
+  "displayName": "洛伯特卡",
+  "sourceName": "Stanislav Lobotka",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-209989",
+  "grade": "B",
+  "displayName": "托马斯帕特伊",
+  "sourceName": "Thomas Partey",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-250959",
+  "grade": "B",
+  "displayName": "斯蒂勒",
+  "sourceName": "Angelo Stiller",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-236987",
+  "grade": "B",
+  "displayName": "卡马拉",
+  "sourceName": "Boubacar Kamara",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-235794",
+  "grade": "B",
+  "displayName": "埃泽",
+  "sourceName": "Eberechi Eze",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-264240",
+  "grade": "B",
+  "displayName": "加维",
+  "sourceName": "Gavi",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-186942",
+  "grade": "B",
+  "displayName": "京多安",
+  "sourceName": "İlkay Gündoğan",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-224371",
+  "grade": "B",
+  "displayName": "鲍温",
+  "sourceName": "Jarrod Bowen",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-212194",
+  "grade": "B",
+  "displayName": "布兰特",
+  "sourceName": "Julian Brandt",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-213345",
+  "grade": "B",
+  "displayName": "科曼",
+  "sourceName": "Kingsley Coman",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-229391",
+  "grade": "B",
+  "displayName": "帕利尼亚",
+  "sourceName": "Palhinha",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-248148",
+  "grade": "B",
+  "displayName": "苏比门迪",
+  "sourceName": "Zubimendi",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-227236",
+  "grade": "B",
+  "displayName": "安吉萨",
+  "sourceName": "André-Franck Zambo Anguissa",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-229261",
+  "grade": "B",
+  "displayName": "扎卡里亚",
+  "sourceName": "Denis Zakaria",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-266866",
+  "grade": "B",
+  "displayName": "埃德松",
+  "sourceName": "Éderson",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-246863",
+  "grade": "A",
+  "displayName": "恩梅查",
+  "sourceName": "Felix Nmecha",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-223334",
+  "grade": "B",
+  "displayName": "乔林顿",
+  "sourceName": "Joelinton",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-209658",
+  "grade": "B",
+  "displayName": "格雷茨卡",
+  "sourceName": "Leon Goretzka",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-256853",
+  "grade": "B",
+  "displayName": "蒂尔曼",
+  "sourceName": "Malik Tillman",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-243245",
+  "grade": "B",
+  "displayName": "科克曲",
+  "sourceName": "Orkun Kökçü",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-210411",
+  "grade": "B",
+  "displayName": "奥塔维奥",
+  "sourceName": "Otávio",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-236015",
+  "grade": "B",
+  "displayName": "怀特",
+  "sourceName": "Morgan Gibbs-White",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-272449",
+  "grade": "B",
+  "displayName": "巴里奥斯",
+  "sourceName": "Pablo Barrios",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-246147",
+  "grade": "B",
+  "displayName": "格林伍德",
+  "sourceName": "Mason Greenwood",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-244778",
+  "grade": "B",
+  "displayName": "特林康",
+  "sourceName": "Trincão",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-210881",
+  "grade": "B",
+  "displayName": "麦金",
+  "sourceName": "John McGinn",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-fc26-253396",
+  "grade": "B",
+  "displayName": "小西蒙尼",
+  "sourceName": "Giuliano Simeone",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-216354",
+  "grade": "B",
+  "displayName": "克拉马里奇",
+  "sourceName": "Andrej Kramarić",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-fc26-264309",
+  "grade": "B",
+  "displayName": "居莱尔",
+  "sourceName": "Arda Güler",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-251852",
+  "grade": "B",
+  "displayName": "阿德耶米",
+  "sourceName": "Karim Adeyemi",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-fc26-213516",
+  "grade": "B",
+  "displayName": "里卡多奥尔塔",
+  "sourceName": "Ricardo Horta",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-xavi",
+  "grade": "A",
+  "displayName": "哈维",
+  "sourceName": "Xavi",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-andres-iniesta",
+  "grade": "A",
+  "displayName": "因涅斯塔",
+  "sourceName": "Andrés Iniesta",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-andrea-pirlo",
+  "grade": "A",
+  "displayName": "皮尔洛",
+  "sourceName": "Andrea Pirlo",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-retired-paul-scholes",
+  "grade": "S",
+  "displayName": "斯科尔斯",
+  "sourceName": "Paul Scholes",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-steven-gerrard",
+  "grade": "A",
+  "displayName": "杰拉德",
+  "sourceName": "Steven Gerrard",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-frank-lampard",
+  "grade": "S",
+  "displayName": "兰帕德",
+  "sourceName": "Frank Lampard",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-patrick-vieira",
+  "grade": "S",
+  "displayName": "维埃拉",
+  "sourceName": "Patrick Vieira",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-retired-claude-makelele",
+  "grade": "S",
+  "displayName": "马克莱莱",
+  "sourceName": "Claude Makélélé",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-retired-yaya-toure",
+  "grade": "S",
+  "displayName": "亚亚图雷",
+  "sourceName": "Yaya Touré",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-retired-kaka",
+  "grade": "S",
+  "displayName": "卡卡",
+  "sourceName": "Kaká",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-luis-figo",
+  "grade": "S",
+  "displayName": "路易斯菲戈",
+  "sourceName": "Luís Figo",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-retired-pavel-nedved",
+  "grade": "S",
+  "displayName": "内德维德",
+  "sourceName": "Pavel Nedvěd",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-retired-clarence-seedorf",
+  "grade": "S",
+  "displayName": "西多夫",
+  "sourceName": "Clarence Seedorf",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-juan-roman-riquelme",
+  "grade": "S",
+  "displayName": "里克尔梅",
+  "sourceName": "Juan Román Riquelme",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-retired-gennaro-gattuso",
+  "grade": "S",
+  "displayName": "加图索",
+  "sourceName": "Gennaro Gattuso",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-003",
+  "grade": "A",
+  "displayName": "卡塞米罗",
+  "sourceName": "Casemiro",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-007",
+  "grade": "B",
+  "displayName": "佩德罗",
+  "sourceName": "Pedro",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-013",
+  "grade": "A",
+  "displayName": "布斯克茨",
+  "sourceName": "Sergio Busquets",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-260247",
+  "grade": "B",
+  "displayName": "摩根·罗杰斯",
+  "sourceName": "Morgan Rogers",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-018",
+  "grade": "B",
+  "displayName": "德扬·斯坦科维奇",
+  "sourceName": "Dejan Stanković",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-023",
+  "grade": "B",
+  "displayName": "鲁伊·科斯塔",
+  "sourceName": "Rui Costa",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-027",
+  "grade": "B",
+  "displayName": "华金",
+  "sourceName": "Joaquín Sánchez Rodríguez",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-030",
+  "grade": "S",
+  "displayName": "里杰卡尔德",
+  "sourceName": "Frank Rijkaard",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-031",
+  "grade": "S",
+  "displayName": "古利特",
+  "sourceName": "Ruud Gullit",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-034",
+  "grade": "A",
+  "displayName": "哈维·阿隆索",
+  "sourceName": "Xabi Alonso",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-035",
+  "grade": "A",
+  "displayName": "托马斯·穆勒",
+  "sourceName": "Thomas Müller",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-036",
+  "grade": "A",
+  "displayName": "博格巴",
+  "sourceName": "Paul Pogba",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-037",
+  "grade": "B",
+  "displayName": "哈维尔·马斯切拉诺",
+  "sourceName": "Javier Mascherano",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-038",
+  "grade": "B",
+  "displayName": "法布雷加斯",
+  "sourceName": "Cesc Fàbregas",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-040",
+  "grade": "S",
+  "displayName": "里瓦尔多",
+  "sourceName": "Rivaldo",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-041",
+  "grade": "B",
+  "displayName": "拉基蒂奇",
+  "sourceName": "Ivan Rakitić",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-fc26-207410",
+  "grade": "B",
+  "displayName": "科瓦契奇",
+  "sourceName": "Mateo Kovačić",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-048",
+  "grade": "S",
+  "displayName": "迪迪",
+  "sourceName": "Didi",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc-20260731-052",
+  "grade": "A",
+  "displayName": "泽·罗伯托",
+  "sourceName": "Zé Roberto",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-003",
+  "grade": "A",
+  "displayName": "费尔南多·雷东多",
+  "sourceName": "Fernando Redondo",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-009",
+  "grade": "A",
+  "displayName": "里卡多·博奇尼",
+  "sourceName": "Ricardo Bochini",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-011",
+  "grade": "A",
+  "displayName": "胡安·塞巴斯蒂安·贝隆",
+  "sourceName": "Juan Sebastián Verón",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-012",
+  "grade": "A",
+  "displayName": "奥斯瓦尔多·阿尔迪列斯",
+  "sourceName": "Osvaldo Ardiles",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-014",
+  "grade": "A",
+  "displayName": "豪尔赫·布鲁查加",
+  "sourceName": "Jorge Burruchaga",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-015",
+  "grade": "A",
+  "displayName": "迭戈·西蒙尼",
+  "sourceName": "Diego Simeone",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-018",
+  "grade": "B",
+  "displayName": "莱安德罗·帕雷德斯",
+  "sourceName": "Leandro Paredes",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-024",
+  "grade": "A",
+  "displayName": "约翰·内斯肯斯",
+  "sourceName": "Johan Neeskens",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-026",
+  "grade": "A",
+  "displayName": "韦斯利·斯内德",
+  "sourceName": "Wesley Sneijder",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-028",
+  "grade": "B",
+  "displayName": "威廉·范哈内亨",
+  "sourceName": "Wim van Hanegem",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-029",
+  "grade": "A",
+  "displayName": "埃德加·戴维斯",
+  "sourceName": "Edgar Davids",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-035",
+  "grade": "B",
+  "displayName": "拉斐尔·范德法特",
+  "sourceName": "Rafael van der Vaart",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-036",
+  "grade": "A",
+  "displayName": "马克·奥维马斯",
+  "sourceName": "Marc Overmars",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-037",
+  "grade": "A",
+  "displayName": "乔瓦尼·范布隆克霍斯特",
+  "sourceName": "Giovanni van Bronckhorst",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-038",
+  "grade": "A",
+  "displayName": "菲利普·科库",
+  "sourceName": "Phillip Cocu",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-041",
+  "grade": "A",
+  "displayName": "马克·范博梅尔",
+  "sourceName": "Mark van Bommel",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-043",
+  "grade": "B",
+  "displayName": "若尔日尼奥·维纳尔杜姆",
+  "sourceName": "Georginio Wijnaldum",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-045",
+  "grade": "A",
+  "displayName": "德科",
+  "sourceName": "Deco",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-046",
+  "grade": "B",
+  "displayName": "马里奥·科卢纳",
+  "sourceName": "Mário Coluna",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-052",
+  "grade": "A",
+  "displayName": "若昂·穆蒂尼奥",
+  "sourceName": "João Moutinho",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-054",
+  "grade": "A",
+  "displayName": "查拉纳",
+  "sourceName": "Chalana",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-060",
+  "grade": "B",
+  "displayName": "纳尼",
+  "sourceName": "Nani",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-061",
+  "grade": "A",
+  "displayName": "保罗·索萨",
+  "sourceName": "Paulo Sousa",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-067",
+  "grade": "A",
+  "displayName": "詹尼·里维拉",
+  "sourceName": "Gianni Rivera",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-073",
+  "grade": "A",
+  "displayName": "哈梅斯·罗德里格斯",
+  "sourceName": "James Rodríguez",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-074",
+  "grade": "A",
+  "displayName": "古蒂",
+  "sourceName": "Guti",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-006",
+  "grade": "A",
+  "displayName": "艾马尔",
+  "sourceName": "Pablo Aimar",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-014",
+  "grade": "A",
+  "displayName": "巴拉克",
+  "sourceName": "Michael Ballack",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-017",
+  "grade": "A",
+  "displayName": "罗伊基恩",
+  "sourceName": "Roy Keane",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-026",
+  "grade": "A",
+  "displayName": "库蒂尼奥",
+  "sourceName": "Philippe Coutinho",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-028",
+  "grade": "A",
+  "displayName": "吉尔伯托·席尔瓦",
+  "sourceName": "Gilberto Silva",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-030",
+  "grade": "A",
+  "displayName": "卡莫拉内西",
+  "sourceName": "Mauro Camoranesi",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-034",
+  "grade": "S",
+  "displayName": "里贝里",
+  "sourceName": "Franck Ribéry",
+  "series": null,
+  "role": "LM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-037",
+  "grade": "A",
+  "displayName": "施温施泰格",
+  "sourceName": "Bastian Schweinsteiger",
+  "series": null,
+  "role": "DM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-043",
+  "grade": "A",
+  "displayName": "大卫席尔瓦",
+  "sourceName": "David Silva",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-044",
+  "grade": "A",
+  "displayName": "赫苏斯纳瓦斯",
+  "sourceName": "Jesús Navas",
+  "series": null,
+  "role": "RM"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-045",
+  "grade": "A",
+  "displayName": "马塔",
+  "sourceName": "Juan Mata",
+  "series": null,
+  "role": "AM"
+ },
+ {
+  "cardId": "legend-pele",
+  "grade": "S",
+  "displayName": "贝利",
+  "sourceName": "贝利",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "legend-maradona",
+  "grade": "S",
+  "displayName": "马拉多纳",
+  "sourceName": "马拉多纳",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "legend-ronaldo-nazario",
+  "grade": "S",
+  "displayName": "大罗",
+  "sourceName": "大罗",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "legend-messi",
+  "grade": "S",
+  "displayName": "梅西",
+  "sourceName": "梅西",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "legend-cristiano-ronaldo",
+  "grade": "S",
+  "displayName": "C罗",
+  "sourceName": "C罗",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "legend-mbappe",
+  "grade": "S",
+  "displayName": "姆巴佩",
+  "sourceName": "姆巴佩",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "legend-haaland",
+  "grade": "S",
+  "displayName": "哈兰德",
+  "sourceName": "哈兰德",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-231443",
+  "grade": "A",
+  "displayName": "登贝莱",
+  "sourceName": "Ousmane Dembélé",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-202126",
+  "grade": "A",
+  "displayName": "凯恩",
+  "sourceName": "Harry Kane",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-238794",
+  "grade": "A",
+  "displayName": "维尼修斯",
+  "sourceName": "Vini Jr.",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-233731",
+  "grade": "A",
+  "displayName": "伊萨克",
+  "sourceName": "Alexander Isak",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-246669",
+  "grade": "A",
+  "displayName": "萨卡",
+  "sourceName": "Bukayo Saka",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-231478",
+  "grade": "A",
+  "displayName": "劳塔罗马丁内斯",
+  "sourceName": "Lautaro Martínez",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-188545",
+  "grade": "A",
+  "displayName": "莱万多夫斯基",
+  "sourceName": "Robert Lewandowski",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-247635",
+  "grade": "A",
+  "displayName": "克瓦拉茨赫利亚",
+  "sourceName": "Khvicha Kvaratskhelia",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-246191",
+  "grade": "A",
+  "displayName": "阿尔瓦雷斯",
+  "sourceName": "Julián Alvarez",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-215441",
+  "grade": "A",
+  "displayName": "吉拉西",
+  "sourceName": "Serhou Guirassy",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-232293",
+  "grade": "A",
+  "displayName": "奥斯梅恩",
+  "sourceName": "Victor Osimhen",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-241651",
+  "grade": "A",
+  "displayName": "哲凯赖什",
+  "sourceName": "Viktor Gyökeres",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-194765",
+  "grade": "A",
+  "displayName": "格列兹曼",
+  "sourceName": "Antoine Griezmann",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-243014",
+  "grade": "A",
+  "displayName": "姆伯莫",
+  "sourceName": "Bryan Mbeumo",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-271421",
+  "grade": "A",
+  "displayName": "杜埃",
+  "sourceName": "Désiré Doué",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-200104",
+  "grade": "A",
+  "displayName": "孙兴慜",
+  "sourceName": "Heung Min Son",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-165153",
+  "grade": "S",
+  "displayName": "本泽马",
+  "sourceName": "Karim Benzema",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-228093",
+  "grade": "A",
+  "displayName": "马科斯图拉姆",
+  "sourceName": "Marcus Thuram",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-234236",
+  "grade": "A",
+  "displayName": "希克",
+  "sourceName": "Patrik Schick",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-237692",
+  "grade": "A",
+  "displayName": "福登",
+  "sourceName": "Phil Foden",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-243812",
+  "grade": "A",
+  "displayName": "罗德里戈",
+  "sourceName": "Rodrygo",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-227796",
+  "grade": "A",
+  "displayName": "普利希奇",
+  "sourceName": "Christian Pulisic",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-221697",
+  "grade": "A",
+  "displayName": "沃特金斯",
+  "sourceName": "Ollie Watkins",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-230899",
+  "grade": "A",
+  "displayName": "卢克曼",
+  "sourceName": "Ademola Lookman",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-216549",
+  "grade": "A",
+  "displayName": "瑟洛特",
+  "sourceName": "Alexander Sørloth",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-264652",
+  "grade": "A",
+  "displayName": "巴尔科拉",
+  "sourceName": "Bradley Barcola",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-256675",
+  "grade": "A",
+  "displayName": "马尔穆什",
+  "sourceName": "Omar Marmoush",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-241721",
+  "grade": "A",
+  "displayName": "莱奥",
+  "sourceName": "Rafael Leão",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-192505",
+  "grade": "A",
+  "displayName": "卢卡库",
+  "sourceName": "Romelu Lukaku",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-215590",
+  "grade": "A",
+  "displayName": "阿约塞",
+  "sourceName": "Ayoze",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-242964",
+  "grade": "B",
+  "displayName": "安东尼戈登",
+  "sourceName": "Anthony Gordon",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-242458",
+  "grade": "B",
+  "displayName": "多夫比克",
+  "sourceName": "Artem Dovbyk",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-241461",
+  "grade": "B",
+  "displayName": "费兰托雷斯",
+  "sourceName": "Ferran Torres",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-257289",
+  "grade": "B",
+  "displayName": "埃基蒂克",
+  "sourceName": "Hugo Ekitiké",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-192629",
+  "grade": "B",
+  "displayName": "阿斯帕斯",
+  "sourceName": "Iago Aspas",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-207421",
+  "grade": "B",
+  "displayName": "特罗萨德",
+  "sourceName": "Leandro Trossard",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-243580",
+  "grade": "B",
+  "displayName": "奥鹏达",
+  "sourceName": "Loïs Openda",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-241850",
+  "grade": "B",
+  "displayName": "雷特吉",
+  "sourceName": "Mateo Retegui",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-236610",
+  "grade": "B",
+  "displayName": "莫伊斯基恩",
+  "sourceName": "Moise Kean",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-229188",
+  "grade": "B",
+  "displayName": "帕维里迪斯",
+  "sourceName": "Vangelis Pavlidis",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-183898",
+  "grade": "B",
+  "displayName": "迪马利亚",
+  "sourceName": "Ángel Di María",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-210935",
+  "grade": "B",
+  "displayName": "贝拉尔迪",
+  "sourceName": "Domenico Berardi",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-246430",
+  "grade": "B",
+  "displayName": "弗拉霍维奇",
+  "sourceName": "Dušan Vlahović",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-236461",
+  "grade": "B",
+  "displayName": "马特塔",
+  "sourceName": "Jean-Philippe Mateta",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-244257",
+  "grade": "B",
+  "displayName": "布尔卡特",
+  "sourceName": "Jonathan Burkardt",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-243630",
+  "grade": "B",
+  "displayName": "乔纳森戴维",
+  "sourceName": "Jonathan David",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-235790",
+  "grade": "B",
+  "displayName": "哈夫茨",
+  "sourceName": "Kai Havertz",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-230142",
+  "grade": "B",
+  "displayName": "奥雅萨瓦尔",
+  "sourceName": "Oyarzabal",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-234824",
+  "grade": "B",
+  "displayName": "维萨",
+  "sourceName": "Yoane Wissa",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-235410",
+  "grade": "B",
+  "displayName": "恩内斯里",
+  "sourceName": "Youssef En-Nesyri",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-188335",
+  "grade": "B",
+  "displayName": "布迪米尔",
+  "sourceName": "Ante Budimir",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-192123",
+  "grade": "B",
+  "displayName": "克里斯伍德",
+  "sourceName": "Chris Wood",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-215333",
+  "grade": "B",
+  "displayName": "萨帕塔",
+  "sourceName": "Duván Zapata",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-270409",
+  "grade": "B",
+  "displayName": "萨维尼奥",
+  "sourceName": "Savinho",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-255475",
+  "grade": "B",
+  "displayName": "安东尼",
+  "sourceName": "Antony",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-251566",
+  "grade": "B",
+  "displayName": "马丁内利",
+  "sourceName": "Gabriel Martinelli",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-181458",
+  "grade": "B",
+  "displayName": "佩里西奇",
+  "sourceName": "Ivan Perišić",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-212228",
+  "grade": "B",
+  "displayName": "伊万托尼",
+  "sourceName": "Ivan Toney",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-206085",
+  "grade": "B",
+  "displayName": "墨菲",
+  "sourceName": "Jacob Murphy",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-208418",
+  "grade": "B",
+  "displayName": "卡拉斯科",
+  "sourceName": "Yannick Carrasco",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-257470",
+  "grade": "B",
+  "displayName": "埃兰加",
+  "sourceName": "Anthony Elanga",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-236632",
+  "grade": "B",
+  "displayName": "内雷斯",
+  "sourceName": "David Neres",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-208093",
+  "grade": "B",
+  "displayName": "莫雷诺",
+  "sourceName": "Gerard Moreno",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-216409",
+  "grade": "B",
+  "displayName": "波利塔诺",
+  "sourceName": "Matteo Politano",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-188567",
+  "grade": "B",
+  "displayName": "奥巴梅扬",
+  "sourceName": "Pierre-Emerick Aubameyang",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-237679",
+  "grade": "B",
+  "displayName": "穆阿尼",
+  "sourceName": "Randal Kolo Muani",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-231652",
+  "grade": "B",
+  "displayName": "班萨",
+  "sourceName": "Simon Banza",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-214096",
+  "grade": "B",
+  "displayName": "蒂姆",
+  "sourceName": "Tim Kleindienst",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-247679",
+  "grade": "B",
+  "displayName": "博尼费斯",
+  "sourceName": "Victor Boniface",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-180930",
+  "grade": "B",
+  "displayName": "哲科",
+  "sourceName": "Edin Džeko",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-201399",
+  "grade": "B",
+  "displayName": "伊卡尔迪",
+  "sourceName": "Mauro Icardi",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-251570",
+  "grade": "A",
+  "displayName": "谢尔基",
+  "sourceName": "Rayan Cherki",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-260592",
+  "grade": "B",
+  "displayName": "舍什科",
+  "sourceName": "Benjamin Šeško",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-206517",
+  "grade": "B",
+  "displayName": "格拉利什",
+  "sourceName": "Jack Grealish",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-234579",
+  "grade": "B",
+  "displayName": "基尼奥内斯",
+  "sourceName": "Julian Quiñones",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-264697",
+  "grade": "B",
+  "displayName": "阿穆拉",
+  "sourceName": "Mohamed Amoura",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-245155",
+  "grade": "B",
+  "displayName": "库杜斯",
+  "sourceName": "Mohammed Kudus",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-239380",
+  "grade": "B",
+  "displayName": "诺亚朗",
+  "sourceName": "Noa Lang",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-254796",
+  "grade": "B",
+  "displayName": "马杜埃凯",
+  "sourceName": "Noni Madueke",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-fc26-243586",
+  "grade": "B",
+  "displayName": "阿尤布卡比",
+  "sourceName": "Ayoub El Kaabi",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-246242",
+  "grade": "B",
+  "displayName": "布莱迪亚",
+  "sourceName": "Boulaye Dia",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-225539",
+  "grade": "B",
+  "displayName": "索兰克",
+  "sourceName": "Dominic Solanke",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-238900",
+  "grade": "B",
+  "displayName": "德米罗维奇",
+  "sourceName": "Ermedin Demirović",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-230666",
+  "grade": "B",
+  "displayName": "赫苏斯",
+  "sourceName": "Gabriel Jesus",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-256903",
+  "grade": "B",
+  "displayName": "贡萨洛拉莫斯",
+  "sourceName": "Gonçalo Ramos",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-234742",
+  "grade": "B",
+  "displayName": "哈维巴恩斯",
+  "sourceName": "Harvey Barnes",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-246420",
+  "grade": "B",
+  "displayName": "多库",
+  "sourceName": "Jérémy Doku",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-fc26-259197",
+  "grade": "B",
+  "displayName": "杰克逊",
+  "sourceName": "Nicolas Jackson",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-237712",
+  "grade": "B",
+  "displayName": "卡斯特利亚诺斯",
+  "sourceName": "Valentin Castellanos",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-244176",
+  "grade": "A",
+  "displayName": "昂达夫",
+  "sourceName": "Deniz Undav",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-252042",
+  "grade": "A",
+  "displayName": "若昂佩德罗",
+  "sourceName": "João Pedro",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-178509",
+  "grade": "A",
+  "displayName": "吉鲁",
+  "sourceName": "Olivier Giroud",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-223710",
+  "grade": "B",
+  "displayName": "穆里奇",
+  "sourceName": "Vedat Muriqi",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-thierry-henry",
+  "grade": "S",
+  "displayName": "亨利",
+  "sourceName": "Thierry Henry",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-wayne-rooney",
+  "grade": "S",
+  "displayName": "鲁尼",
+  "sourceName": "Wayne Rooney",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-didier-drogba",
+  "grade": "S",
+  "displayName": "德罗巴",
+  "sourceName": "Didier Drogba",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-samuel-eto-o",
+  "grade": "S",
+  "displayName": "埃托奥",
+  "sourceName": "Samuel Eto'o",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-andriy-shevchenko",
+  "grade": "S",
+  "displayName": "舍甫琴科",
+  "sourceName": "Andriy Shevchenko",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-zlatan-ibrahimovic",
+  "grade": "A",
+  "displayName": "伊布拉希莫维奇",
+  "sourceName": "Zlatan Ibrahimović",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-sergio-aguero",
+  "grade": "B",
+  "displayName": "阿圭罗",
+  "sourceName": "Sergio Agüero",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-fernando-torres",
+  "grade": "A",
+  "displayName": "托雷斯",
+  "sourceName": "Fernando Torres",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-gabriel-batistuta",
+  "grade": "S",
+  "displayName": "巴蒂斯图塔",
+  "sourceName": "Gabriel Batistuta",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-dennis-bergkamp",
+  "grade": "S",
+  "displayName": "博格坎普",
+  "sourceName": "Dennis Bergkamp",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-eusebio",
+  "grade": "S",
+  "displayName": "尤西比奥",
+  "sourceName": "Eusébio",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-marco-van-basten",
+  "grade": "S",
+  "displayName": "范巴斯滕",
+  "sourceName": "Marco van Basten",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-johan-cruyff",
+  "grade": "S",
+  "displayName": "克鲁伊夫",
+  "sourceName": "Johan Cruyff",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-retired-george-best",
+  "grade": "S",
+  "displayName": "乔治贝斯特",
+  "sourceName": "George Best",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-retired-romario",
+  "grade": "S",
+  "displayName": "罗马里奥",
+  "sourceName": "Romário",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-002",
+  "grade": "A",
+  "displayName": "加雷斯·贝尔",
+  "sourceName": "Gareth Bale",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-dlc-20260731-008",
+  "grade": "A",
+  "displayName": "迭戈·米利托",
+  "sourceName": "Diego Milito",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-fc26-201153",
+  "grade": "B",
+  "displayName": "莫拉塔",
+  "sourceName": "Morata",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-016",
+  "grade": "S",
+  "displayName": "内马尔",
+  "sourceName": "Neymar Jr",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-dlc-20260731-021",
+  "grade": "A",
+  "displayName": "弗朗切斯科·托蒂",
+  "sourceName": "Francesco Totti",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-026",
+  "grade": "A",
+  "displayName": "大卫·比利亚",
+  "sourceName": "David Villa",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-028",
+  "grade": "A",
+  "displayName": "肯佩斯",
+  "sourceName": "Mario Kempes",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-029",
+  "grade": "S",
+  "displayName": "盖德·穆勒",
+  "sourceName": "Gerd Müller",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-032",
+  "grade": "A",
+  "displayName": "阿扎尔",
+  "sourceName": "Eden Hazard",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-dlc-20260731-033",
+  "grade": "A",
+  "displayName": "拉达梅尔·法尔考",
+  "sourceName": "Radamel Falcao",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-039",
+  "grade": "A",
+  "displayName": "罗宾·范佩西",
+  "sourceName": "Robin van Persie",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-042",
+  "grade": "A",
+  "displayName": "曼朱基奇",
+  "sourceName": "Mario Mandžukić",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-043",
+  "grade": "S",
+  "displayName": "古德温",
+  "sourceName": "Craig Goodwin",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-dlc-20260731-049",
+  "grade": "A",
+  "displayName": "罗比尼奥",
+  "sourceName": "Robinho",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-dlc-20260731-050",
+  "grade": "A",
+  "displayName": "卡纳里奥",
+  "sourceName": "Canário",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-dlc-20260731-051",
+  "grade": "A",
+  "displayName": "萨维奥",
+  "sourceName": "Sávio Bortolini",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-dlc-20260731-053",
+  "grade": "A",
+  "displayName": "克洛泽",
+  "sourceName": "Miroslav Klose",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc-20260731-054",
+  "grade": "A",
+  "displayName": "劳尔·冈萨雷斯",
+  "sourceName": "Raúl González",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-001",
+  "grade": "S",
+  "displayName": "阿尔弗雷多·迪斯蒂法诺",
+  "sourceName": "Alfredo Di Stéfano",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-004",
+  "grade": "A",
+  "displayName": "奥马尔·西沃里",
+  "sourceName": "Omar Sívori",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-005",
+  "grade": "A",
+  "displayName": "何塞·曼努埃尔·莫雷诺",
+  "sourceName": "José Manuel Moreno",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-006",
+  "grade": "A",
+  "displayName": "阿道夫·佩德内拉",
+  "sourceName": "Adolfo Pedernera",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-010",
+  "grade": "A",
+  "displayName": "埃尔南·克雷斯波",
+  "sourceName": "Hernán Crespo",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-013",
+  "grade": "A",
+  "displayName": "克劳迪奥·卡尼吉亚",
+  "sourceName": "Claudio Caniggia",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-016",
+  "grade": "A",
+  "displayName": "贡萨洛·伊瓜因",
+  "sourceName": "Gonzalo Higuaín",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-017",
+  "grade": "A",
+  "displayName": "卡洛斯·特维斯",
+  "sourceName": "Carlos Tévez",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-022",
+  "grade": "A",
+  "displayName": "阿尔扬·罗本",
+  "sourceName": "Arjen Robben",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-027",
+  "grade": "A",
+  "displayName": "鲁德·范尼斯特鲁伊",
+  "sourceName": "Ruud van Nistelrooy",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-031",
+  "grade": "A",
+  "displayName": "帕特里克·克鲁伊维特",
+  "sourceName": "Patrick Kluivert",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-032",
+  "grade": "B",
+  "displayName": "罗布·伦森布林克",
+  "sourceName": "Rob Rensenbrink",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-034",
+  "grade": "B",
+  "displayName": "孟菲斯·德佩",
+  "sourceName": "Memphis Depay",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-039",
+  "grade": "A",
+  "displayName": "迪尔克·库伊特",
+  "sourceName": "Dirk Kuyt",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-042",
+  "grade": "B",
+  "displayName": "约翰尼·雷普",
+  "sourceName": "Johnny Rep",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-047",
+  "grade": "A",
+  "displayName": "保罗·富特雷",
+  "sourceName": "Paulo Futre",
+  "series": null,
+  "role": "LW"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-048",
+  "grade": "A",
+  "displayName": "费尔南多·佩罗特奥",
+  "sourceName": "Fernando Peyroteo",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-049",
+  "grade": "B",
+  "displayName": "若泽·阿瓜斯",
+  "sourceName": "José Águas",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-050",
+  "grade": "A",
+  "displayName": "费尔南多·戈麦斯",
+  "sourceName": "Fernando Gomes",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-055",
+  "grade": "A",
+  "displayName": "保莱塔",
+  "sourceName": "Pauleta",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-057",
+  "grade": "A",
+  "displayName": "若昂·维埃拉·平托",
+  "sourceName": "João Vieira Pinto",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-062",
+  "grade": "A",
+  "displayName": "里卡多·夸雷斯马",
+  "sourceName": "Ricardo Quaresma",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-063",
+  "grade": "S",
+  "displayName": "朱塞佩·梅阿查",
+  "sourceName": "Giuseppe Meazza",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-064",
+  "grade": "A",
+  "displayName": "罗伯托·巴乔",
+  "sourceName": "Roberto Baggio",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-068",
+  "grade": "A",
+  "displayName": "保罗·罗西",
+  "sourceName": "Paolo Rossi",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-070",
+  "grade": "A",
+  "displayName": "路易吉·里瓦",
+  "sourceName": "Luigi Riva",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc2-20260803-071",
+  "grade": "A",
+  "displayName": "亚历山德罗·德尔·皮耶罗",
+  "sourceName": "Alessandro Del Piero",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-005",
+  "grade": "A",
+  "displayName": "阿德里亚诺",
+  "sourceName": "Adriano",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-010",
+  "grade": "S",
+  "displayName": "普斯卡什",
+  "sourceName": "Ferenc Puskás",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-011",
+  "grade": "S",
+  "displayName": "乌戈·桑切斯",
+  "sourceName": "Hugo Sánchez",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-015",
+  "grade": "S",
+  "displayName": "坎通纳",
+  "sourceName": "Eric Cantona",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-019",
+  "grade": "A",
+  "displayName": "达沃苏克",
+  "sourceName": "Davor Šuker",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-020",
+  "grade": "S",
+  "displayName": "乔治维阿",
+  "sourceName": "George Weah",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-021",
+  "grade": "A",
+  "displayName": "迭戈弗兰",
+  "sourceName": "Diego Forlán",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-022",
+  "grade": "A",
+  "displayName": "迭戈科斯塔",
+  "sourceName": "Diego Costa",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-023",
+  "grade": "A",
+  "displayName": "阿内尔卡",
+  "sourceName": "Nicolas Anelka",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-025",
+  "grade": "A",
+  "displayName": "因扎吉",
+  "sourceName": "Filippo Inzaghi",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-029",
+  "grade": "A",
+  "displayName": "特雷泽盖",
+  "sourceName": "David Trezeguet",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-031",
+  "grade": "A",
+  "displayName": "托尼",
+  "sourceName": "Luca Toni",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-032",
+  "grade": "B",
+  "displayName": "亚昆塔",
+  "sourceName": "Vincenzo Iaquinta",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-038",
+  "grade": "A",
+  "displayName": "波多尔斯基",
+  "sourceName": "Lukas Podolski",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-039",
+  "grade": "A",
+  "displayName": "努诺戈麦斯",
+  "sourceName": "Nuno Gomes",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "s4-dlc3-20260808-047",
+  "grade": "A",
+  "displayName": "亨特拉尔",
+  "sourceName": "Klaas-Jan Huntelaar",
+  "series": null,
+  "role": "ST"
+ },
+ {
+  "cardId": "legend-messi-rat",
+  "grade": "S",
+  "displayName": "梅老鼠",
+  "sourceName": "梅老鼠",
+  "series": null,
+  "role": "RW"
+ },
+ {
+  "cardId": "cn-003",
+  "grade": "B",
+  "displayName": "范志毅",
+  "sourceName": null,
+  "series": "china",
+  "role": "CB"
+ },
+ {
+  "cardId": "cn-004",
+  "grade": "B",
+  "displayName": "孙继海",
+  "sourceName": null,
+  "series": "china",
+  "role": "RB"
+ },
+ {
+  "cardId": "cn-008",
+  "grade": "B",
+  "displayName": "杨晨",
+  "sourceName": null,
+  "series": "china",
+  "role": "ST"
+ },
+ {
+  "cardId": "cn-010",
+  "grade": "B",
+  "displayName": "宿茂臻",
+  "sourceName": null,
+  "series": "china",
+  "role": "ST"
+ },
+ {
+  "cardId": "cn-011",
+  "grade": "B",
+  "displayName": "李玮锋",
+  "sourceName": null,
+  "series": "china",
+  "role": "CB"
+ },
+ {
+  "cardId": "cn-036",
+  "grade": "B",
+  "displayName": "郑智",
+  "sourceName": null,
+  "series": "china",
+  "role": "DM"
+ },
+ {
+  "cardId": "cn-037",
+  "grade": "B",
+  "displayName": "武磊",
+  "sourceName": null,
+  "series": "china",
+  "role": "RW"
+ },
+ {
+  "cardId": "cn-038",
+  "grade": "B",
+  "displayName": "张琳芃",
+  "sourceName": null,
+  "series": "china",
+  "role": "RB"
+ },
+ {
+  "cardId": "cn-042",
+  "grade": "B",
+  "displayName": "艾克森",
+  "sourceName": null,
+  "series": "china",
+  "role": "ST"
+ },
+ {
+  "cardId": "cn-103",
+  "grade": "B",
+  "displayName": "HHD",
+  "sourceName": null,
+  "series": "china",
+  "role": "ST"
+ }
+]

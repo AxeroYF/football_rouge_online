@@ -652,6 +652,7 @@ function updateChrome() {
   releaseHistoryButton.hidden = !account;
   accountLogoutButton.hidden = !account || active || leagueActive;
   accountSettingsButton.hidden = !account || active || leagueActive;
+  const miniEntry=document.getElementById('mini-activity-entry');if(miniEntry)miniEntry.hidden=accountSettingsButton.hidden;
   roomStatus.hidden = !active;
   leaveButton.hidden = !active && !leagueActive;
   if (account) patchHtmlChildren(accountStatus, `<small>当前账号</small><b>${escapeHtml(account.profile.nickname)}</b>`);
@@ -11349,3 +11350,6 @@ setInterval(() => {
   else if (leagueTab === "shop") void refreshLeagueSilently({shelfOnly:true});
   else if (leagueTab === "club" && leagueClubPage === "honorRoom") void refreshLeagueSilently({honorsOnly:true});
 }, 3_000);
+
+const miniInviteModule = '/mini-game/invite-ui.js';
+import(miniInviteModule).then(({installMain})=>installMain(()=>account,showToast,()=>{if(league)refreshLeagueSilently().catch(()=>{})})).catch(()=>{});
