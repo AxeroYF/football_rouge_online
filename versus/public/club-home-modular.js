@@ -253,7 +253,7 @@ export function mountHomeSurface(home, editor) {
     }
     board.setAttribute('data-packed','');
     const slots = [...board.children];
-    const gap = parseFloat(getComputedStyle(board).columnGap);
+    const gap = Number.parseFloat(getComputedStyle(board).columnGap) || 18;
     const pitch = (board.clientWidth+gap)/6;
     const {positions,height} = packHomeSlots(slots.map(el=>({
       span:Number(el.dataset.span), column:el.hasAttribute('data-column') ? Number(el.dataset.column) : null,
@@ -334,7 +334,7 @@ function bindHomeEditing(home, editor, narrow) {
     const base=drag.el.getBoundingClientRect();
     drag.dx+=x-drag.grabX-base.left; drag.dy+=y-drag.grabY-base.top;
     drag.el.style.translate=drag.dx+'px '+drag.dy+'px';
-    const bounds=home.getBoundingClientRect(), gap=18, pitch=(bounds.width+gap)/6;
+    const bounds=home.getBoundingClientRect(), gap=Number.parseFloat(getComputedStyle(home.querySelector('.home-masonry')??home).columnGap)||18, pitch=(bounds.width+gap)/6;
     const m=item();
     const column=Math.max(0,Math.min(6-m.span,Math.round((x-bounds.left-drag.grabX)/pitch)));
     const left=narrow.matches ? bounds.left : bounds.left+column*pitch;

@@ -18,7 +18,7 @@
 .player-card-shield .shield-card-flag{position:absolute;z-index:4;left:12.5%;top:29.6%;width:11.73%;height:5%;display:grid;place-items:center}
 .player-card-shield .shield-card-club{position:absolute;z-index:4;left:12.31%;top:38.14%;width:12.31%;height:11.29%;display:grid;place-items:center;filter:drop-shadow(0 2px 2px #0005)}
 .player-card-shield .shield-card-flag>img,.player-card-shield .shield-card-club>img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
-.player-card-shield .shield-card-flag>img{object-fit:fill;box-shadow:0 0 0 .5px color-mix(in srgb,var(--shield-accent) 75%,transparent)}
+.player-card-shield .shield-card-flag>img{object-fit:contain;box-shadow:0 0 0 .5px color-mix(in srgb,var(--shield-accent) 75%,transparent)}
 .player-card-shield .shield-identity-fallback{display:none;font:600 2.7cqw/1.2 "Microsoft YaHei",sans-serif;color:var(--shield-accent);text-align:center;border:1px solid color-mix(in srgb,var(--shield-accent) 35%,transparent);padding:1cqw;width:100%;background:color-mix(in srgb,var(--shield-mid) 75%,transparent)}
 .player-card-shield .is-missing>.shield-identity-fallback{display:block}.player-card-shield [data-card-identity-image][hidden]{display:none}
 .s4-player-card.player-card-shield .shield-card-surface>.s4-player-card-upgrade{position:absolute;z-index:6;left:auto;right:12.1%;top:11.7%;width:14%;height:7.6%;min-width:0;min-height:0;padding:0;border:1px solid var(--shield-bright);border-radius:0;clip-path:polygon(8% 0,86% 0,100% 20%,100% 80%,86% 100%,8% 100%,0 87%,0 13%);color:var(--shield-accent);background:linear-gradient(135deg,var(--shield-bright),var(--shield-metal) 14%,var(--shield-ink) 17% 75%,var(--shield-metal) 88%,var(--shield-bright));font:800 5.58cqw/1 Arial,sans-serif;text-shadow:0 2px 2px #0008;box-shadow:inset 0 0 0 2px var(--shield-metal)}
@@ -86,6 +86,15 @@
 .s4-player-card.ydl-player-card.player-card-shield .s4-player-card-ballon-dor i::after{left:12%;right:12%;top:31%;height:30%}
 .s4-player-card.ydl-player-card.player-card-shield .s4-player-card-ballon-dor b{margin:0;font-size:3.7cqw}
 .shield-slot-summary{display:none}
+/* Keep legend player name & OVR legible above portrait torso while portrait stays over plate/rim. */
+.player-card-shield:is(.grade-s,.grade-x) .shield-card-information{z-index:10}
+/* Container-query LOD: suppress unreadable sub-2px micro badges on pitch & mini slots. */
+@container (max-width: 78px){
+  .player-card-shield .shield-card-traits,
+  .s4-player-card.ydl-player-card.player-card-shield .s4-player-card-ballon-dor,
+  .player-card-shield .shield-card-flag,
+  .player-card-shield .shield-card-club{display:none}
+}
 @media(max-width:650px) and (orientation:portrait){
   .enhancement-card-slot.filled{grid-template-columns:minmax(0,calc(90px * 26 / 35)) minmax(0,1fr);gap:8px;align-items:center}
   .enhancement-card-slot .s4-player-card.ydl-player-card.player-card-shield{width:100%;height:90px;align-self:center}

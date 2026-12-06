@@ -136,7 +136,7 @@ export function createPackOpeningEffects(root, env = root.ownerDocument.defaultV
     pending = false; claimed = true; root.dataset.packOpeningComplete = 'true';
     root.setAttribute('aria-busy', 'false');
     const card = cards().find(item => item.dataset.packPlayerId === selectedId);
-    const status = card?.querySelector('.inventory-owned-status');
+    const status = card?.querySelector('.inventory-owned-pill') ?? card?.querySelector('.inventory-owned-status');
     if (status) status.textContent = '已获得';
     return card?.querySelector('.s4-player-card') ?? null;
   }

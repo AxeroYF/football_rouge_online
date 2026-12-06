@@ -61,9 +61,8 @@ html[data-ui-motion=off] .key-play-celebration,html[data-ui-motion=off] .key-pla
 html[data-league-theme=light] .key-play-toolbar label{color:#365e4c}
 @media(prefers-reduced-motion:reduce){.key-play-celebration,.key-play-celebration *,.key-play-celebration:before{animation:none!important}}
 @container(max-width:480px){.key-play-player text{font-size:2.5px}.key-play-player circle{r:1.45px}}
-@media(max-width:600px){.key-play-stage{max-height:none;min-height:380px}.key-play-caption{gap:4px;font-size:10px;inset:8px 6px auto}.key-play-toolbar [role=tab]{padding:9px 12px}.key-play-goal-cards{gap:15px}.key-play-player text{font-size:2.2px}.key-play-goal-word{font-size:44px}.key-play-goal-cards>div{width:130px}.key-play-goal-cards>.key-play-assister{width:110px}}
-
 @media(max-width:700px){.broadcast-v2-venue-head{flex-direction:row;align-items:center;gap:6px}.broadcast-v2-venue-head small{display:none}.broadcast-v2-venue-head h2{font-size:13px;max-width:110px;margin:0}.key-play-toolbar{gap:6px}.key-play-toolbar label{font-size:11px;gap:3px}.key-play-toolbar input{width:13px;height:13px}.key-play-toolbar [role=tab]{padding:7px 9px;font-size:11px}}
+@media(max-width:600px){.key-play-stage{max-height:none;min-height:380px}.key-play-caption{gap:4px;font-size:10px;inset:8px 6px auto}.key-play-toolbar [role=tab]{padding:8px 10px}.key-play-goal-cards{gap:15px}.key-play-player text{font-size:2.2px}.key-play-goal-word{font-size:44px}.key-play-goal-cards>div{width:130px}.key-play-goal-cards>.key-play-assister{width:110px}}
 @media(max-width:560px){
   .broadcast-v2-venue-head{flex-direction:column;align-items:stretch}
   .broadcast-v2-venue-head h2{max-width:100%;white-space:normal;overflow-wrap:anywhere}

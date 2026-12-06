@@ -9,9 +9,9 @@
 #league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode>b,
 #league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode>i,
 #league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode>.league-magnet-upgrade{display:none}
-#league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode>.league-magnet-role{position:absolute;z-index:4;left:50%;top:-15px;transform:translateX(-50%);margin:0;padding:1px 4px;font-size:9px;line-height:12px;white-space:nowrap}
+#league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode>.league-magnet-role{position:absolute;z-index:4;left:50%;top:-14px;transform:translateX(-50%);margin:0;padding:1px 5px;font-size:10px;line-height:12px;white-space:nowrap}
 #league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode>.league-magnet-fitness{z-index:4;left:9%;right:9%;bottom:-4px;height:3px}
-#league-squad-form .league-squad-magnet.is-card-mode .league-magnet-duty{top:calc(100% + 8px);bottom:auto;width:max(100%,88px);height:22px}
+#league-squad-form .league-squad-magnet.is-card-mode .league-magnet-duty{top:calc(100% + 5px);bottom:auto;width:min(max(100%,76px),92px);height:20px}
 .league-squad-magnet.is-card-mode>.captain-c-badge{z-index:5;left:-6px;top:0}
 .league-squad-magnet.is-card-mode>.league-training-badge{z-index:5;top:45%;bottom:auto;left:50%;transform:translateX(-50%)}
 #league-tactics-pitch:not(.is-tactical-shape-previewing) .league-squad-magnet.is-card-mode:is(:hover,:focus,.dragging,.swap-target,.role-swap-primary,.role-swap-secondary,:focus-visible){outline:0;outline-offset:0;box-shadow:none;filter:none}
@@ -24,7 +24,7 @@
 .league-field-drag-ghost.is-card-mode>.league-magnet-role,.league-field-drag-ghost.is-card-mode>b,.league-field-drag-ghost.is-card-mode>i,.league-field-drag-ghost.is-card-mode>.league-magnet-upgrade{display:none}
 @media(min-width:2000px) and (min-height:1100px){#league-squad-form .league-board-panel>.pitch:not(.is-tactical-shape-previewing) .league-squad-magnet.is-card-mode{transform:translate(-50%,calc(44px - 100%))}}
 @media(min-width:1051px){#league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode[data-assigned-role="GK"]>.league-magnet-role{top:-3px}}
-@media(max-width:1050px){#league-squad-form .league-board-panel>.pitch:not(.is-tactical-shape-previewing) .league-squad-magnet.is-card-mode{transform:translate(-50%,calc(21px - 100%))}#league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode>.league-magnet-role{font-size:8px;top:-13px}}
+@media(max-width:1050px){#league-squad-form .league-board-panel>.pitch:not(.is-tactical-shape-previewing) .league-squad-magnet.is-card-mode{transform:translate(-50%,calc(21px - 100%))}#league-squad-form .league-board-panel>.pitch .league-squad-magnet.is-card-mode>.league-magnet-role{font-size:9px;top:-13px}#league-squad-form .league-squad-magnet.is-card-mode .league-magnet-duty{width:min(max(100%,64px),76px);height:19px;top:calc(100% + 4px)}#league-squad-form .league-squad-magnet.is-card-mode .league-magnet-duty>b{font-size:9px}}
 
 .league-public-pitch .league-public-magnet.is-card-mode{
   width:var(--tactics-card-width);min-width:0;height:auto;min-height:0;padding:0;

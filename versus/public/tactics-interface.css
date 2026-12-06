@@ -186,13 +186,13 @@
 #league-squad-form .league-autosave-footer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px}
 #league-squad-form .league-autosave-status{width:100%;min-width:0;min-height:54px;padding:7px 6px;grid-template-columns:6px minmax(0,1fr);gap:5px}
 #league-squad-form .league-autosave-status>i{width:6px;height:6px}
-#league-squad-form .league-autosave-copy small{font-size:7px;letter-spacing:0}
-#league-squad-form .league-autosave-copy b{font-size:10px}
+#league-squad-form .league-autosave-copy small{font-size:9.5px;letter-spacing:0}
+#league-squad-form .league-autosave-copy b{font-size:11px}
 #league-squad-form .league-tactical-shape-preview-menu,#league-squad-form .league-tactical-shape-preview-menu>summary{min-width:0;width:100%}
 #league-squad-form .league-tactical-shape-preview-menu>summary{display:grid;grid-template-columns:minmax(0,1fr);padding:7px 6px}
-#league-squad-form .league-tactical-shape-preview-menu>summary b{font-size:10px}
+#league-squad-form .league-tactical-shape-preview-menu>summary b{font-size:11px}
 #league-squad-form .league-bench>header>.league-bench-guidance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-@media(min-width:1051px){html[data-league-theme="light"] #league-squad-form.tactics-principles-workspace{--tactics-panel:#fff;--tactics-soft:#f3f6fb;--tactics-text:#20344d;--tactics-muted:#52657c;--tactics-border:#dbe3ed;--tactics-accent:#2768c1;--tactics-active:#1761bc;--tactics-active-text:#fff}}
+html[data-league-theme="light"] #league-squad-form.tactics-principles-workspace{--tactics-panel:#fff;--tactics-soft:#f8fafc;--tactics-text:#0f172a;--tactics-muted:#475569;--tactics-border:#dbe3ed;--tactics-accent:#059669;--tactics-active:#059669;--tactics-active-text:#fff}
 /* Compact board controls; the surrounding navigation uses the shared league styles. */
 @media(min-width:1051px){
   #league-squad-form.tactics-principles-workspace .league-board-heading{padding:2px 4px 6px}

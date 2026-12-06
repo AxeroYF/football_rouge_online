@@ -45,11 +45,17 @@ export function batchDraftMarkup(draft,{renderCard,roleLabels={},pending=false,p
 
 export function draftLineupBoardMarkup(attempt,roleLabels={}) {
   const starters=attempt.players.filter(p=>p.starter);
-  const rows=[['ST','LW','RW'],['DM','AM','LM','RM','CM'],['LB','RB','CB','LWB','RWB'],['GK']];
+  const hasDm=starters.some(p=>p.draftRole==='DM');
+  const hasHighMid=starters.some(p=>['AM','CM','LM','RM'].includes(p.draftRole));
+  const splitMid=hasDm&&hasHighMid;
+  const rows=splitMid
+    ? [['ST','LW','RW'],['AM','LM','RM','CM'],['DM'],['LB','RB','CB','LWB','RWB'],['GK']]
+    : [['ST','LW','RW'],['DM','AM','LM','RM','CM'],['LB','RB','CB','LWB','RWB'],['GK']];
+  const yCoords=splitMid ? [14,35,54,73,91] : [17,43,69,90];
   const pieces=rows.flatMap((roles,row)=>{
     const players=starters.filter(p=>roles.includes(p.draftRole)).sort((a,b)=>a.position.x-b.position.x||a.position.y-b.position.y);
     return players.map((p,index)=>{
-      const x=players.length===1?50:players.length===2?32+index*36:players.length===3?20+index*30:12+index*76/(players.length-1),y=[17,43,69,90][row];
+      const x=players.length===1?50:players.length===2?32+index*36:players.length===3?20+index*30:12+index*76/(players.length-1),y=yCoords[row];
       return `<div class="batch-lineup-player grade-${escape(p.grade?.toLowerCase())}" style="left:${x}%;top:${y}%" title="${escape(p.name)} · ${escape(roleLabels[p.draftRole]??p.draftRole)} · ${p.overall}" aria-label="${escape(p.name)}，${escape(roleLabels[p.draftRole]??p.draftRole)}，能力 ${p.overall}"><div><span>${escape(p.draftRole)}</span><b>${p.overall}</b></div><strong>${escape(p.name)}</strong></div>`;
     });
   }).join('');

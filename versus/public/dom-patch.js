@@ -21,8 +21,8 @@ function compatible(current, next) {
 }
 
 function syncControl(current, next) {
-  // Polling must not overwrite text the user is currently editing.
-  if (current === current.ownerDocument.activeElement && current.matches('input,textarea')) return;
+  // Polling must not overwrite text or dropdowns the user is currently interacting with.
+  if (current === current.ownerDocument.activeElement && current.matches('input,textarea,select')) return;
   if (current.tagName === "INPUT") {
     if (current.checked !== next.checked) current.checked = next.checked;
     if (current.value !== next.value && current.type !== "file") current.value = next.value;
@@ -56,9 +56,10 @@ function patchNode(current, next) {
   }
   if (owned) return;
   // Read form properties before moving the template's children.
-  const selected = current.tagName === "SELECT" ? [...next.options].map(option => option.selected) : null;
+  const preserveSelect = current.tagName === "SELECT" && current === current.ownerDocument.activeElement;
+  const selected = current.tagName === "SELECT" && !preserveSelect ? [...next.options].map(option => option.selected) : null;
   syncControl(current, next);
-  patchChildren(current, next);
+  if (!preserveSelect) patchChildren(current, next);
   if (selected) [...current.options].forEach((option, index) => {
     if (option.selected !== selected[index]) option.selected = selected[index];
   });

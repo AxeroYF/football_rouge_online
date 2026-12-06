@@ -964,7 +964,8 @@ html[data-league-theme="light"] .ko-view-switch {
   background: #e2e8f0;
 }
 html[data-league-theme="light"] #yffm-cup-view-tree:checked ~ .ko-hero .ko-switch-tree,
-html[data-league-theme="light"] #yffm-cup-view-rounds:checked ~ .ko-hero .ko-switch-rounds {
+html[data-league-theme="light"] #yffm-cup-view-rounds:checked ~ .ko-hero .ko-switch-rounds,
+html[data-league-theme="light"] #yffm-cup-view-swiss:checked ~ .ko-hero .ko-switch-swiss {
   background: #059669;
   color: #ffffff;
 }

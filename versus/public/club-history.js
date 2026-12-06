@@ -35,7 +35,8 @@ function esc(value) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 function scoreOrderMarkup(match, clubName, oppName) {
@@ -812,7 +813,7 @@ export function createClubHistoryController(container, options = {}) {
             <option value="league_A" ${state.filters.competition === "league_A" ? "selected" : ""}>黄超联赛</option>
             <option value="league_B" ${state.filters.competition === "league_B" ? "selected" : ""}>黄冠联赛</option>
             <option value="cup" ${state.filters.competition === "cup" ? "selected" : ""}>冠军杯</option>
-            ${[["season-final","赛季总决赛"],["worldcup","黄狗世界杯"],["legacyLeague","旧制联赛"]].filter(([id]) => state.data.matches.some(m => id === "legacyLeague" ? m.competition === "league" && !m.division : m.competition === id)).map(([id,label]) => `<option value="${id}" ${state.filters.competition === id ? "selected" : ""}>${label}</option>`).join("")}
+            ${[["season-final","赛季总决赛"],["worldcup","黄狗世界杯"],["legacyLeague","旧制联赛"]].filter(([id]) => (state.data?.matches ?? []).some(m => id === "legacyLeague" ? m.competition === "league" && !m.division : m.competition === id)).map(([id,label]) => `<option value="${id}" ${state.filters.competition === id ? "selected" : ""}>${label}</option>`).join("")}
             <option value="friendly" ${state.filters.competition === "friendly" ? "selected" : ""}>友谊赛</option>
             <option value="all" ${state.filters.competition === "all" ? "selected" : ""}>全部赛事（含友谊赛）</option>
           </select>
@@ -881,18 +882,33 @@ export function createClubHistoryController(container, options = {}) {
     });
 
     container.querySelectorAll("[data-ch-filter]").forEach((el) => {
-      const ev = el.tagName === "INPUT" ? "input" : "change";
-      el.addEventListener(ev, () => {
-        state.filters[el.dataset.chFilter] = el.value;
-        state.page = 1;
-        emitFilterChange();
-        render();
-        if (el.tagName === "INPUT") {
+      if (el.tagName === "INPUT") {
+        const applyFilter = () => {
+          const selStart = el.selectionStart;
+          const selEnd = el.selectionEnd;
+          state.filters[el.dataset.chFilter] = el.value;
+          state.page = 1;
+          emitFilterChange();
+          render();
           const next = container.querySelector(`[data-ch-filter="${el.dataset.chFilter}"]`);
-          next?.focus();
-          next?.setSelectionRange(next.value.length, next.value.length);
-        }
-      });
+          if (next) {
+            next.focus();
+            if (selStart != null && selEnd != null) next.setSelectionRange(selStart, selEnd);
+          }
+        };
+        el.addEventListener("input", (event) => {
+          if (event.isComposing) return;
+          applyFilter();
+        });
+        el.addEventListener("compositionend", applyFilter);
+      } else {
+        el.addEventListener("change", () => {
+          state.filters[el.dataset.chFilter] = el.value;
+          state.page = 1;
+          emitFilterChange();
+          render();
+        });
+      }
     });
 
     container.querySelector("[data-ch-reset-matches]")?.addEventListener("click", () => {
@@ -918,13 +934,24 @@ export function createClubHistoryController(container, options = {}) {
     });
 
     const h2hInput = container.querySelector("[data-ch-h2h-search]");
-    h2hInput?.addEventListener("input", () => {
-      state.h2hQuery = h2hInput.value;
-      render();
-      const next = container.querySelector("[data-ch-h2h-search]");
-      next?.focus();
-      next?.setSelectionRange(next.value.length, next.value.length);
-    });
+    if (h2hInput) {
+      const applyH2h = () => {
+        const selStart = h2hInput.selectionStart;
+        const selEnd = h2hInput.selectionEnd;
+        state.h2hQuery = h2hInput.value;
+        render();
+        const next = container.querySelector("[data-ch-h2h-search]");
+        if (next) {
+          next.focus();
+          if (selStart != null && selEnd != null) next.setSelectionRange(selStart, selEnd);
+        }
+      };
+      h2hInput.addEventListener("input", (event) => {
+        if (event.isComposing) return;
+        applyH2h();
+      });
+      h2hInput.addEventListener("compositionend", applyH2h);
+    }
 
     container.querySelectorAll("[data-ch-select-rival]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -971,12 +998,23 @@ export function createClubHistoryController(container, options = {}) {
       render();
     });
 
-    container.querySelector("[data-ch-modal-backdrop]")?.addEventListener("click", (e) => {
+    const modalOverlay = container.querySelector("[data-ch-modal-backdrop]");
+    modalOverlay?.addEventListener("click", (e) => {
       if (e.target === e.currentTarget) {
         state.modal = null;
         render();
       }
     });
+    if (modalOverlay) {
+      const onKeyDown = (e) => {
+        if (e.key === "Escape" && state.modal && !document.querySelector("#league-dialog-overlay")) {
+          e.preventDefault();
+          state.modal = null;
+          render();
+        }
+      };
+      window.addEventListener("keydown", onKeyDown, { once: true });
+    }
   }
 
   render();

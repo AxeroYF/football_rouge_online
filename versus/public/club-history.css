@@ -796,7 +796,7 @@ html[data-league-theme="light"] .yffm-ch .ch-res-badge.res-L {
 .ch-modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 900;
+  z-index: 540;
   padding: 20px;
   background: rgba(11, 15, 23, 0.78);
   display: grid;

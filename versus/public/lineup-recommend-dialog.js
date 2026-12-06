@@ -14,10 +14,10 @@ export function openLineupRecommendation({dialog,close,escape,request,apply,rend
   function planCard(plan){
     const captain=plan.starters.find(p=>p.id===plan.captainId);
     const warnings=plan.starters.filter(p=>p.fitness<plan.fitnessThreshold).map(p=>escape(p.name));
-    return `<article class="rec-card"><h3>${escape(plan.name)}</h3><p>${plan.formation} · 首发均评 ${plan.meanOverall} · 队长 ${escape(captain.name)}</p>
+    return `<article class="rec-card"><h3>${escape(plan.name)}</h3><p>${escape(plan.formation)} · 首发均评 ${plan.meanOverall} · 队长 ${escape(captain.name)}</p>
       <div class="rec-field" role="group" aria-label="${modes[plan.competition]}首发站位">${renderPitch(plan,locks[plan.competition])}</div>
-      <p><b>开场</b>　${plan.phaseLabels[0]}，${styleReasons[plan.tacticalPlans.opening.style]}。</p>
-      <p><b>领先一球</b>　60 分钟后低位反击。<br><b>落后一球</b>　45 分钟后${plan.phaseLabels[2]}。</p>
+      <p><b>开场</b>　${escape(plan.phaseLabels[0])}，${styleReasons[plan.tacticalPlans.opening.style]}。</p>
+      <p><b>领先一球</b>　60 分钟后低位反击。<br><b>落后一球</b>　45 分钟后${escape(plan.phaseLabels[2])}。</p>
       ${plan.bonds.length?`<p>开场羁绊 · ${plan.bonds.map(escape).join('、')}</p>`:''}
       ${warnings.length?`<p>低于体能红线 ${plan.fitnessThreshold} · ${warnings.join('、')}</p>`:''}
       <details><summary>球员职责与体能</summary>${plan.starters.map(p=>`<div class="rec-duty"><span>${escape(p.name)}</span><span>${V2_PLAYER_DUTY_OPTIONS[p.duty]?.label??'门将'} · ${p.fitness}</span></div>`).join('')}</details>

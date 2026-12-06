@@ -576,7 +576,7 @@ applyLeagueDesktopTheme();
 
 function storeAccount(value) {
   if(value?.profile?.id!==account?.profile?.id){
-    leagueReviewTarget=null;movementBaselines.clear();
+    leagueReviewTarget=null;movementBaselines.clear();tacticsUndo.clear();
     document.querySelector("#release-notice[open]")?.close();
   }
   account = value;
@@ -620,12 +620,19 @@ async function api(path, options = {}) {
       signal:controller.signal,
     });
   } catch (requestError) {
-    if (requestError.name === "AbortError") throw new Error("请求超时，请确认本地测试服仍在运行");
-    throw new Error("无法连接本地测试服，请确认启动服务的 PowerShell 窗口仍在运行");
+    const isLocalHost = ["127.0.0.1", "localhost", "::1"].includes(window.location.hostname);
+    const localHint = !publicHosting && isLocalHost;
+    if (requestError.name === "AbortError") throw new Error(localHint ? "请求超时，请确认本地测试服仍在运行" : "网络连接超时，请稍后重试");
+    throw new Error(localHint ? "无法连接本地测试服，请确认启动服务的 PowerShell 窗口仍在运行" : "暂时无法连接服务器，请检查网络后重试");
   } finally {
     clearTimeout(timeout);
   }
-  const value = await response.json();
+  let value;
+  try {
+    value = await response.json();
+  } catch {
+    throw Object.assign(new Error(response.status >= 500 ? `服务器暂时不可用 (${response.status})，请稍后重试` : "服务器返回格式异常，请稍后重试"), { status: response.status });
+  }
   const serverTime = value.league?.serverTime ?? value.head?.serverTime ?? value.inboxRead?.serverTime ?? value.inboxReadBatch?.serverTime;
   if (Number.isFinite(serverTime)) leagueScheduleClockOffset = serverTime - Date.now();
   if (!response.ok || !value.ok) {
@@ -1585,11 +1592,17 @@ async function fetchScheduledBroadcast(id,headers=scheduledWatchHeaders()){
   return response.json();
 }
 async function startScheduledWatching(id){
+  if(spectatorJoinPending)return;
+  spectatorJoinPending=true;
   await closeBroadcast();
   const session={code:id,scheduled:true,headers:{...scheduledWatchHeaders(),
     'X-Watch-Session':Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}};spectatorSession=session;
+  spectatorPollingFailures=0;lastBroadcastRenderFingerprint=null;broadcastHighlights.reset();uiMotion.resetBroadcast();clearTimeout(broadcastHighlightTimer);
+  document.querySelector("#broadcast-overlay")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div class="broadcast-overlay broadcast-loading" id="broadcast-overlay"><section><i>LIVE</i><h2>正在接入比赛直播…</h2><p>正在读取双方阵容与实时战况</p></section></div>`);
   try{const value=await fetchScheduledBroadcast(id,session.headers);if(spectatorSession!==session)return;renderBroadcast(value);if(value.live||value.settlementPending||value.replaysPending)scheduleSpectatorPolling();}
   catch(error){if(spectatorSession===session){closeBroadcast(false);showToast(error.message);}}
+  finally{spectatorJoinPending=false;}
 }
 async function startWatching(code) {
   if (spectatorJoinPending) return;
@@ -2601,7 +2614,7 @@ function applyLeaguePrincipleChange(state, key, value) {
   const draft = captureLeagueTacticalControls();
   const previous = structuredClone(draft.tacticalPlans[state]);
   const context = leagueTacticalOutlookContext();
-  if (context) tacticsUndo.set(context.key, previous);
+  if (context) tacticsUndo.set(context.key, { planState: state, plan: previous });
   draft.tacticalPlans[state] = key === "preset" ? applyPrinciplePreset(previous, value)
     : changeTacticalPrinciple(previous, key, value, effectiveLeaguePlanDimensions(previous));
   refreshTacticsConfiguration();
@@ -2992,7 +3005,7 @@ async function refreshLeagueSilently({honorsOnly=false, shelfOnly=false} = {}) {
           const score = app.querySelector('[data-home-live-score]');
           const clock = app.querySelector('[data-home-live-clock]');
           if (score) score.textContent = scoreboard.score.join(' : ');
-          if (clock) clock.textContent = `比赛进行中 · ${scoreboard.minute}′`;
+          if (clock) clock.innerHTML = `<i></i>比赛进行中 · ${Number(scoreboard.minute)}′`;
         }
       } catch { /* The next regular refresh retries the published broadcast. */ }
     } else if (!changed) await refreshBroadcasts();
@@ -3451,10 +3464,10 @@ function refreshOverviewPlayerComparison(control) {
   if (isBond) selected.bondPercent = Math.max(-100, Math.min(100, Number(control.value) || 0));
   else selected.upgradeLevel = Math.max(0, Math.min(8, Math.floor(Number(control.value) || 0)));
   target.innerHTML = overviewPlayerComparisonMarkup();
-  if (selectionStart != null) {
+  if (isBond) {
     const nextInput = target.querySelector(`[data-overview-compare-bond="${CSS.escape(playerId)}"]`);
     nextInput?.focus();
-    nextInput?.setSelectionRange(selectionStart, selectionStart);
+    if (selectionStart != null) try { nextInput?.setSelectionRange(selectionStart, selectionStart); } catch {}
   }
   refreshLeagueOverviewPlayerSearch();
 }
@@ -3466,7 +3479,9 @@ function overviewPlayerOwnershipMarkup(player, card = null) {
   if (!card) return `<div class="overview-player-ownership">${ownership}<section><small>持卡玩家 · ${player.cardCount ?? 0} 张</small><div>${player.holders?.length ? player.holders.map(leaguePlayerHolderMarkup).join("") : "<em>当前没有玩家持卡</em>"}</div></section></div>`;
   const traits = (card.traits ?? []).filter((trait) => trait?.name);
   const referenceValue = Number(card.referenceValue ?? player.referencePrice ?? 0);
-  return `<div class="overview-player-ownership is-card-asset">${ownership}<section class="overview-player-card-asset"><small>当前球员卡</small><div><span><b>${card.upgradeLevel ? `强化 +${card.upgradeLevel}` : "未强化"}</b><small>有效能力 ${card.effectiveOverall ?? player.overall} · 基础 ${card.baseOverall ?? player.overall}</small></span><span><b>参考价值</b><small>${referenceValue.toLocaleString("zh-CN")} 金币</small></span>${card.acquisitionSource ? `<span><b>获得方式</b><small>${escapeHtml(card.acquisitionSource)}</small></span>` : ""}<span class="wide"><b>强化特性</b><small>${traits.length ? traits.map((trait) => `${escapeHtml(trait.name)}${trait.summary ? `：${escapeHtml(trait.summary)}` : ""}`).join(" · ") : "暂无强化特性"}</small></span></div></section></div>`;
+  const acquisitionLabels = { "initial-draft":"初始选秀", "draft":"建队选秀", "pack":"卡包开启", "shop-pack":"商店开包", "market":"交易市场", "trade":"玩家交易", "admin":"系统发放", "reward":"赛事奖励", "loan":"租借获得", "ownership-anchor":"所有权锚点卡", "enhancement":"强化合成" };
+  const acquisitionText = card.acquisitionSource ? (acquisitionLabels[card.acquisitionSource] ?? card.acquisitionSource) : "";
+  return `<div class="overview-player-ownership is-card-asset">${ownership}<section class="overview-player-card-asset"><small>当前球员卡</small><div><span><b>${card.upgradeLevel ? `强化 +${card.upgradeLevel}` : "未强化"}</b><small>有效能力 ${card.effectiveOverall ?? player.overall} · 基础 ${card.baseOverall ?? player.overall}</small></span><span><b>参考价值</b><small>${referenceValue.toLocaleString("zh-CN")} 金币</small></span>${acquisitionText ? `<span><b>获得方式</b><small>${escapeHtml(acquisitionText)}</small></span>` : ""}<span class="wide"><b>强化特性</b><small>${traits.length ? traits.map((trait) => `${escapeHtml(trait.name)}${trait.summary ? `：${escapeHtml(trait.summary)}` : ""}`).join(" · ") : "暂无强化特性"}</small></span></div></section></div>`;
 }
 
 function overviewPlayerDetailMarkup(player, { upgradeLevel = 0, bondPercent = 0, card = null } = {}) {
@@ -3527,14 +3542,15 @@ function refreshOverviewPlayerPreview(control) {
   const player = (league.playerDirectory?.players ?? []).find((entry) => entry.id === dialog?.dataset.overviewPlayerId);
   const target = dialog?.querySelector("[data-overview-player-preview]");
   if (!player || !target) return;
-  const selectionStart = control.matches("[data-overview-preview-bond]") ? control.selectionStart : null;
+  const isBond = control.matches("[data-overview-preview-bond]");
+  const selectionStart = isBond ? control.selectionStart : null;
   const level = dialog.querySelector("[data-overview-preview-upgrade]")?.value ?? 0;
   const bond = dialog.querySelector("[data-overview-preview-bond]")?.value ?? 0;
   target.innerHTML = overviewPlayerPreviewMarkup(player, level, bond);
-  if (selectionStart != null) {
+  if (isBond) {
     const nextInput = dialog.querySelector("[data-overview-preview-bond]");
     nextInput?.focus();
-    nextInput?.setSelectionRange(selectionStart, selectionStart);
+    if (selectionStart != null) try { nextInput?.setSelectionRange(selectionStart, selectionStart); } catch {}
   }
 }
 
@@ -3865,7 +3881,6 @@ function seasonFinalTournamentMarkup() {
   ].map(([path, cls]) => `<path class="${cls}" d="${path}"/>`).join("");
   const championDisplay = champion ? `<foreignObject x="1675" y="589" width="274" height="70" class="sf-champion-fo"><div class="sf-champion"><span>SEASON CHAMPION</span><b>${escapeHtml(champion)}</b></div></foreignObject>` : "";
   return `<section class="season-final-page"><header class="season-final-hero"><div><small>SEASON FINAL TOURNAMENT</small><h2>${champion ? `${escapeHtml(champion)} 获得赛季总决赛冠军` : "赛季总决赛"}</h2><p>${statusText}</p></div><aside><small>赛事状态</small><b>${tournament.preview ? "种子待定" : escapeHtml(tournament.status)}</b><span>${tournament.nextMatchAt ? scheduleTimeText(tournament.nextMatchAt) : tournament.status === "completed" ? "赛程已结束" : "比赛进行中"}</span></aside></header>${finalBanMarkup}<section class="season-final-map-head"><div><span class="upper"></span><b>胜者组</b><small>保持不败，直通最终决赛</small></div><div><span class="lower"></span><b>败者组</b><small>第二次失利即被淘汰</small></div><p>横向滚动查看完整赛程 →</p></section><section class="season-final-svg-wrap"><svg class="season-final-svg" viewBox="0 0 2025 850" role="img" aria-label="赛季总决赛双败赛制对阵图"><defs><linearGradient id="sf-final-stage" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#211f10"/><stop offset="1" stop-color="#0b1712"/></linearGradient><filter id="sf-final-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect class="sf-bracket-band sf-bracket-band-upper" x="28" y="62" width="1570" height="224" rx="18"/><rect class="sf-bracket-band sf-bracket-band-lower" x="28" y="310" width="1570" height="510" rx="18"/><rect class="sf-final-stage" x="1645" y="157" width="334" height="536" rx="20"/><text class="sf-svg-title sf-svg-upper-title" x="58" y="48">UPPER BRACKET · 胜者组</text><text class="sf-svg-title sf-svg-lower-title" x="58" y="334">LOWER BRACKET · 败者组</text><text class="sf-svg-title sf-svg-final-title" x="1675" y="203">GRAND FINAL · 最终决赛</text><text class="sf-svg-round-label" x="70" y="92">ROUND 1</text><text class="sf-svg-round-label" x="500" y="92">UPPER FINAL</text><text class="sf-svg-round-label" x="70" y="838">ROUND 1</text><text class="sf-svg-round-label" x="410" y="838">ROUND 2</text><text class="sf-svg-round-label" x="750" y="838">ROUND 3</text><text class="sf-svg-round-label" x="1010" y="838">LOWER SEMI</text><text class="sf-svg-round-label" x="1270" y="838">LOWER FINAL</text><g class="sf-route-layer">${routeLines}</g>${["W1","W2","B1","B2","B3","B4","B5","B6","B7","B8","FINAL-1","FINAL-2"].map(svgCard).join("")}${championDisplay}</svg></section></section>`;
-  return `<section class="season-final-page"><header class="season-final-hero"><div><small>SEASON FINAL TOURNAMENT</small><h2>${champion ? `${escapeHtml(champion)} 获得赛季总决赛冠军` : "赛季总决赛"}</h2><p>${statusText}</p></div><aside><small>赛事状态</small><b>${tournament.preview ? "种子待定" : escapeHtml(tournament.status)}</b><span>${tournament.nextMatchAt ? scheduleTimeText(tournament.nextMatchAt) : "赛程已结束"}</span></aside></header><section class="season-final-seeds"><header><div><small>COMPOSITE SEEDING</small><h3>综合种子</h3></div><span>联赛 60% · 杯赛 40%</span></header><ol>${seedRows}</ol></section><section class="season-final-bracket"><svg class="season-final-connectors" viewBox="0 0 1000 620" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="sf-arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#62b6ff"/></marker><marker id="sf-arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ff7777"/></marker></defs><g class="sf-line-blue" marker-end="url(#sf-arrow-blue)"><path d="M145 100 H330"/><path d="M145 120 H260 V100 H330"/><path d="M430 100 H560"/></g><g class="sf-line-red" marker-end="url(#sf-arrow-red)"><path d="M145 360 H225 V405 H330"/><path d="M145 435 H225 V405 H330"/><path d="M145 510 H225 V470 H330"/><path d="M430 405 H540 V455 H650"/><path d="M430 470 H540 V455 H650"/><path d="M750 455 H850"/></g><g class="sf-line-drop"><path d="M365 135 V330"/><path d="M585 135 V390"/><path d="M805 135 V425"/></g></svg><section class="season-final-lane winner"><header><small>WINNER BRACKET</small><h3>胜者组</h3></header><div>${["W1", "W2"].map(nodeMarkup).join("")}</div></section><section class="season-final-lane loser"><header><small>LOSER BRACKET</small><h3>败者组</h3></header><div>${["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8"].map(nodeMarkup).join("")}</div></section><section class="season-final-lane final"><header><small>GRAND FINAL · TWO LEGS</small><h3>最终决赛</h3></header><div>${nodeMarkup("FINAL-1")}${nodeMarkup("FINAL-2")}<aside><span>胜者组冠军</span><b>${escapeHtml(final.winnerBracketChampionName ?? "待定")}</b><span>败者组冠军</span><b>${escapeHtml(final.loserBracketChampionName ?? "待定")}</b>${final.aggregateScore ? `<strong>总比分 ${final.aggregateScore[0]} : ${final.aggregateScore[1]}</strong>` : ""}</aside></div></section></section></section>`;
 }
 
 function updateLeagueScheduleClock() {
@@ -4761,7 +4776,7 @@ function leagueEnhancementMarkup() {
     : insufficientCoins ? '金币不足以支付保卡费用'
     : chance >= 100 ? '本次合成必定成功 · 副卡将被消耗'
     : `副卡将被消耗 · ${leagueEnhancementUseProtection ? '已启用保卡' : '未启用保卡，失败可能降级'}`;
-  return modernEnhancementMarkup(classicMarkup, {result, pendingTrait:traitOffer, hint, skipped:enhancementPresentation.skipped});
+  return modernEnhancementMarkup(classicMarkup, {result, pendingTrait:traitOffer, hint, skipped:enhancementPresentation.skipped, warehouseOpen:fusionWarehouse.open});
 }
 
 function openS4CardDetail(cardId, playerId) {
@@ -6103,6 +6118,7 @@ function bindLeagueSquad() {
       move.cancel();
       draggingMagnet = false;
       clearRoleSwapHighlights();
+      magnet.classList.remove("dragging");
       leaguePositions[playerId] = startPosition;
       benchTarget?.classList.remove("swap-target");
       removeGhost();
@@ -6117,30 +6133,46 @@ function bindLeagueSquad() {
   }));
   document.querySelectorAll("[data-league-bench-magnet]").forEach((magnet) => magnet.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
-    event.preventDefault();
-    draggingMagnet = true;
-    showRoleSwapHighlights(magnet);
-    const ghost = magnet.cloneNode(true);
-    let target = null;
-    const fieldTargets = [...document.querySelectorAll("[data-league-magnet]")].map((element) => ({ element, rect:element.getBoundingClientRect() }));
-    ghost.removeAttribute("data-league-bench-magnet");
-    ghost.classList.remove("bench-magnet", "league-bench-magnet");
-    ghost.classList.add("bench-drag-ghost");
-    document.body.appendChild(ghost);
-    magnet.classList.add("league-bench-source-removed");
+    const pointerId = event.pointerId;
+    const startX = event.clientX, startY = event.clientY;
+    let started = false, ghost = null, target = null, fieldTargets = null;
+    const beginDrag = (pointerEvent) => {
+      if (started) return;
+      started = true;
+      draggingMagnet = true;
+      showRoleSwapHighlights(magnet);
+      fieldTargets = [...document.querySelectorAll("[data-league-magnet]")].map((element) => ({ element, rect:element.getBoundingClientRect() }));
+      ghost = magnet.cloneNode(true);
+      ghost.removeAttribute("data-league-bench-magnet");
+      ghost.classList.remove("bench-magnet", "league-bench-magnet");
+      ghost.classList.add("bench-drag-ghost");
+      document.body.appendChild(ghost);
+      magnet.classList.add("league-bench-source-removed");
+      ghost.style.left = `${pointerEvent.clientX}px`; ghost.style.top = `${pointerEvent.clientY}px`;
+    };
     const applyMove = (pointerEvent) => {
+      if (pointerEvent.pointerId !== pointerId) return;
+      if (!started) {
+        if (Math.hypot(pointerEvent.clientX - startX, pointerEvent.clientY - startY) < 4) return;
+        beginDrag(pointerEvent);
+      }
       ghost.style.left = `${pointerEvent.clientX}px`; ghost.style.top = `${pointerEvent.clientY}px`;
       const next = fieldTargets.find(({ rect }) => pointerEvent.clientX >= rect.left && pointerEvent.clientX <= rect.right && pointerEvent.clientY >= rect.top && pointerEvent.clientY <= rect.bottom)?.element ?? null;
       if (next !== target) { target?.classList.remove("swap-target"); target = next; target?.classList.add("swap-target"); }
     };
     const move = frameThrottlePointerMove(applyMove);
-    const finish = (pointerEvent) => {
-      draggingMagnet = false;
-      clearRoleSwapHighlights();
-      move.flush(pointerEvent); target?.classList.remove("swap-target"); ghost.remove();
+    const cleanup = () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", finish);
       window.removeEventListener("pointercancel", cancel);
+    };
+    const finish = (pointerEvent) => {
+      if (pointerEvent.pointerId !== pointerId) return;
+      cleanup();
+      if (!started) { move.cancel(); return; }
+      draggingMagnet = false;
+      clearRoleSwapHighlights();
+      move.flush(pointerEvent); target?.classList.remove("swap-target"); ghost?.remove();
       if (target) {
         leagueEditorDirty = true;
         swapLeagueStarter(magnet.dataset.leagueBenchMagnet, target.dataset.leagueMagnet);
@@ -6148,20 +6180,19 @@ function bindLeagueSquad() {
       }
       magnet.classList.remove("league-bench-source-removed");
     };
-    const cancel = () => {
+    const cancel = (pointerEvent) => {
+      if (pointerEvent && pointerEvent.pointerId != null && pointerEvent.pointerId !== pointerId) return;
+      cleanup();
       move.cancel();
+      if (!started) return;
       draggingMagnet = false;
       clearRoleSwapHighlights();
-      target?.classList.remove("swap-target"); ghost.remove();
+      target?.classList.remove("swap-target"); ghost?.remove();
       magnet.classList.remove("league-bench-source-removed");
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", finish);
-      window.removeEventListener("pointercancel", cancel);
     };
-    move.flush(event);
     window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", finish, { once:true });
-    window.addEventListener("pointercancel", cancel, { once:true });
+    window.addEventListener("pointerup", finish);
+    window.addEventListener("pointercancel", cancel);
   }));
 }
 
@@ -7728,7 +7759,11 @@ function syncLeagueShellChrome() {
   const state = leagueMobileNavOpen ? "收起" : "展开";
   if (mobileLabel && mobileLabel.textContent !== label) mobileLabel.textContent = label;
   if (mobileState && mobileState.textContent !== state) mobileState.textContent = state;
-  shell.querySelectorAll("[data-league-tab]").forEach((button) => button.classList.toggle("active", button.dataset.leagueTab === leagueTab));
+  shell.querySelectorAll('.league-nav [data-league-tab], .yffm-subnav [data-league-tab]').forEach((button) => {
+    const isActive = button.dataset.leagueTab === leagueTab;
+    button.classList.toggle("active", isActive);
+    if (!isActive && document.activeElement === button) button.blur();
+  });
   const subnav=shell.querySelector('[data-yffm-subnav]');
   if(subnav)patchHtmlChildren(subnav,clubSubnavMarkup(leagueTab));
   const bottom=shell.querySelector('.yffm-bottom-nav');
@@ -7856,6 +7891,11 @@ function renderLeague() {
       leaguePageClockTimer = setInterval(updateLeagueScheduleClock, 1000);
     } else if (leagueTab === "shop") {
       leaguePageClockTimer = setInterval(updateLimitedShopClock, 1000);
+    } else if (leagueTab === "overview") {
+      leaguePageClockTimer = setInterval(() => {
+        const clock = app.querySelector("[data-home-countdown]");
+        if (clock) clock.textContent = scheduleCountdownText(Number(clock.dataset.homeCountdown), Date.now() + leagueScheduleClockOffset);
+      }, 1000);
     }
     if (inboxScrollTop !== undefined) {
       const mailScroll = app.querySelector("[data-league-mail-scroll]");
@@ -7882,7 +7922,13 @@ function lockPackChoice(overlay) {
   dialog.focus({ preventScroll:true });
 }
 
+let leagueDialogEscapeHandler = null;
+
 function closeLeagueDialog() {
+  if (leagueDialogEscapeHandler) {
+    window.removeEventListener("keydown", leagueDialogEscapeHandler);
+    leagueDialogEscapeHandler = null;
+  }
   if (document.querySelector("[data-s4-pack-choice-dialog]")) setPackChoiceModal(false);
   historyKeyPlays.reset();
   const wasGameSettings = Boolean(document.querySelector('.game-settings-dialog'));
@@ -7899,7 +7945,7 @@ function seasonRecapHooks() {
 function openLeagueDialog(content, className = "", { dismissOnBackdrop = true } = {}) {
   closeLeagueDialog();
   const overlayClass = className ? `${className.split(" ")[0]}-overlay` : "";
-  document.body.insertAdjacentHTML("beforeend", `<div class="league-dialog-overlay ${overlayClass}" id="league-dialog-overlay"><section class="league-dialog ${className}">${content}</section></div>`);
+  document.body.insertAdjacentHTML("beforeend", `<div class="league-dialog-overlay ${overlayClass}" id="league-dialog-overlay"><section class="league-dialog ${className}" role="dialog" aria-modal="true">${content}</section></div>`);
   const overlay = document.querySelector("#league-dialog-overlay");
   uiMotion.play(overlay.querySelector(".league-dialog"),"dialog");
   overlay.addEventListener("click", (event) => {
@@ -7907,6 +7953,15 @@ function openLeagueDialog(content, className = "", { dismissOnBackdrop = true } 
     if (stageButton) return switchHistoryStage(stageButton);
     if (event.target.closest("[data-close-league-dialog]") || dismissOnBackdrop && event.target === overlay) closeLeagueDialog();
   });
+  if (dismissOnBackdrop) {
+    leagueDialogEscapeHandler = (event) => {
+      if (event.key === "Escape" && overlay.isConnected && !document.querySelector("dialog[open]")) {
+        event.preventDefault();
+        closeLeagueDialog();
+      }
+    };
+    window.addEventListener("keydown", leagueDialogEscapeHandler);
+  }
   return overlay;
 }
 
@@ -8057,7 +8112,10 @@ async function chooseS4PackCard(button) {
   leaguePackChoicePending = true;
   const accountId = account?.profile?.id;
   const choices = [...button.closest(".league-dialog").querySelectorAll("[data-s4-pack-choice]")];
+  const confirmPick = overlay?.querySelector("[data-pack-confirm-pick]");
+  const previousConfirmText = confirmPick?.textContent ?? "";
   choices.forEach((choice) => { choice.disabled = true; });
+  if (confirmPick) { confirmPick.disabled = true; confirmPick.textContent = "签约中…"; }
   try {
     const value = await leagueRequest("/packs/choose", {
       offerId:button.dataset.s4OfferId,
@@ -8073,6 +8131,7 @@ async function chooseS4PackCard(button) {
     if (accountId !== account?.profile?.id || overlay !== document.querySelector('#league-dialog-overlay')) return;
     if (effects) effects.resetSelection();
     else choices.forEach((choice) => { choice.disabled = false; });
+    if (confirmPick) { confirmPick.disabled = false; confirmPick.textContent = previousConfirmText || "确认签下"; }
     showToast(error.message);
   } finally {
     leaguePackChoicePending = false;
@@ -8092,6 +8151,11 @@ function openLeagueConfirm({ title, text, confirmText = "确认", onConfirm }) {
 function openLeagueTeamNameEditor() {
   const overlay = openLeagueDialog(`<header><div><small>CLUB SETTINGS</small><h2>修改球队名称</h2></div><button class="icon-button" data-close-league-dialog aria-label="关闭">×</button></header><form class="league-team-name-dialog" id="league-team-name-form"><label class="field"><span>球队名称</span><input name="teamName" maxlength="30" value="${escapeHtml(league.ownTeam.name)}" required autofocus></label><div><button type="button" class="button secondary" data-close-league-dialog>取消</button><button type="submit" class="button primary">保存名称</button></div></form>`, "league-team-name-dialog");
   overlay.querySelector("input[name=teamName]")?.select();
+  overlay.querySelector("#league-team-name-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    leagueRequest("/team/rename", { teamName:form.get("teamName") }, { trigger:event.submitter }).then((value) => { if (value) { closeLeagueDialog(); showToast("球队名称已更新"); } }).catch((error) => showToast(error.message));
+  });
 }
 
 function markReviewPlayer(focus=false){
@@ -8716,9 +8780,11 @@ function bindMagnets() {
       magnet.style.left = `${x}%`;
       magnet.style.top = `${y}%`;
     };
-    const up = () => { magnet.classList.remove("dragging"); magnet.removeEventListener("pointermove",move); magnet.removeEventListener("pointerup",up); draggingMagnet = false; if (moved && hasMultipleGoalkeepers(localPositions, playerId, localPositions[playerId])) { localPositions[playerId] = startPosition; showToast("门将位置最多只能安排一名球员"); return renderTactics(); } if (moved) renderTactics(); };
+    const up = () => { magnet.classList.remove("dragging"); magnet.removeEventListener("pointermove",move); magnet.removeEventListener("pointerup",up); magnet.removeEventListener("pointercancel",cancel); draggingMagnet = false; if (moved && hasMultipleGoalkeepers(localPositions, playerId, localPositions[playerId])) { localPositions[playerId] = startPosition; showToast("门将位置最多只能安排一名球员"); return renderTactics(); } if (moved) renderTactics(); };
+    const cancel = () => { magnet.classList.remove("dragging"); magnet.removeEventListener("pointermove",move); magnet.removeEventListener("pointerup",up); magnet.removeEventListener("pointercancel",cancel); localPositions[playerId] = startPosition; draggingMagnet = false; renderTactics(); };
     magnet.addEventListener("pointermove",move);
     magnet.addEventListener("pointerup",up,{once:true});
+    magnet.addEventListener("pointercancel",cancel,{once:true});
   }));
 }
 
@@ -8803,8 +8869,8 @@ function matchPhaseLabel(match) {
 }
 
 function matchEventMarkup(entry, keyed = false) {
-  const marks = {spiritPossession:"请神",traitActivated:"特性",bondActive:"羁绊",captainBoost:"队长",offside:"越位",emergencyKeeper:"临时门将",attack:"推进",kickoff:"开球",addedTime:"补时",woodwork:"中框",secondBall:"二点球",foul:"犯规",shot:"射门", kickoff:"开",duel:"对抗",attack:"推进",counter:"反击",save:"扑救",miss:"射门",block:"封堵",tackle:"抢断",interception:"拦截",goal:"进球",keeperSpill:"黄油手",brawl:"群体冲突",matchInjury:"意外受伤",weatherInjury:"天气伤病",butterFingers:"黄油手",ownGoal:"乌龙球",superWorldie:"超级世界波",foul:"犯规",yellow:"黄牌",red:"红牌",injury:"伤退",substitution:"换人",lightning:"雷击",weather:"天气",blackWhistle:"争议判罚",corner:"角球",setPiece:"定位球",setPieceDuel:"争顶",clearance:"解围",penaltyAwarded:"点球",halftime:"半场",extra:"加时",extraTimeEnd:"加时结束",penaltyShootoutStart:"点球大战",penaltyShootoutEqualise:"人数调整",penaltyShootoutKick:"点球主罚",penalties:"点球结束",tactical:"战术",penalty:"点球",shootout:"点球大战",fulltime:"结束",abandoned:"终止" };
-  const icons = { spiritPossession:"⚡",traitActivated:"✦",bondActive:"◈",captainBoost:"©",offside:"⚑",emergencyKeeper:"🧤",brawl:"!",keeperSpill:"🧤",woodwork:"◎",shot:"↗",save:"◆",yellow:"■",goal:"⚽",butterFingers:"🧤",ownGoal:"↩",superWorldie:"★",yellow:"■",red:"■",injury:"✚",substitution:"↔",lightning:"ϟ",weather:"≈",blackWhistle:"⚖",penaltyAwarded:"P",penalty:"P",shootout:"P",penaltyShootoutStart:"P",penaltyShootoutEqualise:"↔",penaltyShootoutKick:"P",penalties:"■",save:"◆",block:"◆",tackle:"◆",interception:"◆",setPiece:"◆",setPieceDuel:"◆",clearance:"◇",corner:"◇",miss:"○",tactical:"↔",halftime:"Ⅱ",extraTimeEnd:"Ⅱ",fulltime:"■",abandoned:"!" };
+  const marks = {spiritPossession:"请神",traitActivated:"特性",bondActive:"羁绊",captainBoost:"队长",offside:"越位",emergencyKeeper:"临时门将",addedTime:"补时",woodwork:"中框",secondBall:"二点球",shot:"射门",kickoff:"开球",duel:"对抗",attack:"推进",counter:"反击",save:"扑救",miss:"射门",block:"封堵",tackle:"抢断",interception:"拦截",goal:"进球",keeperSpill:"黄油手",brawl:"群体冲突",matchInjury:"意外受伤",weatherInjury:"天气伤病",butterFingers:"黄油手",ownGoal:"乌龙球",superWorldie:"超级世界波",foul:"犯规",yellow:"黄牌",red:"红牌",injury:"伤退",substitution:"换人",lightning:"雷击",weather:"天气",blackWhistle:"争议判罚",corner:"角球",setPiece:"定位球",setPieceDuel:"争顶",clearance:"解围",penaltyAwarded:"点球",halftime:"半场",extra:"加时",extraTimeEnd:"加时结束",penaltyShootoutStart:"点球大战",penaltyShootoutEqualise:"人数调整",penaltyShootoutKick:"点球主罚",penalties:"点球结束",tactical:"战术",penalty:"点球",shootout:"点球大战",fulltime:"结束",abandoned:"终止" };
+  const icons = { spiritPossession:"⚡",traitActivated:"✦",bondActive:"◈",captainBoost:"©",offside:"⚑",emergencyKeeper:"🧤",brawl:"!",keeperSpill:"🧤",woodwork:"◎",shot:"↗",goal:"⚽",butterFingers:"🧤",ownGoal:"↩",superWorldie:"★",yellow:"■",red:"■",injury:"✚",substitution:"↔",lightning:"ϟ",weather:"≈",blackWhistle:"⚖",penaltyAwarded:"P",penalty:"P",shootout:"P",penaltyShootoutStart:"P",penaltyShootoutEqualise:"↔",penaltyShootoutKick:"P",penalties:"■",save:"◆",block:"◆",tackle:"◆",interception:"◆",setPiece:"◆",setPieceDuel:"◆",clearance:"◇",corner:"◇",miss:"○",tactical:"↔",halftime:"Ⅱ",extraTimeEnd:"Ⅱ",fulltime:"■",abandoned:"!" };
   const autoOpen = keyed !== true ? entry.importance === "major" : ["penaltyShootoutKick", "goal", "superWorldie", "ownGoal", "butterFingers", "penalty", "penaltyAwarded", "red", "brawl", "blackWhistle", "lightning", "spiritPossession"].includes(entry.type);
   return `<details ${keyed === true && entry.id ? `data-render-key="${escapeHtml(entry.id)}"` : ""} class="match-event${entry.shotSequence ? " shot-sequence" : ""} event-${entry.type} importance-${entry.importance}" ${autoOpen ? "open" : ""}><summary><b>${entry.minute}'</b><span class="event-icon" aria-hidden="true">${icons[entry.type] ?? "•"}</span><i>${marks[entry.type] ?? "动态"}</i><span>${escapeHtml(entry.text)}${entry.assistId ? `<mark class="assist-mark">助攻</mark>` : ""}</span></summary>${entry.detail ? `<p>${escapeHtml(entry.detail)}</p>` : ""}${Number.isFinite(entry.xg) ? `<small>${entry.shotSequence ? "末次射门 " : ""}xG ${entry.xg} <em class="yffm-estimate">估算</em></small>` : ""}</details>`;
 }
@@ -9800,9 +9866,10 @@ app.addEventListener("click", async (event) => {
   }
   if (event.target.closest("[data-tactical-undo]")) {
     const context = leagueTacticalOutlookContext();
-    const previous = tacticsUndo.get(context?.key);
-    if (previous) {
-      ensureLeagueTacticalDraft().tacticalPlans[leaguePlanStateForPositionPreset()] = structuredClone(previous);
+    const saved = tacticsUndo.get(context?.key);
+    if (saved) {
+      const targetState = saved.planState ?? leaguePlanStateForPositionPreset();
+      ensureLeagueTacticalDraft().tacticalPlans[targetState] = structuredClone(saved.plan ?? saved);
       tacticsUndo.delete(context.key);
       refreshTacticsConfiguration();
       scheduleLeagueTeamAutoSave(260);
@@ -10696,7 +10763,8 @@ app.addEventListener("click", async (event) => {
     const traitId = document.querySelector('input[name="x-growth-reset-trait"]:checked')?.value;
     if (!leagueXGrowthResetTraitOpen || !role) return showToast("请先确认球员位置");
     if (!traitId) return showToast("请选择一张适用于新主位置的特性卡");
-    openLeagueConfirm({ title:"确认洗点与重选特性", text:`花费 ${league.xGrowth?.resetCost ?? 8000} 金币，返还全部已使用的加成点，并切换位置与初始特性？`, confirmText:"支付8000金币", onConfirm:async () => {
+    const resetCost = Number(league.xGrowth?.resetCost ?? 8000);
+    openLeagueConfirm({ title:"确认洗点与重选特性", text:`花费 ${resetCost} 金币，返还全部已使用的加成点，并切换位置与初始特性？`, confirmText:`支付 ${resetCost} 金币`, onConfirm:async () => {
       leagueXGrowthPendingField = "reset";
       await leagueXGrowthRequest("/reset", { role, secondaryRole, traitId });
       leagueXGrowthResetTraitOpen = false;
@@ -10933,22 +11001,22 @@ app.addEventListener("change", (event) => {
   }
   if (event.target.matches("[data-backpack-position]")) {
     activePlayerCardFilters().position = event.target.value;
-    renderLeague();
+    if (leagueTab === "enhancement") renderLeagueEnhancementInPlace(); else renderLeague();
     return;
   }
   if (event.target.matches("[data-card-s-count]")) {
     activePlayerCardFilters().sCount = event.target.value;
-    renderLeague();
+    if (leagueTab === "enhancement") renderLeagueEnhancementInPlace(); else renderLeague();
     return;
   }
   if (event.target.matches("[data-backpack-upgrade]")) {
     activePlayerCardFilters().upgrade = event.target.value;
-    renderLeague();
+    if (leagueTab === "enhancement") renderLeagueEnhancementInPlace(); else renderLeague();
     return;
   }
   if (event.target.matches("[data-backpack-sort]")) {
     leagueBackpackSort = event.target.value;
-    renderLeague();
+    if (leagueTab === "enhancement") renderLeagueEnhancementInPlace(); else renderLeague();
     return;
   }
   if (event.target.matches("[data-backpack-pack-kind]")) {
@@ -11059,6 +11127,8 @@ app.addEventListener("input", (event) => {
     return;
   }
   if (event.target.matches("[data-backpack-pack-search]")) {
+    if (event.isComposing) return;
+    const selStart = event.target.selectionStart, selEnd = event.target.selectionEnd;
     leagueBackpackPackSearch = event.target.value;
     clearTimeout(leagueBackpackSearchTimer);
     leagueBackpackSearchTimer = setTimeout(() => {
@@ -11066,7 +11136,7 @@ app.addEventListener("input", (event) => {
       const input = document.querySelector("[data-backpack-pack-search]");
       if (input) {
         input.focus();
-        input.setSelectionRange(input.value.length, input.value.length);
+        if (selStart != null && selEnd != null) input.setSelectionRange(selStart, selEnd);
       }
     }, 140);
     return;
@@ -11088,7 +11158,7 @@ app.addEventListener("input", (event) => {
     scheduleLeagueTeamAutoSave(420, { lightweight:true });
     return;
   }
-  if (leagueMode && event.target.closest("form")) leagueEditorDirty = true;
+  if (leagueMode && event.target.closest("#league-squad-form")) leagueEditorDirty = true;
 });
 
 app.addEventListener("focusin", (event) => {
@@ -11117,7 +11187,7 @@ app.addEventListener("keydown", (event) => {
   if (!event.target.matches("[data-backpack-search]") || event.key !== "Enter" || event.isComposing) return;
   event.preventDefault();
   activePlayerCardFilters().search = event.target.value;
-  renderLeague();
+  if (leagueTab === "enhancement") renderLeagueEnhancementInPlace(); else renderLeague();
 });
 
 app.addEventListener("search", (event) => {
@@ -11139,7 +11209,7 @@ app.addEventListener("search", (event) => {
   }
   if (!event.target.matches("[data-backpack-search]") || event.target.value) return;
   activePlayerCardFilters().search = "";
-  renderLeague();
+  if (leagueTab === "enhancement") renderLeagueEnhancementInPlace(); else renderLeague();
 });
 
 app.addEventListener("submit", (event) => {

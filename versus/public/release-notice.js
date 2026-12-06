@@ -35,7 +35,7 @@ export async function openReleaseHistory() {
   const choices = history.querySelector(".release-history-choices");
   choices.replaceChildren();
   body.textContent = "正在读取公告…";
-  history.showModal();
+  if (!history.open) history.showModal();
   const controller = new AbortController();
   history.addEventListener("close", () => controller.abort(), {once:true});
   try {
@@ -101,7 +101,7 @@ export function showLoginReleaseNotice(account, post, isCurrent) {
         }
         dialog.querySelector("h2").textContent = claim.notice.title;
         renderNotice(dialog.querySelector(".release-history-body"), claim.notice);
-        dialog.showModal();
+        if (!dialog.open) dialog.showModal();
         shown = true;
       }
       const receipt = await post({...body, action:"shown"});

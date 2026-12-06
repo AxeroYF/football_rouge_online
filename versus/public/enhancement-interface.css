@@ -88,8 +88,9 @@ html[data-ui-motion="off"] .fusion-workspace *,html[data-ui-motion="off"] .fusio
 .league-enhancement.fusion-workspace .fusion-stage{height:100%;min-height:0;padding-bottom:44px;border:0;border-radius:0;background:transparent;box-shadow:none;isolation:auto;overflow:visible}
 .league-enhancement.fusion-workspace .enhancement-card-slot,.league-enhancement.fusion-workspace .enhancement-card-slot.filled,.league-enhancement.fusion-workspace .enhancement-card-slot.empty{border:0;border-radius:0;background:transparent;box-shadow:none;outline:none}
 .league-enhancement.fusion-workspace .enhancement-card-slot.empty:after{content:none}
-.fusion-workspace .fusion-empty-pick{display:grid;place-items:center;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;color:#99d8d68c;cursor:pointer}
-.fusion-workspace .fusion-empty-pick>span{font-size:38px;font-weight:200;line-height:1}
+.fusion-workspace .fusion-empty-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:84px;height:84px;padding:0;border:1px dashed rgba(148,163,184,.42);border-radius:50%;background:transparent;box-shadow:none;color:#99d8d6c4;cursor:pointer}
+.fusion-workspace .fusion-empty-pick>span{font-size:32px;font-weight:200;line-height:1}
+.fusion-workspace .fusion-empty-pick>.fusion-empty-label{font-size:11px;font-weight:600;letter-spacing:.04em;opacity:.88}
 .fusion-workspace .fusion-empty-pick:hover{color:#c4ffed;background:#9cecd008}
 .fusion-workspace .fusion-drawer{position:absolute;inset:auto 0 0;height:var(--fusion-drawer-height);z-index:8;display:grid;grid-template-rows:34px minmax(0,1fr);transform:translateY(calc(100% - 34px));border-top:1px solid #a4dccb30;background:linear-gradient(180deg,#102730cc,#08151dea);backdrop-filter:blur(16px);box-shadow:0 -14px 40px #0002;overflow:visible}
 .fusion-workspace.fusion-warehouse-open .fusion-drawer{transform:translateY(0)}
@@ -131,8 +132,8 @@ html[data-league-theme="dark"] .league-enhancement.fusion-workspace .fusion-draw
   .league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse-actions{grid-column:4;grid-row:1}
 }
 @media(max-width:620px){
-  .league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools input{grid-column:1/3}
-  .league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse-actions{grid-column:3/5}
+  .league-enhancement.fusion-workspace .fusion-drawer .enhancement-tools input{grid-column:1/-1;grid-row:1}
+  .league-enhancement.fusion-workspace .fusion-drawer .enhancement-warehouse-actions{grid-column:1/-1;grid-row:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
 }
 html[data-ui-motion="on"] .fusion-workspace .fusion-atmosphere:before{animation:fusion-beam-left 18s ease-in-out infinite alternate}
 html[data-ui-motion="on"] .fusion-workspace .fusion-atmosphere:after{animation:fusion-beam-right 22s ease-in-out infinite alternate}
@@ -465,6 +466,7 @@ html.theme-light .fusion-workspace .enhancement-bind-trait{
 html[data-league-theme="light"] .league-enhancement.fusion-workspace[data-fusion-outcome] {
   --fusion-accent: var(--yffm-brand-pitch-hover);
   --fusion-gold: #92400e;
+  background: linear-gradient(180deg, var(--yffm-bg-surface-2, #F8FAFC) 0%, var(--yffm-bg-surface-1, #FFFFFF) 100%);
   border-color: var(--yffm-border-subtle);
   color: #0F172A;
 }
@@ -606,4 +608,11 @@ html[data-ui-motion="off"] .fusion-trait-picker .enhancement-celebration-meteors
 .league-enhancement.fusion-workspace.fusion-warehouse-open:not(.has-result) .fusion-stage-footer{display:none}
 .league-enhancement.fusion-workspace.fusion-warehouse-open:not(.has-result) .fusion-duel .s4-player-card.player-card-shield{
   width:min(100%,clamp(80px,calc(72cqh - 42px),260px));
+}
+
+@media(max-width:620px){
+  .league-enhancement.fusion-workspace .fusion-duel{grid-template-columns:minmax(0,1fr) minmax(94px,112px) minmax(0,1fr);gap:6px;padding:4px 6px}
+  .league-enhancement.fusion-workspace .enhancement-action{min-width:0;padding:8px 6px;gap:6px}
+  .league-enhancement.fusion-workspace .enhancement-action>strong{font-size:22px}
+  .league-enhancement.fusion-workspace .enhancement-trigger{min-width:0;width:100%;height:36px;min-height:36px;padding:0 6px;font-size:13px}
 }

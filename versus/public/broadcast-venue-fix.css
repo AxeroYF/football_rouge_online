@@ -39,10 +39,10 @@ html[data-league-theme="light"] .broadcast-v2-field-column>.broadcast-v2-stadium
   background:transparent;
   box-shadow:none
 }
-html[data-league-theme="light"] .broadcast-v2-stadium .broadcast-v2-pitch{border-color:#526071;box-shadow:inset 0 0 55px rgba(25,32,40,.12),0 12px 26px rgba(29,41,57,.14)}
-html[data-league-theme="light"] .broadcast-v2-stadium.pitch-striped .broadcast-v2-pitch{background-color:#eef2f6;background-image:repeating-linear-gradient(90deg,#eef2f6 0 12.5%,#cbd4df 12.5% 25%)}
-html[data-league-theme="light"] .broadcast-v2-stadium.pitch-checker .broadcast-v2-pitch{background-color:#eef2f6;background-image:linear-gradient(45deg,#c6d0dc 25%,transparent 25%,transparent 75%,#c6d0dc 75%),linear-gradient(45deg,#c6d0dc 25%,transparent 25%,transparent 75%,#c6d0dc 75%);background-position:0 0,42px 42px;background-size:84px 84px}
-html[data-league-theme="light"] .broadcast-v2-stadium.pitch-plain .broadcast-v2-pitch{background:#dfe6ee}
+html[data-league-theme="light"] .broadcast-v2-stadium .broadcast-v2-pitch{border-color:#94a3b8;box-shadow:inset 0 0 40px rgba(15,23,42,.12),0 10px 24px rgba(15,23,42,.12)}
+html[data-league-theme="light"] .broadcast-v2-stadium.pitch-striped .broadcast-v2-pitch{background-color:#2e7d57;background-image:repeating-linear-gradient(90deg,#2e7d57 0 12.5%,#358b62 12.5% 25%)}
+html[data-league-theme="light"] .broadcast-v2-stadium.pitch-checker .broadcast-v2-pitch{background-color:#2e7d57;background-image:linear-gradient(45deg,rgba(255,255,255,.09) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.09) 75%),linear-gradient(45deg,rgba(255,255,255,.09) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.09) 75%);background-position:0 0,42px 42px;background-size:84px 84px}
+html[data-league-theme="light"] .broadcast-v2-stadium.pitch-plain .broadcast-v2-pitch{background:#32845d}
 
 /* Home sponsor vertical rail in the upper-left margin beside the pitch (and goal replay). */
 .broadcast-v2-field-column.has-sideline {

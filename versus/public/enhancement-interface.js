@@ -25,7 +25,7 @@ export function matchesEnhancementMaterial(main, player) {
 }
 
 // Both layouts use the same authoritative cards, controls and request handlers.
-export function modernEnhancementMarkup(classicMarkup, {result, pendingTrait, hint, skipped = false}, doc = document) {
+export function modernEnhancementMarkup(classicMarkup, {result, pendingTrait, hint, skipped = false, warehouseOpen = false}, doc = document) {
   const template = doc.createElement('template');
   template.innerHTML = classicMarkup;
   const source = template.content.querySelector('.league-enhancement');
@@ -39,14 +39,14 @@ export function modernEnhancementMarkup(classicMarkup, {result, pendingTrait, hi
     slot.setAttribute('role', 'group');
     slot.setAttribute('aria-label', label);
     slot.querySelector(':scope > b')?.remove();
-    if (slot.classList.contains('empty')) slot.innerHTML = `<button type="button" class="fusion-empty-pick" data-fusion-open-warehouse aria-label="${label}"><span aria-hidden="true">＋</span></button>`;
+    if (slot.classList.contains('empty')) slot.innerHTML = `<button type="button" class="fusion-empty-pick" data-fusion-open-warehouse aria-label="${label}"><span aria-hidden="true">＋</span><small class="fusion-empty-label">${slot.dataset.enhancementDrop === 'main' ? '主卡' : '副卡'}</small></button>`;
   }
   source.querySelector('.enhancement-warehouse > header').remove();
   const html = selector => source.querySelector(selector).outerHTML;
   const hasResult = Boolean(result || pendingTrait);
   const outcome = result ? result.success ? 'success' : 'failure' : 'pending';
   const status = pendingTrait ? '选择强化特性' : hasResult ? '' : /不足|上限|不能高于|失败可能降级/.test(hint) ? hint : '';
-  return `<section class="${source.className} fusion-workspace ${hasResult ? 'has-result' : ''} ${skipped ? 'fusion-motion-skipped' : ''}" data-fusion-outcome="${outcome}" data-fusion-tier="${Number(result?.afterLevel ?? 0) >= 4 ? 'high' : 'normal'}">
+  return `<section class="${source.className} fusion-workspace ${hasResult ? 'has-result' : ''} ${skipped ? 'fusion-motion-skipped' : ''} ${warehouseOpen ? 'fusion-warehouse-open' : ''}" data-fusion-outcome="${outcome}" data-fusion-tier="${Number(result?.afterLevel ?? 0) >= 4 ? 'high' : 'normal'}">
     <div class="fusion-atmosphere" aria-hidden="true"><i></i><i></i><i></i></div>
     <section class="fusion-stage" aria-label="合卡舞台">
       <header class="fusion-heading"><h2>球员合成</h2><div class="fusion-heading-actions"><button type="button" data-enhancement-history-open>合成记录</button><button type="button" data-fusion-settings>界面设置</button></div></header>
@@ -61,8 +61,8 @@ export function modernEnhancementMarkup(classicMarkup, {result, pendingTrait, hi
     </section>
     <aside class="fusion-drawer" data-fusion-drawer>
       <button type="button" class="fusion-drawer-pin" data-fusion-drawer-pin aria-pressed="false">固定仓库</button>
-      <button type="button" class="fusion-drawer-handle" data-fusion-drawer-toggle aria-expanded="false" aria-controls="fusion-warehouse-content"><i aria-hidden="true">⌃</i><b>球员卡仓库</b></button>
-      <div class="fusion-drawer-content" id="fusion-warehouse-content" inert>${html('.enhancement-warehouse')}</div>
+      <button type="button" class="fusion-drawer-handle" data-fusion-drawer-toggle aria-expanded="${warehouseOpen ? 'true' : 'false'}" aria-controls="fusion-warehouse-content"><i aria-hidden="true">⌃</i><b>球员卡仓库</b></button>
+      <div class="fusion-drawer-content" id="fusion-warehouse-content"${warehouseOpen ? '' : ' inert'}>${html('.enhancement-warehouse')}</div>
     </aside>
   </section>`;
 }
@@ -152,6 +152,7 @@ export function createFusionWarehouseController(env = globalThis) {
     env.removeEventListener?.('resize', resize);
   }
   return {
+    get open() { return open; },
     mount(element) {
       const nextDrawer = element?.querySelector('[data-fusion-drawer]') ?? null;
       if (root !== element || drawer !== nextDrawer) {
