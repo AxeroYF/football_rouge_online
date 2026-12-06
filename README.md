@@ -1,5 +1,7 @@
 # YFFM1
 
+全项目开发分支、发布标签和工作树说明见 [YFFM1 工作区与版本索引](YFFM1-WORKSPACE.md)。
+
 基于原 S4 的足球经营游戏：组建球队、安排战术、培养与交易球员，参加联赛、杯赛、赛季总决赛和好友比赛。
 
 当前工作分支为 `codex/yffm1`，从 `codex/s4-final-updates-20260826` 的 `887df19` 继续开发。原始交接入口保存在 `docs/archive/S4-README.md`。当前默认分支所属的 Rougelite 是另一条游戏线，不作为本项目的开发基线。
