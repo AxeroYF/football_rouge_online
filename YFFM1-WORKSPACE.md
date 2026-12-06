@@ -24,6 +24,10 @@
 
 可用 `git worktree list` 查看本地工作树，用 `git branch -vv` 查看跟踪分支，用 `git tag --list 'yffm1-*'` 查整仓基线。构建使用 `node devtool/build.js`，小游戏测试在应用目录执行 `npm test`。涉及真实存档的操作应使用原有发布控制台。
 
+## 历史产物
+
+发布时使用本页列出的整仓基线。活动旧版本见 [历史基线索引](apps/career-table/baselines/HISTORY.md)，原标签和历史文档路径保留。旧发布包与回归产物在原机器的 `backups/workspace-archive/` 下按日期归档，每份归档包含校验清单和恢复说明。归档可能包含本地测试资料，仅供本机恢复。
+
 ## 整理时的分支头
 
 | 分支 | 提交 | 与 B28 的关系 |
