@@ -43,6 +43,19 @@ export function join(r, name, meta = {}) {
   });
 }
 
+export function leave(r, i) {
+  if (!r.players[i]) throw Error('请先加入房间');
+  const remaining = r.players.filter((_, seat) => seat !== i);
+  // Seat zero owns the room. Invalidate commands from the abandoned game.
+  Object.assign(r, { players: [], phase: 'waiting', game: r.game + 1,
+    round: 0, end: 0, log: [], history: [], q: undefined, deck: undefined,
+    receipt: undefined, matchId: undefined, paidGame: undefined });
+  for (const p of remaining) {
+    join(r, p.name, p);
+    r.players[0].owner = p.owner;
+  }
+}
+
 function open(r, t) {
   r.phase = 'play';
   r.round++;
@@ -103,6 +116,12 @@ export function act(r, i, b, t) {
     return;
   }
 
+  const requestId = b.action === 'guess' ? b.requestId : undefined;
+  if (requestId !== undefined) {
+    if (typeof requestId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(requestId)) throw Error('无效提交');
+    if (b.game === r.game && b.round === r.round &&
+        r.log.some(x => x.i === i && x.requestId === requestId)) return;
+  }
   if (r.phase !== 'play' || p.locked || b.round !== r.round || b.game !== r.game) {
     throw Error('本轮已结束或已锁定');
   }
@@ -127,7 +146,7 @@ export function act(r, i, b, t) {
     p.last = t;
     p.typing = 0;
     const ok = matches(r.q, text);
-    r.log.push({ i, text, ok });
+    r.log.push({ i, text, ok, ...(requestId ? { requestId } : {}) });
     if (ok) {
       p.locked = true;
       p.score += 1;

@@ -1,7 +1,7 @@
 // Only for isolated integration tests. Never point this helper at an external server.
 import {startLocalServer} from '../../test/helpers/local-server.js';
-export async function fixture(names=['北看台经理','南看台经理']){
- const s=await startLocalServer();
+export async function fixture(names=['北看台经理','南看台经理'],options={}){
+ const s=await startLocalServer(options);
  async function post(path,body){
    const res=await fetch(s.url+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
    const data=await res.json();if(!res.ok||data.error)throw Error(path+' '+data.error);return data;

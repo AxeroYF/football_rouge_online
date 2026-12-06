@@ -101,7 +101,7 @@ let pendingRoomCode = (() => {
   }
 })();
 let gen = 0;
-let queue = Promise.resolve();
+let acknowledgeGuess;
 let pending = 0;
 let clockAnchor = null;
 let typingTimer = null;
@@ -261,7 +261,9 @@ function openRoomStream(roomCode) {
     closeRoomStream();
     let msg = '房间已过期';
     try {
-      msg = JSON.parse(ev.data)?.error || msg;
+      const reason = JSON.parse(ev.data);
+      if (reason.left) return showLobby();
+      msg = reason.error || msg;
     } catch {}
     showLobby();
     showError({ message: msg });
@@ -374,7 +376,7 @@ function renderShieldCard(card, { size = 'reveal', idAttr = '' } = {}) {
   </svg>`;
 
   const portraitHtml = hasPortrait
-    ? `<span class="shield-card-portrait"><img class="s4-player-card-profile" src="${base}art/${encodeURIComponent(card.id)}" alt="${size === 'reveal' ? esc(nameText) : ''}" loading="${loading}" decoding="async" draggable="false" /></span>`
+    ? `<span class="shield-card-portrait"><img class="s4-player-card-profile" src="${esc(card.portraitUrl || base + 'art/' + encodeURIComponent(card.id))}" ${card.legacyPortrait ? `data-backup="${base}art/${encodeURIComponent(card.id)}" data-crop="${esc(JSON.stringify(card.legacyProfile))}"` : ''} alt="${size === 'reveal' ? esc(nameText) : ''}" loading="${loading}" decoding="async" draggable="false" /></span>`
     : '';
 
   return `
@@ -398,6 +400,13 @@ function wireShieldFallbacks(root) {
   root.querySelectorAll('.yffm-shield-card .s4-player-card-profile').forEach((img) => {
     img.onerror = () => {
       const cardEl = img.closest('.yffm-shield-card');
+      if (img.dataset.backup) {
+        const crop = JSON.parse(img.dataset.crop) || {x:50,y:52,width:190};
+        for (const key of ['x','y','width']) img.style.setProperty('--profile-'+key, crop[key]+'%');
+        img.src = img.dataset.backup;
+        delete img.dataset.backup;
+        return;
+      }
       if (cardEl) cardEl.classList.remove('has-player-profile');
       img.closest('.shield-card-portrait')?.remove();
     };
@@ -792,6 +801,7 @@ function showLobby() {
 }
 
 function enterRoom(snap) {
+  state = null;
   gen++;
   ss.ctRoom = code = snap.code;
   if (!embedded) window.scrollTo?.({ top: 0, behavior: 'instant' });
@@ -820,7 +830,7 @@ function send(action, extra = {}) {
     ...extra
   };
   pending++;
-  const task = queue.then(async () => {
+  const task = (async () => {
     if (g !== gen) return;
     const snap = await api(action, payload);
     if (g === gen) {
@@ -831,8 +841,7 @@ function send(action, extra = {}) {
       }
     }
     return snap;
-  });
-  queue = task.catch(() => {});
+  })();
   return task.finally(() => {
     pending--;
   });
@@ -1207,7 +1216,7 @@ function renderDoneStage(s, me, opp) {
 }
 
 function renderWaitingSeat(p, idx, s, justJoined) {
-  const roleLabel = idx === 0 ? '主队' : '客队';
+  const roleLabel = idx === 0 ? '房主' : '客队';
   const sideCls = idx === 1 ? ' is-away' : ' is-home';
 
   if (!p) {
@@ -1526,6 +1535,8 @@ function renderTimedClues(s) {
 }
 
 function renderRoom(s) {
+  if (state && s.sequence <= state.sequence) return;
+  acknowledgeGuess?.(s);
   state = s;
   if(s.daily && user) user.daily=s.daily;
   if(s.invited){
@@ -1738,7 +1749,16 @@ function renderRoom(s) {
     wireShieldFallbacks(panel);
     wireAvatarFallbacks(panel);
 
-    bind('#back', showLobby);
+    acknowledgeGuess = null;
+    bind('#back', async () => {
+      const g = gen, btn = $('#back');
+      btn.disabled = true;
+      clearTypingTimer();
+      try { await api('leave'); }
+      catch (e) { if (g === gen && ![403,404].includes(e.status)) throw e; }
+      finally { btn.disabled = false; }
+      if (g === gen) showLobby();
+    });
 
     if ($('#copy')) {
       bind('#copy', () => copyTextWithFeedback(code, $('#copy'), '已复制 ✓', '请手动复制 ' + code));
@@ -1791,9 +1811,12 @@ function renderRoom(s) {
         }, 40);
       };
 
+      let typingBusy = false;
       const pushTyping = (on) => {
+        if (typingBusy) return;
+        typingBusy = true;
         lastTypingSent = Date.now();
-        send('typing', { on }).catch(() => {});
+        send('typing', { on }).catch(() => {}).finally(() => { typingBusy = false; });
       };
 
       input.oninput = () => {
@@ -1817,6 +1840,7 @@ function renderRoom(s) {
       };
 
       input.onkeydown = (ev) => {
+        if (ev.key === 'Enter' && ev.repeat) ev.preventDefault();
         if (ev.key === 'Escape' && input.value) {
           ev.preventDefault();
           input.value = '';
@@ -1825,34 +1849,54 @@ function renderRoom(s) {
         }
       };
 
-      bind(
-        '#guess',
-        async () => {
-          if (ime) return;
-          const text = input.value;
-          clearTypingTimer();
-          const snap = await send('guess', { text });
-          if ($('#answer') === input && input.value === text) {
-            input.value = '';
-          }
-          // Tactile shake + light thud when guess was wrong (round stays in play)
-          if (snap && snap.phase === 'play' && $('#guess') === formEl) {
+      const submit = $('#submit'), pass = $('#pass');
+      let current = null;
+      const uncertain = new Map();
+      function busy(on) {
+        submit.disabled = pass.disabled = on;
+        submit.textContent = on ? '发送中' : '提交';
+        formEl.setAttribute('aria-busy', String(on));
+      }
+      acknowledgeGuess = snap => {
+        const line = current && snap.log?.find(x => x.i === snap.me && x.requestId === current.id);
+        if (!line) return;
+        uncertain.delete(current.text);
+        current = null;
+        busy(false);
+        if (!line.ok && snap.phase === 'play' && $('#guess') === formEl) {
             sfx.wrong();
             formEl.classList.remove('is-wrong');
             void formEl.offsetWidth;
             formEl.classList.add('is-wrong');
-            if ($('#answer') === input && window.matchMedia('(pointer: fine)').matches) {
-              input.focus();
-            }
-          }
-        },
-        true
-      );
+        }
+      };
+
+      bind('#guess', async () => {
+        const text = input.value.trim();
+        if (ime || current || !text || pass.disabled) return;
+        const id = uncertain.get(text) || Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+        const attempt = current = { id, text };
+        clearTypingTimer();
+        busy(true);
+        input.value = '';
+        input.focus();
+        try {
+          await send('guess', { text, requestId: id });
+        } catch (e) {
+          if (current !== attempt || $('#guess') !== formEl) return;
+          if (!e.status || e.status >= 500) uncertain.set(text, id);
+          if (!input.value && !ime) input.value = text;
+          throw e;
+        } finally {
+          if (current === attempt) { current = null; busy(false); }
+        }
+      }, true);
 
       bind('#pass', () => {
         clearTypingTimer();
         sfx.pass();
-        return send('pass');
+        pass.disabled = submit.disabled = true;
+        return send('pass').finally(() => busy(false));
       });
     }
   }

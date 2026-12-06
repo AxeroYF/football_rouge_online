@@ -129,12 +129,16 @@ export function playerClueMeta(id, fallbackRole = '') {
   return { role, nationality, flag };
 }
 
-export function enrichCard(card) {
+export function enrichCard(card, mainArt = false) {
   if (!card) return null;
   const id = card.id;
   const real = realById[id] || null;
   const local = localCards.get(id) || null;
-  const crop = legendProfiles[id] || aProfiles[id] || null;
+  const legacy = legendProfiles[id] || aProfiles[id] || null;
+  const selected = mainArt ? (real?.cardProfile ?? legacy) : null;
+  const portraitUrl = /^\/versus\/(?:player_profiles|legendary_profile|A_profile)\/webp\/[^/?#]+\.webp(?:\?v=[a-z0-9]+)?$/i.test(selected?.imageUrl)
+    ? selected.imageUrl : null;
+  const crop = portraitUrl ? selected : legacy;
 
   const nationality = real?.nationality || '';
   const flagCode = nationality ? cardNationalities[nationality] : null;
@@ -168,7 +172,9 @@ export function enrichCard(card) {
     flag,
     club,
     clubBadge,
-    portrait: !!card.portrait,
+    portrait: !!(portraitUrl || card.portrait),
+    ...(portraitUrl ? { portraitUrl, legacyPortrait: !!card.portrait,
+      legacyProfile: legacy ? { x: legacy.xPercent, y: legacy.yPercent, width: legacy.widthPercent } : null } : {}),
     profile: crop
       ? {
           x: crop.xPercent,

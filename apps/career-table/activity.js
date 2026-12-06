@@ -65,7 +65,7 @@ export function createActivity(identity,league,now=Date.now){
     r.receipt=settle(league,r.matchId+':'+r.game,r.players,r.end-6000,valid);
     r.paidGame=r.game;
   }
-  const server=makeServer(null,null,{rooms,accounts,onInvite,now,finalize,messages,
+  const server=makeServer(null,null,{rooms,accounts,onInvite,now,finalize,messages,prune,mainArt:true,
     annotate(r,u,snap){
       if(r.phase==='waiting'){prune();snap.invited=[...invites.values()].filter(v=>v.from===u.id&&v.code===r.code).map(v=>v.to)}
       if(r.phase==='done'&&r.paidGame===r.game){

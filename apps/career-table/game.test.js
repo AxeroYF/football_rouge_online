@@ -11,6 +11,28 @@ import { fileURLToPath } from 'node:url';
 import { REAL_PLAYER_BY_ID } from '../../versus/player-pool.js';
 import { profiles, DEFAULT_YFFM_ORIGIN } from './profiles.js';
 
+test('published portraits and crops override archived A/B data on the shared server',()=>{
+  for(const grade of ['A','B']){
+    const q=bank.find(q=>q.grade===grade && !q.art && REAL_PLAYER_BY_ID[q.id]);
+    assert(q);
+    const player=REAL_PLAYER_BY_ID[q.id], original=Object.getOwnPropertyDescriptor(player,'cardProfile');
+    try{
+      const imageUrl='/versus/player_profiles/webp/new.webp?v=1234567890ab';
+      player.cardProfile={imageUrl,xPercent:40,yPercent:52,widthPercent:154};
+      const shown=enrichCard(q,true);
+      assert.equal(shown.portrait,true);
+      assert.equal(shown.portraitUrl,imageUrl);
+      assert.deepEqual(shown.profile,{x:40,y:52,width:154});
+      assert.equal(enrichCard(q).portraitUrl,undefined);
+    }finally{
+      if(original)Object.defineProperty(player,'cardProfile',original);
+      else delete player.cardProfile;
+    }
+  }
+  const q=bank.find(q=>q.id==='s4-retired-gennaro-gattuso');
+  assert(enrichCard(q,true).portraitUrl.includes('/Gattuso.webp'));
+});
+
 function game() {
   const r = room('A');
   for (let i = 0; i < 2; i++) {

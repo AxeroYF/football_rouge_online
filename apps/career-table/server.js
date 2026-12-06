@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { bank, badgePath } from './bank.js';
-import { room, join, act, view, ROLE_CLUE_AT_MS, NATIONALITY_CLUE_AT_MS } from './engine.js';
+import { room, join, leave, act, view, ROLE_CLUE_AT_MS, NATIONALITY_CLUE_AT_MS } from './engine.js';
 import { profiles } from './profiles.js';
 import { enrichCard, registerCardIdentityRoutes } from './card-catalog.js';
 import { poolCatalog, poolSummary } from './pools.js';
@@ -41,9 +41,7 @@ for (let idx = 0; idx < Math.max(sArt.length, aArt.length); idx++) {
   if (sArt[idx]) showcase.push(sArt[idx]);
   if (aArt[idx]) showcase.push(aArt[idx]);
 }
-const showcaseCards = showcase.map(({ id, name, grade, role }) =>
-  enrichCard({ id, name, grade, role, portrait: true })
-);
+
 
 const MIME = {
   html: 'text/html; charset=utf-8',
@@ -64,18 +62,20 @@ export function makeServer(file, origin, options = {}) {
 
   const nowMs = () => options.now?.() ?? Date.now();
 
+  const cardFor = card => enrichCard(card, options.mainArt);
   const buildSnapshot = (r, i, u, t) => {
     options.finalize?.(r, t);
     const snapshot = view(r, i, t);
+    snapshot.sequence = r.sequence = (r.sequence ?? 0) + 1;
     options.annotate?.(r, u, snapshot);
-    if (snapshot.answer) snapshot.answer = enrichCard(snapshot.answer);
+    if (snapshot.answer) snapshot.answer = cardFor(snapshot.answer);
     if (snapshot.phase === 'done' && Array.isArray(snapshot.history)) {
       snapshot.history = snapshot.history.map((item) => {
         const q = bankById.get(item.id);
         return q
           ? {
               ...item,
-              card: enrichCard({
+              card: cardFor({
                 id: q.id,
                 name: q.name,
                 grade: q.grade,
@@ -316,7 +316,7 @@ export function makeServer(file, origin, options = {}) {
           mode: accounts.mode,
           activity: !!options.messages,
           questions: bank.length,
-          showcase: showcaseCards,
+          showcase: showcase.map(q => cardFor({ ...q, portrait: true })),
           pools: poolCatalog()
         });
       }
@@ -328,7 +328,7 @@ export function makeServer(file, origin, options = {}) {
       if (b.action === 'profile') return json(accounts.read(u));
       if (b.action === 'friends') return json(await accounts.friends(u, { force: b.force === true }));
 
-      if (!['invite', 'create', 'join', 'poll', 'ready', 'typing', 'pass', 'guess'].includes(b.action)) {
+      if (!['leave', 'invite', 'create', 'join', 'poll', 'ready', 'typing', 'pass', 'guess'].includes(b.action)) {
         throw Error('未知操作');
       }
 
@@ -355,6 +355,19 @@ export function makeServer(file, origin, options = {}) {
       if(options.finalize && t-r.active>1800000) return json({error:'房间已过期'},404);
       options.finalize?.(r,t);
       r.active = t;
+      if (b.action === 'leave') {
+        leave(r, i);
+        if (!r.players.length) rooms.delete(r.code);
+        options.prune?.();
+        for (const sub of [...(streams.get(r.code) ?? [])]) {
+          if (sub.u.id !== u.id) continue;
+          writeSse(sub.res, 'closed', { left: true });
+          sub.res.end();
+          removeSubscriber(r.code, sub);
+        }
+        broadcastRoom(r.code);
+        return json({ ok: true });
+      }
       if (b.action === 'invite') {
         if (r.players.length >= 2) throw Error('房间已满');
         const targetId = typeof b.targetId === 'string' ? b.targetId.trim().slice(0, 80) : '';

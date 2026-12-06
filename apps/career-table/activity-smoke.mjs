@@ -4,8 +4,28 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
-const s=await fixture();let browser;
-const out=process.env.B28_OUTPUT||process.env.B27_OUTPUT||'../../outputs/career-quiz/b28';
+const catalog=process.env.YFFM_ART_SOURCE_DIR;
+const previous=process.env.YDL_PLAYER_PROFILE_ROOT;
+if(catalog)process.env.YDL_PLAYER_PROFILE_ROOT=path.resolve(catalog,'player_profiles');
+const s=await fixture(undefined,catalog?{prepare:async dir=>{
+  for(const [source,target] of [['ydl-player-card-studio.json','studio.json'],['ydl-content-overrides.json','content.json']])
+    await fs.copyFile(path.join(catalog,source),path.join(dir,target));
+}}:{}).finally(()=>{
+  if(previous===undefined)delete process.env.YDL_PLAYER_PROFILE_ROOT;
+  else process.env.YDL_PLAYER_PROFILE_ROOT=previous;
+});
+async function portraits(page,selector,count){
+ const images=page.locator(selector+' .s4-player-card-profile');
+ await images.first().waitFor({state:'attached',timeout:3000});
+ const urls=await images.evaluateAll(async imgs=>Promise.all(imgs.map(async img=>{
+   await img.decode();return img.naturalWidth?img.getAttribute('src'):'';
+ })));
+ assert.equal(urls.length,count);
+ assert(urls.every(url=>url.startsWith('/versus/')));
+ return urls;
+}
+let browser;
+const out=process.env.B29_OUTPUT||process.env.B28_OUTPUT||process.env.B27_OUTPUT||'../../outputs/career-quiz/b28';
 try{
  await fs.mkdir(out,{recursive:true});
  browser=await chromium.launch({channel:'msedge'});
@@ -115,9 +135,15 @@ try{
    assert.equal(snap.round,round);
    const q=bank.find(q=>JSON.stringify(q.steps)===JSON.stringify(snap.steps)&&q.hint===snap.hint);
    await a.fill('#answer',q.name);await a.click('#submit');await a.waitForSelector('#card');
+   if(catalog){
+     assert.deepEqual(await portraits(frame,'#card',1),await portraits(a,'#card',1));
+     console.log('portrait',q.grade,q.id);
+     await a.locator('#card').screenshot({path:path.join(out,'portrait-'+q.grade+'.png')});
+   }
  }
  await a.waitForSelector('.done-stage');await frame.locator('.done-stage').waitFor();
  await checkStage('done');
+ if(catalog)assert.deepEqual(await portraits(frame,'.history-card-slot',5),await portraits(a,'.history-card-slot',5));
  assert.match(await a.locator('.activity-daily').innerText(),/私有池全位置随机礼包 ×1/);
  assert.match(await frame.locator('.activity-daily').innerText(),/本场已到账 \+500 金币/);
  for(const [i,user] of s.users.entries()){

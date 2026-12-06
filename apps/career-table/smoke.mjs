@@ -9,7 +9,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = 'http://127.0.0.1:' + server.address().port;
 let browser;
 const errors = [];
-const out = '../../outputs/career-quiz/web/';
+const out = process.env.SMOKE_OUTPUT || '../../outputs/career-quiz/web/';
 
 try {
   browser = await chromium.launch({ channel: 'msedge' });
@@ -45,10 +45,39 @@ try {
   await b.click('#join button');
   await a.click('#ready');
   await b.click('#ready');
+  // Hold a stale typing response until the guess arrives via SSE. Hold
+  // the guess itself before server receipt to exercise the local guard.
+  let releaseTyping, releaseGuess, guesses = 0;
+  const typingGate = new Promise(r => releaseTyping = r);
+  const guessGate = new Promise(r => releaseGuess = r);
+  await a.route('**/api', async route => {
+    const {action} = route.request().postDataJSON();
+    if (action === 'typing') {
+      const response = await route.fetch();
+      await typingGate;
+      return route.fulfill({response});
+    }
+    if (action === 'guess') { guesses++; await guessGate; }
+    return route.continue();
+  });
   await a.fill('#answer', '试猜');
   await b.waitForFunction(() => document.querySelector('#caption').innerText.includes('打字中'));
-  await a.click('#submit');
+  const request = a.waitForRequest(r=>r.url().endsWith('/api')&&r.postDataJSON()?.action==='guess');
+  await a.press('#answer','Enter');
+  await request;
+  assert.equal(await a.inputValue('#answer'),'');
+  await a.fill('#answer','下一条草稿');
+  for(let i=0;i<10;i++) await a.press('#answer','Enter');
+  assert.equal(await a.locator('#submit').isDisabled(),true);
+  releaseGuess();
   await b.waitForFunction(() => document.querySelector('#log').innerText.includes('试猜'));
+  await a.waitForFunction(() => !document.querySelector('#submit').disabled);
+  releaseTyping();
+  await a.unrouteAll({behavior:'wait'});
+  await a.waitForTimeout(400);
+  assert.equal(guesses,1);
+  assert.equal(await a.inputValue('#answer'),'下一条草稿');
+  assert.equal((await a.locator('#log').innerText()).split('试猜').length,2);
   await b.reload();
   await b.waitForSelector('#answer');
 
@@ -105,9 +134,12 @@ try {
   await a.click('#ready');
   await b.click('#ready');
   await a.waitForSelector('#answer');
-  await b.click('#back');
-  await b.fill('#invite', code);
-  await b.click('#join button');
+  await a.click('#back');
+  await b.waitForSelector('#ready');
+  await a.fill('#invite', code);
+  await a.click('#join button');
+  await a.click('#ready');
+  await b.click('#ready');
   await b.waitForSelector('#answer');
   assert.deepEqual(errors, []);
   console.log('entry wall, single reveal shield card, reload, rematch, return passed');
