@@ -5966,6 +5966,22 @@ export class YellowDogsLeagueService {
     return listings.map((listing) => this.listingView(listing, { assetStats, teamById }));
   }
 
+  markSeasonRecapSeen(account, seasonId) {
+    const team = this.accountTeam(account.id);
+    if (!team || !seasonId || this.state.archives?.at(-1)?.season?.id !== seasonId) return false;
+    const seen = this.state.seasonRecapSeenByOwner ??= {};
+    if (seen[account.id] === seasonId) return true;
+    if (this.homeHighlights(team)?.recap?.seasonId !== seasonId) return false;
+    const previous = seen[account.id];
+    seen[account.id] = seasonId;
+    try { this.save(); } catch (err) {
+      if (previous === undefined) delete seen[account.id];
+      else seen[account.id] = previous;
+      throw err;
+    }
+    return true;
+  }
+
   homeHighlights(team) {
     if (!team) return null;
     const inbox = this.state.inbox[team.id] ?? [];
@@ -5975,6 +5991,7 @@ export class YellowDogsLeagueService {
     const growths = (events?.payload.specialAttributeEvents.growths ?? []).map(({playerName, beforeOvr, afterOvr}) => ({playerName, beforeOvr, afterOvr}));
     const previous = this.state.archives?.at(-1)?.season;
     if (!previous?.id || previous.id === this.state.season.id) return {growths, recap:null};
+    if (this.state.seasonRecapSeenByOwner?.[team.ownerId] === previous.id) return {growths, recap:null};
     const seasonId = previous.id;
     const settlement = this.state.dailyAutomation?.settlements?.find(item => item.seasonId === seasonId);
     const rank = settlement?.recipients.find(item => item.teamId === team.id && item.accountId === team.ownerId)

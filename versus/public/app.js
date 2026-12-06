@@ -4,7 +4,7 @@ import {createLineupTransfer} from './lineup-transfer-dialog.js';
 import {showCardArtSettings, toggleCardArtDownload} from './card-art-download.js';
 import {createClubHistoryController} from "./club-history.js";
 import {spectatorCardPlayer} from './spirit-form.js';
-import {loadHomeLayout,saveHomeLayout,mountHomeSurface,maybeOpenSeasonRecapModal,openSeasonRecapModal} from './club-home-modular.js';
+import {loadHomeLayout,saveHomeLayout,mountHomeSurface,maybeOpenSeasonRecapModal} from './club-home-modular.js';
 import {clubHomeMarkup,clubHomeStatsMarkup,recentClubMatches} from './club-home.js?v=e91a1bb01408';
 import {estimateLineupMatchWage,canAffordCoins,coinBalanceMarkup} from './club-finance-rules.js';
 import {clubNavMarkup,clubMobileNavMarkup,clubSubnavMarkup} from './club-navigation.js?v=584ee25d47e9';
@@ -7881,11 +7881,10 @@ function renderLeague() {
           batchDraftPreview = null;
           pendingClubWelcome = null;
           storeLeagueView();
-        } else {
-          maybeOpenSeasonRecapModal(league, seasonRecapHooks());
         }
       }
     }
+    scheduleSeasonRecap();
     if (leagueTab === "television") refreshBroadcasts();
     if (leagueTab === "schedule") {
       updateLeagueScheduleClock();
@@ -7939,8 +7938,19 @@ function closeLeagueDialog() {
   if (wasGameSettings) (document.querySelector("[data-league-game-settings]") ?? gameSettingsButton).focus();
 }
 
-function seasonRecapHooks() {
-  return { openLeagueDialog, closeLeagueDialog, navigateTab(tab) { leagueTab = tab; renderLeague(); } };
+var seasonRecapTimer;
+function scheduleSeasonRecap() {
+  if (seasonRecapTimer || !league?.homeHighlights?.recap) return;
+  seasonRecapTimer = setTimeout(() => {
+    seasonRecapTimer = null;
+    if (!leagueMode || !league?.homeHighlights?.recap || !league.ownTeam || league.ownTeam.ownerId !== account?.profile?.id || !app.querySelector('.league-shell')) return;
+    if (document.hidden || homeEditor || league.shop?.offer || league.s4Packs?.offer || document.querySelector('dialog[open], #league-dialog-overlay')) return scheduleSeasonRecap();
+    maybeOpenSeasonRecapModal(league, {
+      openLeagueDialog, closeLeagueDialog,
+      markSeen: async seasonId => (await api('/api/versus/league/season-recap/seen', {method:'POST', body:leagueIdentity({seasonId})})).seen,
+      navigateTab(tab) { leagueTab = tab; renderLeague(); }
+    });
+  }, 800);
 }
 
 function openLeagueDialog(content, className = "", { dismissOnBackdrop = true } = {}) {
@@ -9984,7 +9994,6 @@ app.addEventListener("click", async (event) => {
   if (batchFinish && !leagueMutationPending) leagueDraftRequest("/draft/finish", {attempt:Number(batchFinish.dataset.leagueFinish)}).catch(error=>showToast(error.message));
   if (event.target.closest("[data-league-back]")) renderLanding();
   if (event.target.closest("[data-league-team-name-edit]")) openLeagueTeamNameEditor();
-  if (event.target.closest("[data-open-season-recap]")) return openSeasonRecapModal(league, seasonRecapHooks());
   if (event.target.closest("[data-open-home-layout-studio]")) return openHomeLayoutSettings();
   if (event.target.closest("[data-release-history]")) return openReleaseHistory();
   if (event.target.closest("[data-league-game-settings]")) {

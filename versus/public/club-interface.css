@@ -39,6 +39,11 @@ body:has(.league-sidebar) :is(#game-settings,#release-history-trigger){display:n
 .yffm-nav-group{display:grid;gap:4px}.yffm-nav-group>small{padding:8px 12px 4px;color:var(--muted);font-size:11px;letter-spacing:.06em}
 .league-nav-sections{display:flex;flex:1 1 auto;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
 .league-nav-tools{display:grid;flex:none;gap:2px;border-top:1px solid var(--line);padding-top:4px}
+@media(min-width:768px){
+  .league-sidebar[data-sidebar-pinned="false"] [data-mini-game]>small{display:none}
+  :root[data-league-theme] body .league-sidebar[data-sidebar-pinned="false"] :is(.league-nav,.league-nav-sections){overflow-x:hidden;scrollbar-width:none}
+  .league-sidebar[data-sidebar-pinned="false"] :is(.league-nav,.league-nav-sections)::-webkit-scrollbar{display:none}
+}
 :root[data-league-theme] body .league-nav button{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:40px;padding:9px 10px;border:1px solid transparent;border-radius:6px;color:var(--muted);background:transparent;box-shadow:none;font-size:13px;text-align:left;white-space:nowrap}
 .league-nav button>b{font-weight:500}.yffm-icon{width:20px;height:20px;flex:0 0 20px}
 :root[data-league-theme] body .league-sidebar .league-nav button[data-league-tab]{min-height:38px;background:transparent;border-color:transparent;box-shadow:none}

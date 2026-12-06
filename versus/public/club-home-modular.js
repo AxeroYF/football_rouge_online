@@ -209,8 +209,7 @@ export function arrangeHomeModules(panels, league, model, layout = loadHomeLayou
   }
   if (!visible.length) html = '<p class="league-empty">当前主页未显示模块。</p>';
   if (!editing) {
-    const reviewLink = league.homeHighlights?.recap ? '<div class="home-layout-link"><button type="button" class="home-text-button" data-open-season-recap>上季复盘</button></div>' : '';
-    return latestGrowthBannerMarkup(league)+reviewLink+html+'<div class="home-layout-link"><button type="button" class="home-text-button" data-open-home-layout-studio>主页布局</button></div>';
+    return latestGrowthBannerMarkup(league)+html+'<div class="home-layout-link"><button type="button" class="home-text-button" data-open-home-layout-studio>主页布局</button></div>';
   }
   return html+`<div class="home-edit-bar" role="region" aria-label="编辑主页布局">
     <label>模块 <select data-home-select>${layout.map(m=>`<option value="${m.id}">${HOME_MODULE_META[m.id].title}${m.visible?'':'（隐藏）'}</option>`).join('')}</select></label>
@@ -443,14 +442,22 @@ export function openSeasonRecapModal(league, { openLeagueDialog, closeLeagueDial
 }
 
 const seenRecaps = new Set();
+const syncedRecaps = new Set();
 export function maybeOpenSeasonRecapModal(league, hooks) {
   const data = extractSeasonRecapData(league);
   if (!data) return false;
-  const key = `yffm1_seen_season_recap_${data.key}`;
-  if (seenRecaps.has(key)) return false;
-  try { if (localStorage.getItem(key)) return false; } catch {}
-  if (!openSeasonRecapModal(league, hooks)) return false;
+  const legacy = `yffm1_seen_season_recap_${data.key}`;
+  const key = `${legacy}:${league.ownTeam.ownerId}`;
+  let seen = seenRecaps.has(key);
+  try { seen ||= Boolean(localStorage.getItem(key) || localStorage.getItem(legacy)); } catch {}
+  if (!seen && !openSeasonRecapModal(league, hooks)) return false;
   seenRecaps.add(key);
-  try { localStorage.setItem(key, "1"); } catch {}
-  return true;
+  try { localStorage.setItem(key, "1"); localStorage.removeItem(legacy); } catch {}
+  if (hooks?.markSeen && !syncedRecaps.has(key)) {
+    syncedRecaps.add(key);
+    Promise.resolve(hooks.markSeen(data.seasonId)).then(ok => {
+      if (!ok) syncedRecaps.delete(key);
+    }).catch(() => syncedRecaps.delete(key));
+  }
+  return !seen;
 }

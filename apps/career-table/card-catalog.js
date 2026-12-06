@@ -21,7 +21,7 @@ const realById = poolMod.REAL_PLAYER_BY_ID || {};
 const aProfiles = aMod.A_PLAYER_PROFILE_BY_PLAYER_ID || {};
 const legendProfiles = lMod.LEGENDARY_PROFILE_BY_PLAYER_ID || {};
 const cardNationalities = idMod.CARD_NATIONALITIES || {};
-const cardClubBadges = idMod.CARD_CLUB_BADGES || {};
+const cardClubBadges = {...idMod.CARD_CLUB_BADGES, ...idMod.CAREER_CARD_BADGES};
 const chinaCardBadges = cnMod.CHINA_CARD_BADGES || {};
 
 const localCards = new Map();
@@ -76,6 +76,9 @@ const LLM_COSMETICS = [
 
 export function registerCardIdentityRoutes(files) {
   files.set('/logo', '../../versus/public/assets/yffm1-logo-mark.png');
+  for (const id of Object.values(idMod.CAREER_CARD_BADGES || {})) {
+    if (!files.has('/badge/' + id)) files.set('/badge/' + id, '../../versus/public/assets/career-badges/' + id + '.webp');
+  }
   files.set('/favicon.png', '../../versus/public/favicon.png');
   files.set('/stadium', '../../versus/public/assets/stadium-home.webp');
   for (const code of AVAILABLE_FLAGS) {

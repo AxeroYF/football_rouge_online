@@ -123,9 +123,10 @@ test('key CSS theme, contrast, z-index and responsive fixes stay intact', () => 
   assert.doesNotMatch(draft, /@media\(max-width:760px\)\{html body \.batch-draft \.batch-header h1\{color:#e1edfb\}\}/);
   assert.match(draft, /--yffm-bg-surface-1/);
 
-  // Shield flag uses contain, legend info sits above portrait, mini LOD container query present
+  // S retains the original artwork layering, X retains its foreground information.
   assert.match(shield, /\.shield-card-flag>img\{object-fit:contain/);
-  assert.match(shield, /\.player-card-shield:is\(\.grade-s,\.grade-x\) \.shield-card-information\{z-index:10\}/);
+  assert.match(shield, /\.player-card-shield\.grade-x \.shield-card-information\{z-index:10\}/);
+  assert.doesNotMatch(shield, /\.player-card-shield:is\(\.grade-s,\.grade-x\) \.shield-card-information\{z-index:10\}/);
   assert.match(shield, /@container \(max-width: 78px\)/);
 
   // Enhancement light mode has light background (no pitch-black gap) and mobile trigger min-width:0

@@ -29,6 +29,7 @@
 | `B23` | 2026-12-06 | 右下角邀请弹窗新增圆形球队徽章与经理名 | 本地候选已验证 | [B23-inviter-profile.md](B23-inviter-profile.md) |
 | `B24` | 2026-12-06 | 纯代码 Web Audio 轻音效、SSE 实时推送升级与 3 账号双端全流程上线前巡检修复 | 已完成 | [B24-sfx-sse-and-prelaunch-qa.md](B24-sfx-sse-and-prelaunch-qa.md) |
 | `B25` | 2026-12-06 | 合并 YFFM 视觉提交 `90f7c544` 与猜球员 B24 | 本地候选 | [B25-unified-release.md](B25-unified-release.md) |
+| `B26` | 2026-12-06 | S 卡层级、折叠侧栏、跨设备赛季复盘与 62 家俱乐部队徽 | 本地候选 | [B26-test-server-feedback.md](B26-test-server-feedback.md) |
 
 ## 协作约定
 

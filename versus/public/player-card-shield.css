@@ -86,8 +86,8 @@
 .s4-player-card.ydl-player-card.player-card-shield .s4-player-card-ballon-dor i::after{left:12%;right:12%;top:31%;height:30%}
 .s4-player-card.ydl-player-card.player-card-shield .s4-player-card-ballon-dor b{margin:0;font-size:3.7cqw}
 .shield-slot-summary{display:none}
-/* Keep legend player name & OVR legible above portrait torso while portrait stays over plate/rim. */
-.player-card-shield:is(.grade-s,.grade-x) .shield-card-information{z-index:10}
+/* S legends keep their artwork in front of the engraved name. */
+.player-card-shield.grade-x .shield-card-information{z-index:10}
 /* Container-query LOD: suppress unreadable sub-2px micro badges on pitch & mini slots. */
 @container (max-width: 78px){
   .player-card-shield .shield-card-traits,

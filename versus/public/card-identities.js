@@ -9,4 +9,10 @@ export const CARD_CLUB_BADGES=Object.freeze({
 const AVAILABLE_FLAGS = new Set(["ar","be","br","cn","co","de","es","fr","gb-eng","hr","it","nl","pt"]);
 const AVAILABLE_CLUBS = new Set(["ac-milan","ajax","arsenal","as-roma","aston-villa","athletic-club","atletico-madrid","barcelona","bayer-leverkusen","bayern-munich","benfica","borussia-dortmund","brighton","celtic","chelsea","club-brugge","crystal-palace","dynamo-kyiv","everton","fenerbahce","feyenoord","galatasaray","inter-milan","juventus","lazio","leeds-united","leicester-city","liverpool","lyon","manchester-city","manchester-united","marseille","monaco","napoli","newcastle-united","nottingham-forest","paris-saint-germain","porto","psv-eindhoven","rangers","rb-leipzig","real-madrid","red-star-belgrade","sevilla","shakhtar-donetsk","southampton","sporting-cp","tottenham-hotspur","valencia","west-ham-united","wolverhampton-wanderers"]);
 export function cardFlagUrl(nationality){const code=CARD_NATIONALITIES[nationality];return code && AVAILABLE_FLAGS.has(code)?`/versus/world-cup-flags/${code}.svg`:null;}
-export function cardClubBadgeUrl(club){const id=CARD_CLUB_BADGES[club];return id && AVAILABLE_CLUBS.has(id)?`/versus/assets/club-badges/${id}.webp`:null;}
+import {CAREER_CARD_BADGES} from './career-card-badges.js';
+export {CAREER_CARD_BADGES};
+export function cardClubBadgeUrl(club){
+  const id=CARD_CLUB_BADGES[club];
+  if (id && AVAILABLE_CLUBS.has(id)) return `/versus/assets/club-badges/${id}.webp`;
+  return Object.hasOwn(CAREER_CARD_BADGES,club) ? `/versus/assets/career-badges/${CAREER_CARD_BADGES[club]}.webp` : null;
+}

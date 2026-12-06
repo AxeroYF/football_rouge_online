@@ -113,6 +113,7 @@ export async function handleVersusApi(request, response, pathname, readJson, sen
     else if (pathname === "/api/versus/league/player-directory") result = { playerDirectory:measureRuntimeSync("league.playerDirectory", () => yellowDogsLeague.playerDirectoryView(account)), updatedAt:yellowDogsLeague.state.updatedAt };
     else if (pathname === "/api/versus/league/club-history") result = {history:yellowDogsLeague.clubHistoryView(account)};
     else if (pathname === "/api/versus/league/honor-room") result = { honorRoom:measureRuntimeSync("league.honorRoom", () => yellowDogsLeague.honorRoomView(account)) };
+    else if (pathname === "/api/versus/league/season-recap/seen") result = { seen:yellowDogsLeague.markSeasonRecapSeen(account,body.seasonId) };
     else if (pathname === "/api/versus/league/inbox/list") result = { inboxPage:yellowDogsLeague.inboxList(account,body) };
     else if (pathname === "/api/versus/league/inbox/detail") result = { inboxDetail:yellowDogsLeague.inboxDetail(account,body.messageId) };
     else if (pathname === "/api/versus/league/inbox/selection") result = { inboxSelection:yellowDogsLeague.inboxSelection(account,body) };
